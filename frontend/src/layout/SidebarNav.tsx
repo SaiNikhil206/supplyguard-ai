@@ -28,36 +28,27 @@ export function SidebarNav({ collapsed = false, label = 'Main', onNavigate }: Si
         aria-label={collapsed ? item.label : undefined}
         className={({ isActive }) =>
           cn(
-            'group relative flex items-center gap-3 rounded-xl py-1.5 pl-1.5 pr-3 text-sm font-medium transition-colors',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70',
+            'group flex items-center gap-3 rounded-xl py-1.5 pl-1.5 pr-3 text-sm font-medium transition-colors',
+            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
             collapsed && 'justify-center px-1.5',
             isActive
-              ? 'bg-white/10 text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]'
-              : 'text-sidebar-fg hover:bg-white/5 hover:text-white',
+              ? 'bg-violet-100/80 text-violet-700 dark:bg-violet-400/15 dark:text-violet-200'
+              : 'text-sidebar-fg hover:bg-violet-50 hover:text-foreground dark:hover:bg-white/5',
           )
         }
       >
-        {({ isActive }) => (
-          <>
-            {isActive && (
-              <span
-                aria-hidden="true"
-                className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-gradient-to-b from-violet-400 to-orange-400"
-              />
-            )}
+        <>
             <span
               aria-hidden="true"
               className={cn(
                 'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-transform group-hover:scale-105',
                 toneTile[item.tone],
-                isActive && 'ring-1 ring-white/20',
               )}
             >
               <Icon className="h-[1.05rem] w-[1.05rem]" />
             </span>
             <span className={cn('truncate', collapsed && 'sr-only')}>{item.label}</span>
-          </>
-        )}
+        </>
       </NavLink>
     );
     if (!collapsed) return link;
