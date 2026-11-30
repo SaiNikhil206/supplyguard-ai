@@ -7,8 +7,8 @@
 | Member | Done | In progress | Review | Blocked | Pending | Overdue | % | Next |
 |---|---|---|---|---|---|---|---|---|
 | Roop | 6 | 3 | 3 | 0 | 0 | 0 | 50% | R-06 |
-| Nikhil | 11 | 0 | 0 | 0 | 3 | 0 | 79% | N-12 |
-| Uday | 1 | 1 | 6 | 0 | 4 | 2 | 8% | U-07 |
+| Nikhil | 11 | 0 | 0 | 0 | 3 | 0 | 79% | N-08 |
+| Uday | 1 | 0 | 7 | 0 | 4 | 2 | 8% | U-09 |
 | Shared | 0 | 1 | 0 | 0 | 4 | 1 | 0% | S-01 |
 
 ## Task board
@@ -30,7 +30,7 @@
 | U-04 | Auth, tenant isolation, RBAC, users + settings APIs | Uday | S1 (24-27 Nov) | review | 3/3 | - |
 | U-05 | Audit service + correlation-id middleware | Uday | S1 (24-26 Nov) | review | 2/2 | - |
 | U-06 | Event intake + Boomi client (Django `apps/integrations`) | Uday | S1 (26-30 Nov) | review | 5/5 | - |
-| U-07 | Boomi ERP read processes + canonical profiles | Uday | S1 (25-30 Nov) | in-progress | 1/3 | - |
+| U-07 | Boomi ERP read processes + canonical profiles | Uday | S1 (25-30 Nov) | review | 1/3 | - |
 | U-12 | Local + hosted deployment | Uday | S1 tunnel (by 28 Nov), S4 hosted (15-20 Dec) | todo | 0/3 | - |
 | N-05 | Supplier Risk Analyst agent (Agentstudio) | Nikhil | S2 (1-4 Dec) | done | 3/3 | 463571d |
 | N-06 | Recovery Planning agent (Agentstudio) | Nikhil | S2 (3-6 Dec) | done | 3/3 | cd470cf |
@@ -89,6 +89,7 @@
 
 | Date | Commit | Member | Task | Status | Subject |
 |---|---|---|---|---|---|
+| 2026-11-30 | cbd5efc | uday | U-07 | in-progress | docs(tasks): U-07 gaps recorded - environment extension blocked, XML export open |
 | 2026-11-30 | 7f9052d | uday | U-07 | in-progress | docs(tasks): U-07 acceptance 1 met - all four processes tested in Boomi |
 | 2026-11-30 | e227b40 | uday | U-07 | in-progress | docs(boomi): U-07 as-built specs, wrapper profiles, build lessons, test results |
 | 2026-11-30 | 2421059 | uday | U-07 | in-progress | docs(tasks): U-07 progress - three more read processes built and deployed, tests pending |
@@ -108,4 +109,3 @@
 | 2026-11-27 | 11e3d85 | roop | R-08 | review | merge: R-08 Integration Center, Audit Center, Tenant Settings (auto-merge) |
 | 2026-11-27 | f1f05f6 | nikhil | N-08 | in-progress | docs(boomi): N-08 SG_Disruption_Correlate build spec |
 | 2026-11-27 | 7b476c4 | roop | R-08 | review | merge: R-08 Integration Center, Audit Center, Tenant Settings (auto-merge) |
-| 2026-11-27 | 4cedf0a | roop | R-10 | done | docs(tasks): R-10 done (demo path clicked through, 0 console errors) |
