@@ -75,3 +75,31 @@ There is no team lead. Each shared task has one **driver** who is accountable fo
   - [ ] Submitted before 31 Dec 2026
 - **Done in:** -
 - **Notes:** -
+
+### S-06: CEO feedback: ERP-agnostic canonical layer + agent governance (backend/AI/contracts)
+- **Status:** todo
+- **Sprint:** S2-S4 (1-20 Dec) | **Est:** 3d (coordination, split across owners) | **Depends:** S-01
+- **Driver:** Uday (CONTRACTS owner for S-01)
+- **Branch:** `uday/S-06-ceo-feedback`
+- **Model hint:** opus / high for the CONTRACTS changes (h) and the governance design (e); sonnet / medium for the implementation pieces once split
+- **Deliverables:** coordination task. Items a to h below are for Nikhil and Uday to turn into their own N- and U- tasks in NIKHIL.md and UDAY.md. Requires all three to agree on CONTRACTS changes. Roop's R-13 to R-18 consume the h contracts.
+  - a. Canonical JSON model for supplier, PO, shipment and inventory, plus an ERP adapter port (read and write-change), erp_type per tenant, mock adapter first, SAP stub. Owner Uday (apps/core, apps/integrations, apps/tenants, boomi/processes).
+  - b. Fix `backend/apps/intelligence/whatif.py:78`, which calls the ERP directly; it must go through the adapter or Boomi. Nikhil, with Uday.
+  - c. Agent registry entity with status active, paused or blocked. Nikhil; migration in apps/core by Uday.
+  - d. Usage metering: token and cost fields on AgentRun, aggregated per tenant and agent. Nikhil and Uday.
+  - e. Budget enforcement: exceeding a limit blocks the agent immediately, and it stays blocked until an admin approves; admin approve-and-resume endpoint. Nikhil logic, Uday endpoint.
+  - f. Agent-call rate limiting and abuse protection. Uday.
+  - g. Supplier Lifecycle agent logic and lifecycle data and states (onboarding, qualification, performance, offboarding). Nikhil. Includes the BRD scope update.
+  - h. CONTRACTS.md additions: canonical entities, agents, usage and limits API for the portal (R-16, R-17, R-18 consume these). Needs a changelog line and sign-off from all three.
+- **Acceptance:**
+  - [ ] Item a: canonical model and ERP adapter port merged, mock adapter passing, SAP stub present
+  - [ ] Item b: whatif.py no longer calls the ERP directly
+  - [ ] Item c: agent registry with active, paused, blocked; migration in apps/core
+  - [ ] Item d: token and cost fields on AgentRun, aggregated per tenant and agent
+  - [ ] Item e: limit exceeded blocks the agent immediately; only an admin approve-and-resume unblocks it
+  - [ ] Item f: rate limiting on agent calls, tested
+  - [ ] Item g: lifecycle logic and states merged; BRD scope update merged (BRD line 37 currently says onboarding is out of scope)
+  - [ ] Item h: CONTRACTS.md updated, agreed by all three, changelog line added
+  - [ ] Nikhil and Uday each have N- and U- tasks created for their share of a to g
+- **Done in:** -
+- **Notes:** Split a to g into N- and U- tasks in their own files (Nikhil and Uday do this, Roop does not edit those files). Assumption: two-agent reading of the CEO lifecycle ask (Supplier Lifecycle Management and Supplier Safeguard). BRD `docs/BRD_HLD_LLD.md:37` says onboarding is out of scope, so the BRD must be updated before item g ships. Roop's R-16, R-17 and R-18 go live only after items a, d, e and h land; until then they run on MSW mocks.
