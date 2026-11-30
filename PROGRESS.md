@@ -97,6 +97,8 @@
 
 | Date | Commit | Member | Task | Status | Subject |
 |---|---|---|---|---|---|
+| 2026-11-30 | 3f9ce27 | uday | U-09 | review | merge: U-09 Boomi API Management (auto-merge) |
+| 2026-11-30 | 3830335 | uday | U-09 | review | docs(tasks): U-09 to review |
 | 2026-11-30 | db6c15d | uday | U-09 | in-progress | docs(api): U-09 as-built README and OpenAPI for Boomi API Gateway |
 | 2026-11-30 | 3ad5c25 | uday | U-09 | in-progress | docs(boomi-env): U-09 gateway, second runtime, keys, lessons |
 | 2026-11-30 | b70f9e3 | roop | R-14 | in-progress | test(frontend): query-string redirect coverage for safeguard pages, note on getAgents |
@@ -115,5 +117,3 @@
 | 2026-11-30 | bc10666 | roop | R-14 | in-progress | docs(tasks): start R-15 and R-16 in parallel with R-14 |
 | 2026-11-30 | b14ab0f | roop | R-14 | in-progress | docs(tasks): R-14 scope change to flat nav and UI v3, plan table |
 | 2026-11-30 | 0a4143a | uday | U-09 | in-progress | docs(tasks): U-09 progress - second runtime online, API on gateway env |
-| 2026-11-30 | 0448f14 | roop | R-13 | done | merge: R-13 Agent hub (home page of agent cards) (auto-merge) |
-| 2026-11-30 | 27341ab | roop | R-13 | in-progress | refactor(nav): three-block sidebar (global, agent, govern), single hub title |
