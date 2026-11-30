@@ -6,7 +6,7 @@
 
 | Member | Done | In progress | Review | Blocked | Pending | Overdue | % | Next |
 |---|---|---|---|---|---|---|---|---|
-| Roop | 12 | 0 | 0 | 0 | 6 | 0 | 67% | R-13 |
+| Roop | 13 | 0 | 0 | 0 | 5 | 0 | 72% | R-14 |
 | Nikhil | 11 | 0 | 0 | 0 | 3 | 0 | 79% | N-08 |
 | Uday | 1 | 0 | 7 | 0 | 4 | 2 | 8% | U-09 |
 | Shared | 0 | 1 | 0 | 0 | 5 | 1 | 0% | S-01 |
@@ -39,7 +39,7 @@
 | N-09 | Agent invocation wiring + offline fallback | Nikhil | S2-S3 (6-10 Dec) | done | 2/2 | e3c56e3 |
 | R-03 | Executive Overview + Supplier Intelligence screens | Roop | S2 (1-5 Dec) | done | 1/1 | `roop/R-04-risk-center` (wire session, 2026-11-25; run against real Django, sqlite + `load_seed --demo-users`, `VITE_API_MOCK=false`) |
 | R-04 | Risk Command Center + case detail | Roop | S2-S3 (4-10 Dec) | done | 1/2 | collaboration (R-04 wired to real API, live-checked 2026-11-27) |
-| R-13 | Agent hub (home page of agent cards) | Roop | S2-S3 (1-14 Dec) | todo | 0/4 | - |
+| R-13 | Agent hub (home page of agent cards) | Roop | S2-S3 (1-14 Dec) | done | 3/4 | `ac53427` (3 pieces merged: data a31ee3b, ui 90ad323, nit fixes 2b106a5 via sub-branches; checks 2026-11-30: Vitest 237/237, lint, typecheck, build pass, reviewer-lite APPROVE) |
 | S-06 | CEO feedback: ERP-agnostic canonical layer + agent governance (backend/AI/contracts) | Shared | S2-S4 (1-20 Dec) | todo | 0/9 | - |
 | U-08 | Event Streams topics + disruption subscriber | Uday | S2 (1-3 Dec) | review | 1/2 | review 2026-11-24 on `uday/U-08-event-streams`: topics, subscription, publisher (shipment routing), subscriber (placeholder for N-08), Basic auth, Django end to end. Known gaps: no Boomi-side duplicate/header/tenant checks (see Notes), failure path / Event Streams down / SG_Disruption_Direct fallback not run, subscriber does not yet start N-08 (cross-account decision open). |
 | U-09 | Boomi API Management | Uday | S2 (3-7 Dec) | todo | 0/2 | - |
@@ -69,11 +69,11 @@
 ## Where each member left off
 
 ### Roop
-- **Last updated:** 2026-11-27 (all 12 Roop tasks closed; repo moved to SaiNikhil206/supplyguard-ai)
-- **Current task:** - (R-01..R-12 `done`; R-04, R-06, R-08, R-09, R-11, R-12 closed WITH DEFERRED ACCEPTANCE items, see each Notes)
-- **Branch:** `roop/R-08-admin-screens` (all Roop branches pushed to the new repo `origin`; old repo nexbit-labs is only the `oldrepo` backup remote)
-- **Where I left off:** Frontend wired to real API and live-checked (what-if 0.74 s, decision 201/403, audit order needs X-Correlation-ID); demo path clicked through in demo mode with 0 console errors; Flow/demo/marketplace docs landed. Unticked acceptance: R-04 5 s simulate-to-case, R-06 both (Flow not built in Boomi), R-08 AC-07 trace, R-09 required check, R-11 rehearsals, R-12 dry run.
-- **Next step:** build the Flow app in Boomi UI from `boomi/flow/README.md`; re-check R-04 5 s and R-08 trace after Uday U-07/U-10 and Nikhil N-08/N-09 + correlation header; run S-03 dry run (needs U-10) then 2 timed rehearsals; ask Nikhil (repo admin) for the `ci-ok` rule on `main`.
+- **Last updated:** 2026-11-30 (R-13 agent hub done; CEO feedback audit added R-13..R-18 and S-06)
+- **Current task:** - (R-13 `done`; R-01..R-13 closed, several with DEFERRED ACCEPTANCE items, see each Notes)
+- **Branch:** `roop/R-13-agent-hub` (all Roop branches pushed to the new repo `origin`; old repo nexbit-labs is only the `oldrepo` backup remote)
+- **Where I left off:** Agent hub live in mock mode (`/agents`, 2 agents, per-agent sidebar, All agents link, `/agents/<id>` base-URL redirects to the first screen). Unticked on R-13: AC-3 CONTRACTS half (waits on S-06 h).
+- **Next step:** R-14 re-home pages under Supplier Safeguard (`/agents/supplier-safeguard/...`, old URLs redirect with query strings), branch `roop/R-14-safeguard-rehome`. Also still open from earlier: build the Flow app in Boomi UI from `boomi/flow/README.md`; re-check R-04 5 s and R-08 trace after Uday U-07/U-10 and Nikhil N-08/N-09 + correlation header; S-03 dry run then 2 timed rehearsals; ask Nikhil (repo admin) for the `ci-ok` rule on `main`.
 - **Blockers (CEO feedback, 2026-11-30):** R-16, R-17 and R-18 go live only after the backend items in S-06 land (agent registry, usage and limits API, approve-and-resume endpoint, ERP adapter status); until then they stay on MSW mocks.
 - **Blockers:** Uday: U-07, U-10, U-11, `POST /executions/{id}/retry`, roles + user-update endpoints, per-service integration health, X-Correlation-ID forwarding, U-12 tunnel, S-01 freeze, confirm my R-02 edits. Nikhil: N-08, N-09, callback correlation-id default, approvals-queue decision, ruleset on main. Team decisions: timeline visibility, REJECTED-as-open, recovered_value, retry manager-only.
 
@@ -97,6 +97,16 @@
 
 | Date | Commit | Member | Task | Status | Subject |
 |---|---|---|---|---|---|
+| 2026-11-30 | 0448f14 | roop | R-13 | done | merge: R-13 Agent hub (home page of agent cards) (auto-merge) |
+| 2026-11-30 | 27341ab | roop | R-13 | in-progress | refactor(nav): three-block sidebar (global, agent, govern), single hub title |
+| 2026-11-30 | 7ba321f | uday | U-09 | in-progress | docs(tasks): U-09 finding - Advanced API type breaks /ws/simple, reverted |
+| 2026-11-30 | 479078d | uday | U-09 | in-progress | docs(tasks): U-09 progress - gateway online, API deployed with plan |
+| 2026-11-30 | 3f6b788 | roop | R-13 | done | merge: R-13 Agent hub (home page of agent cards) (auto-merge) |
+| 2026-11-30 | f2ee470 | roop | R-13 | done | docs(progress): R-13 done in ac53427, handoff and session log |
+| 2026-11-30 | ac53427 | roop | R-13 | done | feat(agents): close R-13 agent hub |
+| 2026-11-30 | 2b106a5 | roop | R-13 | in-progress | fix(agents): base-URL redirects, unknown status, description source, breadcrumb link |
+| 2026-11-30 | 131f703 | uday | U-09 | in-progress | docs(boomi-api): OpenAPI definition and API Management build spec |
+| 2026-11-30 | 472dd67 | uday | U-09 | in-progress | docs(tasks): U-09 started - plan table |
 | 2026-11-30 | ed1fd2d | uday | U-07 | review | merge: U-07 Boomi ERP read processes + canonical profiles (auto-merge) |
 | 2026-11-30 | f672d46 | uday | U-07 | review | docs(tasks): U-07 to review - two gaps accepted by Uday |
 | 2026-11-30 | cbd5efc | uday | U-07 | in-progress | docs(tasks): U-07 gaps recorded - environment extension blocked, XML export open |
@@ -107,13 +117,3 @@
 | 2026-11-30 | 7f9052d | uday | U-07 | in-progress | docs(tasks): U-07 acceptance 1 met - all four processes tested in Boomi |
 | 2026-11-30 | e227b40 | uday | U-07 | in-progress | docs(boomi): U-07 as-built specs, wrapper profiles, build lessons, test results |
 | 2026-11-30 | 2421059 | uday | U-07 | in-progress | docs(tasks): U-07 progress - three more read processes built and deployed, tests pending |
-| 2026-11-30 | ef2d134 | roop | R-08 | done | merge: R-08 Integration Center, Audit Center, Tenant Settings (auto-merge) |
-| 2026-11-27 | d8cfa59 | nikhil | N-13 | done | merge: N-13 AI governance + approval tests (auto-merge) |
-| 2026-11-27 | 8145eff | nikhil | N-13 | done | merge: close Nikhil review tasks into task branch |
-| 2026-11-27 | 741605c | nikhil | N-13 | done | docs(tasks): close Nikhil review tasks (deferred acceptance noted) |
-| 2026-11-27 | b00a8b3 | roop | R-08 | done | chore(tasks): close R-04, R-06, R-08, R-09, R-11, R-12 (deferred acceptance noted) |
-| 2026-11-27 | f409715 | roop | R-08 | review | merge: R-08 Integration Center, Audit Center, Tenant Settings (auto-merge) |
-| 2026-11-27 | 9ef1529 | roop | R-09 | review | docs(tasks): R-09 note - required check not enforceable on current GitHub plan |
-| 2026-11-27 | e3c56e3 | nikhil | N-09 | review | merge: N-09 Agent invocation wiring + offline fallback (auto-merge) |
-| 2026-11-27 | 425f32c | nikhil | N-09 | review | merge: N-09 agent backends into task branch |
-| 2026-11-27 | 29c0bf7 | nikhil | N-09 | review | fix(intelligence): N-09 review fixes |

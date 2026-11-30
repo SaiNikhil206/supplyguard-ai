@@ -5,8 +5,6 @@ import { Badge, Button, Sheet, SheetContent, SheetDescription, SheetTitle } from
 import { LogoMark, Wordmark } from '@/components/Logo';
 import { cn } from '@/lib/utils';
 import { config } from '@/config';
-import { useAuth } from '@/auth/AuthProvider';
-import { navItems } from './nav';
 import { SidebarNav } from './SidebarNav';
 import { Breadcrumbs } from './Breadcrumbs';
 import { CommandPalette } from './CommandPalette';
@@ -37,8 +35,6 @@ function Brand({ collapsed = false }: { collapsed?: boolean }) {
 export function AppShell() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(readCollapsed);
-  const { hasRole } = useAuth();
-  const items = navItems.filter((item) => !item.roles || hasRole(...item.roles));
 
   const toggleCollapsed = () =>
     setCollapsed((c) => {
@@ -69,7 +65,7 @@ export function AppShell() {
       >
         <Brand collapsed={collapsed} />
         <div className="flex-1 overflow-y-auto">
-          <SidebarNav items={items} collapsed={collapsed} />
+          <SidebarNav collapsed={collapsed} />
         </div>
         <div className="border-t border-border p-3">
           <Button
@@ -93,7 +89,7 @@ export function AppShell() {
           <SheetDescription className="sr-only">Main navigation menu</SheetDescription>
           <Brand />
           <div className="flex-1 overflow-y-auto">
-            <SidebarNav items={items} label="Mobile" onNavigate={() => setMobileOpen(false)} />
+            <SidebarNav label="Mobile" onNavigate={() => setMobileOpen(false)} />
           </div>
         </SheetContent>
       </Sheet>

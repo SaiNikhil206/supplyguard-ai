@@ -15,6 +15,7 @@ import {
   users,
   type MockUser,
 } from './fixtures';
+import { listAgents } from './agents';
 import { whatIfHandlers } from './whatif';
 import { adminSettingsHandlers } from './admin/settings';
 
@@ -189,6 +190,8 @@ export const handlers: HttpHandler[] = [
     if (!user) return errorResponse(401, 'UNAUTHENTICATED', 'Unknown user.', request);
     return HttpResponse.json({ access: makeToken(user, 'access') });
   }),
+
+  http.get(`${API}/agents`, protectedRoute(() => HttpResponse.json(listAgents()))),
 
   http.get(`${API}/me`, protectedRoute(({ user }) => HttpResponse.json(meFor(user)))),
 

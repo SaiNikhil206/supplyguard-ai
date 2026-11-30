@@ -266,3 +266,12 @@ Template:
 - Next: N-08 Boomi build once U-07 lands; N-14 after U-10/U-11
 - Blockers: U-07, U-10, U-11
 - Models used: haiku 5.5
+
+## 2026-11-30 - roop - R-13
+- Branch: roop/R-13-agent-hub @ ac53427
+- Did: CEO feedback audit; tasks R-13..R-18 and S-06 added. R-13 (agent hub) built via nested sessions `--data` (a31ee3b) and `--ui` (90ad323), review nits fixed (2b106a5, base-URL redirects, unknown status, description source, breadcrumb link). `/agents` hub, per-agent sidebar, All agents link live in mock mode. Status set to done with CONTRACTS AC-3 half deferred to S-06 h.
+- Tests: Vitest 237/237, lint, typecheck, build pass; reviewer-lite APPROVE. `scripts/run_checks.py` backend check fails locally only because `anthropic` is not installed in C:\Python313 (environment, not code).
+- Status now: done
+- Next: R-14 re-home pages under Supplier Safeguard (roop/R-14-safeguard-rehome)
+- Blockers: S-06 (agent registry, usage/limits, approve-and-resume, ERP status) for R-16..R-18 live; Uday/Nikhil items as in Handoff. Pushed state pending (commits not pushed in this session).
+- Models used: advisor opus; nested sessions sonnet/medium (data, ui); reviewer-lite sonnet; test-runner haiku; docs haiku

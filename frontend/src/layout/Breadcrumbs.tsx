@@ -2,18 +2,36 @@ import { Fragment } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { navItems } from './nav';
+import { findActiveAgent, isHubPath } from '@/features/agents/agentNav';
 
-/** Workspace > Section > Details, derived from the URL. */
+type Crumb = { label: string; to?: string };
+
+/** Agents > Agent > Screen inside agents; Workspace > Section elsewhere. No crumb on the hub (its H1 is the title). */
 export function Breadcrumbs() {
   const { pathname } = useLocation();
+  if (isHubPath(pathname)) return null;
   const segments = pathname.split('/').filter(Boolean);
-  const section = navItems.find((i) => i.path !== '/' && i.path === `/${segments[0]}`);
-  const crumbs: { label: string; to?: string }[] = [{ label: 'Workspace', to: '/' }];
-  if (!segments.length) crumbs.push({ label: 'Overview' });
-  else if (section) {
-    crumbs.push(segments.length > 1 ? { label: section.short, to: section.path } : { label: section.short });
-    if (segments.length > 1) crumbs.push({ label: 'Details' });
-  } else crumbs.push({ label: 'Not found' });
+  const agent = findActiveAgent(pathname);
+  const crumbs: Crumb[] = [];
+
+  if (agent) {
+    const screen = agent.sidebar.find((s) => pathname === s.path || pathname.startsWith(`${s.path}/`));
+    crumbs.push({ label: 'Agents', to: '/agents' });
+    crumbs.push({ label: agent.name, to: screen ? agent.sidebar[0]?.path : undefined });
+    if (screen) {
+      const deeper = pathname !== screen.path;
+      crumbs.push(deeper ? { label: screen.short, to: screen.path } : { label: screen.short });
+      if (deeper) crumbs.push({ label: 'Details' });
+    }
+  } else {
+    const section = navItems.find((i) => i.path !== '/' && i.path === `/${segments[0]}`);
+    crumbs.push({ label: 'Workspace', to: '/' });
+    if (!segments.length) crumbs.push({ label: 'Overview' });
+    else if (section) {
+      crumbs.push(segments.length > 1 ? { label: section.short, to: section.path } : { label: section.short });
+      if (segments.length > 1) crumbs.push({ label: 'Details' });
+    } else crumbs.push({ label: 'Not found' });
+  }
 
   return (
     <nav aria-label="Location" className="hidden min-w-0 md:block">
