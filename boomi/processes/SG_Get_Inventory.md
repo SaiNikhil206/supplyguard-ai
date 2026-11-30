@@ -1,29 +1,37 @@
 # SG_Get_Inventory
 
-Purpose: return on-hand, reserved, safety stock and daily demand of one item at every location. Feeds days-of-cover and inventory-transfer options. Shared steps S1-S6, E1/E2 and extensions: `README.md`.
+Purpose: return on-hand, reserved, safety stock and daily demand of one item at every location. Feeds days-of-cover and inventory-transfer options. Build lessons and listener URLs: `README.md` (section "U-07 build lessons").
 
 ## Trigger and callers
-Start: Web Services Server listener, operation `SG_WSS_GetInventory` (Create, POST), request `SG_JSON_Get_Inventory_Request`, response `SG_JSON_Get_Inventory_Response`. Same JSON for N-08, Agentstudio tools, U-09 proxy.
+Start: Web Services Server listener (see Listener below). Same JSON for N-08 (HTTP Client), Agentstudio Integration tools and the U-09 API proxy.
 
 ## Input (`profiles/SG_Get_Inventory.request.json`)
 | Field | Required | Notes |
 |---|---|---|
 | `tenant_id` | yes | sent as `X-Tenant-ID` |
 | `item_id` | yes | `ITM-501` |
-| `correlation_id` | no | README S2 |
+| `correlation_id` | no | returned unchanged in every answer |
 
 `location_id` is deliberately not an input: an empty query value would make the ERP filter to zero rows. Add it only with a Decision that omits the parameter when blank.
 
-## Shapes in order
-1. **Start** WSS listener. 2. **Set Properties "Init"**: `DPP_TENANT_ID`, `DPP_ITEM_ID`, `DPP_CID` + fallback. 2a. **Decision "Tenant valid?"** (README S2a): `DPP_TENANT_ID` non-empty and matches `^TEN-[A-Z0-9]+$`; false -> E3 (`VALIDATION_ERROR`, HTTP 400, `correlation_id`) -> Notify -> Return Documents, NO ERP call. Never call the ERP without `X-Tenant-ID`. 3. **Try/Catch** (if HTTP errors are thrown instead of returned, the Catch branch maps the status as in README "Two possible behaviours").
-4. Try: **Set Properties "ERP headers"**.
-5. **Connector** `SG_HTTP_MockERP` + `SG_HTTP_GET_Inventory`: GET, path `/erp/inventory`, query `item_id` = `DPP_ITEM_ID`. Response profile `SG_JSON_ERP_Inventory_Response` (= `samples/get_inventory.200.json`).
-6. **Decision** on HTTP status (S5).
-7. 200: **Map** `SG_MAP_Get_Inventory`. Rules: `count`; `results[]` 1:1 with `tenant_id, item_id, item_name, location_id, on_hand, reserved, safety_stock, daily_demand` (all integers stay numbers); `correlation_id` = `DPP_CID`. Do not compute available stock here (`on_hand - reserved` is the consumer's job; keep the ERP values as evidence).
-8. 200 -> Set HTTP status 200 -> Notify (`count=`) -> Return Documents.
-9. 400 -> pass-through; 401 / 5xx -> E1 502; Catch: timeout -> E2 504, else E1 502.
+## Listener
+POST `/ws/simple/createInventory` on the local Boomi runtime (Basic auth `<name>@<accountId>` + token; never written to files). JSON body `{correlation_id, tenant_id, item_id}`. **Every answer is HTTP 200**: the Web Services Server listener cannot set an HTTP status or read headers, so errors are JSON error bodies (`profiles/SG_Error.response.json`). Mapping to 400/404/502/504 is DESCOPED to the U-09 gateway / Django.
 
-## Output
-- 200: `profiles/SG_Get_Inventory.response.json` (one row per location).
-- Unknown item: **HTTP 200**, `count: 0, results: []` (`samples/get_inventory.empty.json`) - the ERP does not 404 here. `count: 0` means "no data / unknown item". Callers must state "no inventory data" and must not read it as zero stock.
-- Errors per README.
+## Shapes in order (as built and deployed, tested 2026-11-30)
+1. **Start**: Web Services Server listener (operation `createInventory`, request profile `SG_JSON_Get_Request`).
+2. **Set Properties "Init"**: dynamic process property `dpp_cid` = `correlation_id`.
+3. **Decision "Tenant valid?"**: `tenant_id` matches `^TEN-[A-Z0-9]+$`.
+   - False -> **Message** E3 `VALIDATION_ERROR` body (with `correlation_id` = `dpp_cid`) -> **Return Documents**. No ERP call.
+   - True -> next.
+4. **HTTP Client connector** `SG_HTTP_MockERP` + operation `SG_HTTP_GET_Inventory` (GET, Return HTTP Errors ticked). Resource Path: ONE static element `erp/inventory?item_id=` followed by a replacement-variable element `item`. Parameters: `X-Tenant-ID` <- `tenant_id`, `X-Correlation-ID` <- `dpp_cid`, `item` <- `item_id`.
+5. **Decision "ERP status 200?"**: Meta Data > Base > Application Status Code = 200.
+   - True -> **Message** wrapper `{"correlation_id":"{1}","inventory":{2}}` (`{1}` = `dpp_cid`, `{2}` = the ERP body; literal `{` written as `'{'`) -> **Return Documents**.
+   - False -> **Return Documents** with the ERP error body unchanged.
+
+No Try/Catch, maps or Set-Properties status step: the HTTP op returns HTTP errors as documents and the listener status is fixed.
+
+## Output (profile `profiles/SG_Get_Inventory.response.json`)
+- 200 success: `{"correlation_id":"..","inventory":{"count":N,"results":[..]}}`. The ERP body (`samples/get_*.200.json`) is placed under the `inventory` key because Boomi's Message step cannot merge JSON.
+- Unknown item: `inventory` = `{"count":0,"results":[]}`. `count: 0` means "no data", never zero stock.
+- Missing or malformed `tenant_id`: `VALIDATION_ERROR` body with `correlation_id`, no ERP call.
+- Other ERP errors: the ERP error body, unchanged.

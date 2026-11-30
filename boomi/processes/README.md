@@ -117,6 +117,35 @@ CONTRACTS section 5 is a one-line table; the real API (mock-erp/app) is a supers
 | Errors | s1 error body | Matches s1 exactly (also on 401). Chaos 500 uses code `INTERNAL_ERROR` (not in s1; Boomi maps it to `DOWNSTREAM_ERROR`) | Add `INTERNAL_ERROR` to s1 (already an open item) |
 | `_chaos` | "test only" | **Affects PATCH only; reads are never slowed or failed.** | The DOWNSTREAM_TIMEOUT test for READ processes cannot use `_chaos`; see TEST_LOG U-07 plan (blackhole URL). Optional: ask Nikhil for a read chaos mode |
 
+## U-07 build lessons (2026-11-30, as built and deployed to BIMBA-OPCUA-Test)
+**Status of this README's older sections:** the shared build pattern (S1-S6), Try/Catch, E1/E2 and HTTP 400/404/502/504 mapping above are the original plan. As built, the four processes are simpler (listener, Set Properties, tenant Decision, HTTP Client, status Decision, Message, Return Documents; see each `SG_Get_*.md`), every answer is HTTP 200 and errors are JSON bodies; the status mapping is DESCOPED to the U-09 gateway / Django.
+
+1. **Resource Path elements are concatenated with NO slashes.** Use ONE static element holding the path (e.g. `erp/suppliers/`) followed by a replacement-variable element.
+2. **No query-parameter section**, but a static element can carry the query prefix: `erp/purchase-orders?status=OPEN&supplier_id=` + variable `supplier`; `erp/inventory?item_id=` + variable `item`; `erp/alternate-suppliers?qualified=true&item_id=` + variable `item`. The `?` is NOT encoded (confirmed in the mock ERP log).
+3. **The HTTP Client connector exposes no document properties.** Read the status via Decision > Meta Data > Application Status Code (= 200).
+4. **Copying a process:** untick "Copy Component Dependents", then re-pick the Start listener operation and the connector operation. Changing the connector operation clears its parameters; re-add them.
+5. **Message shape:** write a literal `{` as `'{'`.
+6. **Shared components:** the same HTTP op/connection and the request profile `SG_JSON_Get_Request` are used by all four processes.
+7. **Listener limits:** the listener cannot set an HTTP status or read headers, so every answer is HTTP 200 and the ERP success body goes under a key (Message cannot merge JSON).
+
+### Listener contract (for Nikhil N-08 and the U-09 API gateway)
+POST, JSON body, Basic auth user `<name>@<accountId>` + token (secrets are never stored in files). Host: the local runtime, `http://localhost:9090`. Always HTTP 200; check for a top-level `error` key (shape `profiles/SG_Error.response.json`) before reading the data key.
+
+| Process | Listener path | Success body |
+|---|---|---|
+| SG_Get_Supplier | `/ws/simple/createSupplier` | `{"correlation_id":..,"supplier":{..}}` |
+| SG_Get_Open_POs_By_Supplier | `/ws/simple/createOpenPOsBySupplier` | `{"correlation_id":..,"purchase_orders":{"count":N,"results":[..]}}` |
+| SG_Get_Inventory | `/ws/simple/createInventory` | `{"correlation_id":..,"inventory":{"count":N,"results":[..]}}` |
+| SG_Get_Alternate_Suppliers | `/ws/simple/createAlternateSuppliers` | `{"correlation_id":..,"alternate_suppliers":{"count":N,"results":[..]}}` |
+
+Examples (credentials from your own environment):
+```
+curl -u "$BOOMI_USER:$BOOMI_TOKEN" -H "Content-Type: application/json" -d '{"correlation_id":"c1","tenant_id":"TEN-ACME","supplier_id":"SUP-1001"}' http://localhost:9090/ws/simple/createSupplier
+curl -u "$BOOMI_USER:$BOOMI_TOKEN" -H "Content-Type: application/json" -d '{"correlation_id":"c1","tenant_id":"TEN-ACME","supplier_id":"SUP-1001"}' http://localhost:9090/ws/simple/createOpenPOsBySupplier
+curl -u "$BOOMI_USER:$BOOMI_TOKEN" -H "Content-Type: application/json" -d '{"correlation_id":"c1","tenant_id":"TEN-ACME","item_id":"ITM-501"}' http://localhost:9090/ws/simple/createInventory
+curl -u "$BOOMI_USER:$BOOMI_TOKEN" -H "Content-Type: application/json" -d '{"correlation_id":"c1","tenant_id":"TEN-ACME","item_id":"ITM-501"}' http://localhost:9090/ws/simple/createAlternateSuppliers
+```
+
 ## Export the components back into git (after building)
 1. For each component in the `SupplyGuard` folder, open it and use its View XML option (component menu; wording varies by UI version), or fetch it with the Platform API `GET /Component/<id>` using your own credentials, and copy the XML.
 2. Save as `boomi/processes/export/<ComponentName>.xml` (processes, maps, profiles, operations, `SG_HTTP_MockERP` with the URL left as the default only, `SG_PP_MockERP` with an empty key).
