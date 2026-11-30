@@ -5,6 +5,7 @@ import { server } from '@/mocks/server';
 import { clearTokens } from '@/api/tokens';
 import { resetMockState } from '@/mocks/fixtures';
 import { resetApprovalsMock } from '@/mocks/approvals';
+import { resetAgentsMock } from '@/mocks/agents';
 import { resetAdminSettingsMock } from '@/mocks/admin/settings';
 
 // Default findBy*/waitFor timeout is 1 s; under CPU load (parallel jsdom workers) renders take 2+ s.
@@ -20,6 +21,7 @@ afterEach(() => {
   resetApprovalsMock();
   clearTokens();
   resetAdminSettingsMock();
+  resetAgentsMock();
   document.documentElement.classList.remove('dark');
   try {
     localStorage.clear();

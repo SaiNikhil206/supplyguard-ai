@@ -11,9 +11,17 @@ import WhatIfSimulator from '@/pages/WhatIfSimulator';
 import IntegrationCenter from '@/pages/IntegrationCenter';
 import AuditCenter from '@/pages/AuditCenter';
 import TenantSettings from '@/pages/TenantSettings';
+import AgentHub from '@/pages/AgentHub';
+import AgentScreenPlaceholder from '@/pages/AgentScreenPlaceholder';
+import { getAgentDef } from '@/agents/config';
 import NotFound from '@/pages/NotFound';
 import Login from '@/pages/Login';
 import { ProtectedRoute } from '@/auth/ProtectedRoute';
+
+const lifecycleRoutes: RouteObject[] = (getAgentDef('supplier-lifecycle')?.sidebar ?? []).map((s) => ({
+  path: s.path.replace(/^\//, ''),
+  element: <AgentScreenPlaceholder />,
+}));
 
 export const routes: RouteObject[] = [
   { path: '/login', element: <Login /> },
@@ -26,6 +34,8 @@ export const routes: RouteObject[] = [
     ),
     children: [
       { index: true, element: <ExecutiveOverview /> },
+      { path: 'agents', element: <AgentHub /> },
+      ...lifecycleRoutes,
       { path: 'suppliers', element: <SupplierIntelligence /> },
       { path: 'suppliers/:id', element: <SupplierDetail /> },
       { path: 'risk', element: <RiskCommandCenter /> },
