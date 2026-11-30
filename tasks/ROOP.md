@@ -173,7 +173,7 @@
 - **Notes:** Plan plus assumption: two-agent reading of the CEO lifecycle ask (Supplier Lifecycle Management and Supplier Safeguard). BRD `docs/BRD_HLD_LLD.md:37` says onboarding is out of scope, so a BRD update is required (S-06 g). Backend contracts for this task come from the SHARED task S-06 (agent registry, status, usage, limits). Mocks come first; swap to the real API after S-06 lands. **Plan (2026-11-30):** (1) nested session `data` = agent config + `AgentSummary` type + `getAgents` endpoint + `useAgents` hook + MSW mock + tests, sonnet / medium, branch `roop/R-13-agent-hub--data`; (2) nested session `ui` = `/agents` hub page, agent card, shell wiring (sidebar per agent, back-to-hub link, routes) + tests, sonnet / medium, branch `roop/R-13-agent-hub--ui`; subagents `test-runner` (haiku / low) then `reviewer-lite` (sonnet / medium). Deferred: AC-3 CONTRACTS half (agents shape in `docs/CONTRACTS.md`) stays open until S-06 h lands. `scripts/run_checks.py` backend check fails locally only because `anthropic` is not installed in C:\Python313 (environment, not code). `config.ts` and `agentNav.ts` (`features/agents`) hold the agent config and sidebar mapping; `/agents/<id>` base URLs redirect to the first screen.
 
 ### R-14: Re-home existing pages under the Supplier Safeguard agent
-- **Status:** todo
+- **Status:** in-progress
 - **Sprint:** S3 (8-14 Dec) | **Est:** 1d | **Depends:** R-13
 - **Branch:** `roop/R-14-safeguard-rehome`
 - **Model hint:** sonnet / medium
@@ -184,7 +184,7 @@
   - [ ] No broken internal links; no 404 for old bookmarks
   - [ ] Redirect tests added; build, lint and tests green
 - **Done in:** -
-- **Notes:** Pure routing and layout change on existing screens; no new backend calls. Depends on the hub from R-13.
+- **Notes:** SCOPE CHANGE (Roop, 2026-11-30): drop the Agents hub from the UI. Flat, always-visible sidebar: Overview; Supplier Safeguard (Suppliers, Risk, Recommendations, Approvals, What-if); Governance (Supplier Lifecycle Management, Integration Center, Audit Center, AI Usage and Billing, Settings). `/agents/*` and old URLs become redirects (query strings kept). Also: new colorful design system v3 (keeps v1 DNA), header without synthetic-data chip and Ctrl+K search, user menu without chevron (Profile + Logout), editable Profile page (MSW only until Uday ships a user-update endpoint), richer dashboard charts from existing endpoints only (no CONTRACTS change), chip/badge restyle, fix sidebar groups vanishing and collapsed icons invisible. Deviates from the CEO agent-hub design (R-13, S-06 agent registry): tell Nikhil and Uday. UI library article (medium.com) returned 403; decision: keep Radix + CVA + Tailwind (shadcn-style) + Recharts, no new UI library. Plan: piece | runs as | model / effort | branch -- shell + tokens + nav + header + profile + routes + placeholders | nested session | sonnet / medium | `roop/R-14-safeguard-rehome--shell` ; (after Roop OKs the look) dashboard charts | nested session | sonnet / medium | `--dashboard` ; AI usage + billing (R-16) | nested session | sonnet / medium | `roop/R-16-ai-usage-controls` pieces ; lifecycle screens (R-15) | nested session | sonnet / medium | R-15 pieces ; badge/chip restyle | nested session | sonnet / medium | `--chips` ; run suites | subagent test-runner | haiku / low ; review | subagent reviewer-lite | sonnet / medium.
 
 ### R-15: Supplier Lifecycle Management agent screens
 - **Status:** todo
