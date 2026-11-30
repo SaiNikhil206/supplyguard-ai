@@ -15,6 +15,8 @@ export interface AuthContextValue {
   me?: Me;
   signIn: (username: string, password: string) => Promise<void>;
   signOut: () => void;
+  /** Replace the signed-in user (e.g. after a profile save). */
+  setMe: (me: Me) => void;
   hasRole: (...roles: Role[]) => boolean;
 }
 
@@ -67,15 +69,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setState({ status: 'anonymous' });
   }, [queryClient]);
 
+  const setMe = useCallback((me: Me) => setState({ status: 'authenticated', me }), []);
+
   const value = useMemo<AuthContextValue>(
     () => ({
       status: state.status,
       me: state.me,
       signIn,
       signOut,
+      setMe,
       hasRole: (...roles: Role[]) => !!state.me && roles.includes(state.me.role),
     }),
-    [state, signIn, signOut],
+    [state, signIn, signOut, setMe],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
