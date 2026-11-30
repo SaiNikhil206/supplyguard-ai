@@ -257,3 +257,12 @@ Template:
 - Next: Flow build in Boomi UI; re-check R-04/R-08 after U-07/U-10/N-08/N-09; S-03 + rehearsals; ci-ok rule on main (Nikhil)
 - Blockers: see Handoff block (Uday U-07/U-10/U-11 + endpoints; Nikhil N-08/N-09 + correlation default)
 - Models used: advisor opus; sonnet nested sessions and implementer subagents; test-runner haiku; reviewer-lite sonnet
+
+## 2026-11-27 - nikhil - review tasks closed
+- Branch: nikhil/N-13-ai-tests--close (from origin/collaboration 8ff18bf)
+- Did: set N-01, N-02, N-03, N-04, N-05, N-06, N-07, N-09, N-10, N-11, N-13 to done with Done-in merge hashes; ticked N-02 box 3 (seed loaded by load_seed and served by mock ERP, verified locally); deferred acceptance noted: N-01 box 1 (S-01 freeze), N-03 compose box (Docker unavailable, uvicorn check instead); N-09 Boomi wiring continues under N-08; N-11 follow-up "bound start to ±5 years" noted. Handoff block updated; PROGRESS.md regenerated.
+- Tests: docs only, no code changed.
+- Status now: 11 of 14 done; N-08 todo (blocked on U-07), N-14 todo (blocked on U-10/U-11), N-12 optional todo
+- Next: N-08 Boomi build once U-07 lands; N-14 after U-10/U-11
+- Blockers: U-07, U-10, U-11
+- Models used: haiku 5.5
