@@ -2,6 +2,7 @@ import { Fragment } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { navItems } from './nav';
+import { findActiveAgent } from '@/features/agents/agentNav';
 
 /** Workspace > Section > Details, derived from the URL. */
 export function Breadcrumbs() {
@@ -9,7 +10,15 @@ export function Breadcrumbs() {
   const segments = pathname.split('/').filter(Boolean);
   const section = navItems.find((i) => i.path !== '/' && i.path === `/${segments[0]}`);
   const crumbs: { label: string; to?: string }[] = [{ label: 'Workspace', to: '/' }];
+  const agent = segments[0] === 'agents' ? findActiveAgent(pathname) : undefined;
   if (!segments.length) crumbs.push({ label: 'Overview' });
+  else if (segments[0] === 'agents' && segments.length === 1) crumbs.push({ label: 'Agents' });
+  else if (agent) {
+    crumbs.push({ label: 'Agents', to: '/agents' });
+    const screen = agent.sidebar.find((s) => s.path === pathname);
+    crumbs.push(screen ? { label: agent.name, to: undefined } : { label: agent.name });
+    if (screen) crumbs.push({ label: screen.short });
+  }
   else if (section) {
     crumbs.push(segments.length > 1 ? { label: section.short, to: section.path } : { label: section.short });
     if (segments.length > 1) crumbs.push({ label: 'Details' });
