@@ -4,6 +4,7 @@ import type {
   DashboardSummary,
   Me,
   MeResponse,
+  ProfilePatch,
   Paginated,
   RiskCaseDetail,
   RiskCaseFilters,
@@ -24,13 +25,28 @@ export function qs(params: object = {}): string {
   return s ? `?${s}` : '';
 }
 
-export async function getMe(): Promise<Me> {
-  const r = await apiFetch<MeResponse>('/me');
+function toMe(r: MeResponse): Me {
   return {
-    user: { id: r.id, full_name: r.name || r.email, email: r.email },
+    user: {
+      id: r.id,
+      full_name: r.name || r.email,
+      email: r.email,
+      ...(r.phone !== undefined && { phone: r.phone }),
+      ...(r.job_title !== undefined && { job_title: r.job_title }),
+      ...(r.notifications !== undefined && { notifications: r.notifications }),
+    },
     tenant: r.tenant,
     role: r.role,
   };
+}
+
+export async function getMe(): Promise<Me> {
+  return toMe(await apiFetch<MeResponse>('/me'));
+}
+
+/** PROVISIONAL: the real `PATCH /me` is pending (Uday); MSW answers it for now. */
+export async function updateMe(patch: ProfilePatch): Promise<Me> {
+  return toMe(await apiFetch<MeResponse>('/me', { method: 'PATCH', body: JSON.stringify(patch) }));
 }
 
 export const listSuppliers = (filters: SupplierFilters = {}) =>

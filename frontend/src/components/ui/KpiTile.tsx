@@ -25,9 +25,9 @@ export interface KpiTileProps {
 }
 
 const chipClass = {
-  good: 'bg-success/10 text-success',
-  bad: 'bg-danger/10 text-danger',
-  neutral: 'bg-surface-2 text-muted',
+  good: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20 dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-400/30',
+  bad: 'bg-rose-50 text-rose-700 ring-rose-600/20 dark:bg-rose-500/10 dark:text-rose-300 dark:ring-rose-400/30',
+  neutral: 'bg-slate-100 text-slate-700 ring-slate-500/20 dark:bg-slate-400/10 dark:text-slate-300 dark:ring-slate-400/30',
 } as const;
 const toneWord = { good: 'favourable', bad: 'unfavourable', neutral: 'neutral' } as const;
 
@@ -56,7 +56,7 @@ export function KpiTile({ label, value, delta, hint, loading = false, icon, spar
           {(delta || hint) && (
             <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
               {delta && (
-                <span className={cn('inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-semibold', chipClass[delta.tone])}>
+                <span className={cn('inline-flex h-6 items-center gap-0.5 rounded-full px-2 text-xs font-semibold leading-none ring-1 ring-inset', chipClass[delta.tone])}>
                   {delta.direction === 'up' ? (
                     <ArrowUp aria-hidden="true" className="h-3 w-3" />
                   ) : (
