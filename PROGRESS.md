@@ -97,6 +97,8 @@
 
 | Date | Commit | Member | Task | Status | Subject |
 |---|---|---|---|---|---|
+| 2026-11-30 | 3f6b788 | roop | R-13 | done | merge: R-13 Agent hub (home page of agent cards) (auto-merge) |
+| 2026-11-30 | f2ee470 | roop | R-13 | done | docs(progress): R-13 done in ac53427, handoff and session log |
 | 2026-11-30 | ac53427 | roop | R-13 | done | feat(agents): close R-13 agent hub |
 | 2026-11-30 | 2b106a5 | roop | R-13 | in-progress | fix(agents): base-URL redirects, unknown status, description source, breadcrumb link |
 | 2026-11-30 | 131f703 | uday | U-09 | in-progress | docs(boomi-api): OpenAPI definition and API Management build spec |
@@ -115,5 +117,3 @@
 | 2026-11-27 | d8cfa59 | nikhil | N-13 | done | merge: N-13 AI governance + approval tests (auto-merge) |
 | 2026-11-27 | 8145eff | nikhil | N-13 | done | merge: close Nikhil review tasks into task branch |
 | 2026-11-27 | 741605c | nikhil | N-13 | done | docs(tasks): close Nikhil review tasks (deferred acceptance noted) |
-| 2026-11-27 | b00a8b3 | roop | R-08 | done | chore(tasks): close R-04, R-06, R-08, R-09, R-11, R-12 (deferred acceptance noted) |
-| 2026-11-27 | f409715 | roop | R-08 | review | merge: R-08 Integration Center, Audit Center, Tenant Settings (auto-merge) |
