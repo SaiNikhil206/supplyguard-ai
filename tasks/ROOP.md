@@ -159,7 +159,7 @@
 - **Notes:** Draft package (listing, install guide, config templates, architecture, components list, dry-run checklist) done; waits for U-10/N-09 exports + R-10 screenshots + dry run. Piece: package | session | sonnet/medium | roop/R-12-marketplace--package. CLOSED 2026-11-27 by Roop as DRAFT-COMPLETE; ACCEPTANCE DEFERRED (left unticked): clean-account install dry run by Nikhil or Uday; needs U-10/N-09 exports and R-06 Flow export + screenshots.
 
 ### R-13: Agent hub (home page of agent cards)
-- **Status:** todo
+- **Status:** in-progress
 - **Sprint:** S2-S3 (1-14 Dec) | **Est:** 1.5d | **Depends:** R-08, R-10
 - **Branch:** `roop/R-13-agent-hub`
 - **Model hint:** sonnet / medium
@@ -170,7 +170,7 @@
   - [ ] Agent list comes from the MSW mock; its shape matches the agents contract in S-06 h once CONTRACTS is updated
   - [ ] Loading, empty and error states handled; Vitest tests for the route config and card click
 - **Done in:** -
-- **Notes:** Plan plus assumption: two-agent reading of the CEO lifecycle ask (Supplier Lifecycle Management and Supplier Safeguard). BRD `docs/BRD_HLD_LLD.md:37` says onboarding is out of scope, so a BRD update is required (S-06 g). Backend contracts for this task come from the SHARED task S-06 (agent registry, status, usage, limits). Mocks come first; swap to the real API after S-06 lands.
+- **Notes:** Plan plus assumption: two-agent reading of the CEO lifecycle ask (Supplier Lifecycle Management and Supplier Safeguard). BRD `docs/BRD_HLD_LLD.md:37` says onboarding is out of scope, so a BRD update is required (S-06 g). Backend contracts for this task come from the SHARED task S-06 (agent registry, status, usage, limits). Mocks come first; swap to the real API after S-06 lands. **Plan (2026-11-30):** (1) nested session `data` = agent config + `AgentSummary` type + `getAgents` endpoint + `useAgents` hook + MSW mock + tests, sonnet / medium, branch `roop/R-13-agent-hub--data`; (2) nested session `ui` = `/agents` hub page, agent card, shell wiring (sidebar per agent, back-to-hub link, routes) + tests, sonnet / medium, branch `roop/R-13-agent-hub--ui`; subagents `test-runner` (haiku / low) then `reviewer-lite` (sonnet / medium).
 
 ### R-14: Re-home existing pages under the Supplier Safeguard agent
 - **Status:** todo
