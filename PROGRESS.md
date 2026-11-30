@@ -7,8 +7,8 @@
 | Member | Done | In progress | Review | Blocked | Pending | Overdue | % | Next |
 |---|---|---|---|---|---|---|---|---|
 | Roop | 12 | 0 | 0 | 0 | 6 | 0 | 67% | R-13 |
-| Nikhil | 0 | 0 | 11 | 0 | 3 | 2 | 0% | N-12 |
-| Uday | 1 | 0 | 6 | 0 | 5 | 2 | 8% | U-07 |
+| Nikhil | 11 | 0 | 0 | 0 | 3 | 0 | 79% | N-08 |
+| Uday | 1 | 0 | 7 | 0 | 4 | 2 | 8% | U-09 |
 | Shared | 0 | 1 | 0 | 0 | 5 | 1 | 0% | S-01 |
 
 ## Task board
@@ -16,35 +16,35 @@
 | ID | Task | Owner | Sprint | Status | Checks | Done in |
 |---|---|---|---|---|---|---|
 | S-02 | Sprint-end integration demos | Shared | every sprint (23 Nov, 30 Nov, 7 Dec, 14 Dec, 20 Dec, 26 Dec) | todo | 0/6 | - |
-| N-01 | Agent I/O JSON schemas + fixtures | Nikhil | S0 (19-20 Nov) | review ⚠ overdue | 2/3 | - |
-| N-02 | Synthetic demo dataset | Nikhil | S0 (20-22 Nov) | review ⚠ overdue | 2/3 | - |
-| N-03 | Mock ERP service | Nikhil | S0-S1 (22-25 Nov) | review | 3/4 | - |
+| N-01 | Agent I/O JSON schemas + fixtures | Nikhil | S0 (19-20 Nov) | done | 2/3 | 4d5b9cd / fba72b3 |
+| N-02 | Synthetic demo dataset | Nikhil | S0 (20-22 Nov) | done | 3/3 | 63cdd3f |
+| N-03 | Mock ERP service | Nikhil | S0-S1 (22-25 Nov) | done | 3/4 | 89e9f67 |
 | R-01 | Frontend scaffold + design system | Roop | S0-S1 (19-25 Nov) | done | 3/3 | cfaec62 |
 | S-01 | Freeze contracts v1 | Shared | S0 (19-20 Nov) | in-progress ⚠ overdue | 0/3 | - |
 | U-01 | Boomi environment and service verification | Uday | S0 (19-20 Nov) | review ⚠ overdue | 3/3 | - |
 | U-02 | Backend scaffold | Uday | S0 (19-21 Nov) | done | 3/3 | 8dcf1b8 |
 | U-03 | Core data model + seed loader | Uday | S0 (21-23 Nov) | review ⚠ overdue | 4/4 | - |
-| N-04 | Deterministic impact + risk scoring engine | Nikhil | S1 (25-30 Nov) | review | 4/4 | - |
+| N-04 | Deterministic impact + risk scoring engine | Nikhil | S1 (25-30 Nov) | done | 4/4 | 400c940 / 7422c55 |
 | R-02 | Read APIs for the UI (Django `apps/portal`) | Roop | S1 (26-30 Nov) | done | 3/3 | 3ffed0f |
 | R-09 | CI pipeline | Roop | S1 (24-26 Nov) | done | 0/1 | collaboration (`.github/workflows/ci.yml`, ESLint 9, run_checks gate) |
 | U-04 | Auth, tenant isolation, RBAC, users + settings APIs | Uday | S1 (24-27 Nov) | review | 3/3 | - |
 | U-05 | Audit service + correlation-id middleware | Uday | S1 (24-26 Nov) | review | 2/2 | - |
 | U-06 | Event intake + Boomi client (Django `apps/integrations`) | Uday | S1 (26-30 Nov) | review | 5/5 | - |
-| U-07 | Boomi ERP read processes + canonical profiles | Uday | S1 (25-30 Nov) | todo | 0/3 | - |
+| U-07 | Boomi ERP read processes + canonical profiles | Uday | S1 (25-30 Nov) | review | 1/3 | - |
 | U-12 | Local + hosted deployment | Uday | S1 tunnel (by 28 Nov), S4 hosted (15-20 Dec) | todo | 0/3 | - |
-| N-05 | Supplier Risk Analyst agent (Agentstudio) | Nikhil | S2 (1-4 Dec) | review | 3/3 | - |
-| N-06 | Recovery Planning agent (Agentstudio) | Nikhil | S2 (3-6 Dec) | review | 3/3 | - |
-| N-07 | Agent output validator + persistence | Nikhil | S2 (4-7 Dec) | review | 3/3 | - |
+| N-05 | Supplier Risk Analyst agent (Agentstudio) | Nikhil | S2 (1-4 Dec) | done | 3/3 | 463571d |
+| N-06 | Recovery Planning agent (Agentstudio) | Nikhil | S2 (3-6 Dec) | done | 3/3 | cd470cf |
+| N-07 | Agent output validator + persistence | Nikhil | S2 (4-7 Dec) | done | 3/3 | a703e67 / 8c73e15 / 2188bec |
 | N-08 | Boomi correlation + impact orchestration process | Nikhil | S2 (3-7 Dec) | todo | 0/2 | - |
-| N-09 | Agent invocation wiring + offline fallback | Nikhil | S2-S3 (6-10 Dec) | review | 2/2 | - |
+| N-09 | Agent invocation wiring + offline fallback | Nikhil | S2-S3 (6-10 Dec) | done | 2/2 | e3c56e3 |
 | R-03 | Executive Overview + Supplier Intelligence screens | Roop | S2 (1-5 Dec) | done | 1/1 | `roop/R-04-risk-center` (wire session, 2026-11-25; run against real Django, sqlite + `load_seed --demo-users`, `VITE_API_MOCK=false`) |
 | R-04 | Risk Command Center + case detail | Roop | S2-S3 (4-10 Dec) | done | 1/2 | collaboration (R-04 wired to real API, live-checked 2026-11-27) |
 | R-13 | Agent hub (home page of agent cards) | Roop | S2-S3 (1-14 Dec) | todo | 0/4 | - |
 | S-06 | CEO feedback: ERP-agnostic canonical layer + agent governance (backend/AI/contracts) | Shared | S2-S4 (1-20 Dec) | todo | 0/9 | - |
 | U-08 | Event Streams topics + disruption subscriber | Uday | S2 (1-3 Dec) | review | 1/2 | review 2026-11-24 on `uday/U-08-event-streams`: topics, subscription, publisher (shipment routing), subscriber (placeholder for N-08), Basic auth, Django end to end. Known gaps: no Boomi-side duplicate/header/tenant checks (see Notes), failure path / Event Streams down / SG_Disruption_Direct fallback not run, subscriber does not yet start N-08 (cross-account decision open). |
 | U-09 | Boomi API Management | Uday | S2 (3-7 Dec) | todo | 0/2 | - |
-| N-10 | Workflow app - state machine + decisions | Nikhil | S3 (8-11 Dec) | review | 3/3 | - |
-| N-11 | What-if simulator backend | Nikhil | S3 (11-14 Dec) | review | 2/2 | - |
+| N-10 | Workflow app - state machine + decisions | Nikhil | S3 (8-11 Dec) | done | 3/3 | ab07ae2 |
+| N-11 | What-if simulator backend | Nikhil | S3 (11-14 Dec) | done | 2/2 | 1df1767 |
 | R-05 | AI Recommendations + Approval Center | Roop | S3 (8-12 Dec) | done | 2/2 | `roop/R-05-approvals` (`--wire` d3f96ee merged; reviewer-lite APPROVE on combined diff, 2026-11-25) |
 | R-06 | Boomi Flow approval workflow | Roop | S3 (9-14 Dec) | done | 0/2 | collaboration (`boomi/flow/`: approval-flow-spec.md, test-plan.md, README.md, values.example.json; aligned to the real flat decision API) |
 | R-14 | Re-home existing pages under the Supplier Safeguard agent | Roop | S3 (8-14 Dec) | todo | 0/4 | - |
@@ -57,7 +57,7 @@
 | R-16 | AI Usage and Controls admin page | Roop | S4 (15-20 Dec) | todo | 0/5 | - |
 | R-17 | Agent state UI (Active, Paused, Blocked) | Roop | S4 (15-20 Dec) | todo | 0/5 | - |
 | R-18 | ERP connection indicator and synced-to-ERP status | Roop | S4-S5 (15-26 Dec) | todo | 0/5 | - |
-| N-13 | AI governance + approval tests | Nikhil | S5 (21-24 Dec) | review | 2/2 | nikhil/N-13-ai-tests--tests |
+| N-13 | AI governance + approval tests | Nikhil | S5 (21-24 Dec) | done | 2/2 | 2cfa029 |
 | N-14 | End-to-end integration tests | Nikhil | S5 (22-26 Dec) | todo | 0/2 | - |
 | R-10 | UX polish + demo mode | Roop | S5 (21-26 Dec) | done | 1/1 | `roop/R-10-polish` (in collaboration; click-through 2026-11-27 in mock/demo mode: login admin + manager, all 9 screens, simulate -> new case 265 ms, approve -> execution Succeeded -> Recovered, what-if 536 ms; 0 console errors, 0 alert banners) |
 | R-12 | Marketplace accelerator package | Roop | S5-S6 (24-30 Dec) | done | 0/1 | collaboration (`boomi/marketplace/`: listing, install guide, config templates, architecture, components list, dry-run checklist) |
@@ -78,12 +78,12 @@
 - **Blockers:** Uday: U-07, U-10, U-11, `POST /executions/{id}/retry`, roles + user-update endpoints, per-service integration health, X-Correlation-ID forwarding, U-12 tunnel, S-01 freeze, confirm my R-02 edits. Nikhil: N-08, N-09, callback correlation-id default, approvals-queue decision, ruleset on main. Team decisions: timeline visibility, REJECTED-as-open, recovered_value, retry manager-only.
 
 ### Nikhil
-- **Last updated:** 2026-11-23 (N-07 validator built + reviewed, in review)
-- **Current task:** N-04 and N-07 engines (both review; N-06 in review, N-05 in review)
-- **Branch:** `nikhil/N-07-validator` (docs on `nikhil/N-07-validator--docs`)
-- **Where I left off:** N-07 validator `backend/apps/intelligence/validation.py` built and Opus-approved (task branch e9ff488): pure functions, 163 tests, 98% coverage, all 26 live agent runs pass. Persistence and the analysis endpoint wait on U-03 and N-10.
-- **Next step:** N-04 and N-07 engines in review; waiting on U-03 merge (send Uday the point-7 OK + `jsonschema>=4.18` / schema-folder asks), then the N-04 and N-07 persistence steps and N-10. N-11 what-if is ready to start now.
-- **Blockers:** U-03 not in collaboration (awaiting re-review + s10 approvals). U-07 tools not built (agents have no tools).
+- **Last updated:** 2026-11-27 (review tasks closed; 11 of 14 done)
+- **Current task:** - (N-01..N-07, N-09, N-10, N-11, N-13 `done`; N-08 `todo`, N-12 optional `todo`, N-14 `todo`)
+- **Branch:** `nikhil/N-13-ai-tests--close` (docs only; advisor merges it into `nikhil/N-13-ai-tests`)
+- **Where I left off:** Review tasks closed with deferred acceptance: N-01 box 1 waits for the S-01 freeze, N-03 compose box needs Docker (re-check at U-12). Everything else in the 11 closed tasks is ticked or recorded in Notes.
+- **Next step:** 11 of 14 done. Remaining: N-08 Boomi build (blocked on U-07), N-14 (blocked on U-10/U-11), N-12 optional.
+- **Blockers:** U-07, U-10, U-11.
 
 ### Uday
 - **Last updated:** 2026-11-19 (U-02 done and merged, review follow-ups applied)
@@ -97,23 +97,23 @@
 
 | Date | Commit | Member | Task | Status | Subject |
 |---|---|---|---|---|---|
+| 2026-11-30 | ed1fd2d | uday | U-07 | review | merge: U-07 Boomi ERP read processes + canonical profiles (auto-merge) |
+| 2026-11-30 | f672d46 | uday | U-07 | review | docs(tasks): U-07 to review - two gaps accepted by Uday |
+| 2026-11-30 | cbd5efc | uday | U-07 | in-progress | docs(tasks): U-07 gaps recorded - environment extension blocked, XML export open |
+| 2026-11-30 | bcf2a1e | roop | R-13 | in-progress | merge: R-13 ui piece (agent hub, sidebar) into task branch |
+| 2026-11-30 | 90ad323 | roop | R-13 | in-progress | feat(agents): agent hub page, lifecycle placeholders, per-agent sidebar |
+| 2026-11-30 | a31ee3b | roop | R-13 | in-progress | feat(agents): agent registry data layer (types, endpoint, hook, mock, config) |
+| 2026-11-30 | cb93ed3 | roop | R-13 | in-progress | chore(tasks): start R-13 agent hub, add nested-session plan |
+| 2026-11-30 | 7f9052d | uday | U-07 | in-progress | docs(tasks): U-07 acceptance 1 met - all four processes tested in Boomi |
+| 2026-11-30 | e227b40 | uday | U-07 | in-progress | docs(boomi): U-07 as-built specs, wrapper profiles, build lessons, test results |
+| 2026-11-30 | 2421059 | uday | U-07 | in-progress | docs(tasks): U-07 progress - three more read processes built and deployed, tests pending |
 | 2026-11-30 | ef2d134 | roop | R-08 | done | merge: R-08 Integration Center, Audit Center, Tenant Settings (auto-merge) |
+| 2026-11-27 | d8cfa59 | nikhil | N-13 | done | merge: N-13 AI governance + approval tests (auto-merge) |
+| 2026-11-27 | 8145eff | nikhil | N-13 | done | merge: close Nikhil review tasks into task branch |
+| 2026-11-27 | 741605c | nikhil | N-13 | done | docs(tasks): close Nikhil review tasks (deferred acceptance noted) |
 | 2026-11-27 | b00a8b3 | roop | R-08 | done | chore(tasks): close R-04, R-06, R-08, R-09, R-11, R-12 (deferred acceptance noted) |
 | 2026-11-27 | f409715 | roop | R-08 | review | merge: R-08 Integration Center, Audit Center, Tenant Settings (auto-merge) |
 | 2026-11-27 | 9ef1529 | roop | R-09 | review | docs(tasks): R-09 note - required check not enforceable on current GitHub plan |
 | 2026-11-27 | e3c56e3 | nikhil | N-09 | review | merge: N-09 Agent invocation wiring + offline fallback (auto-merge) |
 | 2026-11-27 | 425f32c | nikhil | N-09 | review | merge: N-09 agent backends into task branch |
 | 2026-11-27 | 29c0bf7 | nikhil | N-09 | review | fix(intelligence): N-09 review fixes |
-| 2026-11-27 | e8b9caf | nikhil | N-09 | in-progress | feat(intelligence): agent runner with mock, claude and boomi backends |
-| 2026-11-27 | 2428de9 | nikhil | N-08 | in-progress | merge: N-08 build spec into task branch |
-| 2026-11-27 | 18e9f16 | nikhil | N-07 | review | merge: N-07 Agent output validator + persistence (auto-merge) |
-| 2026-11-27 | 2188bec | nikhil | N-07 | review | merge: N-07 validator fixes F-01/F-02 into task branch |
-| 2026-11-27 | fe33394 | nikhil | N-07 | review | fix(validation): flag invented capacity in option text and shortage-free alternates |
-| 2026-11-27 | 11e3d85 | roop | R-08 | review | merge: R-08 Integration Center, Audit Center, Tenant Settings (auto-merge) |
-| 2026-11-27 | f1f05f6 | nikhil | N-08 | in-progress | docs(boomi): N-08 SG_Disruption_Correlate build spec |
-| 2026-11-27 | 7b476c4 | roop | R-08 | review | merge: R-08 Integration Center, Audit Center, Tenant Settings (auto-merge) |
-| 2026-11-27 | 4cedf0a | roop | R-10 | done | docs(tasks): R-10 done (demo path clicked through, 0 console errors) |
-| 2026-11-27 | 8adbe00 | roop | R-08 | review | merge: R-08 Integration Center, Audit Center, Tenant Settings (auto-merge) |
-| 2026-11-27 | b46f71b | roop | R-08 | review | fix(frontend): align simulate result, audit actions/filters and null analysis with live backend |
-| 2026-11-27 | 2871b2d | roop | R-08 | review | merge: R-08 Integration Center, Audit Center, Tenant Settings (auto-merge) |
-| 2026-11-27 | 0b24a7a | roop | R-07 | done | docs(tasks): R-07 done (live check), R-08 live findings |
