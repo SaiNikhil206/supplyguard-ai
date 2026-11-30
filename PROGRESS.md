@@ -97,6 +97,10 @@
 
 | Date | Commit | Member | Task | Status | Subject |
 |---|---|---|---|---|---|
+| 2026-11-30 | 0448f14 | roop | R-13 | done | merge: R-13 Agent hub (home page of agent cards) (auto-merge) |
+| 2026-11-30 | 27341ab | roop | R-13 | in-progress | refactor(nav): three-block sidebar (global, agent, govern), single hub title |
+| 2026-11-30 | 7ba321f | uday | U-09 | in-progress | docs(tasks): U-09 finding - Advanced API type breaks /ws/simple, reverted |
+| 2026-11-30 | 479078d | uday | U-09 | in-progress | docs(tasks): U-09 progress - gateway online, API deployed with plan |
 | 2026-11-30 | 3f6b788 | roop | R-13 | done | merge: R-13 Agent hub (home page of agent cards) (auto-merge) |
 | 2026-11-30 | f2ee470 | roop | R-13 | done | docs(progress): R-13 done in ac53427, handoff and session log |
 | 2026-11-30 | ac53427 | roop | R-13 | done | feat(agents): close R-13 agent hub |
@@ -113,7 +117,3 @@
 | 2026-11-30 | 7f9052d | uday | U-07 | in-progress | docs(tasks): U-07 acceptance 1 met - all four processes tested in Boomi |
 | 2026-11-30 | e227b40 | uday | U-07 | in-progress | docs(boomi): U-07 as-built specs, wrapper profiles, build lessons, test results |
 | 2026-11-30 | 2421059 | uday | U-07 | in-progress | docs(tasks): U-07 progress - three more read processes built and deployed, tests pending |
-| 2026-11-30 | ef2d134 | roop | R-08 | done | merge: R-08 Integration Center, Audit Center, Tenant Settings (auto-merge) |
-| 2026-11-27 | d8cfa59 | nikhil | N-13 | done | merge: N-13 AI governance + approval tests (auto-merge) |
-| 2026-11-27 | 8145eff | nikhil | N-13 | done | merge: close Nikhil review tasks into task branch |
-| 2026-11-27 | 741605c | nikhil | N-13 | done | docs(tasks): close Nikhil review tasks (deferred acceptance noted) |
