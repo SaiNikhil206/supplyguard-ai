@@ -1,5 +1,6 @@
 import { apiFetch } from './client';
 import type {
+  AgentSummary,
   DashboardSummary,
   Me,
   MeResponse,
@@ -51,3 +52,9 @@ export const simulateDisruption = (scenario: SimulateScenario | string) =>
     method: 'POST',
     body: JSON.stringify(typeof scenario === 'string' ? { scenario } : scenario),
   });
+
+/** Agent registry. Accepts a bare array or a paginated `{ results }` body (contract settles in S-06). */
+export async function getAgents(): Promise<AgentSummary[]> {
+  const r = await apiFetch<AgentSummary[] | Paginated<AgentSummary>>('/agents');
+  return Array.isArray(r) ? r : r.results;
+}
