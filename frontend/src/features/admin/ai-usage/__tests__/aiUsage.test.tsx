@@ -1,5 +1,5 @@
 import { cloneElement, type ReactElement } from 'react';
-import { screen, within } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { renderWithProviders } from '@/test/renderWithProviders';
@@ -7,6 +7,7 @@ import { loginAs } from '@/test/loginAs';
 import { server } from '@/mocks/server';
 import { buildBilling, buildUsage, resetAiUsageMock } from '@/mocks/handlers/aiUsage';
 import { AiUsagePage } from '../AiUsagePage';
+import { TokensChart } from '../UsageTab';
 import { CAPABILITIES, type AiLimits } from '../api';
 import { limitStatus, toForm, toInput, validateForm, validateLimits } from '../limits';
 import { presetRange } from '../format';
@@ -110,6 +111,24 @@ describe('mock data', () => {
     expect(a.totals.tokens).toBe(dayTokens);
     expect(a.totals.credits_used).toBe(Math.round(dayTokens / 1000));
     expect(buildBilling().invoices).toHaveLength(5);
+  });
+});
+
+describe('daily tokens chart', () => {
+  it.each([[7], [30], [90]])('has one point per day across a %i-day range and spans the width', (n) => {
+    const to = '2026-11-30';
+    const from = new Date(Date.parse(`${to}T00:00:00Z`) - (n - 1) * 86_400_000).toISOString().slice(0, 10);
+    const u = buildUsage(from, to);
+    expect(u.days).toHaveLength(n);
+    expect(new Set(u.days.map((d) => d.date)).size).toBe(n);
+    const { container } = render(<TokensChart data={u.days} />);
+    const paths = [...container.querySelectorAll('path.recharts-area-area')].map((p) => p.getAttribute('d') ?? '');
+    expect(paths).toHaveLength(4);
+    for (const d of paths) {
+      const xs = [...d.matchAll(/[MC]?\s*(-?\d+(?:\.\d+)?),/g)].map((m) => Number(m[1]));
+      expect(xs.length).toBeGreaterThanOrEqual(n);
+      expect(Math.max(...xs) - Math.min(...xs)).toBeGreaterThan(400);
+    }
   });
 });
 

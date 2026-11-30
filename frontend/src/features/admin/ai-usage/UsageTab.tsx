@@ -61,7 +61,7 @@ function monthlyCapTotal(limits: AiLimits): number {
   return CAPABILITIES.reduce((s, c) => s + effectiveCap(limits, c, 'monthly_token_cap').value, 0);
 }
 
-function TokensChart({ data }: { data: AiUsageResponse['days'] }) {
+export function TokensChart({ data }: { data: AiUsageResponse['days'] }) {
   const gid = useId().replace(/:/g, '');
   const rows = data.map((d) => ({ date: d.date, ...d.tokens }));
   return (
@@ -82,7 +82,7 @@ function TokensChart({ data }: { data: AiUsageResponse['days'] }) {
             </defs>
             <CartesianGrid stroke={hsl('border')} strokeOpacity={0.5} vertical={false} />
             <XAxis dataKey="date" tickFormatter={shortDate} tick={axisTick} axisLine={false} tickLine={false} minTickGap={24} />
-            <YAxis tickFormatter={fmtCompact} tick={axisTick} axisLine={false} tickLine={false} width={48} />
+            <YAxis tickFormatter={fmtCompact} tick={axisTick} axisLine={false} tickLine={false} width={48} domain={[0, 'auto']} />
             <Tooltip content={<ChartTooltip labelFormatter={shortDate} valueFormatter={(v) => fmtInt(v)} />} />
             <Legend verticalAlign="bottom" height={28} iconType="circle" />
             {CAPABILITIES.map((c) => (
@@ -90,6 +90,7 @@ function TokensChart({ data }: { data: AiUsageResponse['days'] }) {
                 key={c}
                 type="monotone"
                 stackId="tokens"
+                isAnimationActive={false}
                 dataKey={c}
                 name={CAPABILITY_LABEL[c]}
                 stroke={CAPABILITY_COLOR[c]}
@@ -115,9 +116,9 @@ function CostChart({ data }: { data: AiUsageResponse['by_capability'] }) {
           <BarChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
             <CartesianGrid stroke={hsl('border')} strokeOpacity={0.5} vertical={false} />
             <XAxis dataKey="label" tick={axisTick} axisLine={false} tickLine={false} />
-            <YAxis tickFormatter={compactInr} tick={axisTick} axisLine={false} tickLine={false} width={56} />
+            <YAxis tickFormatter={compactInr} tick={axisTick} axisLine={false} tickLine={false} width={56} domain={[0, 'auto']} />
             <Tooltip cursor={{ fill: hsl('surface-2'), fillOpacity: 0.6 }} content={<ChartTooltip valueFormatter={fmtInr} seriesLabel="Cost" />} />
-            <Bar dataKey="cost_inr" radius={[8, 8, 0, 0]} maxBarSize={56}>
+            <Bar dataKey="cost_inr" radius={[8, 8, 0, 0]} maxBarSize={56} isAnimationActive={false}>
               {data.map((c) => (
                 <Cell key={c.capability} fill={CAPABILITY_COLOR[c.capability]} />
               ))}
