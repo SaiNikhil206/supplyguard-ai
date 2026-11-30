@@ -1,12 +1,10 @@
 import { useState } from 'react';
-import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Menu, PanelLeftClose, PanelLeftOpen, FlaskConical, LayoutGrid } from 'lucide-react';
+import { Outlet } from 'react-router-dom';
+import { Menu, PanelLeftClose, PanelLeftOpen, FlaskConical } from 'lucide-react';
 import { Badge, Button, Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui';
 import { LogoMark, Wordmark } from '@/components/Logo';
 import { cn } from '@/lib/utils';
 import { config } from '@/config';
-import { useAuth } from '@/auth/AuthProvider';
-import { navItemsFor } from '@/features/agents/agentNav';
 import { SidebarNav } from './SidebarNav';
 import { Breadcrumbs } from './Breadcrumbs';
 import { CommandPalette } from './CommandPalette';
@@ -34,37 +32,9 @@ function Brand({ collapsed = false }: { collapsed?: boolean }) {
   );
 }
 
-function AllAgentsLink({ collapsed = false, onNavigate }: { collapsed?: boolean; onNavigate?: () => void }) {
-  return (
-    <div className="px-3 pt-3">
-      <NavLink
-        to="/agents"
-        end
-        onClick={onNavigate}
-        aria-label="All agents"
-        title="All agents"
-        className={({ isActive }) =>
-          cn(
-            'flex items-center gap-3 rounded-md border border-border px-3 py-2 text-sm font-medium transition-colors',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-            collapsed && 'justify-center px-2',
-            isActive ? 'bg-primary text-primary-foreground' : 'text-sidebar-fg hover:bg-primary/10 hover:text-primary',
-          )
-        }
-      >
-        <LayoutGrid aria-hidden="true" className="h-4 w-4 shrink-0" />
-        <span className={cn(collapsed && 'sr-only')}>All agents</span>
-      </NavLink>
-    </div>
-  );
-}
-
 export function AppShell() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(readCollapsed);
-  const { hasRole } = useAuth();
-  const { pathname } = useLocation();
-  const items = navItemsFor(pathname).filter((item) => !item.roles || hasRole(...item.roles));
 
   const toggleCollapsed = () =>
     setCollapsed((c) => {
@@ -94,9 +64,8 @@ export function AppShell() {
         )}
       >
         <Brand collapsed={collapsed} />
-        <AllAgentsLink collapsed={collapsed} />
         <div className="flex-1 overflow-y-auto">
-          <SidebarNav items={items} collapsed={collapsed} />
+          <SidebarNav collapsed={collapsed} />
         </div>
         <div className="border-t border-border p-3">
           <Button
@@ -119,9 +88,8 @@ export function AppShell() {
           <SheetTitle className="sr-only">Navigation</SheetTitle>
           <SheetDescription className="sr-only">Main navigation menu</SheetDescription>
           <Brand />
-          <AllAgentsLink onNavigate={() => setMobileOpen(false)} />
           <div className="flex-1 overflow-y-auto">
-            <SidebarNav items={items} label="Mobile" onNavigate={() => setMobileOpen(false)} />
+            <SidebarNav label="Mobile" onNavigate={() => setMobileOpen(false)} />
           </div>
         </SheetContent>
       </Sheet>
