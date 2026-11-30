@@ -1,4 +1,4 @@
-import { createBrowserRouter, type RouteObject } from 'react-router-dom';
+import { Navigate, createBrowserRouter, type RouteObject } from 'react-router-dom';
 import { AppShell } from '@/layout/AppShell';
 import ExecutiveOverview from '@/pages/ExecutiveOverview';
 import SupplierIntelligence from '@/pages/SupplierIntelligence';
@@ -11,9 +11,23 @@ import WhatIfSimulator from '@/pages/WhatIfSimulator';
 import IntegrationCenter from '@/pages/IntegrationCenter';
 import AuditCenter from '@/pages/AuditCenter';
 import TenantSettings from '@/pages/TenantSettings';
+import AgentHub from '@/pages/AgentHub';
+import AgentScreenPlaceholder from '@/pages/AgentScreenPlaceholder';
+import { AGENT_CONFIG, getAgentDef } from '@/agents/config';
 import NotFound from '@/pages/NotFound';
 import Login from '@/pages/Login';
 import { ProtectedRoute } from '@/auth/ProtectedRoute';
+
+const lifecycleRoutes: RouteObject[] = (getAgentDef('supplier-lifecycle')?.sidebar ?? []).map((s) => ({
+  path: s.path.replace(/^\//, ''),
+  element: <AgentScreenPlaceholder />,
+}));
+
+// Bare agent base URLs go to the agent's first screen.
+const agentBaseRedirects: RouteObject[] = AGENT_CONFIG.filter((a) => a.sidebar[0]).map((a) => ({
+  path: a.basePath.replace(/^\//, ''),
+  element: <Navigate to={a.sidebar[0].path} replace />,
+}));
 
 export const routes: RouteObject[] = [
   { path: '/login', element: <Login /> },
@@ -26,6 +40,9 @@ export const routes: RouteObject[] = [
     ),
     children: [
       { index: true, element: <ExecutiveOverview /> },
+      { path: 'agents', element: <AgentHub /> },
+      ...agentBaseRedirects,
+      ...lifecycleRoutes,
       { path: 'suppliers', element: <SupplierIntelligence /> },
       { path: 'suppliers/:id', element: <SupplierDetail /> },
       { path: 'risk', element: <RiskCommandCenter /> },
