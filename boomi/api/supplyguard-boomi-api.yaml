@@ -3,41 +3,36 @@ info:
   title: SupplyGuard Boomi API
   version: 1.0.0
   description: |
-    Gateway (Boomi API Management) in front of the SupplyGuard Boomi listener processes.
-    Spec only; no secrets. Build steps: README.md in this folder.
+    AS-BUILT spec of the Boomi API Gateway in front of the five SupplyGuard processes.
+    Gateway: Boomi API Gateway installed locally on ESI-PC28, http://localhost:8077.
+    Five API Service components (SG_API_*), all POST with a JSON body, deployed to environment
+    SG-Gateway-Test (second runtime, Shared Web Server API Type Advanced, auth type Gateway).
+    Auth: API Key Controlled, header X-API-KEY, one subscription (and key) per API, application
+    supplyguard-django. Plan SG_Standard_Plan: 60 calls per minute. No secrets in this file.
+    Build steps and pitfalls: README.md in this folder.
 
-    Gateway-level errors use real HTTP status codes: 401 (missing or invalid key), 429 (rate limit).
-
-    Process-level errors are different: the Boomi Web Services Server listener cannot read inbound
-    headers or set an HTTP status, so every answer from a process is HTTP 200. A failure is a JSON
-    body with a top-level "error" object (schema ErrorBody). Callers must check the body, not the status.
-    Rate limit policy: 60 requests per minute per API key.
+    Gateway errors use real HTTP status codes: 401 (missing or wrong key), 429 (plan limit), 503 (runtime unreachable).
+    Process-level errors are different: the listener cannot set an HTTP status, so a failing process
+    still answers HTTP 200 with a JSON body that has a top-level "error" object (schema ErrorBody).
+    Callers must check the body, not only the status.
 servers:
-  - url: https://GATEWAY_HOST
-    description: Placeholder gateway base URL. The real value goes in .env as BOOMI_BASE_URL, never in git.
+  - url: http://localhost:8077
+    description: Boomi API Gateway on ESI-PC28. From the Django container use http://host.docker.internal:8077 (BOOMI_BASE_URL).
 security:
   - ApiKeyAuth: []
 tags:
   - name: events
   - name: erp-read
 paths:
-  /ws/simple/createDisruptionEvent:
+  /ws/rest-sg/supplyguard/v1/events/DisruptionEvent/:
     post:
       tags: [events]
       operationId: createDisruptionEvent
-      summary: Publish a canonical disruption event (process SG_Publish_Event)
+      summary: Publish a canonical disruption event (API SG_API_Events, process SG_Publish_Event 5.0)
       description: |
         Called by Django BoomiClient. Django treats any 2xx as success and does not read the body.
-        Django sends Idempotency-Key as tenant_id:event_id. The listener cannot read headers, so
-        correlation_id must also be in the body.
-      parameters:
-        - $ref: '#/components/parameters/CorrelationId'
-        - name: Idempotency-Key
-          in: header
-          required: false
-          schema:
-            type: string
-            example: 'TEN-ACME:EVT-000123'
+        The runtime process validates nothing about headers; Django validates the tenant and dedupes by event_id.
+        correlation_id travels in the body.
       requestBody:
         required: true
         content:
@@ -46,7 +41,7 @@ paths:
               $ref: '#/components/schemas/DisruptionEvent'
       responses:
         '200':
-          description: Accepted, or a process-level error body (see ErrorBody).
+          description: Accepted. Package 5.0 answers with an empty body (status PUBLISHED is only in the process log); an ErrorBody is possible for process-level errors.
           content:
             application/json:
               schema:
@@ -57,13 +52,11 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '429':
           $ref: '#/components/responses/TooManyRequests'
-  /ws/simple/createSupplier:
+  /ws/rest-sg/supplyguard/v1/supplier/Supplier/:
     post:
       tags: [erp-read]
-      operationId: createSupplier
-      summary: Get one supplier (process SG_Get_Supplier)
-      parameters:
-        - $ref: '#/components/parameters/CorrelationId'
+      operationId: getSupplier
+      summary: Get one supplier (API SG_API_Supplier, process SG_Get_Supplier)
       requestBody:
         required: true
         content:
@@ -72,7 +65,7 @@ paths:
               $ref: '#/components/schemas/SupplierRequest'
       responses:
         '200':
-          description: Supplier, or an error body (NOT_FOUND, VALIDATION_ERROR, ...).
+          description: 200 with the canonical wrapped JSON, or an ErrorBody (NOT_FOUND, VALIDATION_ERROR, ...) with HTTP 200.
           content:
             application/json:
               schema:
@@ -83,13 +76,11 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '429':
           $ref: '#/components/responses/TooManyRequests'
-  /ws/simple/createOpenPOsBySupplier:
+  /ws/rest-sg/supplyguard/v1/open-pos/OpenPOsBySupplier/:
     post:
       tags: [erp-read]
-      operationId: createOpenPOsBySupplier
-      summary: Open purchase orders of a supplier (process SG_Get_Open_POs_By_Supplier)
-      parameters:
-        - $ref: '#/components/parameters/CorrelationId'
+      operationId: getOpenPOsBySupplier
+      summary: Open purchase orders of a supplier (API SG_API_OpenPOs, process SG_Get_Open_POs_By_Supplier)
       requestBody:
         required: true
         content:
@@ -98,7 +89,7 @@ paths:
               $ref: '#/components/schemas/SupplierRequest'
       responses:
         '200':
-          description: Open POs, or an error body.
+          description: 200 with the canonical wrapped JSON, or an ErrorBody (NOT_FOUND, VALIDATION_ERROR, ...) with HTTP 200.
           content:
             application/json:
               schema:
@@ -109,13 +100,11 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '429':
           $ref: '#/components/responses/TooManyRequests'
-  /ws/simple/createInventory:
+  /ws/rest-sg/supplyguard/v1/inventory/Inventory/:
     post:
       tags: [erp-read]
-      operationId: createInventory
-      summary: Inventory of an item per location (process SG_Get_Inventory)
-      parameters:
-        - $ref: '#/components/parameters/CorrelationId'
+      operationId: getInventory
+      summary: Inventory of an item per location (API SG_API_Inventory, process SG_Get_Inventory)
       requestBody:
         required: true
         content:
@@ -124,7 +113,7 @@ paths:
               $ref: '#/components/schemas/ItemRequest'
       responses:
         '200':
-          description: Inventory rows, or an error body.
+          description: 200 with the canonical wrapped JSON, or an ErrorBody (NOT_FOUND, VALIDATION_ERROR, ...) with HTTP 200.
           content:
             application/json:
               schema:
@@ -135,13 +124,11 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '429':
           $ref: '#/components/responses/TooManyRequests'
-  /ws/simple/createAlternateSuppliers:
+  /ws/rest-sg/supplyguard/v1/alternate-suppliers/AlternateSuppliers/:
     post:
       tags: [erp-read]
-      operationId: createAlternateSuppliers
-      summary: Qualified alternate suppliers for an item (process SG_Get_Alternate_Suppliers)
-      parameters:
-        - $ref: '#/components/parameters/CorrelationId'
+      operationId: getAlternateSuppliers
+      summary: Qualified alternate suppliers for an item (API SG_API_AlternateSuppliers, process SG_Get_Alternate_Suppliers)
       requestBody:
         required: true
         content:
@@ -150,7 +137,7 @@ paths:
               $ref: '#/components/schemas/ItemRequest'
       responses:
         '200':
-          description: Alternate suppliers, or an error body.
+          description: 200 with the canonical wrapped JSON, or an ErrorBody (NOT_FOUND, VALIDATION_ERROR, ...) with HTTP 200.
           content:
             application/json:
               schema:
@@ -166,8 +153,10 @@ components:
     ApiKeyAuth:
       type: apiKey
       in: header
-      name: X-API-Key
-      description: Gateway API key. Header name is case-insensitive (Django sends X-Api-Key). Stored in .env only.
+      name: X-API-KEY
+      description: |
+        Boomi API Gateway key (API Key Controlled). One subscription, and so one key, per API.
+        Header names are case-insensitive (Django BoomiClient sends X-Api-Key). Key values live in .env only.
   parameters:
     CorrelationId:
       name: X-Correlation-ID
@@ -179,18 +168,28 @@ components:
         format: uuid
   responses:
     Unauthorized:
-      description: Missing or invalid API key. Returned by the gateway; the process is not reached.
+      description: Missing or wrong API key. Answered by the gateway; the process is not reached.
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ErrorBody'
+            $ref: '#/components/schemas/GatewayError'
+          example: {message: Unauthorized, http_status_code: 401}
     TooManyRequests:
-      description: Rate limit exceeded (60 requests per minute per key). Retry after a pause.
+      description: Plan SG_Standard_Plan limit exceeded (60 calls per minute). Retry after a pause.
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ErrorBody'
+            $ref: '#/components/schemas/GatewayError'
   schemas:
+    GatewayError:
+      type: object
+      properties:
+        message:
+          type: string
+          example: Unauthorized
+        http_status_code:
+          type: integer
+          example: 401
     ErrorBody:
       type: object
       required: [error]
