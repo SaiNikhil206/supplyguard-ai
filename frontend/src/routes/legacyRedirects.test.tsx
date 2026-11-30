@@ -60,4 +60,23 @@ describe('legacy /agents URLs redirect to flat pages', () => {
     await screen.findByRole('navigation', { name: 'Main' });
     await waitFor(() => expect(router.state.location.pathname).toBe('/risk/RC-1'));
   });
+
+  it.each(['/suppliers', '/approvals', '/recommendations', '/what-if'])(
+    'keeps the query string on %s (flat and via /agents/supplier-safeguard)',
+    async (page) => {
+      const search = '?status=x&page=2';
+      const flat = renderWithProviders({ path: `${page}${search}` });
+      await screen.findByRole('navigation', { name: 'Main' });
+      expect(flat.router.state.location.pathname).toBe(page);
+      expect(flat.router.state.location.search).toBe(search);
+      expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument();
+      flat.unmount();
+
+      const legacy = renderWithProviders({ path: `/agents/supplier-safeguard${page}${search}` });
+      await screen.findByRole('navigation', { name: 'Main' });
+      expect(legacy.router.state.location.pathname).toBe(page);
+      expect(legacy.router.state.location.search).toBe(search);
+      expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument();
+    },
+  );
 });

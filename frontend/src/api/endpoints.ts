@@ -70,6 +70,7 @@ export const simulateDisruption = (scenario: SimulateScenario | string) =>
   });
 
 /** Agent registry. Accepts a bare array or a paginated `{ results }` body (contract settles in S-06). */
+// Kept on purpose (not used by the UI since R-14): the S-06 agent registry will use GET /agents.
 export async function getAgents(): Promise<AgentSummary[]> {
   const r = await apiFetch<AgentSummary[] | Paginated<AgentSummary>>('/agents');
   return Array.isArray(r) ? r : r.results;
