@@ -159,16 +159,16 @@
 - **Notes:** Draft package (listing, install guide, config templates, architecture, components list, dry-run checklist) done; waits for U-10/N-09 exports + R-10 screenshots + dry run. Piece: package | session | sonnet/medium | roop/R-12-marketplace--package. CLOSED 2026-11-27 by Roop as DRAFT-COMPLETE; ACCEPTANCE DEFERRED (left unticked): clean-account install dry run by Nikhil or Uday; needs U-10/N-09 exports and R-06 Flow export + screenshots.
 
 ### R-13: Agent hub (home page of agent cards)
-- **Status:** in-progress
+- **Status:** done
 - **Sprint:** S2-S3 (1-14 Dec) | **Est:** 1.5d | **Depends:** R-08, R-10
 - **Branch:** `roop/R-13-agent-hub`
 - **Model hint:** sonnet / medium
 - **Deliverables:** new home page at `/agents` with one card per agent (name, status Active / Paused / Blocked, description); clicking a card opens that agent's own sidebar and screens; a single agent route config (agent id -> name, description, sidebar items, routes) that the shell and the hub both read; agent list served by MSW mock handlers.
 - **Acceptance:**
-  - [ ] `/agents` shows one card per agent from the route config (Supplier Safeguard, Supplier Lifecycle Management) with name, status and description
-  - [ ] Clicking a card opens that agent's sidebar and screens; the app shell has a link back to the hub
-  - [ ] Agent list comes from the MSW mock; its shape matches the agents contract in S-06 h once CONTRACTS is updated
-  - [ ] Loading, empty and error states handled; Vitest tests for the route config and card click
+  - [x] `/agents` shows one card per agent from the route config (Supplier Safeguard, Supplier Lifecycle Management) with name, status and description (live check 2026-11-30 on `/agents`; test "renders a card per agent" in `frontend/src/features/agents/agents.test.tsx`)
+  - [x] Clicking a card opens that agent's sidebar and screens; the app shell has a link back to the hub (live click into `/agents/supplier-lifecycle/onboarding`; tests "clicking Lifecycle opens its placeholder..." and "...All agents returns to the hub")
+  - [ ] Agent list comes from the MSW mock; its shape matches the agents contract in S-06 h once CONTRACTS is updated (mock served `GET /api/v1/agents` 200; `AgentSummary` in `frontend/src/api/types.ts`; the CONTRACTS half stays open until S-06 h lands)
+  - [x] Loading, empty and error states handled; Vitest tests for the route config and card click (tests "shows loading, then the empty state", "shows an error state", `frontend/src/agents/config.test.ts`; 237/237 tests, lint, typecheck, build pass; reviewer-lite APPROVE)
 - **Done in:** -
 - **Notes:** Plan plus assumption: two-agent reading of the CEO lifecycle ask (Supplier Lifecycle Management and Supplier Safeguard). BRD `docs/BRD_HLD_LLD.md:37` says onboarding is out of scope, so a BRD update is required (S-06 g). Backend contracts for this task come from the SHARED task S-06 (agent registry, status, usage, limits). Mocks come first; swap to the real API after S-06 lands. **Plan (2026-11-30):** (1) nested session `data` = agent config + `AgentSummary` type + `getAgents` endpoint + `useAgents` hook + MSW mock + tests, sonnet / medium, branch `roop/R-13-agent-hub--data`; (2) nested session `ui` = `/agents` hub page, agent card, shell wiring (sidebar per agent, back-to-hub link, routes) + tests, sonnet / medium, branch `roop/R-13-agent-hub--ui`; subagents `test-runner` (haiku / low) then `reviewer-lite` (sonnet / medium).
 
