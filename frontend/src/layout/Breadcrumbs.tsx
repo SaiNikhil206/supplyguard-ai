@@ -16,7 +16,8 @@ export function Breadcrumbs() {
   else if (agent) {
     crumbs.push({ label: 'Agents', to: '/agents' });
     const screen = agent.sidebar.find((s) => s.path === pathname);
-    crumbs.push(screen ? { label: agent.name, to: undefined } : { label: agent.name });
+    // With a screen open, the agent crumb links back to the agent's first screen.
+    crumbs.push(screen ? { label: agent.name, to: agent.sidebar[0]?.path } : { label: agent.name });
     if (screen) crumbs.push({ label: screen.short });
   }
   else if (section) {

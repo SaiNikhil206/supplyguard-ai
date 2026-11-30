@@ -11,11 +11,13 @@ const STATUS: Record<AgentStatus, { label: string; tone: BadgeTone }> = {
   BLOCKED: { label: 'Blocked', tone: 'danger' },
 };
 
+const UNKNOWN: { label: string; tone: BadgeTone } = { label: 'Unknown', tone: 'neutral' };
+
 export function AgentCard({ agent }: { agent: AgentSummary }) {
   const def = getAgentDef(agent.id);
   const Icon = def?.icon ?? Bot;
   const entry = def?.sidebar[0]?.path ?? def?.basePath ?? '/agents';
-  const status = STATUS[agent.status] ?? STATUS.ACTIVE;
+  const status = STATUS[agent.status] ?? UNKNOWN;
   const inactive = agent.status !== 'ACTIVE';
   return (
     <Link
@@ -32,7 +34,8 @@ export function AgentCard({ agent }: { agent: AgentSummary }) {
         </div>
         <div className="space-y-1.5">
           <h2 className="text-lg font-semibold text-foreground">{agent.name}</h2>
-          <p className="text-sm text-muted">{agent.description}</p>
+          {/* API description is the source of truth; AGENT_CONFIG only fills in when it is empty. */}
+          <p className="text-sm text-muted">{agent.description || def?.description}</p>
         </div>
         {inactive && agent.status_reason && (
           <p className={cn('rounded-md border px-3 py-2 text-xs', agent.status === 'BLOCKED' ? 'border-danger/30 bg-danger/10 text-danger' : 'border-warning/30 bg-warning/10 text-warning')}>
