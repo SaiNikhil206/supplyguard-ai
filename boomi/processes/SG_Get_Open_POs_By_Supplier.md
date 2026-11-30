@@ -1,29 +1,37 @@
 # SG_Get_Open_POs_By_Supplier
 
-Purpose: return every OPEN purchase order (with lines) of one supplier. Used by correlation (N-08) to find affected POs. Shared steps S1-S6, E1/E2 and extensions: `README.md`.
+Purpose: return every OPEN purchase order (with lines) of one supplier. Used by correlation (N-08) to find affected POs. Build lessons and listener URLs: `README.md` (section "U-07 build lessons").
 
 ## Trigger and callers
-Start: Web Services Server listener, operation `SG_WSS_GetOpenPOsBySupplier` (Create, POST), request `SG_JSON_Get_Open_POs_By_Supplier_Request`, response `SG_JSON_Get_Open_POs_By_Supplier_Response`. Same JSON for N-08, Agentstudio tools, U-09 proxy.
+Start: Web Services Server listener (see Listener below). Same JSON for N-08 (HTTP Client), Agentstudio Integration tools and the U-09 API proxy.
 
 ## Input (`profiles/SG_Get_Open_POs_By_Supplier.request.json`)
 | Field | Required | Notes |
 |---|---|---|
 | `tenant_id` | yes | sent as `X-Tenant-ID` |
 | `supplier_id` | yes | must match `SUP-<digits>`, else the ERP returns 400 `VALIDATION_ERROR` (passed through) |
-| `correlation_id` | no | as in README S2 |
+| `correlation_id` | no | returned unchanged in every answer |
 
 The status filter is fixed to `OPEN` in the operation (CONTRACTS s5); it is not an input.
 
-## Shapes in order
-1. **Start** WSS listener (S1). 2. **Set Properties "Init"** (S2): `DPP_TENANT_ID`, `DPP_SUPPLIER_ID`, `DPP_CID` + fallback. 2a. **Decision "Tenant valid?"** (README S2a): `DPP_TENANT_ID` non-empty and matches `^TEN-[A-Z0-9]+$`; false -> E3 (`VALIDATION_ERROR`, HTTP 400, `correlation_id`) -> Notify -> Return Documents, NO ERP call. Never call the ERP without `X-Tenant-ID`. 3. **Try/Catch** (S3); if HTTP errors are thrown instead of returned, the Catch branch maps the status as in README "Two possible behaviours".
-4. Try: **Set Properties "ERP headers"**.
-5. **Connector** `SG_HTTP_MockERP` + `SG_HTTP_GET_PurchaseOrders`: GET, path `/erp/purchase-orders`, query parameters `supplier_id` = `DPP_SUPPLIER_ID`, `status` = static `OPEN`. Response profile `SG_JSON_ERP_PurchaseOrders_Response` (= `samples/get_purchase_orders.200.json`).
-6. **Decision** on HTTP status (S5).
-7. 200: **Map** `SG_MAP_Get_Open_POs_By_Supplier` -> `SG_JSON_Get_Open_POs_By_Supplier_Response`. Rules: `count` = `count`; `results[]` loops 1:1 from ERP `results[]` with fields `po_id, tenant_id, supplier_id, order_date, expected_date, status, amount.amount, amount.currency` and `lines[]` (`line_no, item_id, item_name, qty, due_date, unit_price.amount, unit_price.currency`); `correlation_id` = `DPP_CID`. Dates stay `YYYY-MM-DD` strings, money stays string (no number conversion).
-8. 200 -> Set HTTP status 200 -> Notify (add `count=`) -> Return Documents.
-9. 400 (bad id format) -> pass-through error, HTTP 400. 401 / 5xx -> E1, 502. Catch: timeout -> E2 504, else E1 502.
+## Listener
+POST `/ws/simple/createOpenPOsBySupplier` on the local Boomi runtime (Basic auth `<name>@<accountId>` + token; never written to files). JSON body `{correlation_id, tenant_id, supplier_id}`. **Every answer is HTTP 200**: the Web Services Server listener cannot set an HTTP status or read headers, so errors are JSON error bodies (`profiles/SG_Error.response.json`). Mapping to 400/404/502/504 is DESCOPED to the U-09 gateway / Django.
 
-## Output
-- 200 with POs: `profiles/SG_Get_Open_POs_By_Supplier.response.json` (sample trimmed to 2 POs).
-- Supplier with no open POs, or unknown supplier id with valid format: **HTTP 200** `{"correlation_id":"...","count":0,"results":[]}` (`samples/get_purchase_orders.empty.json`). This process does NOT return 404; callers who need to know the supplier exists call `SG_Get_Supplier`.
-- Errors per README.
+## Shapes in order (as built and deployed, tested 2026-11-30)
+1. **Start**: Web Services Server listener (operation `createOpenPOsBySupplier`, request profile `SG_JSON_Get_Request`).
+2. **Set Properties "Init"**: dynamic process property `dpp_cid` = `correlation_id`.
+3. **Decision "Tenant valid?"**: `tenant_id` matches `^TEN-[A-Z0-9]+$`.
+   - False -> **Message** E3 `VALIDATION_ERROR` body (with `correlation_id` = `dpp_cid`) -> **Return Documents**. No ERP call.
+   - True -> next.
+4. **HTTP Client connector** `SG_HTTP_MockERP` + operation `SG_HTTP_GET_PurchaseOrders` (GET, Return HTTP Errors ticked). Resource Path: ONE static element `erp/purchase-orders?status=OPEN&supplier_id=` followed by a replacement-variable element `supplier`. Parameters: `X-Tenant-ID` <- `tenant_id`, `X-Correlation-ID` <- `dpp_cid`, `supplier` <- `supplier_id`.
+5. **Decision "ERP status 200?"**: Meta Data > Base > Application Status Code = 200.
+   - True -> **Message** wrapper `{"correlation_id":"{1}","purchase_orders":{2}}` (`{1}` = `dpp_cid`, `{2}` = the ERP body; literal `{` written as `'{'`) -> **Return Documents**.
+   - False -> **Return Documents** with the ERP error body unchanged.
+
+No Try/Catch, maps or Set-Properties status step: the HTTP op returns HTTP errors as documents and the listener status is fixed.
+
+## Output (profile `profiles/SG_Get_Open_POs_By_Supplier.response.json`)
+- 200 success: `{"correlation_id":"..","purchase_orders":{"count":N,"results":[..]}}`. The ERP body (`samples/get_*.200.json`) is placed under the `purchase_orders` key because Boomi's Message step cannot merge JSON.
+- No open POs or unknown supplier with a valid id: `purchase_orders` = `{"count":0,"results":[]}` (not an error). Callers who must know the supplier exists call `SG_Get_Supplier`.
+- Missing or malformed `tenant_id`: `VALIDATION_ERROR` body with `correlation_id`, no ERP call.
+- Other ERP errors: the ERP error body, unchanged.
