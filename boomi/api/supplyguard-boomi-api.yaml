@@ -1,0 +1,413 @@
+openapi: 3.0.3
+info:
+  title: SupplyGuard Boomi API
+  version: 1.0.0
+  description: |
+    Gateway (Boomi API Management) in front of the SupplyGuard Boomi listener processes.
+    Spec only; no secrets. Build steps: README.md in this folder.
+
+    Gateway-level errors use real HTTP status codes: 401 (missing or invalid key), 429 (rate limit).
+
+    Process-level errors are different: the Boomi Web Services Server listener cannot read inbound
+    headers or set an HTTP status, so every answer from a process is HTTP 200. A failure is a JSON
+    body with a top-level "error" object (schema ErrorBody). Callers must check the body, not the status.
+    Rate limit policy: 60 requests per minute per API key.
+servers:
+  - url: https://GATEWAY_HOST
+    description: Placeholder gateway base URL. The real value goes in .env as BOOMI_BASE_URL, never in git.
+security:
+  - ApiKeyAuth: []
+tags:
+  - name: events
+  - name: erp-read
+paths:
+  /ws/simple/createDisruptionEvent:
+    post:
+      tags: [events]
+      operationId: createDisruptionEvent
+      summary: Publish a canonical disruption event (process SG_Publish_Event)
+      description: |
+        Called by Django BoomiClient. Django treats any 2xx as success and does not read the body.
+        Django sends Idempotency-Key as tenant_id:event_id. The listener cannot read headers, so
+        correlation_id must also be in the body.
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+        - name: Idempotency-Key
+          in: header
+          required: false
+          schema:
+            type: string
+            example: 'TEN-ACME:EVT-000123'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DisruptionEvent'
+      responses:
+        '200':
+          description: Accepted, or a process-level error body (see ErrorBody).
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/PublishEventResponse'
+                  - $ref: '#/components/schemas/ErrorBody'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /ws/simple/createSupplier:
+    post:
+      tags: [erp-read]
+      operationId: createSupplier
+      summary: Get one supplier (process SG_Get_Supplier)
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupplierRequest'
+      responses:
+        '200':
+          description: Supplier, or an error body (NOT_FOUND, VALIDATION_ERROR, ...).
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/SupplierResponse'
+                  - $ref: '#/components/schemas/ErrorBody'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /ws/simple/createOpenPOsBySupplier:
+    post:
+      tags: [erp-read]
+      operationId: createOpenPOsBySupplier
+      summary: Open purchase orders of a supplier (process SG_Get_Open_POs_By_Supplier)
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupplierRequest'
+      responses:
+        '200':
+          description: Open POs, or an error body.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/OpenPOsResponse'
+                  - $ref: '#/components/schemas/ErrorBody'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /ws/simple/createInventory:
+    post:
+      tags: [erp-read]
+      operationId: createInventory
+      summary: Inventory of an item per location (process SG_Get_Inventory)
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ItemRequest'
+      responses:
+        '200':
+          description: Inventory rows, or an error body.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/InventoryResponse'
+                  - $ref: '#/components/schemas/ErrorBody'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /ws/simple/createAlternateSuppliers:
+    post:
+      tags: [erp-read]
+      operationId: createAlternateSuppliers
+      summary: Qualified alternate suppliers for an item (process SG_Get_Alternate_Suppliers)
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ItemRequest'
+      responses:
+        '200':
+          description: Alternate suppliers, or an error body.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/AlternateSuppliersResponse'
+                  - $ref: '#/components/schemas/ErrorBody'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: Gateway API key. Header name is case-insensitive (Django sends X-Api-Key). Stored in .env only.
+  parameters:
+    CorrelationId:
+      name: X-Correlation-ID
+      in: header
+      required: false
+      description: Informational only; the process reads correlation_id from the body.
+      schema:
+        type: string
+        format: uuid
+  responses:
+    Unauthorized:
+      description: Missing or invalid API key. Returned by the gateway; the process is not reached.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorBody'
+    TooManyRequests:
+      description: Rate limit exceeded (60 requests per minute per key). Retry after a pause.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorBody'
+  schemas:
+    ErrorBody:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              example: NOT_FOUND
+              description: 'For example VALIDATION_ERROR, NOT_FOUND, UNAUTHENTICATED, RATE_LIMITED, DOWNSTREAM_ERROR, DOWNSTREAM_TIMEOUT.'
+            message:
+              type: string
+            details:
+              type: object
+              additionalProperties: true
+            correlation_id:
+              type: string
+              format: uuid
+    Money:
+      type: object
+      properties:
+        amount:
+          type: string
+          example: '518922.00'
+        currency:
+          type: string
+          example: INR
+    DisruptionEvent:
+      type: object
+      required: [event_id, tenant_id, supplier_id, event_type, severity, event_time, correlation_id]
+      properties:
+        event_id:
+          type: string
+          example: EVT-000123
+        tenant_id:
+          type: string
+          pattern: '^TEN-[A-Z0-9]+$'
+        supplier_id:
+          type: string
+          example: SUP-1008
+        event_type:
+          type: string
+          example: FACTORY_OUTAGE
+          description: SHIPMENT_DELAY events also carry shipment_id and po_id.
+        severity:
+          type: string
+          example: HIGH
+        event_time:
+          type: string
+          format: date-time
+        expected_duration_hours:
+          type: number
+          example: 48
+        description:
+          type: string
+        source_system:
+          type: string
+          example: supplier-portal
+        correlation_id:
+          type: string
+          format: uuid
+        shipment_id:
+          type: string
+        po_id:
+          type: string
+    PublishEventResponse:
+      type: object
+      properties:
+        correlation_id:
+          type: string
+          format: uuid
+        event_id:
+          type: string
+        topic:
+          type: string
+          example: supplier.disruption
+        status:
+          type: string
+          enum: [PUBLISHED, DUPLICATE]
+    SupplierRequest:
+      type: object
+      required: [tenant_id, supplier_id]
+      properties:
+        correlation_id:
+          type: string
+          format: uuid
+        tenant_id:
+          type: string
+          pattern: '^TEN-[A-Z0-9]+$'
+          example: TEN-ACME
+        supplier_id:
+          type: string
+          example: SUP-1001
+    ItemRequest:
+      type: object
+      required: [tenant_id, item_id]
+      properties:
+        correlation_id:
+          type: string
+          format: uuid
+        tenant_id:
+          type: string
+          pattern: '^TEN-[A-Z0-9]+$'
+          example: TEN-ACME
+        item_id:
+          type: string
+          example: ITM-501
+    SupplierResponse:
+      type: object
+      properties:
+        correlation_id:
+          type: string
+          format: uuid
+        supplier:
+          type: object
+          properties:
+            supplier_id: {type: string}
+            tenant_id: {type: string}
+            name: {type: string}
+            tax_id: {type: string}
+            category: {type: string}
+            city: {type: string}
+            country: {type: string}
+            status: {type: string}
+            risk_level: {type: string}
+            on_time_delivery_pct: {type: number}
+            quality_score: {type: number}
+            capacity_per_week: {type: number, nullable: true}
+            contact_email: {type: string}
+            disruption_history:
+              type: array
+              items:
+                type: object
+                properties:
+                  date: {type: string, format: date}
+                  event_type: {type: string}
+                  delay_days: {type: integer}
+    OpenPOsResponse:
+      type: object
+      properties:
+        correlation_id:
+          type: string
+          format: uuid
+        purchase_orders:
+          type: object
+          properties:
+            count: {type: integer}
+            results:
+              type: array
+              items:
+                type: object
+                properties:
+                  po_id: {type: string}
+                  tenant_id: {type: string}
+                  supplier_id: {type: string}
+                  order_date: {type: string, format: date}
+                  expected_date: {type: string, format: date}
+                  status: {type: string, example: OPEN}
+                  amount:
+                    $ref: '#/components/schemas/Money'
+                  lines:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        line_no: {type: integer}
+                        item_id: {type: string}
+                        item_name: {type: string}
+                        qty: {type: integer}
+                        due_date: {type: string, format: date}
+                        unit_price:
+                          $ref: '#/components/schemas/Money'
+    InventoryResponse:
+      type: object
+      properties:
+        correlation_id:
+          type: string
+          format: uuid
+        inventory:
+          type: object
+          properties:
+            count: {type: integer}
+            results:
+              type: array
+              items:
+                type: object
+                properties:
+                  tenant_id: {type: string}
+                  item_id: {type: string}
+                  item_name: {type: string}
+                  location_id: {type: string}
+                  on_hand: {type: integer}
+                  reserved: {type: integer}
+                  safety_stock: {type: integer}
+                  daily_demand: {type: integer}
+    AlternateSuppliersResponse:
+      type: object
+      properties:
+        correlation_id:
+          type: string
+          format: uuid
+        alternate_suppliers:
+          type: object
+          properties:
+            count: {type: integer}
+            results:
+              type: array
+              items:
+                type: object
+                properties:
+                  tenant_id: {type: string}
+                  item_id: {type: string}
+                  supplier_id: {type: string}
+                  qualified: {type: boolean}
+                  lead_time_days: {type: integer}
+                  unit_price:
+                    $ref: '#/components/schemas/Money'
+                  capacity: {type: integer, nullable: true}
