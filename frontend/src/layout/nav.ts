@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import type { Role } from '@/api/types';
 
-export type NavGroup = 'Monitor' | 'Decide' | 'Govern';
+export type NavGroup = 'Agent' | 'Monitor' | 'Decide' | 'Govern';
 
 export interface NavItem {
   path: string;
@@ -25,7 +25,7 @@ export interface NavItem {
   roles?: Role[];
 }
 
-export const navGroups: NavGroup[] = ['Monitor', 'Decide', 'Govern'];
+export const navGroups: NavGroup[] = ['Agent', 'Monitor', 'Decide', 'Govern'];
 
 export const navItems: NavItem[] = [
   { path: '/', label: 'Executive Overview', short: 'Overview', icon: LayoutDashboard, group: 'Monitor' },

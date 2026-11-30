@@ -9,11 +9,11 @@
 
 ## Handoff
 <!-- Overwrite this block at the end of EVERY session (run /handoff). Newest state only; history goes to progress/SESSION_LOG.md -->
-- **Last updated:** 2026-11-27 (all 12 Roop tasks closed; repo moved to SaiNikhil206/supplyguard-ai)
-- **Current task:** - (R-01..R-12 `done`; R-04, R-06, R-08, R-09, R-11, R-12 closed WITH DEFERRED ACCEPTANCE items, see each Notes)
-- **Branch:** `roop/R-08-admin-screens` (all Roop branches pushed to the new repo `origin`; old repo nexbit-labs is only the `oldrepo` backup remote)
-- **Where I left off:** Frontend wired to real API and live-checked (what-if 0.74 s, decision 201/403, audit order needs X-Correlation-ID); demo path clicked through in demo mode with 0 console errors; Flow/demo/marketplace docs landed. Unticked acceptance: R-04 5 s simulate-to-case, R-06 both (Flow not built in Boomi), R-08 AC-07 trace, R-09 required check, R-11 rehearsals, R-12 dry run.
-- **Next step:** build the Flow app in Boomi UI from `boomi/flow/README.md`; re-check R-04 5 s and R-08 trace after Uday U-07/U-10 and Nikhil N-08/N-09 + correlation header; run S-03 dry run (needs U-10) then 2 timed rehearsals; ask Nikhil (repo admin) for the `ci-ok` rule on `main`.
+- **Last updated:** 2026-11-30 (R-13 agent hub done; CEO feedback audit added R-13..R-18 and S-06)
+- **Current task:** - (R-13 `done`; R-01..R-13 closed, several with DEFERRED ACCEPTANCE items, see each Notes)
+- **Branch:** `roop/R-13-agent-hub` (all Roop branches pushed to the new repo `origin`; old repo nexbit-labs is only the `oldrepo` backup remote)
+- **Where I left off:** Agent hub live in mock mode (`/agents`, 2 agents, per-agent sidebar, All agents link, `/agents/<id>` base-URL redirects to the first screen). Unticked on R-13: AC-3 CONTRACTS half (waits on S-06 h).
+- **Next step:** R-14 re-home pages under Supplier Safeguard (`/agents/supplier-safeguard/...`, old URLs redirect with query strings), branch `roop/R-14-safeguard-rehome`. Also still open from earlier: build the Flow app in Boomi UI from `boomi/flow/README.md`; re-check R-04 5 s and R-08 trace after Uday U-07/U-10 and Nikhil N-08/N-09 + correlation header; S-03 dry run then 2 timed rehearsals; ask Nikhil (repo admin) for the `ci-ok` rule on `main`.
 - **Blockers (CEO feedback, 2026-11-30):** R-16, R-17 and R-18 go live only after the backend items in S-06 land (agent registry, usage and limits API, approve-and-resume endpoint, ERP adapter status); until then they stay on MSW mocks.
 - **Blockers:** Uday: U-07, U-10, U-11, `POST /executions/{id}/retry`, roles + user-update endpoints, per-service integration health, X-Correlation-ID forwarding, U-12 tunnel, S-01 freeze, confirm my R-02 edits. Nikhil: N-08, N-09, callback correlation-id default, approvals-queue decision, ruleset on main. Team decisions: timeline visibility, REJECTED-as-open, recovered_value, retry manager-only.
 ---
@@ -159,18 +159,18 @@
 - **Notes:** Draft package (listing, install guide, config templates, architecture, components list, dry-run checklist) done; waits for U-10/N-09 exports + R-10 screenshots + dry run. Piece: package | session | sonnet/medium | roop/R-12-marketplace--package. CLOSED 2026-11-27 by Roop as DRAFT-COMPLETE; ACCEPTANCE DEFERRED (left unticked): clean-account install dry run by Nikhil or Uday; needs U-10/N-09 exports and R-06 Flow export + screenshots.
 
 ### R-13: Agent hub (home page of agent cards)
-- **Status:** todo
+- **Status:** done
 - **Sprint:** S2-S3 (1-14 Dec) | **Est:** 1.5d | **Depends:** R-08, R-10
 - **Branch:** `roop/R-13-agent-hub`
 - **Model hint:** sonnet / medium
 - **Deliverables:** new home page at `/agents` with one card per agent (name, status Active / Paused / Blocked, description); clicking a card opens that agent's own sidebar and screens; a single agent route config (agent id -> name, description, sidebar items, routes) that the shell and the hub both read; agent list served by MSW mock handlers.
 - **Acceptance:**
-  - [ ] `/agents` shows one card per agent from the route config (Supplier Safeguard, Supplier Lifecycle Management) with name, status and description
-  - [ ] Clicking a card opens that agent's sidebar and screens; the app shell has a link back to the hub
-  - [ ] Agent list comes from the MSW mock; its shape matches the agents contract in S-06 h once CONTRACTS is updated
-  - [ ] Loading, empty and error states handled; Vitest tests for the route config and card click
-- **Done in:** -
-- **Notes:** Plan plus assumption: two-agent reading of the CEO lifecycle ask (Supplier Lifecycle Management and Supplier Safeguard). BRD `docs/BRD_HLD_LLD.md:37` says onboarding is out of scope, so a BRD update is required (S-06 g). Backend contracts for this task come from the SHARED task S-06 (agent registry, status, usage, limits). Mocks come first; swap to the real API after S-06 lands.
+  - [x] `/agents` shows one card per agent from the route config (Supplier Safeguard, Supplier Lifecycle Management) with name, status and description (live check 2026-11-30 on `/agents`; test "renders a card per agent" in `frontend/src/features/agents/agents.test.tsx`)
+  - [x] Clicking a card opens that agent's sidebar and screens; the app shell has a link back to the hub (live click into `/agents/supplier-lifecycle/onboarding`; tests "clicking Lifecycle opens its placeholder..." and "...All agents returns to the hub")
+  - [ ] Agent list comes from the MSW mock; its shape matches the agents contract in S-06 h once CONTRACTS is updated (mock served `GET /api/v1/agents` 200; `AgentSummary` in `frontend/src/api/types.ts`; the CONTRACTS half stays open until S-06 h lands)
+  - [x] Loading, empty and error states handled; Vitest tests for the route config and card click (tests "shows loading, then the empty state", "shows an error state", `frontend/src/agents/config.test.ts`; 237/237 tests, lint, typecheck, build pass; reviewer-lite APPROVE)
+- **Done in:** `ac53427` (3 pieces merged: data a31ee3b, ui 90ad323, nit fixes 2b106a5 via sub-branches; checks 2026-11-30: Vitest 237/237, lint, typecheck, build pass, reviewer-lite APPROVE)
+- **Notes:** Plan plus assumption: two-agent reading of the CEO lifecycle ask (Supplier Lifecycle Management and Supplier Safeguard). BRD `docs/BRD_HLD_LLD.md:37` says onboarding is out of scope, so a BRD update is required (S-06 g). Backend contracts for this task come from the SHARED task S-06 (agent registry, status, usage, limits). Mocks come first; swap to the real API after S-06 lands. **Plan (2026-11-30):** (1) nested session `data` = agent config + `AgentSummary` type + `getAgents` endpoint + `useAgents` hook + MSW mock + tests, sonnet / medium, branch `roop/R-13-agent-hub--data`; (2) nested session `ui` = `/agents` hub page, agent card, shell wiring (sidebar per agent, back-to-hub link, routes) + tests, sonnet / medium, branch `roop/R-13-agent-hub--ui`; subagents `test-runner` (haiku / low) then `reviewer-lite` (sonnet / medium). Deferred: AC-3 CONTRACTS half (agents shape in `docs/CONTRACTS.md`) stays open until S-06 h lands. `scripts/run_checks.py` backend check fails locally only because `anthropic` is not installed in C:\Python313 (environment, not code). `config.ts` and `agentNav.ts` (`features/agents`) hold the agent config and sidebar mapping; `/agents/<id>` base URLs redirect to the first screen.
 
 ### R-14: Re-home existing pages under the Supplier Safeguard agent
 - **Status:** todo
