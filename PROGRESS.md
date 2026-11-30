@@ -89,6 +89,8 @@
 
 | Date | Commit | Member | Task | Status | Subject |
 |---|---|---|---|---|---|
+| 2026-11-30 | 27717a5 | uday | U-07 | review | merge: U-07 Boomi ERP read processes + canonical profiles (auto-merge) |
+| 2026-11-30 | f672d46 | uday | U-07 | review | docs(tasks): U-07 to review - two gaps accepted by Uday |
 | 2026-11-30 | cbd5efc | uday | U-07 | in-progress | docs(tasks): U-07 gaps recorded - environment extension blocked, XML export open |
 | 2026-11-30 | 7f9052d | uday | U-07 | in-progress | docs(tasks): U-07 acceptance 1 met - all four processes tested in Boomi |
 | 2026-11-30 | e227b40 | uday | U-07 | in-progress | docs(boomi): U-07 as-built specs, wrapper profiles, build lessons, test results |
@@ -107,5 +109,3 @@
 | 2026-11-27 | 18e9f16 | nikhil | N-07 | review | merge: N-07 Agent output validator + persistence (auto-merge) |
 | 2026-11-27 | fe33394 | nikhil | N-07 | review | fix(validation): flag invented capacity in option text and shortage-free alternates |
 | 2026-11-27 | 11e3d85 | roop | R-08 | review | merge: R-08 Integration Center, Audit Center, Tenant Settings (auto-merge) |
-| 2026-11-27 | f1f05f6 | nikhil | N-08 | in-progress | docs(boomi): N-08 SG_Disruption_Correlate build spec |
-| 2026-11-27 | 7b476c4 | roop | R-08 | review | merge: R-08 Integration Center, Audit Center, Tenant Settings (auto-merge) |
