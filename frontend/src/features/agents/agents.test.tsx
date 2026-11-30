@@ -74,4 +74,37 @@ describe('Agent hub', () => {
     expect(within(b).getByText('Blocked')).toBeInTheDocument();
     expect(within(b).getByText('Missing ERP credentials')).toBeInTheDocument();
   });
+
+  it('bare agent base URLs redirect to the first screen', async () => {
+    const a = renderWithProviders({ path: '/agents/supplier-lifecycle' });
+    expect(await screen.findByRole('heading', { level: 1, name: 'Onboarding' })).toBeInTheDocument();
+    expect(a.router.state.location.pathname).toBe('/agents/supplier-lifecycle/onboarding');
+    a.unmount();
+    const b = renderWithProviders({ path: '/agents/supplier-safeguard' });
+    await screen.findByRole('navigation', { name: 'Main' });
+    expect(b.router.state.location.pathname).toBe('/suppliers');
+  });
+
+  it('shows an unknown status as Unknown, not Active', async () => {
+    server.use(
+      http.get('*/agents', () =>
+        HttpResponse.json([{ id: 'supplier-safeguard', name: 'Supplier Safeguard', description: 'api desc', status: 'WEIRD' }]),
+      ),
+    );
+    renderWithProviders({ path: '/agents' });
+    const card = await screen.findByTestId('agent-card-supplier-safeguard');
+    expect(within(card).getByText('Unknown')).toBeInTheDocument();
+    expect(within(card).queryByText('Active')).not.toBeInTheDocument();
+    expect(within(card).getByText('api desc')).toBeInTheDocument();
+  });
+
+  it('breadcrumb agent crumb links to the first screen', async () => {
+    renderWithProviders({ path: '/agents/supplier-lifecycle/performance' });
+    const crumbs = await screen.findByRole('navigation', { name: 'Location' });
+    expect(within(crumbs).getByRole('link', { name: 'Supplier Lifecycle Management' })).toHaveAttribute(
+      'href',
+      '/agents/supplier-lifecycle/onboarding',
+    );
+    expect(within(crumbs).getByRole('link', { name: 'Agents' })).toHaveAttribute('href', '/agents');
+  });
 });

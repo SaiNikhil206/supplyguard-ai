@@ -26,6 +26,7 @@ export interface AgentSidebarItem {
 export interface AgentDef {
   id: string;
   name: string;
+  /** Fallback only: the hub shows the API description (AgentSummary.description) and uses this when it is empty. */
   description: string;
   /** `/agents/<id>` */
   basePath: string;

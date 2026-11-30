@@ -19,6 +19,7 @@ export const sharedNavItems: NavItem[] = navItems.filter((i) => !agentPaths.has(
 export function navItemsFor(pathname: string): NavItem[] {
   if (isHubPath(pathname)) return sharedNavItems;
   const agent = findActiveAgent(pathname);
+  // Pages outside any agent (/, /integrations, ...) keep the flat nav on purpose until R-14 moves the Safeguard routes.
   if (!agent) return navItems; // non-agent pages keep the full nav until R-14 moves the Safeguard routes
   const items: NavItem[] = agent.sidebar.map((s) => {
     const known = navItems.find((n) => n.path === s.path);
