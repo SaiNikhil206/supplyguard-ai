@@ -2,27 +2,31 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { loginAs } from '@/test/loginAs';
-import { navItems } from '@/layout/nav';
 
 describe('app shell (authenticated)', () => {
   beforeEach(async () => {
     await loginAs('admin');
   });
 
-  it('renders all 9 nav links', async () => {
+  it('renders the global nav: Overview, Agents, Govern', async () => {
     renderWithProviders({ path: '/' });
     const nav = await screen.findByRole('navigation', { name: 'Main' });
-    expect(navItems).toHaveLength(9);
-    for (const item of navItems) {
-      const link = within(nav).getByRole('link', { name: new RegExp(item.label) });
-      expect(nav).toContainElement(link);
-      expect(link).toHaveAttribute('href', item.path);
+    for (const [name, href] of [
+      ['Overview', '/'],
+      ['Agents', '/agents'],
+      ['Integration Center', '/integrations'],
+      ['Audit Center', '/audit'],
+      ['Settings', '/settings'],
+    ]) {
+      expect(within(nav).getByRole('link', { name })).toHaveAttribute('href', href);
     }
+    expect(within(nav).queryByRole('link', { name: /Supplier Intelligence/ })).not.toBeInTheDocument();
   });
 
-  it('shows the suppliers page after navigating', async () => {
+  it('reaches Supplier Intelligence through the Agents hub', async () => {
     renderWithProviders({ path: '/' });
-    await userEvent.click(await screen.findByRole('link', { name: /Supplier Intelligence/ }));
+    await userEvent.click(await screen.findByRole('link', { name: 'Agents' }));
+    await userEvent.click(await screen.findByTestId('agent-card-supplier-safeguard'));
     expect(await screen.findByRole('heading', { level: 1, name: 'Supplier Intelligence' })).toBeInTheDocument();
   });
 
@@ -57,12 +61,6 @@ describe('app shell (authenticated)', () => {
     await userEvent.type(input, 'audit');
     await userEvent.click(await screen.findByRole('option', { name: /Audit Center/ }));
     expect(router.state.location.pathname).toBe('/audit');
-  });
-
-  it('groups the sidebar into Monitor / Decide / Govern', async () => {
-    renderWithProviders({ path: '/' });
-    const nav = await screen.findByRole('navigation', { name: 'Main' });
-    for (const g of ['Monitor', 'Decide', 'Govern']) expect(nav).toHaveTextContent(g);
   });
 
   it('shows NotFound for unknown path', async () => {
