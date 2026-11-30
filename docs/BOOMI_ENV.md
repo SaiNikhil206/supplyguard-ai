@@ -28,9 +28,10 @@ This file is the single source of truth for "what Boomi do we actually have". Ev
 
 | Item | Value |
 |---|---|
-| Environments - name + classification | One: `BIMBA-OPCUA-Test` (classification **Test**, 1 runtime). It belongs to BIMBA, not SupplyGuard. No SupplyGuard environment exists yet. |
+| Environments - name + classification | Two (both **Test**): `BIMBA-OPCUA-Test` (1 runtime; belongs to BIMBA, SupplyGuard processes also run here: U-06/U-07/U-08 listeners, `SG_Subscribe_Disruption`) and `SG-Gateway-Test` (created 2026-11-30 for U-09; 1 runtime; hosts only the API Services behind the gateway and the processes they call). |
 | Runtime type | **Basic Runtime = local runtime** (not a cloud runtime) |
-| Runtime name + attached environment | `ESI-PC28.easystepin.com` in `BIMBA-OPCUA-Test`. Status **Online**, version 26.11.4, installed 18 Nov 2026. |
+| Runtime name + attached environment | `ESI-PC28.easystepin.com` in `BIMBA-OPCUA-Test` (online, 26.11.4, installed 18 Nov 2026): Shared Web Server API Type **Intermediate**, port 9090, Basic auth, serves the `/ws/simple/...` listener URLs. A **second** runtime, also named `ESI-PC28.easystepin.com` (installed 2026-11-30 in `C:\Boomi\SGGatewayRuntime`), in `SG-Gateway-Test`: API Type **Advanced**, port 9091 with Authentication Type **Gateway**, External Host `127.0.0.1`. Both run on this PC; tell them apart by the environment in the Runtime Management tree. |
+| API Gateway (U-09) | Boomi API Gateway installed locally on this PC (data folder `C:\Boomi\GatewayData`), online at `http://localhost:8077`, name `ESI-PC28.easystepin.com`. Only `SG-Gateway-Test` is attached to it for use. |
 | Whose machine? | **Uday's own PC** - `hostname` here is `ESI-PC28`, identical to the runtime host. The runtime is only online while that PC is on. |
 | Runtime can reach the public internet over HTTPS (U-12) | **Not verified** (a local runtime normally can; test with an HTTP Client call during U-07) |
 | Can we add environment extensions (connection URL, credentials)? | **Not verified.** Advanced Runtime and Environment Extension Access is OFF, so no extra restriction applies; confirm when U-07 sets the first extension. |
@@ -39,7 +40,7 @@ What this means:
 - A local runtime sits on `ESI-PC28`, so Boomi **can** call `localhost` services on this PC (backend on `8000/8001`, mock ERP) with no tunnel. That helps Uday's S1 work.
 - It does **not** help Roop's or Nikhil's machines, and the demo still needs hosted URLs (U-12, S4).
 - Calls the other way (Django -> Boomi listener) must reach this PC, e.g. from Docker via `host.docker.internal`, or over the office network for teammates.
-- A basic runtime attaches to **one** environment. **OPEN decision:** reuse `BIMBA-OPCUA-Test` for SupplyGuard (simplest, shares with BIMBA), or create `SG-Dev` and install a second runtime (isolated, more setup, and it consumes connection slots, see section 8).
+- A basic runtime attaches to **one** environment. **Decided (U-09, 2026-11-30):** the original runtime and `BIMBA-OPCUA-Test` stay as they are; a second runtime and the environment `SG-Gateway-Test` were added for the API gateway, because API Type **Advanced** (needed for gateway authentication) removes the `/ws/simple/...` paths (HTTP 404) that U-06/U-07/U-08 use. Never deploy `SG_Subscribe_Disruption` to `SG-Gateway-Test`: both runtimes would process every event.
 
 ## 3. Services
 
@@ -51,7 +52,7 @@ What this means:
 | 2 | Event Streams (topics, publish/subscribe) | **Yes** (access) | `EventStreams.html` opens and lists environment `BIMBA-OPCUA-Test` (USA East); roles "Event Streams - Administrator / Access" exist. No topic created. | U-08 |
 | 3 | Agentstudio / Agent Garden (AI agents) | **Yes** (access) | Agentstudio home opens; roles "Agent Garden - Administrator / Developer / User" exist. No agent created. | N-05, N-06 |
 | 4 | Flow (hosts the exported React HTML; no native Flow app) | **NO** (in this account) | `flow.boomi.com` says "You are not a user in any tenants"; no Flow tile on Home, no Flow role in Account Information | R-06 |
-| 5 | API Management (API proxy, key policy, rate limit) | **Yes** (access) | `ApiSphere.html` opens; roles for API Manager / Administrator exist; API Lifecycle feature ON; "Cloud API Management" under Manage. No API created. | U-09 |
+| 5 | API Management (API proxy, key policy, rate limit) | **Yes** (build-verified 2026-11-30, U-09) | Local gateway `http://localhost:8077`; 5 API Services (supplier, events, open POs, inventory, alternate suppliers) on `SG-Gateway-Test`; plan `SG_Standard_Plan` 60 calls/min; one subscription (own key) per API. No key = 401, valid key = 200, over the limit = 429. See `boomi/api/README.md`. | U-09 |
 | 6 | Data Hub (optional master data) | **Yes** (access), optional | `MdmSphere.html` ("Boomi Hub") opens; MDM roles exist. No repository checked. | optional |
 
 Other tiles on Home (not used by SupplyGuard): Data Integration, Connect, Metahub, Publisher.
@@ -93,7 +94,9 @@ Contracts (event shape, API, schemas) do not change - only where a step runs.
 | `BOOMI_BASE_URL` | Gateway / listener base URL Django calls | U-06, U-09 |
 | `BOOMI_API_KEY` | API Management key (or listener basic-auth user:password if fallback) | U-06, U-09 |
 | `BOOMI_AUTH_MODE` | `basic` (listener basic auth) or `apikey` (API Management key) | U-06, U-08, U-09 |
-| `BOOMI_BASE_URL` in Docker | `http://host.docker.internal:9090` when Django runs in a container and the Boomi runtime is on the same PC (the runtime host name does not resolve inside containers) | U-06, U-08 |
+| `BOOMI_BASE_URL` in Docker | `http://host.docker.internal:9090` (listener, Basic) or `http://host.docker.internal:8077` (gateway, API key) when Django runs in a container and Boomi is on the same PC (the runtime host name does not resolve inside containers) | U-06, U-08, U-09 |
+| `BOOMI_EVENT_PATH` | Listener: `/ws/simple/createDisruptionEvent`. Gateway: `/ws/rest-sg/supplyguard/v1/events/DisruptionEvent/` | U-06, U-09 |
+| Gateway keys (names only) | **One key per API subscription**, not one per gateway: `BOOMI_EVENTS_API_KEY` (events; copy it into `BOOMI_API_KEY` for Django in `apikey` mode), `BOOMI_GATEWAY_API_KEY` (supplier), `BOOMI_OPENPOS_API_KEY`, `BOOMI_INVENTORY_API_KEY`, `BOOMI_ALTSUPPLIERS_API_KEY`. Header `X-API-KEY`. Values only in `.env` / password manager; a deleted or re-created subscription gets a new key; rotate after demos. | U-09 |
 | Boomi platform API user + token | Only if we script deployments via the AtomSphere API | optional |
 
 ## 7. Verification log
@@ -102,8 +105,11 @@ Contracts (event shape, API, schemas) do not change - only where a step runs.
 |---|---|---|---|
 | 2026-11-19 | Claude (read-only, signed in as Uday) | Home service list; Runtime Management; Settings > Account Information, Licensing, Features, User Management; open each service page; `flow.boomi.com` | Section 1-4 above. Not checked: expiry date, internet reachability, extensions. Nothing created or changed. |
 | 2026-11-24 | Claude (browser pane, user signed in) | U-08 Event Streams + listeners: topics, subscription, packaged and deployed `SG_Publish_Event` / `SG_Subscribe_Disruption` to BIMBA-OPCUA-Test; Basic auth on the Shared Web Server; Django end to end (simulate -> publisher -> topic -> subscriber); shipment.delay routing (v5.0) | Works; details and test rows in `boomi/TEST_LOG.md` and the U-08 block of `tasks/UDAY.md`. Publish-to-subscriber took 2-3 s, not the 2 s target (see section 8). |
+| 2026-11-30 | Claude (browser pane, Uday signed in and running credentialed scripts) | U-09 API Management: local gateway, second runtime + `SG-Gateway-Test`, 5 API Services, plan, application `supplyguard-django` with one subscription per API; Django container switched to the gateway | No key 401; valid key 200 for all five APIs; 429 over 60 calls/min; Django `integrations/status` REACHABLE (apikey) and a simulated disruption PUBLISHED. Details: `boomi/api/README.md`, U-09 block of `tasks/UDAY.md`. |
 
 ## 8. Constraints found (affect later tasks)
+
+- **Gateway (U-09, 2026-11-30):** API Type **Advanced** removes the `/ws/simple/...` paths, so the gateway runs on a second runtime in `SG-Gateway-Test`; endpoint paths there are `/ws/rest-sg/...` (unique per environment on one gateway). The gateway reached the runtime at a stale IP behind the shared host name (HTTP 503, `netstat` showed `SYN_SENT`); setting External Host `127.0.0.1` on the second runtime fixed it. Subscriptions need their Enable date **typed** or left at today's date (the calendar picker set future dates and the subscription stayed Disabled). When deploying `SG_Publish_Event` pick package **5.0** explicitly (6.0 is the rolled-back header-validation version and rejects every call).
 
 - **Connection licences are small:** 3 Standard (production) and 3 Standard (Test) available; the BIMBA SNMP connector already uses 1 Test slot (2 left). Budget the SupplyGuard connections (mock ERP HTTP Client, Event Streams, listeners) before U-07 and avoid duplicating the same connection per process.
 - **Component Locking is OFF and Branching is OFF:** two people editing the same Boomi process can overwrite each other. Agree one editor per process (follows the folder ownership in CLAUDE.md) and keep the `boomi/` exports in git as the backup.
