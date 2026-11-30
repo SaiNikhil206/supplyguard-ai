@@ -10,7 +10,7 @@ export default function AgentHub() {
   const { data, isPending, isError, error, refetch } = useAgents();
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow="Agents" title="Agents" description="Pick an agent to open its workspace." />
+      <PageHeader title="Agents" description="Pick an agent to open its workspace." />
       {isPending && (
         <div data-testid="agents-loading" aria-busy="true" className="grid gap-4 md:grid-cols-2">
           <Skeleton className="h-56" />

@@ -43,7 +43,7 @@ export function AgentCard({ agent }: { agent: AgentSummary }) {
           </p>
         )}
         <span className="mt-auto inline-flex items-center gap-1 text-sm font-medium text-primary">
-          Open agent <ArrowRight aria-hidden="true" className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+          Open <ArrowRight aria-hidden="true" className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
         </span>
       </Card>
     </Link>

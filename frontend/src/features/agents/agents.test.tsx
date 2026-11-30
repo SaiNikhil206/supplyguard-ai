@@ -5,10 +5,12 @@ import { server } from '@/mocks/server';
 import { setAgentStatus } from '@/mocks/agents';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { loginAs } from '@/test/loginAs';
+import { clearTokens } from '@/api/tokens';
 
 describe('Agent hub', () => {
   beforeEach(async () => {
     await loginAs('admin');
+    localStorage.setItem('sg.sidebar.collapsed', '0');
   });
 
   it('renders a card per agent and no agent sidebar items', async () => {
@@ -18,7 +20,12 @@ describe('Agent hub', () => {
     expect(screen.getAllByText('Active')).toHaveLength(2);
     const nav = screen.getByRole('navigation', { name: 'Main' });
     expect(within(nav).queryByRole('link', { name: /Supplier Intelligence/ })).not.toBeInTheDocument();
+    expect(within(nav).queryByTestId('nav-block-agent')).not.toBeInTheDocument();
+    expect(within(nav).getByRole('link', { name: 'Agents' })).toHaveClass('bg-primary');
     expect(within(nav).getByRole('link', { name: /Audit Center/ })).toBeInTheDocument();
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(screen.queryByRole('navigation', { name: 'Location' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'All agents' })).not.toBeInTheDocument();
   });
 
   it('clicking Safeguard opens /suppliers', async () => {
@@ -40,15 +47,52 @@ describe('Agent hub', () => {
     expect(within(nav).queryByRole('link', { name: /Risk Command Center/ })).not.toBeInTheDocument();
   });
 
-  it('Safeguard pages show the safeguard sidebar and All agents returns to the hub', async () => {
-    const { router } = renderWithProviders({ path: '/risk' });
+  it('Safeguard pages show an agent block with only its 5 screens', async () => {
+    renderWithProviders({ path: '/suppliers' });
     const nav = await screen.findByRole('navigation', { name: 'Main' });
-    expect(within(nav).getByRole('link', { name: /Approval Center/ })).toBeInTheDocument();
-    expect(within(nav).queryByRole('link', { name: 'Onboarding' })).not.toBeInTheDocument();
-    await userEvent.click(screen.getAllByRole('link', { name: 'All agents' })[0]);
-    expect(router.state.location.pathname).toBe('/agents');
-    expect(await screen.findByTestId('agent-card-supplier-safeguard')).toBeInTheDocument();
+    const block = within(nav).getByTestId('nav-block-agent');
+    expect(block).toHaveTextContent('Supplier Safeguard');
+    expect(await within(block).findByText('Active')).toBeInTheDocument();
+    const names = within(block).getAllByRole('link').map((l) => l.textContent);
+    expect(names).toEqual(['Supplier Intelligence', 'Risk Command Center', 'AI Recommendations', 'Approval Center', 'What-if Simulator']);
+    expect(within(nav).queryByRole('link', { name: /Onboarding/ })).not.toBeInTheDocument();
+    expect(within(nav).getByRole('link', { name: 'Agents' })).toHaveClass('bg-primary');
+    expect(within(nav).getByRole('link', { name: 'Overview' })).not.toHaveClass('bg-primary');
+    const crumbs = screen.getByRole('navigation', { name: 'Location' });
+    expect(crumbs).toHaveTextContent('AgentsSupplier SafeguardSuppliers');
   });
+
+  it('Lifecycle pages show the lifecycle agent block', async () => {
+    renderWithProviders({ path: '/agents/supplier-lifecycle/onboarding' });
+    const nav = await screen.findByRole('navigation', { name: 'Main' });
+    const block = within(nav).getByTestId('nav-block-agent');
+    expect(block).toHaveTextContent('Supplier Lifecycle Management');
+    expect(within(block).getAllByRole('link').map((l) => l.textContent)).toEqual([
+      'Onboarding',
+      'Qualification',
+      'Performance',
+      'Offboarding',
+    ]);
+  });
+
+  it('hides Settings for non-admins and keeps Govern global', async () => {
+    clearTokens();
+    await loginAs('viewer');
+    renderWithProviders({ path: '/agents' });
+    const nav = await screen.findByRole('navigation', { name: 'Main' });
+    expect(within(nav).getByRole('link', { name: 'Audit Center' })).toBeInTheDocument();
+    expect(within(nav).queryByRole('link', { name: 'Settings' })).not.toBeInTheDocument();
+  });
+
+  it.each(['/', '/agents', '/suppliers', '/risk', '/audit', '/agents/supplier-lifecycle/performance'])(
+    'no duplicate nav labels on %s',
+    async (path) => {
+      renderWithProviders({ path });
+      const nav = await screen.findByRole('navigation', { name: 'Main' });
+      const labels = within(nav).getAllByRole('link').map((l) => l.textContent);
+      expect(new Set(labels).size).toBe(labels.length);
+    },
+  );
 
   it('shows loading, then the empty state', async () => {
     server.use(http.get('*/agents', () => HttpResponse.json([])));
@@ -106,5 +150,6 @@ describe('Agent hub', () => {
       '/agents/supplier-lifecycle/onboarding',
     );
     expect(within(crumbs).getByRole('link', { name: 'Agents' })).toHaveAttribute('href', '/agents');
+    expect(within(crumbs).queryByText('Workspace')).not.toBeInTheDocument();
   });
 });
