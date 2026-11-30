@@ -1,4 +1,5 @@
-import { ChevronsUpDown, LogOut } from 'lucide-react';
+import { LogOut, Moon, Settings, Sun, UserRound } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,18 +11,20 @@ import {
 import { UserBadge } from './UserBadge';
 import { roleLabel } from './roleLabel';
 import { useAuth } from '@/auth/AuthProvider';
+import { useTheme } from '@/theme/ThemeProvider';
 
 export function UserMenu() {
-  const { me, signOut } = useAuth();
+  const { me, signOut, hasRole } = useAuth();
+  const { theme, toggleTheme } = useTheme();
+  const navigate = useNavigate();
   const role = me ? roleLabel(me.role) : undefined;
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label="User menu"
-        className="flex items-center gap-2 rounded-lg p-1 pr-2 transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="flex items-center rounded-full p-1 pr-2 transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:pr-3"
       >
         <UserBadge name={me?.user.full_name} tenant={me?.tenant.name} role={role} />
-        <ChevronsUpDown aria-hidden="true" className="h-3.5 w-3.5 text-muted" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64">
         <DropdownMenuLabel className="font-normal">
@@ -30,9 +33,24 @@ export function UserMenu() {
           <div className="mt-1 text-xs text-muted">{[me?.tenant.name, role].filter(Boolean).join(' · ')}</div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
+        <DropdownMenuItem onSelect={() => navigate('/profile')}>
+          <UserRound aria-hidden="true" />
+          Profile
+        </DropdownMenuItem>
+        {hasRole('ADMIN') && (
+          <DropdownMenuItem onSelect={() => navigate('/settings')}>
+            <Settings aria-hidden="true" />
+            Settings
+          </DropdownMenuItem>
+        )}
+        <DropdownMenuItem onSelect={toggleTheme}>
+          {theme === 'dark' ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
+          {theme === 'dark' ? 'Light theme' : 'Dark theme'}
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
         <DropdownMenuItem destructive onSelect={signOut}>
           <LogOut aria-hidden="true" />
-          Sign out
+          Logout
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
