@@ -68,7 +68,7 @@ describe('Lifecycle page', () => {
   it('shows the pipeline columns with counts and KPIs', async () => {
     await loginAs('admin');
     renderWithProviders({ path: '/lifecycle', routes });
-    expect(await screen.findByRole('heading', { level: 1, name: 'Supplier Lifecycle Management' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Supplier Lifecycle' })).toBeInTheDocument();
     expect(await screen.findByTestId('count-ONBOARDING')).toHaveTextContent('2');
     expect(screen.getByTestId('count-OFFBOARDED')).toHaveTextContent('1');
     expect(screen.getByText('Ho Chi Minh Plastics')).toBeInTheDocument();

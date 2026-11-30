@@ -127,9 +127,10 @@ describe('app shell (authenticated)', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Page not found' })).toBeInTheDocument();
   });
 
-  it('serves the lifecycle and AI usage placeholders to an admin', async () => {
+  it('serves the lifecycle page to an admin', async () => {
     renderWithProviders({ path: '/lifecycle' });
     expect(await screen.findByRole('heading', { level: 1, name: 'Supplier Lifecycle' })).toBeInTheDocument();
+    expect(await screen.findByRole('tab', { name: 'Pipeline' })).toBeInTheDocument();
   });
 
   it('AI usage page renders for an admin', async () => {

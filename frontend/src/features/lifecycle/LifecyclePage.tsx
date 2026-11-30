@@ -26,7 +26,7 @@ export function LifecyclePage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow="Governance" title="Supplier Lifecycle Management" description="Onboard, qualify, monitor and offboard suppliers in one place." />
+      <PageHeader eyebrow="Governance" title="Supplier Lifecycle" description="Onboard, qualify, monitor and offboard suppliers in one place." />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         <KpiTile label="In onboarding" loading={loading} value={kpis.onboarding} icon={<UserPlus />} />
