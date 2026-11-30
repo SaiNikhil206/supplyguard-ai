@@ -105,7 +105,7 @@
 - **Model hint:** sonnet / medium via `boomi-builder` (use the boomi-integration skill if installed); opus / high for mapping review
 - **Deliverables:** Boomi processes `SG_Get_Supplier`, `SG_Get_Open_POs_By_Supplier`, `SG_Get_Inventory`, `SG_Get_Alternate_Suppliers`; JSON profiles matching CONTRACTS; HTTP Client connection to the mock ERP (URL from environment extension). Specs/exports in `boomi/processes/`, test runs in `boomi/TEST_LOG.md`.
 - **Acceptance:**
-  - [ ] Each process test-run in Boomi returns canonical JSON
+  - [x] Each process test-run in Boomi returns canonical JSON (2026-11-30, see boomi/TEST_LOG.md)
   - [ ] Connection URL and credentials are environment extensions
   - [ ] Specs/exports committed under `boomi/processes/`
 - **Done in:** -
