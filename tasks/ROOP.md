@@ -14,6 +14,7 @@
 - **Branch:** `roop/R-08-admin-screens` (all Roop branches pushed to the new repo `origin`; old repo nexbit-labs is only the `oldrepo` backup remote)
 - **Where I left off:** Frontend wired to real API and live-checked (what-if 0.74 s, decision 201/403, audit order needs X-Correlation-ID); demo path clicked through in demo mode with 0 console errors; Flow/demo/marketplace docs landed. Unticked acceptance: R-04 5 s simulate-to-case, R-06 both (Flow not built in Boomi), R-08 AC-07 trace, R-09 required check, R-11 rehearsals, R-12 dry run.
 - **Next step:** build the Flow app in Boomi UI from `boomi/flow/README.md`; re-check R-04 5 s and R-08 trace after Uday U-07/U-10 and Nikhil N-08/N-09 + correlation header; run S-03 dry run (needs U-10) then 2 timed rehearsals; ask Nikhil (repo admin) for the `ci-ok` rule on `main`.
+- **Blockers (CEO feedback, 2026-11-30):** R-16, R-17 and R-18 go live only after the backend items in S-06 land (agent registry, usage and limits API, approve-and-resume endpoint, ERP adapter status); until then they stay on MSW mocks.
 - **Blockers:** Uday: U-07, U-10, U-11, `POST /executions/{id}/retry`, roles + user-update endpoints, per-service integration health, X-Correlation-ID forwarding, U-12 tunnel, S-01 freeze, confirm my R-02 edits. Nikhil: N-08, N-09, callback correlation-id default, approvals-queue decision, ruleset on main. Team decisions: timeline visibility, REJECTED-as-open, recovered_value, retry manager-only.
 ---
 
@@ -156,3 +157,92 @@
   - [ ] Package installs into a clean Boomi account following only the guide (dry run by Nikhil or Uday)
 - **Done in:** collaboration (`boomi/marketplace/`: listing, install guide, config templates, architecture, components list, dry-run checklist)
 - **Notes:** Draft package (listing, install guide, config templates, architecture, components list, dry-run checklist) done; waits for U-10/N-09 exports + R-10 screenshots + dry run. Piece: package | session | sonnet/medium | roop/R-12-marketplace--package. CLOSED 2026-11-27 by Roop as DRAFT-COMPLETE; ACCEPTANCE DEFERRED (left unticked): clean-account install dry run by Nikhil or Uday; needs U-10/N-09 exports and R-06 Flow export + screenshots.
+
+### R-13: Agent hub (home page of agent cards)
+- **Status:** todo
+- **Sprint:** S2-S3 (1-14 Dec) | **Est:** 1.5d | **Depends:** R-08, R-10
+- **Branch:** `roop/R-13-agent-hub`
+- **Model hint:** sonnet / medium
+- **Deliverables:** new home page at `/agents` with one card per agent (name, status Active / Paused / Blocked, description); clicking a card opens that agent's own sidebar and screens; a single agent route config (agent id -> name, description, sidebar items, routes) that the shell and the hub both read; agent list served by MSW mock handlers.
+- **Acceptance:**
+  - [ ] `/agents` shows one card per agent from the route config (Supplier Safeguard, Supplier Lifecycle Management) with name, status and description
+  - [ ] Clicking a card opens that agent's sidebar and screens; the app shell has a link back to the hub
+  - [ ] Agent list comes from the MSW mock; its shape matches the agents contract in S-06 h once CONTRACTS is updated
+  - [ ] Loading, empty and error states handled; Vitest tests for the route config and card click
+- **Done in:** -
+- **Notes:** Plan plus assumption: two-agent reading of the CEO lifecycle ask (Supplier Lifecycle Management and Supplier Safeguard). BRD `docs/BRD_HLD_LLD.md:37` says onboarding is out of scope, so a BRD update is required (S-06 g). Backend contracts for this task come from the SHARED task S-06 (agent registry, status, usage, limits). Mocks come first; swap to the real API after S-06 lands.
+
+### R-14: Re-home existing pages under the Supplier Safeguard agent
+- **Status:** todo
+- **Sprint:** S3 (8-14 Dec) | **Est:** 1d | **Depends:** R-13
+- **Branch:** `roop/R-14-safeguard-rehome`
+- **Model hint:** sonnet / medium
+- **Deliverables:** move Suppliers, Risk, Recommendations, Approvals and What-if under the Supplier Safeguard agent (`/agents/supplier-safeguard/...`); keep the old URLs (`/suppliers`, `/risk`, `/recommendations`, `/approvals`, `/what-if`) as redirects, query strings included (`/risk?case=RC-...` links from R-03 and R-04 must keep working); update internal links.
+- **Acceptance:**
+  - [ ] All five screens reachable from the Supplier Safeguard agent sidebar
+  - [ ] Each old URL redirects to its new path and keeps its query string
+  - [ ] No broken internal links; no 404 for old bookmarks
+  - [ ] Redirect tests added; build, lint and tests green
+- **Done in:** -
+- **Notes:** Pure routing and layout change on existing screens; no new backend calls. Depends on the hub from R-13.
+
+### R-15: Supplier Lifecycle Management agent screens
+- **Status:** todo
+- **Sprint:** S3-S4 (8-20 Dec) | **Est:** 2.5d | **Depends:** R-10, R-13
+- **Branch:** `roop/R-15-lifecycle-screens`
+- **Model hint:** sonnet / medium
+- **Deliverables:** under the Supplier Lifecycle Management agent: onboarding pipeline (suppliers grouped by stage), qualification and compliance documents per supplier (status, expiry date), performance scorecard (on-time, quality, cost KPIs with a trend chart), offboarding (start, checklist, reason, status). All on MSW mocks first.
+- **Acceptance:**
+  - [ ] Onboarding pipeline lists suppliers by stage with loading, empty and error states
+  - [ ] Qualification and compliance document list shows status and expiry per supplier
+  - [ ] Performance scorecard per supplier shows KPI tiles and a trend chart
+  - [ ] Offboarding flow: start, checklist, status; role gating per CONTRACTS section 2 (to be confirmed in S-06)
+  - [ ] Everything runs on MSW mocks; the real-API swap waits for S-06 g (lifecycle data and states)
+  - [ ] Vitest tests for stage grouping and the offboarding checklist
+- **Done in:** -
+- **Notes:** Assumption: two-agent reading of the CEO lifecycle ask; BRD `docs/BRD_HLD_LLD.md:37` marks onboarding out of scope, so the BRD must be updated first (S-06 g, owner Nikhil). Lifecycle states and data come from S-06 g. Mocks come first.
+
+### R-16: AI Usage and Controls admin page
+- **Status:** todo
+- **Sprint:** S4 (15-20 Dec) | **Est:** 1.5d | **Depends:** R-08, R-13
+- **Branch:** `roop/R-16-ai-usage-controls`
+- **Model hint:** sonnet / medium
+- **Deliverables:** `/admin/ai-usage` (ADMIN only): tokens, cost and runs per agent as charts over a selectable date range (Recharts); limits form with daily token cap, monthly token cap, cost cap and stop threshold (percent); tenant default limits that apply to all agents, with a visible per-agent override. MSW mocks first.
+- **Acceptance:**
+  - [ ] Charts for tokens, cost and runs per agent over a selectable date range
+  - [ ] Limits form validates (caps non-negative, stop threshold between 1 and 100 percent) and saves through the mock
+  - [ ] Tenant defaults shown and applied to every agent; per-agent override visible
+  - [ ] Page is ADMIN only; other roles see the forbidden view
+  - [ ] MSW shapes match the usage and limits contract in S-06 h; Vitest tests for validation and role gating
+- **Done in:** -
+- **Notes:** Backend contracts come from SHARED S-06 (usage metering d, budget enforcement e, limits in CONTRACTS h). Mocks come first; live only after S-06 d and e land (see Handoff blockers).
+
+### R-17: Agent state UI (Active, Paused, Blocked)
+- **Status:** todo
+- **Sprint:** S4 (15-20 Dec) | **Est:** 1d | **Depends:** R-13, R-16
+- **Branch:** `roop/R-17-agent-state-ui`
+- **Model hint:** sonnet / medium
+- **Deliverables:** Active / Paused / Blocked badge on hub cards and on each agent header; banner "limit exceeded - agent stopped" on a blocked agent, showing which limit fired; "Approve and resume" button, visible and enabled for ADMIN only, with a confirm dialog and optional comment; calls the approve-and-resume endpoint (S-06 e) and shows an error toast on failure.
+- **Acceptance:**
+  - [ ] Badges for Active, Paused and Blocked on hub cards and agent header
+  - [ ] A blocked agent shows the banner "limit exceeded - agent stopped" with the limit that triggered it
+  - [ ] "Approve and resume" is visible and enabled only for ADMIN
+  - [ ] Confirming calls the endpoint (mock first); the badge returns to Active on success; error toast on failure
+  - [ ] Vitest tests for each state and for the ADMIN-only button
+- **Done in:** -
+- **Notes:** Stays on MSW mocks until S-06 e (approve endpoint, Nikhil logic, Uday endpoint) is live. Blocked state must stay until an admin approves; the UI never clears it on its own.
+
+### R-18: ERP connection indicator and synced-to-ERP status
+- **Status:** todo
+- **Sprint:** S4-S5 (15-26 Dec) | **Est:** 1d | **Depends:** R-05, R-08
+- **Branch:** `roop/R-18-erp-indicator`
+- **Model hint:** sonnet / medium
+- **Deliverables:** ERP source name and status (connected, degraded, down) in the Integration Center (R-08) and in the app header on every screen; "synced to ERP" status with timestamp on approved actions in the Approval Center and the case timeline; "pending sync" and "sync failed" states. MSW mocks first.
+- **Acceptance:**
+  - [ ] App header shows the ERP source name and a status indicator on every screen
+  - [ ] Integration Center shows ERP type (mock now, SAP later) and last sync time
+  - [ ] Approved executions show "synced to ERP" with timestamp, or "pending sync" / "sync failed"
+  - [ ] No ERP type hard-coded in screens; names come from the API
+  - [ ] MSW shapes match the ERP adapter status contract in S-06 a and h; Vitest tests green
+- **Done in:** -
+- **Notes:** Backend items come from SHARED S-06 (canonical layer and ERP adapter a, erp_type per tenant, status in CONTRACTS h). Mocks come first; the live indicator goes live only after S-06 a lands (see Handoff blockers).
