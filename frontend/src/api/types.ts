@@ -353,3 +353,13 @@ export interface SimulateResult {
 
 /** Event id of a simulate response: top-level when present, else the first sent event. */
 export const simulatedEventId = (r: SimulateResult): string | undefined => r.event_id ?? r.sent?.[0]?.event_id;
+
+export type AgentStatus = 'ACTIVE' | 'PAUSED' | 'BLOCKED';
+
+export interface AgentSummary {
+  id: string;
+  name: string;
+  description: string;
+  status: AgentStatus;
+  status_reason?: string | null;
+}
