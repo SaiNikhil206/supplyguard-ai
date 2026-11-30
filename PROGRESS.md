@@ -8,7 +8,7 @@
 |---|---|---|---|---|---|---|---|---|
 | Roop | 13 | 0 | 0 | 0 | 5 | 0 | 72% | R-14 |
 | Nikhil | 11 | 0 | 0 | 0 | 3 | 0 | 79% | N-08 |
-| Uday | 1 | 0 | 7 | 0 | 4 | 2 | 8% | U-09 |
+| Uday | 1 | 0 | 8 | 0 | 3 | 2 | 8% | U-10 |
 | Shared | 0 | 1 | 0 | 0 | 5 | 1 | 0% | S-01 |
 
 ## Task board
@@ -42,7 +42,7 @@
 | R-13 | Agent hub (home page of agent cards) | Roop | S2-S3 (1-14 Dec) | done | 3/4 | `ac53427` (3 pieces merged: data a31ee3b, ui 90ad323, nit fixes 2b106a5 via sub-branches; checks 2026-11-30: Vitest 237/237, lint, typecheck, build pass, reviewer-lite APPROVE) |
 | S-06 | CEO feedback: ERP-agnostic canonical layer + agent governance (backend/AI/contracts) | Shared | S2-S4 (1-20 Dec) | todo | 0/9 | - |
 | U-08 | Event Streams topics + disruption subscriber | Uday | S2 (1-3 Dec) | review | 1/2 | review 2026-11-24 on `uday/U-08-event-streams`: topics, subscription, publisher (shipment routing), subscriber (placeholder for N-08), Basic auth, Django end to end. Known gaps: no Boomi-side duplicate/header/tenant checks (see Notes), failure path / Event Streams down / SG_Disruption_Direct fallback not run, subscriber does not yet start N-08 (cross-account decision open). |
-| U-09 | Boomi API Management | Uday | S2 (3-7 Dec) | todo | 0/2 | - |
+| U-09 | Boomi API Management | Uday | S2 (3-7 Dec) | review | 2/2 | - |
 | N-10 | Workflow app - state machine + decisions | Nikhil | S3 (8-11 Dec) | done | 3/3 | ab07ae2 |
 | N-11 | What-if simulator backend | Nikhil | S3 (11-14 Dec) | done | 2/2 | 1df1767 |
 | R-05 | AI Recommendations + Approval Center | Roop | S3 (8-12 Dec) | done | 2/2 | `roop/R-05-approvals` (`--wire` d3f96ee merged; reviewer-lite APPROVE on combined diff, 2026-11-25) |
@@ -97,23 +97,23 @@
 
 | Date | Commit | Member | Task | Status | Subject |
 |---|---|---|---|---|---|
+| 2026-11-30 | db6c15d | uday | U-09 | in-progress | docs(api): U-09 as-built README and OpenAPI for Boomi API Gateway |
+| 2026-11-30 | 3ad5c25 | uday | U-09 | in-progress | docs(boomi-env): U-09 gateway, second runtime, keys, lessons |
+| 2026-11-30 | b70f9e3 | roop | R-14 | in-progress | test(frontend): query-string redirect coverage for safeguard pages, note on getAgents |
+| 2026-11-30 | 6daba1c | uday | U-09 | in-progress | docs(tasks): U-09 read APIs exposed through gateway |
+| 2026-11-30 | d3bc752 | roop | R-16 | in-progress | fix(admin): disable chart animation and pin zero baseline on AI usage charts |
+| 2026-11-30 | 0e61701 | roop | R-15 | in-progress | fix(lifecycle): page h1 "Supplier Lifecycle" to match sidebar, update shell test |
+| 2026-11-30 | 7cedb76 | uday | U-09 | in-progress | docs(tasks): U-09 acceptance 2 met - Django e2e through gateway |
+| 2026-11-30 | a9cbf14 | uday | U-09 | in-progress | docs(tasks): U-09 events API proven through gateway |
+| 2026-11-30 | 983e8f3 | roop | R-14 | in-progress | feat(overview): rich Executive Overview dashboard with 12 widgets |
+| 2026-11-30 | 7990726 | roop | R-14 | in-progress | feat(frontend): design system v3, flat sidebar, profile page, legacy /agents redirects |
+| 2026-11-30 | e17eff8 | roop | R-16 | in-progress | feat(admin): AI Usage & Billing page with usage, billing and limits tabs |
+| 2026-11-30 | fbbcfc7 | roop | R-14 | in-progress | feat(ui): restyle chips and badges (soft tint, ring, sizes) |
+| 2026-11-30 | b48e7ed | uday | U-09 | in-progress | docs(tasks): U-09 events API deployed to gateway env |
+| 2026-11-30 | 6a6205e | roop | R-15 | in-progress | feat(lifecycle): supplier lifecycle page on MSW mocks (pipeline, documents, scorecard, offboarding) |
+| 2026-11-30 | 2feff9a | uday | U-09 | in-progress | docs(tasks): U-09 gateway auth + rate limit proven |
+| 2026-11-30 | bc10666 | roop | R-14 | in-progress | docs(tasks): start R-15 and R-16 in parallel with R-14 |
+| 2026-11-30 | b14ab0f | roop | R-14 | in-progress | docs(tasks): R-14 scope change to flat nav and UI v3, plan table |
+| 2026-11-30 | 0a4143a | uday | U-09 | in-progress | docs(tasks): U-09 progress - second runtime online, API on gateway env |
 | 2026-11-30 | 0448f14 | roop | R-13 | done | merge: R-13 Agent hub (home page of agent cards) (auto-merge) |
 | 2026-11-30 | 27341ab | roop | R-13 | in-progress | refactor(nav): three-block sidebar (global, agent, govern), single hub title |
-| 2026-11-30 | 7ba321f | uday | U-09 | in-progress | docs(tasks): U-09 finding - Advanced API type breaks /ws/simple, reverted |
-| 2026-11-30 | 479078d | uday | U-09 | in-progress | docs(tasks): U-09 progress - gateway online, API deployed with plan |
-| 2026-11-30 | 3f6b788 | roop | R-13 | done | merge: R-13 Agent hub (home page of agent cards) (auto-merge) |
-| 2026-11-30 | f2ee470 | roop | R-13 | done | docs(progress): R-13 done in ac53427, handoff and session log |
-| 2026-11-30 | ac53427 | roop | R-13 | done | feat(agents): close R-13 agent hub |
-| 2026-11-30 | 2b106a5 | roop | R-13 | in-progress | fix(agents): base-URL redirects, unknown status, description source, breadcrumb link |
-| 2026-11-30 | 131f703 | uday | U-09 | in-progress | docs(boomi-api): OpenAPI definition and API Management build spec |
-| 2026-11-30 | 472dd67 | uday | U-09 | in-progress | docs(tasks): U-09 started - plan table |
-| 2026-11-30 | ed1fd2d | uday | U-07 | review | merge: U-07 Boomi ERP read processes + canonical profiles (auto-merge) |
-| 2026-11-30 | f672d46 | uday | U-07 | review | docs(tasks): U-07 to review - two gaps accepted by Uday |
-| 2026-11-30 | cbd5efc | uday | U-07 | in-progress | docs(tasks): U-07 gaps recorded - environment extension blocked, XML export open |
-| 2026-11-30 | bcf2a1e | roop | R-13 | in-progress | merge: R-13 ui piece (agent hub, sidebar) into task branch |
-| 2026-11-30 | 90ad323 | roop | R-13 | in-progress | feat(agents): agent hub page, lifecycle placeholders, per-agent sidebar |
-| 2026-11-30 | a31ee3b | roop | R-13 | in-progress | feat(agents): agent registry data layer (types, endpoint, hook, mock, config) |
-| 2026-11-30 | cb93ed3 | roop | R-13 | in-progress | chore(tasks): start R-13 agent hub, add nested-session plan |
-| 2026-11-30 | 7f9052d | uday | U-07 | in-progress | docs(tasks): U-07 acceptance 1 met - all four processes tested in Boomi |
-| 2026-11-30 | e227b40 | uday | U-07 | in-progress | docs(boomi): U-07 as-built specs, wrapper profiles, build lessons, test results |
-| 2026-11-30 | 2421059 | uday | U-07 | in-progress | docs(tasks): U-07 progress - three more read processes built and deployed, tests pending |
