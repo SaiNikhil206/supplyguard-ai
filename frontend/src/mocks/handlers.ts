@@ -19,6 +19,7 @@ import { listAgents } from './agents';
 import { whatIfHandlers } from './whatif';
 import { adminSettingsHandlers } from './admin/settings';
 import { createProfileHandlers } from './handlers/profile';
+import { aiUsageHandlers } from './handlers/aiUsage';
 
 export const ACCESS_TTL_SECONDS = 15 * 60;
 export const REFRESH_TTL_SECONDS = 7 * 24 * 3600;
@@ -303,4 +304,5 @@ export const handlers: HttpHandler[] = [
   ...whatIfHandlers,
   ...integrationHandlers,
   ...auditHandlers,
+  ...aiUsageHandlers,
 ];
