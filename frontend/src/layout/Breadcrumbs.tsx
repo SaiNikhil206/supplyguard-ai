@@ -2,35 +2,31 @@ import { Fragment } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { navItems } from './nav';
-import { findActiveAgent, isHubPath } from '@/features/agents/agentNav';
 
 type Crumb = { label: string; to?: string };
 
-/** Agents > Agent > Screen inside agents; Workspace > Section elsewhere. No crumb on the hub (its H1 is the title). */
+/** Workspace > Section (> Details on a nested URL). Profile has its own crumb. */
 export function Breadcrumbs() {
   const { pathname } = useLocation();
-  if (isHubPath(pathname)) return null;
   const segments = pathname.split('/').filter(Boolean);
-  const agent = findActiveAgent(pathname);
-  const crumbs: Crumb[] = [];
+  const crumbs: Crumb[] = [{ label: 'Workspace', to: '/' }];
 
-  if (agent) {
-    const screen = agent.sidebar.find((s) => pathname === s.path || pathname.startsWith(`${s.path}/`));
-    crumbs.push({ label: 'Agents', to: '/agents' });
-    crumbs.push({ label: agent.name, to: screen ? agent.sidebar[0]?.path : undefined });
-    if (screen) {
-      const deeper = pathname !== screen.path;
-      crumbs.push(deeper ? { label: screen.short, to: screen.path } : { label: screen.short });
-      if (deeper) crumbs.push({ label: 'Details' });
-    }
+  if (!segments.length) {
+    crumbs.push({ label: 'Overview' });
+  } else if (segments[0] === 'profile') {
+    crumbs.push({ label: 'Profile' });
   } else {
-    const section = navItems.find((i) => i.path !== '/' && i.path === `/${segments[0]}`);
-    crumbs.push({ label: 'Workspace', to: '/' });
-    if (!segments.length) crumbs.push({ label: 'Overview' });
-    else if (section) {
-      crumbs.push(segments.length > 1 ? { label: section.short, to: section.path } : { label: section.short });
-      if (segments.length > 1) crumbs.push({ label: 'Details' });
-    } else crumbs.push({ label: 'Not found' });
+    // Longest matching nav path wins (/admin/ai-usage before /admin).
+    const section = navItems
+      .filter((i) => i.path !== '/' && (pathname === i.path || pathname.startsWith(`${i.path}/`)))
+      .sort((a, b) => b.path.length - a.path.length)[0];
+    if (section) {
+      const deeper = pathname !== section.path && pathname !== `${section.path}/`;
+      crumbs.push(deeper ? { label: section.short, to: section.path } : { label: section.short });
+      if (deeper) crumbs.push({ label: 'Details' });
+    } else {
+      crumbs.push({ label: 'Not found' });
+    }
   }
 
   return (
@@ -50,7 +46,7 @@ export function Breadcrumbs() {
                     {c.label}
                   </Link>
                 ) : (
-                  <span aria-current={last ? 'page' : undefined} className={last ? 'font-medium text-foreground' : undefined}>
+                  <span aria-current={last ? 'page' : undefined} className={last ? 'font-semibold text-foreground' : undefined}>
                     {c.label}
                   </span>
                 )}

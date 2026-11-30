@@ -1,12 +1,8 @@
-import type { ReactNode } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
-import { LayoutDashboard, LayoutGrid, Plug, ScrollText, Settings, type LucideIcon } from 'lucide-react';
+import { NavLink } from 'react-router-dom';
 import { cn } from '@/lib/utils';
-import { Badge, Tooltip, TooltipContent, TooltipTrigger, type BadgeTone } from '@/components/ui';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui';
 import { useAuth } from '@/auth/AuthProvider';
-import { useAgents } from '@/api/queries';
-import type { AgentStatus, Role } from '@/api/types';
-import { findActiveAgent } from '@/features/agents/agentNav';
+import { navGroups, navItems, toneTile, type NavItem } from './nav';
 
 export interface SidebarNavProps {
   collapsed?: boolean;
@@ -14,75 +10,54 @@ export interface SidebarNavProps {
   onNavigate?: () => void;
 }
 
-interface Item {
-  path: string;
-  label: string;
-  icon: LucideIcon;
-  roles?: Role[];
-  /** Force the active style (e.g. "Agents" stays active inside an agent). */
-  active?: boolean;
-  end?: boolean;
-}
-
-const GLOBAL_TOP: Item[] = [{ path: '/', label: 'Overview', icon: LayoutDashboard, end: true }];
-const GOVERN: Item[] = [
-  { path: '/integrations', label: 'Integration Center', icon: Plug },
-  { path: '/audit', label: 'Audit Center', icon: ScrollText },
-  { path: '/settings', label: 'Settings', icon: Settings, roles: ['ADMIN'] },
-];
-
-const STATUS: Record<AgentStatus, { label: string; tone: BadgeTone }> = {
-  ACTIVE: { label: 'Active', tone: 'success' },
-  PAUSED: { label: 'Paused', tone: 'warning' },
-  BLOCKED: { label: 'Blocked', tone: 'danger' },
-};
-
 /**
- * Three blocks, each item once: global top (Overview, Agents), the active agent's screens
- * (only inside an agent) and Govern (Integrations, Audit, Settings). `collapsed` = icons only.
+ * One static nav: every group is always rendered, only the active highlight moves.
+ * `collapsed` = icon tiles only (coloured, with tooltips). Role-gated items are hidden for other roles.
  */
 export function SidebarNav({ collapsed = false, label = 'Main', onNavigate }: SidebarNavProps) {
-  const { pathname } = useLocation();
   const { hasRole } = useAuth();
-  const { data: agents } = useAgents();
-  const agent = findActiveAgent(pathname);
-  const status = agent ? agents?.find((a) => a.id === agent.id)?.status : undefined;
-  const badge = status ? STATUS[status] : undefined;
-  const inHub = pathname === '/agents' || pathname.startsWith('/agents/');
 
-  const top: Item[] = [
-    ...GLOBAL_TOP,
-    { path: '/agents', label: 'Agents', icon: LayoutGrid, active: inHub || !!agent },
-  ];
-  const agentItems: Item[] = (agent?.sidebar ?? []).map((s) => ({
-    path: s.path,
-    label: s.label,
-    icon: s.icon,
-    roles: s.roles,
-  }));
-
-  const renderItem = (item: Item) => {
-    if (item.roles && !hasRole(...item.roles)) return null;
+  const renderItem = (item: NavItem) => {
     const Icon = item.icon;
     const link = (
       <NavLink
         key={item.path}
         to={item.path}
-        end={item.end ?? item.path === '/agents'}
+        end={item.end}
         onClick={onNavigate}
+        aria-label={collapsed ? item.label : undefined}
         className={({ isActive }) =>
           cn(
-            'group flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-            collapsed && 'justify-center px-2',
-            (item.active ?? isActive)
-              ? 'bg-primary text-primary-foreground shadow-soft'
-              : 'text-sidebar-fg hover:bg-primary/10 hover:text-primary',
+            'group relative flex items-center gap-3 rounded-xl py-1.5 pl-1.5 pr-3 text-sm font-medium transition-colors',
+            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70',
+            collapsed && 'justify-center px-1.5',
+            isActive
+              ? 'bg-white/10 text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]'
+              : 'text-sidebar-fg hover:bg-white/5 hover:text-white',
           )
         }
       >
-        <Icon aria-hidden="true" className="h-4 w-4 shrink-0" />
-        <span className={cn(collapsed && 'sr-only')}>{item.label}</span>
+        {({ isActive }) => (
+          <>
+            {isActive && (
+              <span
+                aria-hidden="true"
+                className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-gradient-to-b from-violet-400 to-orange-400"
+              />
+            )}
+            <span
+              aria-hidden="true"
+              className={cn(
+                'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-transform group-hover:scale-105',
+                toneTile[item.tone],
+                isActive && 'ring-1 ring-white/20',
+              )}
+            >
+              <Icon className="h-[1.05rem] w-[1.05rem]" />
+            </span>
+            <span className={cn('truncate', collapsed && 'sr-only')}>{item.label}</span>
+          </>
+        )}
       </NavLink>
     );
     if (!collapsed) return link;
@@ -94,42 +69,25 @@ export function SidebarNav({ collapsed = false, label = 'Main', onNavigate }: Si
     );
   };
 
-  const block = (key: string, heading: ReactNode, items: Item[], extra?: ReactNode) => {
-    const rendered = items.map(renderItem).filter(Boolean);
-    if (rendered.length === 0) return null;
-    return (
-      <div key={key} className="flex flex-col gap-1" data-testid={`nav-block-${key}`}>
-        {heading && (
-          <div
-            className={cn(
-              'flex items-center justify-between gap-2 px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-sidebar-muted',
-              collapsed && 'sr-only',
-            )}
-          >
-            <span className="truncate">{heading}</span>
-            {extra}
-          </div>
-        )}
-        {rendered}
-      </div>
-    );
-  };
-
   return (
-    <nav aria-label={label} className="flex flex-col gap-5 px-3 py-4">
-      {block('global', null, top)}
-      {agent &&
-        block(
-          'agent',
-          agent.name,
-          agentItems,
-          badge && !collapsed ? (
-            <Badge tone={badge.tone} className="px-1.5 py-0 text-[10px] normal-case tracking-normal">
-              {badge.label}
-            </Badge>
-          ) : undefined,
-        )}
-      {block('govern', 'Govern', GOVERN)}
+    <nav aria-label={label} className="flex flex-col gap-4 px-3 py-3">
+      {navGroups.map((group, i) => {
+        const items = navItems.filter((n) => n.group === group && (!n.roles || hasRole(...n.roles)));
+        if (items.length === 0) return null;
+        return (
+          <div key={group} className="flex flex-col gap-0.5" data-testid={`nav-group-${group}`}>
+            {i > 0 &&
+              (collapsed ? (
+                <div aria-hidden="true" className="mx-3 mb-1 h-px bg-sidebar-border" />
+              ) : (
+                <div className="px-2 pb-1 pt-1 text-[11px] font-bold uppercase tracking-[0.14em] text-sidebar-muted">
+                  {group}
+                </div>
+              ))}
+            {items.map(renderItem)}
+          </div>
+        );
+      })}
     </nav>
   );
 }
