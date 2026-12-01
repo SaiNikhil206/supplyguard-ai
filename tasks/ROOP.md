@@ -9,11 +9,11 @@
 
 ## Handoff
 <!-- Overwrite this block at the end of EVERY session (run /handoff). Newest state only; history goes to progress/SESSION_LOG.md -->
-- **Last updated:** 2026-12-01 (R-17 done, R-18 review; all Roop tasks done or review)
+- **Last updated:** 2026-12-01 (R-19 Vercel setup done; R-16/R-18 review)
 - **Current task:** - (R-14, R-15, R-17 done; R-16 and R-18 `review`, each waiting only on its S-06 contract)
 - **Branch:** `roop/R-18-erp-indicator`
 - **Where I left off:** UI v3 complete in collaboration: flat light sidebar, profile, rich dashboard, Supplier Lifecycle, AI Usage & Billing with capability state (Active/Paused/Blocked + approve-and-resume), ERP status pill in header, ERP card in Integration Center, sync status on executions. `/integrations` and `/audit` now role-gated to the backend ROLE_MATRIX. Backend audit 2026-12-01: every existing backend API is wired; MSW-only: `/lifecycle/*`, `/admin/ai-usage|billing|ai-limits|ai-capabilities*`, `PATCH /me`, `POST /executions/{id}/retry`, `/integrations/erp-status`, `/agents`. Nothing deployed (deploy/ empty, U-12 todo).
-- **Next step:** nothing ready in ROOP.md. Options: live re-check of wired screens against local Django (`VITE_API_MOCK=false`); S-03 demo rehearsals; build the Flow app in Boomi from `boomi/flow/README.md`; small nits (lifecycle KPI error state + empty/error tests, no confirm on manual Pause/Resume, AI usage cost chart labels).
+- **Next step:** import the repo in Vercel (root dir `frontend`, `VITE_API_MOCK=true` for the demo site) per `frontend/README.md` "Deploy on Vercel"; switch to live mode once Uday hosts the backend (U-12). Then S-06 contracts to close R-16/R-18.
 - **Blockers:** S-06 (Nikhil + Uday): contracts and endpoints for lifecycle (g), AI usage/billing/limits/capabilities (e, h), ERP status (a, h) - mock shapes in `frontend/src/mocks/handlers/` are the proposal; real endpoints must 403 non-admins. Uday: `PATCH /me` (+ phone, job_title, notifications), retry endpoint, U-10, U-11, U-12 hosting. Nikhil: N-08, N-14, BRD:37. Team: agent hub removed from UI (tell Nikhil + Uday). Nikhil's laptop showed the old UI: he must be on `collaboration` (main is still 19 Nov), `npm install`, clear `node_modules/.vite`, unregister the MSW service worker.
 ---
 
@@ -245,3 +245,17 @@
   - [ ] MSW shapes match the ERP adapter status contract in S-06 a and h (OPEN: S-06 a/h not written; provisional `GET /api/v1/integrations/erp-status` shape in `features/erp/api.ts`); Vitest green: 39 files / 350 tests, lint, tsc, build pass
 - **Done in:** -
 - **Notes:** Backend items come from SHARED S-06 (canonical layer and ERP adapter a, erp_type per tenant, status in CONTRACTS h). Mocks come first; the live indicator goes live only after S-06 a lands (see Handoff blockers). Plan (2026-12-01): piece | runs as | model / effort | branch -- ERP status pill in header + Integration Center ERP card + sync status on approvals and case timeline + MSW + tests | nested session | sonnet / medium | `roop/R-18-erp-indicator--ui` ; run suites | test-runner | haiku / low ; review | reviewer-lite | sonnet / medium. One session because header, approvals and timeline share the ERP status hook. Status review (2026-12-01): built and merged; only the S-06 a/h contract match is open. Also gated `/integrations` and `/audit` route + nav to the backend ROLE_MATRIX roles (fixes viewers seeing pages they cannot open). reviewer-lite APPROVE, fixes in aa1f4b0.
+### R-19: Frontend hosting on Vercel
+- **Status:** done
+- **Sprint:** S5 (1-7 Dec) | **Est:** 0.5d | **Depends:** R-01
+- **Branch:** `roop/R-19-vercel-frontend`
+- **Model hint:** sonnet / medium
+- **Deliverables:** `frontend/vercel.json` (Vite build, SPA rewrites, security + cache headers); two documented modes: demo (`VITE_API_MOCK=true`, works standalone today) and live (`VITE_API_MOCK=false` + backend URL); README "Deploy on Vercel" section with exact env vars and the backend settings Uday must set (CORS_ALLOWED_ORIGINS, ALLOWED_HOSTS).
+- **Acceptance:**
+  - [x] `vercel.json` makes deep links (e.g. `/risk/RC-000001`) load instead of 404 - `frontend/vercel.json:7` SPA rewrite (filesystem first, so `/assets/*` and `mockServiceWorker.js` still served); deep-link refresh checked in `vite preview` by the build session
+  - [x] Demo mode builds and runs with MSW in a production build (`vite build` + `vite preview`) - `src/main.tsx` starts MSW when `VITE_API_MOCK=true`; preview login admin/demo123 verified by the build session; reviewer build PASS
+  - [x] Live mode documented: env vars, backend CORS/hosts, optional `/api` rewrite to the backend - `frontend/README.md` "Deploy on Vercel" (mode table, options a/b, "For Uday" checklist)
+  - [x] Build, lint and tests green - build session 2026-12-01: lint, typecheck, vitest 350/350, build PASS; reviewer-lite APPROVE, independent build PASS
+- **Done in:** cfa147b
+- **Notes:** Added 2026-12-01 at Roop's request (nothing is hosted; U-12 backend hosting is Uday's). Plan: piece | runs as | model / effort | branch -- vercel config + docs + prod-build check | nested session | sonnet / medium | `roop/R-19-vercel-frontend--config`.
+
