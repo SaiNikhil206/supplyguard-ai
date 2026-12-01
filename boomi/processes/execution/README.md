@@ -1,0 +1,252 @@
+# boomi/processes/execution/ - SG_Execute_Approved_Action (Uday, U-10)
+
+Task U-10: one Boomi process that takes an **approved** recovery action from Django, writes it to the (mock) ERP exactly once, re-reads the PO to verify, reports the result to Django and publishes `recovery.status`.
+Nothing here was built in Boomi by Claude (no Boomi access). This is the click-by-click spec; Uday builds it, then exports the components into `boomi/processes/execution/export/` (see the end).
+No secrets in this folder: only the NAMES of environment extensions / env vars appear.
+
+Data-pipeline analogy: Django hands over a job row (one approved change). The process is a transactional load step: validate the row, write to the target with an idempotency key (so a re-run never double-loads), re-read the target to prove the write landed (post-load check), then write the audit/result row back to the source system and emit a "job finished" message on a topic.
+
+## Hard rules (every one has a test row in `boomi/TEST_LOG.md`, "U-10 TEST PLAN")
+1. **No ERP write without an approval reference.** `approval_id` empty or malformed -> no PATCH.
+2. **A rejected option never reaches the ERP (TC-06).** Django only sends an `ExecutionRequest` for an APPROVE decision; the process still refuses a request with no `approval_id`, and the TC-06 check is `GET /erp/_requests` showing no PATCH for the rejected PO.
+3. **The case becomes RECOVERED only after the PO is re-read and the change is confirmed (TC-07).** The process sends `verified: true` only after the compare in step V passes. Django also downgrades `SUCCEEDED` without `verified: true` to `FAILED / BUSINESS`.
+4. **Never call the ERP without `X-Tenant-ID`** (the mock ERP treats a missing header as all tenants).
+5. No secrets in git or logs. The Django key and the ERP key live in environment extensions.
+
+## Layout
+```
+boomi/processes/execution/
+  README.md                          this file
+  profiles/
+    SG_Execute_Approved_Action.request.json    input = Django ExecutionRequest (the process listener body)
+    SG_Execute_Approved_Action.response.json   output on success or business/transient failure (HTTP 200)
+    SG_ERP_PO_Patch.request.json               body sent to PATCH /erp/purchase-orders/{po_id}
+    SG_Django_Execution_Result.request.json    body sent to POST /internal/executions/{id}/result
+    (errors: reuse ../profiles/SG_Error.response.json)
+  samples/                           request/response examples (success reschedule, supplier switch, split, ERP timeout, mismatch, invalid input) + ERP replies
+  export/                            (after building) exported component XML
+```
+
+## Naming (Component Locking is OFF; the `SG_` prefix is the lock; folder `SupplyGuard`)
+| Kind | Name |
+|---|---|
+| Process | `SG_Execute_Approved_Action` |
+| Reused connections (no new connection slots) | `SG_HTTP_MockERP` (U-07), `SG_ES_Events` (U-08) |
+| NEW connection | `SG_HTTP_Django` (HTTP Client, base URL = environment extension `URL`; see "Connection budget") |
+| Process Property components | `SG_PP_MockERP` (existing, `erp_api_key`), NEW `SG_PP_Django` (`django_api_key`, Password, extensible) |
+| HTTP Client operations | `SG_HTTP_PATCH_PurchaseOrder`, `SG_HTTP_GET_PurchaseOrder`, `SG_HTTP_POST_ExecutionResult` |
+| WSS listener operation | `SG_WSS_ExecuteApprovedAction` |
+| Event Streams operation | `SG_ES_Publish_RecoveryStatus` (topic `recovery.status`) |
+| JSON profiles | `SG_JSON_Execute_Request`, `SG_JSON_Execute_Response`, `SG_JSON_ERP_PO_Patch`, `SG_JSON_Django_Result`, `SG_JSON_ERP_PO_Response`, `SG_JSON_Error` (existing) |
+| API Service | `SG_API_Execute` |
+
+### Connection budget (check Manage > Licensing before building)
+U-08 noted the 3 Test slots are used by BIMBA, `SG_HTTP_MockERP` and `SG_ES_Events`. `SG_HTTP_Django` is a fourth connection (the base URL is per connection, so `SG_HTTP_MockERP` cannot be reused). Use a free Standard slot (3 Standard are free) or free a Test slot, and record the answer in `docs/BOOMI_ENV.md`.
+
+## Environment extensions (Manage > Environments > Extensions, environment `SG-Gateway-Test`; nothing environment-specific in components)
+| Field | Where | Local value | Notes |
+|---|---|---|---|
+| ERP base URL | connection `SG_HTTP_MockERP` extension `URL` | `http://localhost:8081` | connect 5000 ms, read 30000 ms |
+| ERP API key | Process Property `SG_PP_MockERP.erp_api_key` | the value of `MOCK_ERP_API_KEY` the ERP runs with | sent as `X-Api-Key`; never logged |
+| Django base URL | connection `SG_HTTP_Django` extension `URL` | `http://localhost:8000` (the runtime is on the host; Django in docker publishes 8000) | connect 5000 ms, read 15000 ms |
+| Django result key | Process Property `SG_PP_Django.django_api_key` | a tenant-bound **SYSTEM** API key created in Django for `TEN-ACME` (value only in the extension / `.env`; env var name on the Django side: `BOOMI_EXECUTION_API_KEY`, see U-10 trigger piece) | sent as `X-Api-Key` |
+| Event Streams token | connection `SG_ES_Events` extension | as U-08 | |
+
+Both runtime-2 extension sets are needed because the process is deployed on the gateway runtime (see "Gateway").
+
+## Input contract (the listener body = Django `ExecutionRequest`, `backend/apps/workflow/hooks.py`)
+| Field | Type | Rule enforced by the process |
+|---|---|---|
+| `execution_id` | string | `^EXE-[A-Za-z0-9-]+$` (Django ids are `EXE-000012`); it is the ERP `Idempotency-Key` and the key in the result URL |
+| `tenant_id` | string | `^TEN-[A-Z0-9]+$` |
+| `risk_case_id` | string | not empty (`RC-000045`); only used in logs and the `recovery.status` message |
+| `approval_id` | string | **not empty**, `^APR-[A-Za-z0-9-]+$` (assumed pk shape; confirm, see Gaps) |
+| `recommendation_id` | string | not empty (`REC-000101`); informational |
+| `option_type` | enum | `ALTERNATE_SUPPLIER`, `SPLIT_ORDER`, `REVISED_SCHEDULE` are executable. `INVENTORY_TRANSFER` is **not** (no inventory write in the ERP, see Gaps): the process reports FAILED / BUSINESS `option_type not supported by ERP write API` |
+| `proposed_action` | object | `{"po_id":"PO-1001","change":{...}}`; `po_id` matches `^PO-[0-9]+$`; `change` fields by option (from `ai/schemas/recovery_plan.schema.json`): REVISED_SCHEDULE `expected_date` (ISO date); ALTERNATE_SUPPLIER `supplier_id` (+ optional `qty`, `item_id`); SPLIT_ORDER `supplier_id`, `qty` (+ optional `item_id`); other keys are ignored |
+| `correlation_id` | string (uuid) | else a generated Unique Value |
+| `attempt` | integer >= 1 | echoed back to Django unchanged (Django rejects a stale attempt with 409) |
+
+## Output contract (HTTP 200 always; check for the `error` key first, as for the SG_Get_* processes)
+Success or failure after the process ran: `profiles/SG_Execute_Approved_Action.response.json`:
+`{"correlation_id","execution_id","status":"SUCCEEDED|FAILED","verified":true|false,"error_class":null|"...","error":null|"...","erp_status":200,"django":{"http_status":200,"case_status":"RECOVERED","retryable":false},"event_published":true}`.
+Error body (`SG_Error` shape, `{"error":{code,message,details,correlation_id}}`) only when the process could not even identify the execution (bad tenant / bad `execution_id` / unparsable body): then nothing is sent to Django (it has no valid target) and nothing goes to the ERP.
+Codes: `VALIDATION_ERROR`. Django-reporting problems after the ERP step show up inside `django.http_status` (`0` = could not reach Django), never as an error body, because the ERP result must not be lost (see error table, row D*).
+
+## Flow
+```
+Django ExecutionRequest (attempt n)
+   |  POST /ws/rest-sg/supplyguard/v1/executions/ApprovedAction/  (gateway key)
+   v
+[Start: WSS listener SG_WSS_ExecuteApprovedAction]
+   v
+[S2 Set Properties Init: DPP_TENANT, DPP_EXE, DPP_RC, DPP_APR, DPP_OPT, DPP_PO, DPP_CID, DPP_ATTEMPT, DPP_CHG_*]
+   v
+[S2a Decision tenant valid?]--no--> [E3 error body] -> Return Documents
+   v yes
+[S2b Decision execution_id valid?]--no--> [E4 error body] -> Return Documents
+   v yes
+[S3 Data Process (Groovy): validate approval_id, option_type, po_id, change; build PATCH body; set DPP_VALID, DPP_ERR]
+   v
+[S3a Decision DPP_VALID=true?]--no--> [R1 set FAILED / VALIDATION or BUSINESS] ----------------------+
+   v yes  (NO ERP CALL BEFORE THIS POINT PASSES)                                                       |
+[S4 Try/Catch (retry 1, same key)] [Set Properties ERP headers] [HTTP PATCH /erp/purchase-orders/{po}] |
+   |catch: timeout / refused -> [map via error table] -------------------------------------------------+
+   v
+[S5 Decision on application status code]
+   200 -> [S6 HTTP GET /erp/purchase-orders/{po}] -> [V Data Process verify] -> verified? --no--> [R2 FAILED / BUSINESS "verification mismatch"]
+   4xx/5xx -> [map ERP error body -> error_class]                                                       |
+   v yes                                                                                                |
+[R0 status=SUCCEEDED, verified=true] <------------------------------------------------------------------+ (all branches merge at R)
+   v
+[R Message: Django result body] -> [S7 Try/Catch (retry 2)] [HTTP POST /internal/executions/{id}/result, X-Api-Key]
+   v
+[S8 Decision Django answered 200/409?]  (409 = stale/not running, logged, not retried)
+   v
+[S9 Try/Catch] [Event Streams publish recovery.status]   (publish failure never changes the result)
+   v
+[S10 Message response] -> [Notify INFO log] -> Return Documents
+```
+
+## Build steps (click by click; shared lessons from `boomi/processes/README.md` apply)
+
+Lessons applied (all from U-07/U-08/U-09):
+- **HTTP Client resource path elements are concatenated with NO slashes.** One static element `erp/purchase-orders/` followed by one replacement-variable element `po`. For Django: static `internal/executions/`, variable `exe`, static `/result`.
+- The listener answers **HTTP 200 with a JSON body**; errors are JSON bodies with an `error.code`; it cannot read request headers, so `DPP_CID` = body `correlation_id`, else a Unique Value.
+- The HTTP Client connector exposes no document properties: read the status from **Decision > Meta Data > Application Status Code**, and the response body from the Current Data.
+- Message shape: write a literal `{` as `'{'`.
+- A Message shape cannot merge JSON; build the PATCH body and the result body with a **Data Process (Groovy) step** (a small script) or with one Message per fixed shape. Variables only for fixed shapes.
+- Copy a process with "Copy Component Dependents" unticked, then re-pick listener and connector operations.
+
+**S0 Components first**
+1. JSON profiles: import each file from `profiles/` (Create > Profile > JSON > Import). Names as in the table. Raw ERP PO reply: import `samples/erp_get_po.200.json` as `SG_JSON_ERP_PO_Response`.
+2. Connection `SG_HTTP_Django` (HTTP Client, URL default `http://localhost:8000`, auth None) and Process Property component `SG_PP_Django` with `django_api_key` (Password, extensible; if a Password property cannot be an extension use a Text property marked sensitive).
+3. HTTP Client operations (all use connection `SG_HTTP_MockERP` except the third; Return HTTP Errors **ON** if offered, else see "Two behaviours" in `../README.md`; request profile type for PATCH/POST = JSON, response profile type JSON):
+   - `SG_HTTP_PATCH_PurchaseOrder`: PATCH, Resource Path elements: static `erp/purchase-orders/` + variable `po`. Request headers defined: `Idempotency-Key`, `X-Tenant-ID`, `X-Correlation-ID`, `X-Api-Key`, `Content-Type: application/json`, `Accept: application/json`. Request profile `SG_JSON_ERP_PO_Patch`.
+   - `SG_HTTP_GET_PurchaseOrder`: GET, same path elements, headers `X-Tenant-ID`, `X-Correlation-ID`, `X-Api-Key`, `Accept`; no `Idempotency-Key` on GET. Response profile `SG_JSON_ERP_PO_Response`.
+   - `SG_HTTP_POST_ExecutionResult`: POST, connection `SG_HTTP_Django`, path elements static `internal/executions/` + variable `exe` + static `/result` (check the trailing slash expected by Django; `urls.py` defines `internal/executions/<id>/result` with NO trailing slash, so send none). Request headers: `X-Api-Key`, `X-Correlation-ID`, `Content-Type: application/json`, `Accept`. Request profile `SG_JSON_Django_Result`.
+4. WSS listener operation `SG_WSS_ExecuteApprovedAction`: Create (POST), request profile `SG_JSON_Execute_Request`, response profile `SG_JSON_Execute_Response`, Return Application Error Responses ON.
+5. Event Streams operation `SG_ES_Publish_RecoveryStatus` on connection `SG_ES_Events`: Produce, topic `recovery.status` (created in U-08), message properties `correlation_id`, `tenant_id`, `execution_id`, `idempotency_key` (= execution_id).
+
+**S1 Start** = connector shape, operation `SG_WSS_ExecuteApprovedAction`.
+
+**S2 Set Properties "Init"** (Dynamic Process Properties, in this order): `DPP_TENANT` = `tenant_id`; `DPP_EXE` = `execution_id`; `DPP_RC` = `risk_case_id`; `DPP_APR` = `approval_id`; `DPP_REC` = `recommendation_id`; `DPP_OPT` = `option_type`; `DPP_ATTEMPT` = `attempt`; `DPP_PO` = `proposed_action/po_id`; `DPP_CID` = `correlation_id`. Add a Decision "DPP_CID empty?" -> true: Set Properties `DPP_CID` = Unique Value. Also keep the whole inbound document in DPP `DPP_REQUEST` (Set Properties > Current Data) because the Groovy step in S3 needs `proposed_action.change`.
+
+**S2a Decision "Tenant valid?"** (mandatory, no ERP and no Django call on false): `DPP_TENANT` starts with `TEN-` AND matches `^TEN-[A-Z0-9]+$` (the regex is checked in the Groovy step S3 and written into `DPP_TENANT_OK`; a Decision on `DPP_TENANT_OK = true`). Order note: run S3's "tenant + exe shape" part first if you prefer one script; the two Decisions must exist anyway. False -> Message E3:
+```
+E3: {"error":{"code":"VALIDATION_ERROR","message":"tenant_id is required and must match TEN-[A-Z0-9]+","details":{"field":"tenant_id"},"correlation_id":"{1}"}}
+```
+**S2b Decision "execution_id valid?"** (`^EXE-[A-Za-z0-9-]+$`). False -> Message E4:
+```
+E4: {"error":{"code":"VALIDATION_ERROR","message":"execution_id is required and must match EXE-...","details":{"field":"execution_id"},"correlation_id":"{1}"}}
+```
+`{1}` = `DPP_CID`. Both error branches -> Notify (INFO) -> Return Documents. Here, and only here, Django is not told (there is no trustworthy id to address).
+
+**S3 Data Process "Validate + build PATCH body"** (Custom Scripting, Groovy; output document = the PATCH body, DPPs set by the script). Rules, in this order, first failure wins (`DPP_VALID=false`, `DPP_ERR_CLASS`, `DPP_ERR_MSG`):
+| # | Check | On failure |
+|---|---|---|
+| 1 | `approval_id` present and matches `^APR-[A-Za-z0-9-]+$` | `VALIDATION`, `approval_id missing or malformed; no ERP write without an approval` |
+| 2 | `option_type` in {ALTERNATE_SUPPLIER, SPLIT_ORDER, REVISED_SCHEDULE} | INVENTORY_TRANSFER -> `BUSINESS`, `option_type INVENTORY_TRANSFER is not supported by the ERP write API`; any other value -> `VALIDATION`, `unknown option_type` |
+| 3 | `po_id` matches `^PO-[0-9]+$` | `VALIDATION` |
+| 4 | change fields for the option present and well-formed: REVISED_SCHEDULE `expected_date` ISO; ALTERNATE_SUPPLIER `supplier_id` `^SUP-[0-9]+$`; SPLIT_ORDER `supplier_id` and `qty` (integer > 0) | `VALIDATION` |
+| 5 | build body: copy `expected_date`, `supplier_id`, `qty`, `item_id` only if present in `change`; add `approval_id` = `DPP_APR` and `reason` = `SupplyGuard <risk_case_id> <option_type>`; no other keys (ERP rejects unknown keys with 400) | - |
+Never log or store the body outside the DPPs. Keep a copy of the expected values in DPPs for the verify step: `DPP_EXP_DATE`, `DPP_EXP_SUPPLIER`, `DPP_EXP_QTY`, `DPP_EXP_ITEM`.
+
+**S3a Decision "DPP_VALID = true?"** false -> go to R1 (set `DPP_STATUS=FAILED`, `DPP_VERIFIED=false`, `DPP_ERP_STATUS=0` and the error DPPs, skip ERP). This is the guard for hard rules 1/2.
+
+**S4 ERP write.** Try/Catch with **Retry Count 1** (the retry reuses the same `Idempotency-Key`, so it cannot double-write). Inside: Set Properties "ERP headers" (`Idempotency-Key` = `DPP_EXE`, `X-Tenant-ID` = `DPP_TENANT`, `X-Correlation-ID` = `DPP_CID`, `X-Api-Key` = `SG_PP_MockERP.erp_api_key`), then Connector `SG_HTTP_PATCH_PurchaseOrder` (parameter `po` = `DPP_PO`, body = output of S3). Catch path -> S4c.
+**S5 Decision "Application Status Code"** (compare as number; save it to `DPP_ERP_STATUS`):
+- `200` -> store the PATCH response in DPP `DPP_PATCH_RESP` (needed for `change_type` and `created_po.po_id`), go to S6.
+- anything else -> read `error.code` of the ERP body (Groovy or profile element) and map with the table below -> R.
+**S4c Catch path:** error message contains `timed out` -> `DPP_ERP_STATUS=0`, class `TRANSIENT`, message `ERP did not answer in time (timeout); the write may still have been applied, retry with the same execution id is safe`; otherwise (refused, DNS, SSL) -> class `DOWNSTREAM`, message `ERP unreachable`. -> R.
+
+**S6 Verify (step V).** Connector `SG_HTTP_GET_PurchaseOrder` (same `po`, headers as GET). For a SPLIT the verifier also GETs the new PO (`created_po.po_id` from `DPP_PATCH_RESP`, `DPP_PO2`). Data Process (Groovy) compares **only the fields this action changed**:
+| option / `change_type` | pass when |
+|---|---|
+| REVISED_SCHEDULE (RESCHEDULE) | PO `status` = `OPEN` and every line `due_date` = `expected_date` (and header `expected_date` = it; confirm the ERP recomputes the header in the first live run) |
+| ALTERNATE_SUPPLIER, whole PO (REASSIGN) | PO `supplier_id` = `supplier_id` |
+| ALTERNATE_SUPPLIER with `qty` or SPLIT_ORDER (SPLIT) | the new PO (`DPP_PO2`) exists with `supplier_id` = `supplier_id`, `split_from_po_id` = `po_id`, line `qty` = `qty`; the original PO line is reduced by `qty` (or removed when `qty` equals the line) |
+| all | `last_change.approval_id` on the PO = `DPP_APR` (proof the ERP stored our approval) |
+Pass -> `DPP_VERIFIED=true`, `DPP_STATUS=SUCCEEDED`. Any difference, or the GET itself fails (non-200 or exception) -> `DPP_VERIFIED=false`, `DPP_STATUS=FAILED`, class `BUSINESS`, message `ERP change not verified: <field> expected <x>, found <y>` (no secrets, no full bodies). Django agrees with this mapping: `SUCCEEDED` without `verified=true` = `FAILED / BUSINESS`. A failed verification is NOT retried by Boomi (the change may be in the ERP; a human must look).
+
+**R Build the Django result body.** Message shape `SG_JSON_Django_Result`:
+```
+'{'"status":"{1}","attempt":{2},"verified":{3},"response_status":{4},"response_payload":{5},"error_class":{6},"error":{7}'}'
+```
+`{1}` `DPP_STATUS`; `{2}` `DPP_ATTEMPT` (number, not quoted); `{3}` `DPP_VERIFIED`; `{4}` `DPP_ERP_STATUS` (or `null` when 0); `{5}` JSON object with the **ERP-confirmed** facts only: `{"change_type":..,"po_id":..,"created_po_id":..,"verified_fields":[..]}` (no tokens, no full PO; Django redacts and caps at 20 KB anyway), or `null`; `{6}` quoted `error_class` or `null`; `{7}` quoted `error` or `null` (escape quotes in the message; keep it under 2000 chars). For FAILED, Django requires both `error_class` and `error`; for SUCCEEDED set both to `null`.
+
+**S7 POST to Django.** Try/Catch **Retry Count 2** (safe: Django treats the identical result again as a no-op 200). Set Properties headers `X-Api-Key` = `SG_PP_Django.django_api_key`, `X-Correlation-ID` = `DPP_CID`; Connector `SG_HTTP_POST_ExecutionResult` (parameter `exe` = `DPP_EXE`). Read the Application Status Code into `DPP_DJ_STATUS`, response body `case_status` / `retryable` into `DPP_DJ_CASE` / `DPP_DJ_RETRY`.
+**S8 Decision on `DPP_DJ_STATUS`:** `200` -> normal. `409` (stale attempt or execution not running) -> log WARN `stale result, Django kept its own state`, no retry, continue. `404` -> the key is not bound to this tenant or the execution is unknown: log ERROR, continue. `401/403` -> ERROR (key wrong). Catch/5xx after the retries -> `DPP_DJ_STATUS=0`. Whatever happens, the process continues to S9/S10 and the response shows `django.http_status`. A result that Django could not store is NOT lost: it is in the process log (cid, execution_id, status) and Django's own retry re-sends the whole request (same execution_id, so the ERP replays the stored answer).
+
+**S9 Publish `recovery.status`.** Message `SG_Event_RecoveryStatus`: `{"risk_case_id":"{1}","execution_id":"{2}","status":"{3}","correlation_id":"{4}","time":"{5}"}` with `{5}` = current time ISO-8601 UTC (Set Properties > Date `DPP_TIME`, format `yyyy-MM-dd'T'HH:mm:ss'Z'`). Try/Catch around `SG_ES_Publish_RecoveryStatus`; on failure set `DPP_PUB=false`, log WARN, **do not change the result**. The status published is the status that was reported to Django (so a verification mismatch publishes `FAILED`).
+
+**S10 Response + Notify.** Message from `profiles/SG_Execute_Approved_Action.response.json`; Notify INFO: `SG_Execute cid=<DPP_CID> tenant=<DPP_TENANT> exe=<DPP_EXE> po=<DPP_PO> opt=<DPP_OPT> erp_status=<DPP_ERP_STATUS> status=<DPP_STATUS> verified=<DPP_VERIFIED> django=<DPP_DJ_STATUS>`. Never log the keys, the headers or response bodies. Connector request/response logging off. Return Documents.
+
+## Error handling table
+`error_class` values are the Django ones. "Boomi retry" = retried inside the process (same `Idempotency-Key`); "Django retry" = left to the user's `POST /executions/{id}/retry`, which re-sends the same `execution_id` and only works when `retryable` (TRANSIENT or DOWNSTREAM and `retry_count` < `EXECUTION_MAX_RETRIES`).
+
+| # | Situation | ERP status | Django `status` / `error_class` | Boomi retry | Django retry | Message to Django |
+|---|---|---|---|---|---|---|
+| V1 | `approval_id` missing / malformed | no call | FAILED / VALIDATION | none | no (not retryable) | `approval_id missing or malformed; no ERP write without an approval` |
+| V2 | bad `option_type`, `po_id`, change fields | no call | FAILED / VALIDATION | none | no | what field failed |
+| V3 | `INVENTORY_TRANSFER` | no call | FAILED / BUSINESS | none | no | `not supported by the ERP write API` |
+| V4 | tenant / `execution_id` invalid | no call | **no report** (error body, HTTP 200) | none | n/a | `VALIDATION_ERROR` body |
+| E1 | ERP 400 `VALIDATION_ERROR` (e.g. missing Idempotency-Key, qty without supplier, bad body) | 400 | FAILED / VALIDATION | none | no | ERP `error.message` |
+| E2 | ERP 401 (our ERP key wrong) | 401 | FAILED / AUTH | none | no | `ERP rejected the integration credential` (never the key) |
+| E3 | ERP 404 `NOT_FOUND` (PO unknown or other tenant's) | 404 | FAILED / BUSINESS | none | no | ERP message |
+| E4 | ERP 422 `BUSINESS_RULE` (PO not OPEN, date before order date, supplier not qualified, qty too big, already with that supplier) | 422 | FAILED / BUSINESS | none | no | ERP message |
+| E5 | ERP 409 `CONFLICT`, `details.reason = IN_FLIGHT` (same key still running) | 409 | FAILED / TRANSIENT | none (ERP says retry after 5 s) | yes | `previous attempt still in progress` |
+| E6 | ERP 409 `CONFLICT`, `reason = RESET_DURING_REQUEST` | 409 | FAILED / TRANSIENT | none | yes | ERP message |
+| E7 | ERP 409 `CONFLICT`, `reason = KEY_REUSED` (same execution_id with a different body) | 409 | FAILED / BUSINESS | none | no (needs a human) | ERP message |
+| E8 | ERP 5xx (chaos `500`: nothing written; the key is released) | 500/502 | FAILED / DOWNSTREAM | 1 (same key) | yes | `ERP error <code>` |
+| E9 | ERP timeout (read 30 s; chaos `timeout` hangs 35 s then APPLIES the write) | none | FAILED / TRANSIENT | none (a retry would just hit IN_FLIGHT and burn another 30 s) | yes: the re-send replays the stored answer, the PO is **not** updated twice | `ERP timed out; the write may have been applied` |
+| E10 | ERP refused / DNS / TLS | none | FAILED / DOWNSTREAM | 1 | yes | `ERP unreachable` |
+| E11 | PATCH 200, GET not 200 or throws | 200 + x | FAILED / BUSINESS | none | no | `ERP change not verified: re-read failed` |
+| E12 | PATCH 200, re-read differs from the change | 200 | FAILED / BUSINESS | none | no | `ERP change not verified: <field> expected .. found ..` |
+| E13 | PATCH 200, replay (`Idempotent-Replayed: true`) | 200 | normal path; verify as usual | - | - | - |
+| D1 | Django answers 200 | - | recorded | - | - | - |
+| D2 | Django 409 (stale `attempt` / not RUNNING) | - | no change | none | n/a | logged WARN, response shows `django.http_status: 409` |
+| D3 | Django 5xx / unreachable | - | not recorded | 2 (same body) | the user retry re-sends the request; ERP replays | response `django.http_status: 0` or the 5xx |
+| D4 | Django 401/403/404 | - | not recorded | none | fix key / tenant | ERROR log |
+| P1 | Event Streams publish fails | - | unaffected | none | none | `event_published: false` |
+
+**Idempotency of a re-send:** `execution_id` is the ERP `Idempotency-Key`. The mock ERP stores the answer of the first PATCH per key (and the body fingerprint): a second call with the same key and same body returns the stored answer with header `Idempotent-Replayed: true` and writes nothing, so a retry after a timeout, a Boomi retry, or a Django retry cannot update the PO twice. The verify step then re-reads the PO, so a replay that finds the change in place passes verification.
+
+## Gateway (API Management)
+Same pattern as the five existing APIs (`boomi/api/README.md`).
+| Item | Value |
+|---|---|
+| API Service component | `SG_API_Execute` (Create API from process, process `SG_Execute_Approved_Action`) |
+| Base API Path | `supplyguard/v1/executions` |
+| Object / endpoint | `ApprovedAction` -> `POST /ws/rest-sg/supplyguard/v1/executions/ApprovedAction/`, JSON body, header `X-API-KEY` |
+| Through the gateway | `http://localhost:8077/ws/rest-sg/supplyguard/v1/executions/ApprovedAction/` |
+| Environment | **SG-Gateway-Test** (runtime 2, port 9091, Advanced, auth Gateway). Deploy the process `SG_Execute_Approved_Action` **together with** `SG_API_Execute` (package version 1.0), plus its components. **Do not deploy it to BIMBA-OPCUA-Test** (no `/ws/simple` route for this process; it must not run twice) |
+| Plan | `SG_Standard_Plan` (60/min), auth source API Key Controlled |
+| Subscription | add subscription number six on Application `supplyguard-django`, own key, copied into `.env` as the execution key (names only: `BOOMI_EXECUTION_API_KEY`; path var `BOOMI_EXECUTION_PATH=/ws/rest-sg/supplyguard/v1/executions/ApprovedAction/`) |
+| Extensions | the environment extensions above must be set on **SG-Gateway-Test** (it is a different environment from the one the SG_Get_* processes were first built in) |
+| Update | add the row to `boomi/api/README.md` section 2 and `supplyguard-boomi-api.yaml` after the build (not part of this spec piece) |
+| Timing | the process is **synchronous**: it answers after PATCH + GET + result + publish. Worst case about 30 s (ERP read timeout) + overhead, so the Django trigger call must allow >= 40 s, or use the async option below |
+
+**Async option (decide with the trigger piece).** Django's `ExecutionTrigger.trigger()` "must return quickly; the result comes back via POST /internal/executions/{id}/result". If the WSS operation offers **Response profile = none** (fire-and-forget, listener returns at once), choose it and keep everything else: the answer to Django is the result POST, the listener body is then irrelevant. If the option does not exist, keep the synchronous answer and give Django's `BoomiClient.execute` a 45 s read timeout and treat a client-side timeout as "dispatched" (the result POST still arrives). Record which one the UI offered in `docs/BOOMI_ENV.md`.
+
+## Contract gaps found while writing this spec (for Uday / Nikhil / Django owner; CONTRACTS is not edited here)
+1. **INVENTORY_TRANSFER has no ERP write.** `option_type` allows it (`proposed_action.change` = `item_id, from_location_id, to_location_id, qty`), but `PATCH /erp/purchase-orders/{id}` takes only `expected_date`, `supplier_id`, `qty`, `item_id`, `approval_id`, `reason` (`extra=forbid`) and there is no inventory endpoint. This spec fails such an execution as `FAILED / BUSINESS`. Needs: either an ERP inventory transfer endpoint (Nikhil, mock-erp) or the workflow must not offer it for approval.
+2. **`approval_id` format is assumed `APR-...`.** `ExecutionRequest.approval_id` is a string; the validation regex must match the real Django pk. Check `apps.core.models.Approval` id format before building the Decision.
+3. **Per-tenant callback key.** `POST /internal/executions/{id}/result` takes the tenant only from the credential (foreign tenant = 404). The process holds ONE `django_api_key`, so this works for one tenant (TEN-ACME). Multi-tenant needs a key per tenant (e.g. `SG_PP_Django.django_api_key_<tenant>` chosen by a Decision) or a different SYSTEM-key model. Not needed for the demo.
+4. **Trigger shape is undefined.** `hooks.py` gives the `ExecutionRequest` fields but not the URL, the auth variable names or whether the call is synchronous. This spec proposes `BOOMI_EXECUTION_PATH`, `BOOMI_EXECUTION_API_KEY` (names only) and the gateway endpoint above; the `u10-trigger` piece must use the same. 409 responses from Django on a re-sent result are expected and not errors.
+5. **`recovery.status` `status` values** are not listed in CONTRACTS (sample uses `SUCCEEDED`). This process publishes exactly `SUCCEEDED` or `FAILED`, same as the Django execution outcomes.
+6. **ERP PO header `expected_date` after a RESCHEDULE** (mock ERP recomputes via `_recalc`? only lines are touched in the visible code). The verify rule checks line `due_date`; confirm whether the header follows on the first live run and tighten the rule.
+7. **Split semantics:** `ALTERNATE_SUPPLIER` with `qty` < line qty makes the ERP SPLIT (new PO `PO-xxxx` with `split_from_po_id`), with `qty` = line qty on a single-line PO a REASSIGN. `item_id` is required by the ERP on a multi-line PO, but the recommendation schema makes it optional: an execution on a multi-line PO without `item_id` fails as `VALIDATION` (the ERP answers 400).
+
+## Export the components back into git (after building)
+1. For each component in the `SupplyGuard` folder open View XML (or Platform API `GET /Component/<id>` with your own credentials) and save `boomi/processes/execution/export/<ComponentName>.xml`.
+2. Check `grep -ri -E "api[-_ ]?key|password" boomi/processes/execution/export` shows only header and property NAMES; the extension values never go into the XML.
+3. Record each run in `boomi/TEST_LOG.md` (U-10 TEST PLAN: replace `NOT RUN`) and add the `SG_API_Execute` row to `boomi/api/README.md`.
+
+## Manual checklist (Uday, about 90 min)
+1. Check licensing (connection budget) and that Event Streams has topic `recovery.status` (U-08).
+2. Create `SG_PP_Django`, `SG_HTTP_Django`, the three HTTP operations, the WSS operation, the ES operation, the profiles (S0).
+3. Build the process S1..S10; test each step in Test Mode against `samples/`.
+4. Create `SG_API_Execute`, package, deploy to SG-Gateway-Test together with the process; set the extensions there.
+5. Start the mock ERP (`MOCK_ERP_ENABLE_TEST_ENDPOINTS=true`) and Django; create the tenant SYSTEM key; add subscription six.
+6. Run the TEST PLAN rows, `POST /erp/_reset` between TC-06, TC-07 and the chaos rows.

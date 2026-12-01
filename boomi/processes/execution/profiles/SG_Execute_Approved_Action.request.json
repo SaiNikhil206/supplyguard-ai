@@ -1,0 +1,14 @@
+{
+  "execution_id": "EXE-000012",
+  "tenant_id": "TEN-ACME",
+  "risk_case_id": "RC-000045",
+  "approval_id": "APR-000031",
+  "recommendation_id": "REC-000101",
+  "option_type": "REVISED_SCHEDULE",
+  "proposed_action": {
+    "po_id": "PO-1024",
+    "change": {"expected_date": "2026-12-20"}
+  },
+  "correlation_id": "6f1c0a52-3b8e-4d7a-9c1e-2a5f7b9d4e10",
+  "attempt": 1
+}

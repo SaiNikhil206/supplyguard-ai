@@ -1,0 +1,1 @@
+{"correlation_id":"6f1c0a52-3b8e-4d7a-9c1e-2a5f7b9d4e10","execution_id":"EXE-000012","status":"FAILED","verified":false,"error_class":"TRANSIENT","error":"ERP timed out; the write may have been applied, retry with the same execution id is safe","erp_status":0,"django":{"http_status":200,"case_status":"EXECUTION_FAILED","retryable":true},"event_published":true}

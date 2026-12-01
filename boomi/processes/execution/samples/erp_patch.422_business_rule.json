@@ -1,0 +1,1 @@
+{"error":{"code":"BUSINESS_RULE","message":"PO-1024 is CLOSED; only OPEN POs can change","details":{"status":"CLOSED"},"correlation_id":"6f1c0a52-3b8e-4d7a-9c1e-2a5f7b9d4e10"}}
