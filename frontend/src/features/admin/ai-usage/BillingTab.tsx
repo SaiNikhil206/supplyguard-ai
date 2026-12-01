@@ -25,7 +25,7 @@ export function ProgressRing({ value, label }: { value: number; label: string })
   const pct = Math.max(0, Math.min(100, value));
   const r = 52;
   const c = 2 * Math.PI * r;
-  const color = value >= 100 ? '#ef4444' : value >= 80 ? '#f59e0b' : '#6366f1';
+  const color = value >= 100 ? '#ef4444' : value >= 80 ? '#f59e0b' : 'hsl(var(--primary))';
   return (
     <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)} className="relative h-36 w-36">
       <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90" aria-hidden="true">

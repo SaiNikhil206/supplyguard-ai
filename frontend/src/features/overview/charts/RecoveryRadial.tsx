@@ -29,11 +29,11 @@ export function RecoveryRadial({ pct, recovered, exposed }: { pct: number; recov
       <dl aria-hidden="true" className="mt-3 grid grid-cols-2 gap-3 text-xs">
         <div className="rounded-xl bg-emerald-500/10 px-3 py-2">
           <dt className="text-muted">Recovered</dt>
-          <dd className="font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">{compactInr(recovered)}</dd>
+          <dd className="font-semibold tabular-nums text-emerald-700 dark:text-emerald-300">{compactInr(recovered)}</dd>
         </div>
         <div className="rounded-xl bg-rose-500/10 px-3 py-2">
           <dt className="text-muted">Still exposed</dt>
-          <dd className="font-semibold tabular-nums text-rose-600 dark:text-rose-400">{compactInr(exposed)}</dd>
+          <dd className="font-semibold tabular-nums text-rose-700 dark:text-rose-300">{compactInr(exposed)}</dd>
         </div>
       </dl>
     </div>

@@ -32,3 +32,22 @@ Goal: a premium, colorful AI SaaS look. v1 (rich, violet, tinted icon tiles) was
 - One obvious primary action per screen; destructive / approval actions use a confirm Dialog.
 - Toasts for every mutation result; inline errors with retry.
 - Focus rings visible, tables keyboard navigable, responsive down to mobile (sidebar becomes a sheet).
+
+## v3.1 calm (R-20)
+Roop's feedback: too many colours distract. v3.1 keeps the v3 layout, spacing, light sidebar, tagline and rounded cards, and removes decorative colour. Flat grey (the rejected v2) is NOT the goal: neutrals are cool slate with one indigo accent.
+
+**Chrome is neutral.** Sidebar nav icons are monochrome slate on a light-gray tile; the active item gets the accent tint (`bg-accent`) with accent text and icon. KPI/stat tile icons are slate on `surface-2`. Cards, tabs, page headers, eyebrows, avatars and sparklines use neutral or the single accent. One brand accent: `--primary` (indigo) for primary buttons, links, active nav, focus ring and selected tabs. The old warm/pink tokens (`--brand-3`, `--warm`) now alias the accent.
+
+**When to use colour (rule).** Use a hue only if the reader must notice a concern or a state. If removing the colour loses no meaning, make it neutral. Never use colour to decorate or to tell categories apart (use labels, shades of one hue, or position). Colour is never the only signal: keep icon + text.
+
+| Meaning | Colour | Where |
+|---|---|---|
+| Severity | CRITICAL red, HIGH orange, MEDIUM amber, LOW green | SeverityBadge, severity donut/bars, risk gauge, supplier risk levels |
+| Status | success green, warning amber, danger red, info blue (sparingly) | Badge tones, StatusBadge outcomes, ERP connected/degraded/down, sync states, capability Active/Paused/Blocked, alerts |
+| KPI delta | good green, bad red (as each tile defines, not by direction) | KpiTile/KpiCard/StatCard delta chip |
+| Neutral status | gray chip | Closed, Draft, Rejected, Viewer, Fallback-less labels |
+| Brand | indigo | primary action, active nav, links, focus, selected tab, "info-less" highlights |
+
+**Charts.** Trends (exposure, tokens, cost) use the accent with a light area fill, optionally paired with neutral slate. Multi-series stacks (tokens by capability, supplier exposure, categories) use one indigo family in shades plus slate (`CATEGORY_COLORS`, `CAPABILITY_COLOR`). Only severity/status charts use semantic colours: severity donut and mix, risk levels, status pipeline (in-flight steps climb an indigo ramp; only outcomes use green/amber/red). No rainbow; legends always show labels.
+
+**Contrast (WCAG AA).** Semantic chip text on tint: light `-700`/`-800` (amber `-800`) on `-50`/`/10`, dark `-300` on translucent `/10`; never `-500/-600` text on white. Accent `--primary` is about 8.5:1 on white and about 9:1 on the dark card.

@@ -151,7 +151,7 @@ export function CopyId({
         className="border-l border-border/60 px-1.5 py-1 text-muted hover:bg-surface-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         {done ? (
-          <Check className="h-3 w-3 text-emerald-500" aria-hidden="true" />
+          <Check className="h-3 w-3 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />
         ) : (
           <Copy className="h-3 w-3" aria-hidden="true" />
         )}

@@ -14,7 +14,7 @@ export function PendingApprovalList({ cases }: { cases: RiskCaseListItem[] }) {
   if (cases.length === 0) {
     return (
       <div className="flex flex-col items-center gap-2 py-6 text-center">
-        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
           <CheckCircle2 aria-hidden="true" className="h-6 w-6" />
         </span>
         <p className="text-sm font-medium">Nothing waiting on you</p>
