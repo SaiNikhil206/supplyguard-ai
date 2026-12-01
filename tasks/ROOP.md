@@ -218,19 +218,19 @@
 - **Notes:** Backend contracts come from SHARED S-06 (usage metering d, budget enforcement e, limits in CONTRACTS h). Mocks come first; live only after S-06 d and e land (see Handoff blockers). UPDATE 2026-11-30 (Roop): page is "AI Usage & Billing" `/admin/ai-usage` (ADMIN) with tabs Usage, Credits & Billing, Limits; usage is per AI capability (Risk Analyst, Recovery Planner, What-if, Evidence check) instead of per agent hub entry; adds credits balance, billing period, invoices. MSW only (endpoints not in CONTRACTS yet, S-06). Plan: piece | runs as | model / effort | branch -- page + MSW mocks + tests | nested session | sonnet / medium | `roop/R-16-ai-usage-controls--page` ; run suites | test-runner | haiku / low ; review | reviewer-lite | sonnet / medium. Branch cut from R-14; merges after R-14. Status review (2026-12-01): everything built and merged; only the S-06 h contract match is open. Mock GETs do not check ADMIN (PUT does): real S-06 endpoints must return 403 on GET for non-admins. reviewer-lite APPROVE WITH NITS (runs chart + validation fixed in 8035028).
 
 ### R-17: Agent state UI (Active, Paused, Blocked)
-- **Status:** todo
+- **Status:** in-progress
 - **Sprint:** S4 (15-20 Dec) | **Est:** 1d | **Depends:** R-13, R-16
 - **Branch:** `roop/R-17-agent-state-ui`
 - **Model hint:** sonnet / medium
 - **Deliverables:** Active / Paused / Blocked badge on hub cards and on each agent header; banner "limit exceeded - agent stopped" on a blocked agent, showing which limit fired; "Approve and resume" button, visible and enabled for ADMIN only, with a confirm dialog and optional comment; calls the approve-and-resume endpoint (S-06 e) and shows an error toast on failure.
 - **Acceptance:**
-  - [ ] Badges for Active, Paused and Blocked on hub cards and agent header
-  - [ ] A blocked agent shows the banner "limit exceeded - agent stopped" with the limit that triggered it
+  - [ ] Badges for Active, Paused and Blocked on each AI capability on the AI Usage & Billing page (capability status strip + Usage table + Limits overrides)
+  - [ ] A blocked capability shows the banner "limit exceeded - capability stopped" with the limit that triggered it
   - [ ] "Approve and resume" is visible and enabled only for ADMIN
   - [ ] Confirming calls the endpoint (mock first); the badge returns to Active on success; error toast on failure
   - [ ] Vitest tests for each state and for the ADMIN-only button
 - **Done in:** -
-- **Notes:** Stays on MSW mocks until S-06 e (approve endpoint, Nikhil logic, Uday endpoint) is live. Blocked state must stay until an admin approves; the UI never clears it on its own.
+- **Notes:** Stays on MSW mocks until S-06 e (approve endpoint, Nikhil logic, Uday endpoint) is live. Blocked state must stay until an admin approves; the UI never clears it on its own. SCOPE CHANGE (Roop, 2026-12-01): no agent hub, so state lives per AI capability (Risk Analyst, Recovery Planner, What-if Simulator, Evidence Check) on `/admin/ai-usage`; admins can also Pause/Resume a capability manually. Plan: piece | runs as | model / effort | branch -- capability state UI + MSW + tests | nested session | sonnet / medium | `roop/R-17-agent-state-ui--ui` ; run suites | test-runner | haiku / low ; review | reviewer-lite | sonnet / medium.
 
 ### R-18: ERP connection indicator and synced-to-ERP status
 - **Status:** todo
