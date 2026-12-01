@@ -14,19 +14,18 @@ Task N-08: Boomi process `SG_Disruption_Correlate`. Event (from Uday's `SG_Subsc
 - **One connection slot:** the single free Standard (Test) slot goes to `SG_HTTP_Django` (POST `/api/v1/internal/risk-cases`, SYSTEM `X-Api-Key` of TEN-ACME, typed by the user, never in chat, git or spec). No `SG_HTTP_ERPRead`.
 - **ERP reads = Process Calls** to `SG_Sub_Get_Supplier`, `SG_Sub_Get_Open_POs_By_Supplier`, `SG_Sub_Get_Inventory`, `SG_Sub_Get_Alternate_Suppliers` (reuse `SG_HTTP_MockERP`, no slot). Inventory and alternates once per distinct item. Errors are `error` documents; the real wrapper is `{correlation_id, <key>:{count,results}}`.
 - **Hand-off:** Uday adds a Process Call "Correlate" to `SG_Subscribe_Disruption`; N-08 uses Data Passthrough start and reuses `SG_JSON_Event_Disruption` (no own start profile). Uday's gateway (8077) is not used.
-- **Agents:** Django runs them (`AGENT_BACKEND=boomi|claude|mock`, N-09); Boomi only creates the case.
+- **Agents:** Django runs them and already queues them when `/internal/risk-cases` creates a case. `AGENT_BACKEND` decides which agents run (`mock` / `claude` / `boomi`); the default `none` does nothing. Boomi only creates the case.
 - **No environment extensions** (blocked): values typed straight into the connection / operation.
 - **Timing:** N-08 itself ~1.2-1.9 s (demo), ~2.8-4.3 s (TC-03). The 5 s simulate path depends on the Event Streams hop (2-3 s measured); fallback `SG_Disruption_Direct`.
 
 ## Closed questions (2026-12-01)
 1. Listener URLs, Basic credential, Data Passthrough variants: closed, reads are Process Calls to the `SG_Sub_Get_*` sub-processes.
 2. U-08 hand-off and connection-slot budget: closed, option (c) + B, one slot for Django.
-3. Trigger the analysis on case creation: moved into the agents decision of the spec (section 5, N-09 dependency); not an N-08 build question any more.
+3. Trigger the analysis on case creation: already done by N-09 (`schedule_analysis(case)` in `risk_cases.py`); nothing for N-08 to do.
 
 ## Open questions
 1. **U-11:** name of the dead-letter process and its input (spec section 6 path D; until then Throw Exception so Event Streams redelivers).
 2. Uday: confirm the points of spec section 1c once the subs are deployed (error pass-through, `NOT_FOUND`, document-carried `correlation_id`).
 3. Django on Uday's PC: port 8000 or 8010, and who runs it (section 8).
 4. Where exactly the `X-Api-Key` value is typed (connection has no header field with auth None; plan: operation header, blanked before any export; spec 4.4).
-5. N-09 / Uday: fire the AnalysisTrigger on case creation (edit in `integrations/risk_cases.py` or `workflow.transition()`), see spec section 5.
-6. One API key = one tenant: a second demo tenant needs a second key value.
+5. One API key = one tenant: a second demo tenant needs a second key value.

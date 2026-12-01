@@ -161,12 +161,12 @@ Body sample (illustrative values; the real ones come from the ERP at run time, t
 
 **Where the key goes (to settle in the UI, open question 6).** The HTTP Client connection with authentication None has no header field, and Django accepts only `X-Api-Key`. Plan: put the key as a fixed value of the `X-Api-Key` request header of the operation `SG_HTTP_POST_RiskCase` (or, if the connection dialog offers a custom header or a password field that Boomi lets an operation read **(verify)**, there). Because that value is stored in the component, **the user types it after the build and nobody exports or commits `SG_HTTP_POST_RiskCase` / `SG_HTTP_Django` with it filled**: blank it (or skip those two files) before anything goes into `boomi/processes/correlation/export/`.
 
-### 4.5 Django responses and what N-08 does (read from `risk_cases.py` and `views.py`)
+### 4.5 Django responses and what N-08 does (re-checked 2026-12-01 against merged `risk_cases.py` and `views.py`: 201 new case, 200 existing / `no_impact` / `flagged`, 400 range or snapshot, 409 flagged event, 404 unknown or foreign event, all unchanged)
 
 | HTTP | Body | Meaning | N-08 action | `outcome` |
 |---|---|---|---|---|
 | 201 | `{risk_case_id, status:"ANALYZING", risk_level, risk_score, exposure{amount,currency}, affected_po_count, data_quality_flags[], correlation_id}` | new case, already moved RECEIVED -> ANALYZING | success, log, end | `CASE_CREATED` |
-| 200 | same body, existing case | duplicate or redelivered event (U-08: "treat 200 as already started") | success, log `duplicate`, end | `CASE_EXISTS` |
+| 200 | same body, existing case (a case still in RECEIVED is moved to ANALYZING and its analysis scheduled first) | duplicate or redelivered event (U-08: "treat 200 as already started") | success, log `duplicate`, end | `CASE_EXISTS` |
 | 200 | `{risk_case_id:null, no_impact:true}` | valid event, no affected PO line | success, **no case**, end | `NO_IMPACT` |
 | 200 | `{risk_case_id:null, flagged:true}` | supplier missing in the snapshot, event flagged for data correction | success, no case, end | `FLAGGED` |
 | 400 | error body `VALIDATION_ERROR` | snapshot rejected (unknown key, range, duplicate PO) | no retry, path B, class VALIDATION | `FAILED_VALIDATION` |
@@ -199,7 +199,7 @@ Reasons: (1) the agents' input needs Django's `impact` and `analysis_round`, whi
 
 Consequences:
 - N-08 ends at the Django 201/200. No Agent Step, no `/analysis` call in this process. The spec for (a) is kept in the appendix.
-- **The one dependency on N-09 (backend, not touched here):** today `/internal/risk-cases` moves the case to ANALYZING and queues **no** analysis request (U-06 note: "N-08 must start the agents itself"; `AnalysisTrigger` fires only for REJECTED -> ANALYZING). For (b) the trigger must also fire on case **creation**: either `create_risk_case_from_snapshot` calls `get_analysis_trigger().request_analysis(...)` after `move_to_analyzing()` (small edit in Uday's file, he must agree), or `transition()` queues it on every entry into ANALYZING. Until then a created case sits in ANALYZING without agents.
+- **No backend dependency left (checked against merged `collaboration`):** N-09 already wired the trigger. `move_to_analyzing()` in `backend/apps/integrations/risk_cases.py` calls `schedule_analysis(case)` right after the RECEIVED -> ANALYZING transition, and `/internal/risk-cases` runs it for a new case and for a healed one (a case still in RECEIVED). Which agents run is decided by Django's `AGENT_BACKEND` (`mock` / `claude` / `boomi`); the default `none` does nothing (log + audit only), so a case then sits in ANALYZING without agents. Set `AGENT_BACKEND` before the demo.
 
 
 
