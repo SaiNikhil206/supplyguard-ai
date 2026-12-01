@@ -203,19 +203,19 @@
 - **Notes:** Assumption: two-agent reading of the CEO lifecycle ask; BRD `docs/BRD_HLD_LLD.md:37` marks onboarding out of scope, so the BRD must be updated first (S-06 g, owner Nikhil). Lifecycle states and data come from S-06 g. Mocks come first. UPDATE 2026-11-30 (Roop): no agent hub; lifecycle is one page `/lifecycle` under Governance with tabs (Pipeline, Documents, Scorecard, Offboarding) via `?tab=`. Plan: piece | runs as | model / effort | branch -- lifecycle page + MSW mocks + tests | nested session | sonnet / medium | `roop/R-15-lifecycle-screens--page` ; run suites | test-runner | haiku / low ; review | reviewer-lite | sonnet / medium. Branch cut from R-14 (needs its shell); merges after R-14. Follow-up nits (not blocking): KPI tiles show zeros instead of an error state when a query fails (`LifecyclePage.tsx:25`); add component tests for empty/error states. BRD:37 scope update still with Nikhil (S-06 g).
 
 ### R-16: AI Usage and Controls admin page
-- **Status:** in-progress
+- **Status:** review
 - **Sprint:** S4 (15-20 Dec) | **Est:** 1.5d | **Depends:** R-08, R-13
 - **Branch:** `roop/R-16-ai-usage-controls`
 - **Model hint:** sonnet / medium
 - **Deliverables:** `/admin/ai-usage` (ADMIN only): tokens, cost and runs per agent as charts over a selectable date range (Recharts); limits form with daily token cap, monthly token cap, cost cap and stop threshold (percent); tenant default limits that apply to all agents, with a visible per-agent override. MSW mocks first.
 - **Acceptance:**
-  - [ ] Charts for tokens, cost and runs per agent over a selectable date range
-  - [ ] Limits form validates (caps non-negative, stop threshold between 1 and 100 percent) and saves through the mock
-  - [ ] Tenant defaults shown and applied to every agent; per-agent override visible
-  - [ ] Page is ADMIN only; other roles see the forbidden view
-  - [ ] MSW shapes match the usage and limits contract in S-06 h; Vitest tests for validation and role gating
+  - [x] Charts for tokens, cost and runs per AI capability (scope change: no agent hub) over a selectable date range - `UsageTab.tsx` (7/30/90/custom); `frontend/src/features/admin/ai-usage/__tests__/aiUsage.test.tsx` "refetches when the date range changes", "daily tokens chart" it.each 7/30/90
+  - [x] Limits form validates (caps >= 0, stop threshold integer 1-100, alert < stop) and saves through the mock - `limits.ts` validateLimits shared with MSW PUT; `frontend/src/features/admin/ai-usage/__tests__/aiUsage.test.tsx` "limits validation (pure)", "ADMIN can edit, sees validation errors, and saves with a toast"
+  - [x] Tenant defaults shown and applied to every capability; per-capability override visible - `LimitsTab.tsx`, `limits.ts` effectiveCap; `frontend/src/features/admin/ai-usage/__tests__/aiUsage.test.tsx` "flags a cap override as you type"
+  - [x] Page is ADMIN only; other roles see the forbidden view - `router.tsx` ProtectedRoute roles ADMIN, `layout/nav.ts`; `frontend/src/test/app.test.tsx` "AI usage is ADMIN only..."
+  - [ ] MSW shapes match the usage and limits contract in S-06 h (OPEN: S-06 h contract not written yet; mock shapes in `frontend/src/mocks/handlers/aiUsage.ts` are the proposal); Vitest tests for validation and role gating are done
 - **Done in:** -
-- **Notes:** Backend contracts come from SHARED S-06 (usage metering d, budget enforcement e, limits in CONTRACTS h). Mocks come first; live only after S-06 d and e land (see Handoff blockers). UPDATE 2026-11-30 (Roop): page is "AI Usage & Billing" `/admin/ai-usage` (ADMIN) with tabs Usage, Credits & Billing, Limits; usage is per AI capability (Risk Analyst, Recovery Planner, What-if, Evidence check) instead of per agent hub entry; adds credits balance, billing period, invoices. MSW only (endpoints not in CONTRACTS yet, S-06). Plan: piece | runs as | model / effort | branch -- page + MSW mocks + tests | nested session | sonnet / medium | `roop/R-16-ai-usage-controls--page` ; run suites | test-runner | haiku / low ; review | reviewer-lite | sonnet / medium. Branch cut from R-14; merges after R-14.
+- **Notes:** Backend contracts come from SHARED S-06 (usage metering d, budget enforcement e, limits in CONTRACTS h). Mocks come first; live only after S-06 d and e land (see Handoff blockers). UPDATE 2026-11-30 (Roop): page is "AI Usage & Billing" `/admin/ai-usage` (ADMIN) with tabs Usage, Credits & Billing, Limits; usage is per AI capability (Risk Analyst, Recovery Planner, What-if, Evidence check) instead of per agent hub entry; adds credits balance, billing period, invoices. MSW only (endpoints not in CONTRACTS yet, S-06). Plan: piece | runs as | model / effort | branch -- page + MSW mocks + tests | nested session | sonnet / medium | `roop/R-16-ai-usage-controls--page` ; run suites | test-runner | haiku / low ; review | reviewer-lite | sonnet / medium. Branch cut from R-14; merges after R-14. Status review (2026-12-01): everything built and merged; only the S-06 h contract match is open. Mock GETs do not check ADMIN (PUT does): real S-06 endpoints must return 403 on GET for non-admins. reviewer-lite APPROVE WITH NITS (runs chart + validation fixed in 8035028).
 
 ### R-17: Agent state UI (Active, Paused, Blocked)
 - **Status:** todo
