@@ -21,6 +21,7 @@ import { adminSettingsHandlers } from './admin/settings';
 import { createProfileHandlers } from './handlers/profile';
 import { aiUsageHandlers } from './handlers/aiUsage';
 import { lifecycleHandlers } from './handlers/lifecycle';
+import { erpStatusHandlers } from './handlers/erpStatus';
 
 export const ACCESS_TTL_SECONDS = 15 * 60;
 export const REFRESH_TTL_SECONDS = 7 * 24 * 3600;
@@ -307,4 +308,5 @@ export const handlers: HttpHandler[] = [
   ...auditHandlers,
   ...aiUsageHandlers,
   ...lifecycleHandlers,
+  ...erpStatusHandlers,
 ];

@@ -13,6 +13,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import type { Role } from '@/api/types';
+import { ROUTE_ROLES } from '@/auth/routeRoles';
 
 export type NavGroup = 'Overview' | 'Supplier Safeguard' | 'Governance';
 export type NavTone = 'violet' | 'sky' | 'rose' | 'amber' | 'emerald' | 'fuchsia' | 'cyan' | 'orange' | 'indigo' | 'slate';
@@ -44,8 +45,8 @@ export const navItems: NavItem[] = [
   { path: '/approvals', label: 'Approvals', short: 'Approvals', icon: CircleCheckBig, group: 'Supplier Safeguard', tone: 'emerald' },
   { path: '/what-if', label: 'What-if', short: 'What-if', icon: GitCompareArrows, group: 'Supplier Safeguard', tone: 'fuchsia' },
   { path: '/lifecycle', label: 'Supplier Lifecycle', short: 'Supplier Lifecycle', icon: Users, group: 'Governance', tone: 'cyan' },
-  { path: '/integrations', label: 'Integration Center', short: 'Integration Center', icon: Plug, group: 'Governance', tone: 'indigo' },
-  { path: '/audit', label: 'Audit Center', short: 'Audit Center', icon: ScrollText, group: 'Governance', tone: 'slate' },
+  { path: '/integrations', label: 'Integration Center', short: 'Integration Center', icon: Plug, group: 'Governance', tone: 'indigo', roles: [...ROUTE_ROLES.integrations] },
+  { path: '/audit', label: 'Audit Center', short: 'Audit Center', icon: ScrollText, group: 'Governance', tone: 'slate', roles: [...ROUTE_ROLES.audit] },
   { path: '/admin/ai-usage', label: 'AI Usage & Billing', short: 'AI Usage & Billing', icon: Coins, group: 'Governance', tone: 'orange', roles: ['ADMIN'] },
   { path: '/settings', label: 'Settings', short: 'Settings', icon: Settings, group: 'Governance', tone: 'violet', roles: ['ADMIN'] },
 ];
