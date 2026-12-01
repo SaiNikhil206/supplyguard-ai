@@ -76,7 +76,7 @@ export function ThresholdsForm({ settings }: { settings: TenantSettings }) {
       value={Number.isFinite(num(form[k])) ? num(form[k]) : 0}
       aria-label={aria}
       onChange={set(k)}
-      className="h-2 w-full cursor-pointer accent-primary"
+      className="h-2 w-full cursor-pointer accent-primary rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     />
   );
 

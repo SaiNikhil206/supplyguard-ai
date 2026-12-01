@@ -112,7 +112,7 @@ export function HistoryTable({
                     e.stopPropagation();
                     onSelect(c.id);
                   }}
-                  className="font-mono text-primary underline-offset-2 hover:underline"
+                  className="rounded-sm font-mono text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {c.id}
                 </button>

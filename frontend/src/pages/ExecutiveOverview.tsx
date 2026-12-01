@@ -66,7 +66,7 @@ function LivePulse({ updatedAt }: { updatedAt: number }) {
 }
 
 const viewAll = (to: string, label: string) => (
-  <Link to={to} className="text-xs font-medium text-primary hover:underline">
+  <Link to={to} className="text-xs font-medium text-primary hover:underline rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
     {label}
   </Link>
 );
@@ -155,7 +155,7 @@ export default function ExecutiveOverview() {
                 <KpiCard
                   label="Open risk cases"
                   value={
-                    <Link to="/risk" className="text-primary hover:underline">
+                    <Link to="/risk" className="text-primary hover:underline rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                       {data.open_cases}
                     </Link>
                   }
