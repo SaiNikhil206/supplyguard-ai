@@ -6,7 +6,7 @@
 
 | Member | Done | In progress | Review | Blocked | Pending | Overdue | % | Next |
 |---|---|---|---|---|---|---|---|---|
-| Roop | 15 | 1 | 0 | 0 | 2 | 0 | 83% | R-16 |
+| Roop | 15 | 0 | 1 | 0 | 2 | 0 | 83% | R-17 |
 | Nikhil | 11 | 0 | 0 | 0 | 3 | 0 | 79% | N-08 |
 | Uday | 1 | 0 | 8 | 0 | 3 | 6 | 8% | U-10 |
 | Shared | 0 | 1 | 0 | 0 | 5 | 1 | 0% | S-01 |
@@ -54,7 +54,7 @@
 | N-12 | Data Hub supplier golden record (OPTIONAL) | Nikhil | S4 (15-20 Dec) | todo | 0/2 | - |
 | R-07 | What-if Simulator UI | Roop | S4 (15-17 Dec) | done | 1/1 | `roop/R-07-what-if-ui` (in collaboration; live check 2026-11-27 on real Django + seed: `POST /what-if` SUP-1008 7 days 0.74 s cold, ~0.37 s warm; all response fields match the UI types) |
 | R-08 | Integration Center, Audit Center, Tenant Settings | Roop | S4 (16-20 Dec) | done | 0/1 | collaboration (wired to real API, live-checked 2026-11-27) |
-| R-16 | AI Usage and Controls admin page | Roop | S4 (15-20 Dec) | in-progress | 0/5 | - |
+| R-16 | AI Usage and Controls admin page | Roop | S4 (15-20 Dec) | review | 4/5 | - |
 | R-17 | Agent state UI (Active, Paused, Blocked) | Roop | S4 (15-20 Dec) | todo | 0/5 | - |
 | R-18 | ERP connection indicator and synced-to-ERP status | Roop | S4-S5 (15-26 Dec) | todo | 0/5 | - |
 | N-13 | AI governance + approval tests | Nikhil | S5 (21-24 Dec) | done | 2/2 | 2cfa029 |
@@ -97,6 +97,9 @@
 
 | Date | Commit | Member | Task | Status | Subject |
 |---|---|---|---|---|---|
+| 2026-12-01 | c75b300 | roop | R-16 | review | merge: R-16 AI Usage and Controls admin page (auto-merge) |
+| 2026-12-01 | 46086b6 | roop | R-16 | review | docs(tasks): R-16 to review, S-06 h contract match open |
+| 2026-12-01 | 0002617 | uday | U-10 | in-progress | feat(integrations): BoomiExecutionTrigger for approved actions |
 | 2026-12-01 | 9bdafca | roop | R-15 | done | merge: R-15 Supplier Lifecycle Management agent screens (auto-merge) |
 | 2026-12-01 | d61dc49 | roop | R-15 | done | docs(tasks): R-15 done in 9d527e6 |
 | 2026-12-01 | 9d527e6 | roop | R-15 | done | docs(tasks): R-15 done, acceptance evidence |
@@ -114,6 +117,3 @@
 | 2026-11-30 | b70f9e3 | roop | R-14 | in-progress | test(frontend): query-string redirect coverage for safeguard pages, note on getAgents |
 | 2026-11-30 | 6daba1c | uday | U-09 | in-progress | docs(tasks): U-09 read APIs exposed through gateway |
 | 2026-11-30 | d3bc752 | roop | R-16 | in-progress | fix(admin): disable chart animation and pin zero baseline on AI usage charts |
-| 2026-11-30 | 0e61701 | roop | R-15 | in-progress | fix(lifecycle): page h1 "Supplier Lifecycle" to match sidebar, update shell test |
-| 2026-11-30 | 7cedb76 | uday | U-09 | in-progress | docs(tasks): U-09 acceptance 2 met - Django e2e through gateway |
-| 2026-11-30 | a9cbf14 | uday | U-09 | in-progress | docs(tasks): U-09 events API proven through gateway |

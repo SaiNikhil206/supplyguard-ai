@@ -1,14 +1,63 @@
-import { Coins } from 'lucide-react';
-import { PagePlaceholder } from '@/pages/PagePlaceholder';
+import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { PageHeader } from '@/components/patterns';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui';
+import { BillingTab } from './BillingTab';
+import { presetRange, type RangePreset } from './format';
+import { LimitsTab } from './LimitsTab';
+import { UsageTab, type RangeState } from './UsageTab';
 
-/** Placeholder: R-16 replaces this with token, cost and run charts plus the limits form (ADMIN only). */
+const TABS = ['usage', 'billing', 'limits'] as const;
+type TabId = (typeof TABS)[number];
+
+const isTab = (v: string | null): v is TabId => !!v && (TABS as readonly string[]).includes(v);
+
+/** AI Usage & Billing (R-16). Admin-only route; tab is kept in `?tab=usage|billing|limits`. Mock data until S-06. */
 export function AiUsagePage() {
+  const [params, setParams] = useSearchParams();
+  const tab: TabId = isTab(params.get('tab')) ? (params.get('tab') as TabId) : 'usage';
+  const [range, setRange] = useState<RangeState>(() => ({ preset: '30d', ...presetRange('30d') }));
+
+  const onPreset = (preset: RangePreset) =>
+    setRange((r) => (preset === 'custom' ? { ...r, preset } : { preset, ...presetRange(preset) }));
+
   return (
-    <PagePlaceholder
-      eyebrow="Governance"
-      title="AI Usage & Billing"
-      description="Tokens, cost and runs per agent, with spending limits."
-      icon={Coins}
-    />
+    <section className="space-y-6">
+      <PageHeader
+        eyebrow="Admin"
+        title="AI Usage & Billing"
+        description="Credits, cost and limits for AI capabilities across your tenant."
+      />
+      <Tabs
+        value={tab}
+        onValueChange={(v) =>
+          setParams(
+            (prev) => {
+              const next = new URLSearchParams(prev);
+              next.set('tab', v);
+              return next;
+            },
+            { replace: true },
+          )
+        }
+      >
+        <TabsList aria-label="AI usage sections">
+          <TabsTrigger value="usage">Usage</TabsTrigger>
+          <TabsTrigger value="billing">Credits &amp; Billing</TabsTrigger>
+          <TabsTrigger value="limits">Limits</TabsTrigger>
+        </TabsList>
+        <TabsContent value="usage" className="mt-6">
+          <UsageTab range={range} onRange={setRange} onPreset={onPreset} />
+        </TabsContent>
+        <TabsContent value="billing" className="mt-6">
+          <BillingTab />
+        </TabsContent>
+        <TabsContent value="limits" className="mt-6">
+          <LimitsTab />
+        </TabsContent>
+      </Tabs>
+    </section>
   );
 }
+
+export default AiUsagePage;
