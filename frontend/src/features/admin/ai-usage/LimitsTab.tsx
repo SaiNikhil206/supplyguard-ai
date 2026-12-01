@@ -8,9 +8,10 @@ import { AdminError } from '@/features/admin/ui/AdminError';
 import { flattenDetails } from '@/features/admin/ui/errors';
 import { SaveBar } from '@/features/admin/ui/SaveBar';
 import { Switch } from '@/features/admin/ui/Switch';
+import { CapabilityStateBadge } from './CapabilityState';
 import { CAPABILITIES, CAPABILITY_LABEL, type AiLimits, type CapabilityId } from './api';
 import { fmtInr, fmtInt, fmtPct } from './format';
-import { useAiLimits, useSaveAiLimits } from './hooks';
+import { useAiLimits, useCapabilityStateMap, useSaveAiLimits } from './hooks';
 import {
   CAP_KEYS,
   CAP_LABEL,
@@ -37,6 +38,7 @@ function StatusBadge({ status, pct }: { status: LimitStatus; pct: number }) {
 
 function LimitsEditor({ data, canEdit }: { data: AiLimits; canEdit: boolean }) {
   const initial = useMemo(() => toForm(data), [data]);
+  const states = useCapabilityStateMap();
   const [form, setForm] = useState<LimitsForm>(initial);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const save = useSaveAiLimits();
@@ -161,6 +163,7 @@ function LimitsEditor({ data, canEdit }: { data: AiLimits; canEdit: boolean }) {
                 {CAP_KEYS.map((k) => (
                   <TH key={k}>{CAP_LABEL[k]}</TH>
                 ))}
+                <TH>State</TH>
                 <TH>Status</TH>
               </TR>
             </THead>
@@ -208,6 +211,7 @@ function LimitsEditor({ data, canEdit }: { data: AiLimits; canEdit: boolean }) {
                         </TD>
                       );
                     })}
+                    <TD>{states?.[c] ? <CapabilityStateBadge state={states[c].state} /> : <span className="text-muted">-</span>}</TD>
                     <TD>
                       <StatusBadge status={worst.status} pct={worst.pct} />
                     </TD>
