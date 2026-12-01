@@ -9,13 +9,12 @@
 
 ## Handoff
 <!-- Overwrite this block at the end of EVERY session (run /handoff). Newest state only; history goes to progress/SESSION_LOG.md -->
-- **Last updated:** 2026-11-30 (R-13 agent hub done; CEO feedback audit added R-13..R-18 and S-06)
-- **Current task:** - (R-13 `done`; R-01..R-13 closed, several with DEFERRED ACCEPTANCE items, see each Notes)
-- **Branch:** `roop/R-13-agent-hub` (all Roop branches pushed to the new repo `origin`; old repo nexbit-labs is only the `oldrepo` backup remote)
-- **Where I left off:** Agent hub live in mock mode (`/agents`, 2 agents, per-agent sidebar, All agents link, `/agents/<id>` base-URL redirects to the first screen). Unticked on R-13: AC-3 CONTRACTS half (waits on S-06 h).
-- **Next step:** R-14 re-home pages under Supplier Safeguard (`/agents/supplier-safeguard/...`, old URLs redirect with query strings), branch `roop/R-14-safeguard-rehome`. Also still open from earlier: build the Flow app in Boomi UI from `boomi/flow/README.md`; re-check R-04 5 s and R-08 trace after Uday U-07/U-10 and Nikhil N-08/N-09 + correlation header; S-03 dry run then 2 timed rehearsals; ask Nikhil (repo admin) for the `ci-ok` rule on `main`.
-- **Blockers (CEO feedback, 2026-11-30):** R-16, R-17 and R-18 go live only after the backend items in S-06 land (agent registry, usage and limits API, approve-and-resume endpoint, ERP adapter status); until then they stay on MSW mocks.
-- **Blockers:** Uday: U-07, U-10, U-11, `POST /executions/{id}/retry`, roles + user-update endpoints, per-service integration health, X-Correlation-ID forwarding, U-12 tunnel, S-01 freeze, confirm my R-02 edits. Nikhil: N-08, N-09, callback correlation-id default, approvals-queue decision, ruleset on main. Team decisions: timeline visibility, REJECTED-as-open, recovered_value, retry manager-only.
+- **Last updated:** 2026-12-01 (UI v3 redesign: R-14 + R-15 done, R-16 review; all three in collaboration)
+- **Current task:** - (R-14 done 9bc0835, R-15 done 9d527e6, R-16 `review` - only the S-06 h contract match is open)
+- **Branch:** `roop/R-16-ai-usage-controls` (R-14/R-15 branches deleted by auto-merge)
+- **Where I left off:** Roop dropped the Agents hub. Flat light sidebar (Overview / Supplier Safeguard / Governance with Supplier Lifecycle, Integration Center, Audit Center, AI Usage & Billing, Settings), tagline "Supply chain intelligence", no active strip, header without synthetic chip and Ctrl+K, user menu Profile/Settings/theme/Logout, editable `/profile` (MSW), richer dashboard, restyled chips, `/lifecycle` (4 tabs), `/admin/ai-usage` (Usage, Credits & Billing, Limits). collaboration d5b96d4: lint, typecheck, vitest 320/320, build green.
+- **Next step:** decide R-17/R-18 with Roop: R-17 (agent state badges on hub cards) no longer fits the no-hub UI - re-scope to AI capability state on the AI Usage page or drop. Follow-up nits: lifecycle KPI error state + empty/error component tests; hide Integration/Audit from roles that cannot open them; AI usage cost chart x labels.
+- **Blockers:** Uday: real `PATCH /me` (+ phone, job_title, notifications) and CONTRACTS line; U-07, U-10, U-11, retry endpoint, X-Correlation-ID, U-12 tunnel, S-01 freeze. Nikhil: N-08, N-09, BRD:37 lifecycle scope (S-06 g). Team: tell Nikhil and Uday the agent hub is gone from the UI (S-06 agent registry assumption); S-06 h must define ai-usage/billing/limits endpoints (mock shapes in `frontend/src/mocks/handlers/aiUsage.ts`, GETs must 403 for non-admins) and lifecycle endpoints (`frontend/src/mocks/handlers/lifecycle.ts`). Local venv lacks `anthropic` so local backend pytest errors on `tests/test_agents.py`.
 ---
 
 ### R-01: Frontend scaffold + design system
