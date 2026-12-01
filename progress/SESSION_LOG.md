@@ -275,3 +275,9 @@ Template:
 - Next: R-14 re-home pages under Supplier Safeguard (roop/R-14-safeguard-rehome)
 - Blockers: S-06 (agent registry, usage/limits, approve-and-resume, ERP status) for R-16..R-18 live; Uday/Nikhil items as in Handoff. Pushed state pending (commits not pushed in this session).
 - Models used: advisor opus; nested sessions sonnet/medium (data, ui); reviewer-lite sonnet; test-runner haiku; docs haiku
+
+## 2026-12-01 - roop - UI v3 redesign (R-14, R-15, R-16)
+- Advisor (Opus) + 5 nested sessions (sonnet/medium): shell, dashboard, chips, R-15 lifecycle page, R-16 AI usage page.
+- Scope change by Roop: Agents hub removed, flat light sidebar, Governance holds Supplier Lifecycle + AI Usage & Billing; header chip and Ctrl+K removed; editable profile; richer dashboard.
+- R-14 done 9bc0835, R-15 done 9d527e6, R-16 review (S-06 h contract open). Auto-merged into collaboration (3337937, 9bdafca, c75b300). collaboration d5b96d4: vitest 320/320, lint, typecheck, build green.
+- Next: re-scope R-17 with Roop; tell Nikhil and Uday about the hub removal.
