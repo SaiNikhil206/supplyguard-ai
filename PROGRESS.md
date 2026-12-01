@@ -69,11 +69,11 @@
 ## Where each member left off
 
 ### Roop
-- **Last updated:** 2026-12-01 (R-17 done, R-18 review; all Roop tasks done or review)
+- **Last updated:** 2026-12-01 late (live check vs real Django passed; simulate dialog fixed 21b3ba2; R-16/R-18 review)
 - **Current task:** - (R-14, R-15, R-17 done; R-16 and R-18 `review`, each waiting only on its S-06 contract)
 - **Branch:** `roop/R-18-erp-indicator`
 - **Where I left off:** UI v3 complete in collaboration: flat light sidebar, profile, rich dashboard, Supplier Lifecycle, AI Usage & Billing with capability state (Active/Paused/Blocked + approve-and-resume), ERP status pill in header, ERP card in Integration Center, sync status on executions. `/integrations` and `/audit` now role-gated to the backend ROLE_MATRIX. Backend audit 2026-12-01: every existing backend API is wired; MSW-only: `/lifecycle/*`, `/admin/ai-usage|billing|ai-limits|ai-capabilities*`, `PATCH /me`, `POST /executions/{id}/retry`, `/integrations/erp-status`, `/agents`. Nothing deployed (deploy/ empty, U-12 todo).
-- **Next step:** nothing ready in ROOP.md. Options: live re-check of wired screens against local Django (`VITE_API_MOCK=false`); S-03 demo rehearsals; build the Flow app in Boomi from `boomi/flow/README.md`; small nits (lifecycle KPI error state + empty/error tests, no confirm on manual Pause/Resume, AI usage cost chart labels).
+- **Next step:** get S-06 contracts from Nikhil + Uday so R-16/R-18 can close; then S-03 demo rehearsal on the real backend (simulate now uses `data/scenarios` names demo/tc01/tc03/tc05). Live-check recipe: sqlite + `load_seed --demo-users`, AGENT_BACKEND=mock, OFFLINE_CORRELATION=1, frontend `VITE_API_MOCK=false`.
 - **Blockers:** S-06 (Nikhil + Uday): contracts and endpoints for lifecycle (g), AI usage/billing/limits/capabilities (e, h), ERP status (a, h) - mock shapes in `frontend/src/mocks/handlers/` are the proposal; real endpoints must 403 non-admins. Uday: `PATCH /me` (+ phone, job_title, notifications), retry endpoint, U-10, U-11, U-12 hosting. Nikhil: N-08, N-14, BRD:37. Team: agent hub removed from UI (tell Nikhil + Uday). Nikhil's laptop showed the old UI: he must be on `collaboration` (main is still 19 Nov), `npm install`, clear `node_modules/.vite`, unregister the MSW service worker.
 
 ### Nikhil
@@ -96,6 +96,8 @@
 
 | Date | Commit | Member | Task | Status | Subject |
 |---|---|---|---|---|---|
+| 2026-12-01 | a8446dc | roop | R-18 | review | merge: R-18 ERP connection indicator and synced-to-ERP status (auto-merge) |
+| 2026-12-01 | c83b173 | roop | R-18 | review | chore(tasks): handoff R-18 - review, live check passed |
 | 2026-12-01 | 21b3ba2 | roop | R-04 | done | merge: R-04 Risk Command Center + case detail (auto-merge) |
 | 2026-12-01 | 0d421ed | roop | R-04 | done | fix(frontend): point simulate scenarios at real backend scenario files |
 | 2026-12-01 | 1f112d8 | uday | U-10 | in-progress | docs(boomi): record two-runtime Windows service collision and fix |
@@ -114,5 +116,3 @@
 | 2026-12-01 | 3a94792 | uday | U-08 | review | docs(tasks): U-08 Event Streams-down test passed |
 | 2026-12-01 | 33408d9 | uday | U-07 | review | docs(tasks): U-07 extension retried again - platform limit |
 | 2026-12-01 | 0db7808 | uday | U-08 | review | docs(tasks): U-08 subscriber hand-off waits for Nikhil (decision) |
-| 2026-12-01 | 5702c13 | roop | R-17 | in-progress | docs(tasks): R-17 re-scoped to AI capability state on AI Usage page |
-| 2026-12-01 | 28fab9c | roop | R-16 | review | merge: R-16 AI Usage and Controls admin page (auto-merge) |
