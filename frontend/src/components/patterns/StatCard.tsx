@@ -5,14 +5,16 @@ import { Skeleton } from '@/components/ui/Spinner';
 
 export type StatTone = 'primary' | 'emerald' | 'amber' | 'orange' | 'rose' | 'violet' | 'sky';
 
+const NEUTRAL = { box: 'bg-surface-2 text-muted', stroke: 'hsl(var(--primary))' };
+// v3.1: every tone renders neutral tile + brand sparkline; colour is carried by the delta chip only.
 const TONE: Record<StatTone, { box: string; stroke: string }> = {
-  primary: { box: 'bg-foreground/5 text-muted', stroke: 'hsl(var(--primary))' },
-  emerald: { box: 'bg-foreground/5 text-muted', stroke: '#10b981' },
-  amber: { box: 'bg-foreground/5 text-muted', stroke: '#f59e0b' },
-  orange: { box: 'bg-foreground/5 text-muted', stroke: '#f97316' },
-  rose: { box: 'bg-foreground/5 text-muted', stroke: '#f43f5e' },
-  violet: { box: 'bg-foreground/5 text-muted', stroke: 'hsl(var(--primary))' },
-  sky: { box: 'bg-foreground/5 text-muted', stroke: '#0ea5e9' },
+  primary: NEUTRAL,
+  emerald: NEUTRAL,
+  amber: NEUTRAL,
+  orange: NEUTRAL,
+  rose: NEUTRAL,
+  violet: NEUTRAL,
+  sky: NEUTRAL,
 };
 
 export interface StatDelta {
@@ -64,8 +66,8 @@ export interface StatCardProps {
 }
 
 const chip = {
-  good: 'bg-emerald-500/10 text-emerald-600 ring-emerald-500/20 dark:text-emerald-400',
-  bad: 'bg-rose-500/10 text-rose-600 ring-rose-500/20 dark:text-rose-400',
+  good: 'bg-emerald-500/10 text-emerald-700 ring-emerald-500/20 dark:text-emerald-300',
+  bad: 'bg-rose-500/10 text-rose-700 ring-rose-500/20 dark:text-rose-300',
   neutral: 'bg-foreground/5 text-muted ring-border',
 } as const;
 

@@ -21,7 +21,7 @@ export function PagePlaceholder({
       <PageHeader eyebrow={eyebrow} title={title} description={description} />
       <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-8 shadow-soft">
         <div aria-hidden="true" className="absolute -right-10 -top-10 h-44 w-44 rounded-full bg-brand-gradient opacity-15 blur-2xl" />
-        <div aria-hidden="true" className="absolute -bottom-12 left-1/3 h-36 w-36 rounded-full bg-warm-gradient opacity-15 blur-2xl" />
+        <div aria-hidden="true" className="absolute -bottom-12 left-1/3 h-36 w-36 rounded-full bg-brand-gradient opacity-10 blur-2xl" />
         <div className="relative flex items-center gap-4">
           <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-brand-gradient text-white shadow-glow">
             <Icon aria-hidden="true" className="h-7 w-7" />

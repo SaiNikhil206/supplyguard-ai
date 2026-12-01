@@ -8,18 +8,20 @@ import { Sparkline } from './charts/Sparkline';
 
 export type KpiTone = 'violet' | 'sky' | 'indigo' | 'rose' | 'amber' | 'emerald';
 
+// v3.1: icon tiles and sparklines are neutral/brand for every tone; the delta chip is the only semantic colour.
+const NEUTRAL_TILE = 'bg-surface-2 text-muted';
 const TONE: Record<KpiTone, { tile: string; stroke: string }> = {
-  violet: { tile: 'bg-violet-500/10 text-violet-600 dark:text-violet-400', stroke: '#8b5cf6' },
-  sky: { tile: 'bg-sky-500/10 text-sky-600 dark:text-sky-400', stroke: '#0ea5e9' },
-  indigo: { tile: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400', stroke: '#6366f1' },
-  rose: { tile: 'bg-rose-500/10 text-rose-600 dark:text-rose-400', stroke: '#f43f5e' },
-  amber: { tile: 'bg-amber-500/10 text-amber-600 dark:text-amber-400', stroke: '#f59e0b' },
-  emerald: { tile: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400', stroke: '#10b981' },
+  violet: { tile: NEUTRAL_TILE, stroke: 'hsl(var(--primary))' },
+  sky: { tile: NEUTRAL_TILE, stroke: 'hsl(var(--primary))' },
+  indigo: { tile: NEUTRAL_TILE, stroke: 'hsl(var(--primary))' },
+  rose: { tile: NEUTRAL_TILE, stroke: 'hsl(var(--primary))' },
+  amber: { tile: NEUTRAL_TILE, stroke: 'hsl(var(--primary))' },
+  emerald: { tile: NEUTRAL_TILE, stroke: 'hsl(var(--primary))' },
 };
 
 const CHIP = {
-  good: 'bg-emerald-500/10 text-emerald-600 ring-emerald-500/20 dark:text-emerald-400',
-  bad: 'bg-rose-500/10 text-rose-600 ring-rose-500/20 dark:text-rose-400',
+  good: 'bg-emerald-500/10 text-emerald-700 ring-emerald-500/20 dark:text-emerald-300',
+  bad: 'bg-rose-500/10 text-rose-700 ring-rose-500/20 dark:text-rose-300',
   neutral: 'bg-foreground/5 text-muted ring-border',
 } as const;
 

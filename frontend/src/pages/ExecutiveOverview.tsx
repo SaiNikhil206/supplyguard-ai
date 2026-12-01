@@ -55,7 +55,7 @@ function LivePulse({ updatedAt }: { updatedAt: number }) {
     ? new Date(updatedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
     : '—';
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-medium text-emerald-600 ring-1 ring-emerald-500/20 dark:text-emerald-400">
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-medium text-emerald-700 ring-1 ring-emerald-500/20 dark:text-emerald-400">
       <span className="relative flex h-2 w-2">
         <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60 motion-reduce:animate-none" />
         <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
@@ -204,7 +204,7 @@ export default function ExecutiveOverview() {
               legend={chip(
                 <Activity aria-hidden="true" className="h-3 w-3" />,
                 'Cases',
-                'bg-amber-500/10 text-amber-600 dark:text-amber-400',
+                'bg-primary/10 text-primary',
               )}
             >
               {isPending || !data ? (
@@ -308,7 +308,7 @@ export default function ExecutiveOverview() {
           onRetry={() => void cases.refetch()}
           skeleton="h-56"
         >
-          <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-violet-500/10 px-3 py-1 text-sm font-semibold text-violet-600 dark:text-violet-400">
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-primary">
             <CheckCheck aria-hidden="true" className="h-4 w-4" />
             <span data-testid="pending-count">{pending.length}</span>
             <span className="font-normal">pending</span>
