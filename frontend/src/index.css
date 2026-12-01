@@ -4,32 +4,38 @@
 
 /*
  * Design tokens (shadcn convention): space-separated HSL triples, consumed as hsl(var(--x) / <alpha>).
- * Palette: refined indigo primary on cool slate neutrals. All text/background pairs are >= 4.5:1.
+ * Design system v3: violet/indigo primary, warm orange accent, dark gradient sidebar, violet-tinted neutrals. All text/background pairs are >= 4.5:1.
  * Legacy semantic tokens (success/warning/danger/info/sev-*) are kept and re-tuned per theme.
  */
 @layer base {
   :root {
-    --background: 220 20% 97%;
-    --foreground: 224 40% 11%;
+    --background: 250 45% 97.5%;
+    --foreground: 255 35% 12%;
     --card: 0 0% 100%;
-    --card-foreground: 224 40% 11%;
+    --card-foreground: 255 35% 12%;
     --popover: 0 0% 100%;
-    --popover-foreground: 224 40% 11%;
-    --primary: 243 75% 55%;
+    --popover-foreground: 255 35% 12%;
+    --primary: 252 83% 57%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 220 16% 93%;
-    --secondary-foreground: 224 30% 20%;
-    --surface-2: 220 18% 95%;
-    --muted-text: 220 9% 38%;
-    --accent: 243 100% 96%;
-    --accent-foreground: 243 55% 34%;
+    --secondary: 252 30% 94%;
+    --secondary-foreground: 255 30% 22%;
+    --surface-2: 252 33% 95.5%;
+    --muted-text: 252 10% 38%;
+    --accent: 252 100% 96.5%;
+    --accent-foreground: 252 60% 38%;
     --destructive: 0 72% 42%;
     --destructive-foreground: 0 0% 100%;
-    --border: 220 14% 89%;
-    --input: 220 14% 80%;
-    --ring: 243 75% 55%;
-    --radius: 0.75rem;
-    --shadow: 224 40% 11%;
+    --border: 252 24% 90%;
+    --input: 252 14% 80%;
+    --ring: 252 83% 57%;
+    --radius: 0.875rem;
+    --shadow: 255 55% 22%;
+
+    /* v3 brand: violet primary, fuchsia second stop, warm orange accent */
+    --brand-2: 285 80% 58%;
+    --brand-3: 340 85% 58%;
+    --warm: 24 95% 54%;
+    --warm-foreground: 24 95% 14%;
 
     --success: 142 76% 24%;
     --warning: 30 95% 29%;
@@ -40,33 +46,42 @@
     --sev-high: 20 90% 34%;
     --sev-critical: 0 72% 40%;
 
-    --sidebar: 0 0% 100%;
-    --sidebar-fg: 224 20% 28%;
-    --sidebar-muted: 220 10% 46%;
+    /* Sidebar: very light lavender (#FAF9FF -> #F5F3FF), slate text */
+    --sidebar: 252 100% 98.5%;
+    --sidebar-from: 250 100% 99%;
+    --sidebar-to: 255 100% 97.6%;
+    --sidebar-fg: 215 25% 27%;
+    --sidebar-muted: 215 16% 42%;
+    --sidebar-border: 252 30% 91%;
     color-scheme: light;
   }
 
   .dark {
-    --background: 224 30% 8%;
-    --foreground: 220 20% 94%;
-    --card: 224 26% 11%;
-    --card-foreground: 220 20% 94%;
-    --popover: 224 26% 12%;
-    --popover-foreground: 220 20% 94%;
-    --primary: 238 90% 74%;
-    --primary-foreground: 224 40% 10%;
-    --secondary: 224 20% 17%;
-    --secondary-foreground: 220 20% 90%;
-    --surface-2: 224 22% 15%;
-    --muted-text: 220 14% 70%;
-    --accent: 238 40% 20%;
-    --accent-foreground: 238 90% 85%;
+    --background: 252 35% 7%;
+    --foreground: 250 30% 95%;
+    --card: 252 30% 10.5%;
+    --card-foreground: 250 30% 95%;
+    --popover: 252 30% 12%;
+    --popover-foreground: 250 30% 95%;
+    --primary: 255 92% 76%;
+    --primary-foreground: 252 50% 10%;
+    --secondary: 252 22% 17%;
+    --secondary-foreground: 250 25% 90%;
+    --surface-2: 252 24% 14.5%;
+    --muted-text: 252 14% 72%;
+    --accent: 255 42% 22%;
+    --accent-foreground: 255 90% 88%;
     --destructive: 0 84% 70%;
-    --destructive-foreground: 224 40% 10%;
-    --border: 224 18% 21%;
-    --input: 224 16% 28%;
-    --ring: 238 90% 74%;
-    --shadow: 0 0% 0%;
+    --destructive-foreground: 252 50% 10%;
+    --border: 252 20% 21%;
+    --input: 252 16% 29%;
+    --ring: 255 92% 76%;
+    --shadow: 250 60% 2%;
+
+    --brand-2: 290 85% 70%;
+    --brand-3: 340 90% 70%;
+    --warm: 28 95% 60%;
+    --warm-foreground: 24 95% 12%;
 
     --success: 142 70% 56%;
     --warning: 38 95% 60%;
@@ -77,9 +92,13 @@
     --sev-high: 25 95% 66%;
     --sev-critical: 0 90% 72%;
 
-    --sidebar: 224 30% 7%;
-    --sidebar-fg: 220 20% 86%;
-    --sidebar-muted: 220 14% 64%;
+    /* Dark: matches the app's dark surface */
+    --sidebar: 252 30% 9%;
+    --sidebar-from: 252 30% 10%;
+    --sidebar-to: 252 32% 8%;
+    --sidebar-fg: 250 25% 88%;
+    --sidebar-muted: 252 14% 68%;
+    --sidebar-border: 252 20% 20%;
     color-scheme: dark;
   }
 
@@ -88,7 +107,7 @@
   }
 
   html {
-    font-feature-settings: 'cv11', 'ss01';
+    font-feature-settings: 'cv11';
   }
 
   body {
@@ -109,6 +128,13 @@
     background-repeat: no-repeat;
     background-position: right 0.6rem center;
     padding-right: 2rem;
+  }
+}
+
+@layer components {
+  /* Numbers: JetBrains Mono, tabular. Use on KPI values, money, counts. */
+  .num {
+    @apply font-mono tabular-nums tracking-tight;
   }
 }
 

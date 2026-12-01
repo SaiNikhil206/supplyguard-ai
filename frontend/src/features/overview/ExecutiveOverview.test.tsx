@@ -47,13 +47,13 @@ describe('ExecutiveOverview', () => {
       'href',
       '/risk',
     );
-    expect(screen.getByRole('img', { name: /exposure/i })).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: /risk cases/i })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Area chart of exposure over time' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Bar chart of open risk cases over time' })).toBeInTheDocument();
   });
 
   it('gives each chart a text alternative with latest value and range', async () => {
     renderWithProviders({ path: '/' });
-    await screen.findByRole('img', { name: /exposure/i });
+    await screen.findByRole('img', { name: 'Area chart of exposure over time' });
     expect(screen.getByText(/^Exposure: latest .* range .* to .*\.$/)).toBeInTheDocument();
     expect(screen.getByText(/^Open risk cases: latest .* range .* to .*\.$/)).toBeInTheDocument();
   });
