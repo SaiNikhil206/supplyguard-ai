@@ -232,7 +232,7 @@
 - **Notes:** Stays on MSW mocks until S-06 e (approve endpoint, Nikhil logic, Uday endpoint) is live. Blocked state must stay until an admin approves; the UI never clears it on its own. SCOPE CHANGE (Roop, 2026-12-01): no agent hub, so state lives per AI capability (Risk Analyst, Recovery Planner, What-if Simulator, Evidence Check) on `/admin/ai-usage`; admins can also Pause/Resume a capability manually. Plan: piece | runs as | model / effort | branch -- capability state UI + MSW + tests | nested session | sonnet / medium | `roop/R-17-agent-state-ui--ui` ; run suites | test-runner | haiku / low ; review | reviewer-lite | sonnet / medium. For S-06 e (real endpoints): `GET /admin/ai-capabilities`, `POST /admin/ai-capabilities/{key}/pause|resume` (shapes in `features/admin/ai-usage/api.ts:107-112`); must 403 non-admins, 409 on pause-while-Blocked, and audit-log the approver + comment. Nits left: no confirm on manual Pause/Resume; no test for "-" state fallback on 403.
 
 ### R-18: ERP connection indicator and synced-to-ERP status
-- **Status:** todo
+- **Status:** in-progress
 - **Sprint:** S4-S5 (15-26 Dec) | **Est:** 1d | **Depends:** R-05, R-08
 - **Branch:** `roop/R-18-erp-indicator`
 - **Model hint:** sonnet / medium
@@ -244,4 +244,4 @@
   - [ ] No ERP type hard-coded in screens; names come from the API
   - [ ] MSW shapes match the ERP adapter status contract in S-06 a and h; Vitest tests green
 - **Done in:** -
-- **Notes:** Backend items come from SHARED S-06 (canonical layer and ERP adapter a, erp_type per tenant, status in CONTRACTS h). Mocks come first; the live indicator goes live only after S-06 a lands (see Handoff blockers).
+- **Notes:** Backend items come from SHARED S-06 (canonical layer and ERP adapter a, erp_type per tenant, status in CONTRACTS h). Mocks come first; the live indicator goes live only after S-06 a lands (see Handoff blockers). Plan (2026-12-01): piece | runs as | model / effort | branch -- ERP status pill in header + Integration Center ERP card + sync status on approvals and case timeline + MSW + tests | nested session | sonnet / medium | `roop/R-18-erp-indicator--ui` ; run suites | test-runner | haiku / low ; review | reviewer-lite | sonnet / medium. One session because header, approvals and timeline share the ERP status hook.
