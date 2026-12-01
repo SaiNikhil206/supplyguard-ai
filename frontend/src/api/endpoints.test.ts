@@ -79,11 +79,11 @@ describe('endpoints (mock backend)', () => {
   });
 
   it('simulate requires ADMIN', async () => {
-    const r = await simulateDisruption('shipment_delay');
+    const r = await simulateDisruption('tc01_valid_event');
     expect(r.sent[0].status).toBe('RECEIVED');
-    expect(r.scenario).toBe('shipment_delay');
+    expect(r.scenario).toBe('tc01_valid_event');
     await expect(simulateDisruption('no_such_scenario')).rejects.toMatchObject({ code: 'VALIDATION_ERROR', status: 400 });
     await login('manager', 'demo123');
-    await expect(simulateDisruption('shipment_delay')).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await expect(simulateDisruption('tc01_valid_event')).rejects.toMatchObject({ code: 'FORBIDDEN' });
   });
 });
