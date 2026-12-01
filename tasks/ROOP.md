@@ -173,21 +173,21 @@
 - **Notes:** Plan plus assumption: two-agent reading of the CEO lifecycle ask (Supplier Lifecycle Management and Supplier Safeguard). BRD `docs/BRD_HLD_LLD.md:37` says onboarding is out of scope, so a BRD update is required (S-06 g). Backend contracts for this task come from the SHARED task S-06 (agent registry, status, usage, limits). Mocks come first; swap to the real API after S-06 lands. **Plan (2026-11-30):** (1) nested session `data` = agent config + `AgentSummary` type + `getAgents` endpoint + `useAgents` hook + MSW mock + tests, sonnet / medium, branch `roop/R-13-agent-hub--data`; (2) nested session `ui` = `/agents` hub page, agent card, shell wiring (sidebar per agent, back-to-hub link, routes) + tests, sonnet / medium, branch `roop/R-13-agent-hub--ui`; subagents `test-runner` (haiku / low) then `reviewer-lite` (sonnet / medium). Deferred: AC-3 CONTRACTS half (agents shape in `docs/CONTRACTS.md`) stays open until S-06 h lands. `scripts/run_checks.py` backend check fails locally only because `anthropic` is not installed in C:\Python313 (environment, not code). `config.ts` and `agentNav.ts` (`features/agents`) hold the agent config and sidebar mapping; `/agents/<id>` base URLs redirect to the first screen.
 
 ### R-14: Re-home existing pages under the Supplier Safeguard agent
-- **Status:** todo
+- **Status:** done
 - **Sprint:** S3 (8-14 Dec) | **Est:** 1d | **Depends:** R-13
 - **Branch:** `roop/R-14-safeguard-rehome`
 - **Model hint:** sonnet / medium
 - **Deliverables:** move Suppliers, Risk, Recommendations, Approvals and What-if under the Supplier Safeguard agent (`/agents/supplier-safeguard/...`); keep the old URLs (`/suppliers`, `/risk`, `/recommendations`, `/approvals`, `/what-if`) as redirects, query strings included (`/risk?case=RC-...` links from R-03 and R-04 must keep working); update internal links.
 - **Acceptance:**
-  - [ ] All five screens reachable from the Supplier Safeguard agent sidebar
-  - [ ] Each old URL redirects to its new path and keeps its query string
-  - [ ] No broken internal links; no 404 for old bookmarks
-  - [ ] Redirect tests added; build, lint and tests green
-- **Done in:** -
-- **Notes:** Pure routing and layout change on existing screens; no new backend calls. Depends on the hub from R-13.
+  - [x] All five screens reachable from the Supplier Safeguard group of the flat sidebar (scope change: no agent hub) - `frontend/src/layout/nav.ts`; test "renders one flat nav..." in `frontend/src/test/app.test.tsx`
+  - [x] Each old URL redirects to its new path and keeps its query string - `frontend/src/routes/legacyTarget.ts`, `legacyRedirects.tsx`; tests in `frontend/src/routes/legacyRedirects.test.tsx` (`/agents/*` table, query string, `?case=` deep link, it.each over suppliers/approvals/recommendations/what-if)
+  - [x] No broken internal links; no 404 for old bookmarks - flat paths unchanged, `/agents/*` catch-all redirect; checked in preview (`/agents/supplier-safeguard/risk?case=...` opens the case)
+  - [x] Redirect tests added; build, lint and tests green - test-runner 2026-12-01 on 15a8e30: lint, typecheck, vitest 34 files / 287 tests, build PASS; reviewer-lite APPROVE WITH NITS (nits fixed in b70f9e3)
+- **Done in:** 9bc0835
+- **Notes:** SCOPE CHANGE (Roop, 2026-11-30): drop the Agents hub from the UI. Flat, always-visible sidebar: Overview; Supplier Safeguard (Suppliers, Risk, Recommendations, Approvals, What-if); Governance (Supplier Lifecycle Management, Integration Center, Audit Center, AI Usage and Billing, Settings). `/agents/*` and old URLs become redirects (query strings kept). Also: new colorful design system v3 (keeps v1 DNA), header without synthetic-data chip and Ctrl+K search, user menu without chevron (Profile + Logout), editable Profile page (MSW only until Uday ships a user-update endpoint), richer dashboard charts from existing endpoints only (no CONTRACTS change), chip/badge restyle, fix sidebar groups vanishing and collapsed icons invisible. Deviates from the CEO agent-hub design (R-13, S-06 agent registry): tell Nikhil and Uday. UI library article (medium.com) returned 403; decision: keep Radix + CVA + Tailwind (shadcn-style) + Recharts, no new UI library. Plan: piece | runs as | model / effort | branch -- shell + tokens + nav + header + profile + routes + placeholders | nested session | sonnet / medium | `roop/R-14-safeguard-rehome--shell` ; (after Roop OKs the look) dashboard charts | nested session | sonnet / medium | `--dashboard` ; AI usage + billing (R-16) | nested session | sonnet / medium | `roop/R-16-ai-usage-controls` pieces ; lifecycle screens (R-15) | nested session | sonnet / medium | R-15 pieces ; badge/chip restyle | nested session | sonnet / medium | `--chips` ; run suites | subagent test-runner | haiku / low ; review | subagent reviewer-lite | sonnet / medium. Result: light sidebar with tagline and no active strip (Roop 2026-11-30), header without chip/search, user menu Profile/Settings/theme/Logout, `/profile` on MSW `PATCH /me` (Uday: real endpoint + CONTRACTS line pending), dashboard charts aggregate existing endpoints only (`lib/overviewStats.ts`), chips restyled. `getAgents`/`useAgents`/`GET /agents` mock kept on purpose for the S-06 agent registry. Local `run_checks.py` backend step fails only because the local venv lacks `anthropic` (in requirements.txt; not touched by R-14).
 
 ### R-15: Supplier Lifecycle Management agent screens
-- **Status:** todo
+- **Status:** in-progress
 - **Sprint:** S3-S4 (8-20 Dec) | **Est:** 2.5d | **Depends:** R-10, R-13
 - **Branch:** `roop/R-15-lifecycle-screens`
 - **Model hint:** sonnet / medium
@@ -200,10 +200,10 @@
   - [ ] Everything runs on MSW mocks; the real-API swap waits for S-06 g (lifecycle data and states)
   - [ ] Vitest tests for stage grouping and the offboarding checklist
 - **Done in:** -
-- **Notes:** Assumption: two-agent reading of the CEO lifecycle ask; BRD `docs/BRD_HLD_LLD.md:37` marks onboarding out of scope, so the BRD must be updated first (S-06 g, owner Nikhil). Lifecycle states and data come from S-06 g. Mocks come first.
+- **Notes:** Assumption: two-agent reading of the CEO lifecycle ask; BRD `docs/BRD_HLD_LLD.md:37` marks onboarding out of scope, so the BRD must be updated first (S-06 g, owner Nikhil). Lifecycle states and data come from S-06 g. Mocks come first. UPDATE 2026-11-30 (Roop): no agent hub; lifecycle is one page `/lifecycle` under Governance with tabs (Pipeline, Documents, Scorecard, Offboarding) via `?tab=`. Plan: piece | runs as | model / effort | branch -- lifecycle page + MSW mocks + tests | nested session | sonnet / medium | `roop/R-15-lifecycle-screens--page` ; run suites | test-runner | haiku / low ; review | reviewer-lite | sonnet / medium. Branch cut from R-14 (needs its shell); merges after R-14.
 
 ### R-16: AI Usage and Controls admin page
-- **Status:** todo
+- **Status:** in-progress
 - **Sprint:** S4 (15-20 Dec) | **Est:** 1.5d | **Depends:** R-08, R-13
 - **Branch:** `roop/R-16-ai-usage-controls`
 - **Model hint:** sonnet / medium
@@ -215,7 +215,7 @@
   - [ ] Page is ADMIN only; other roles see the forbidden view
   - [ ] MSW shapes match the usage and limits contract in S-06 h; Vitest tests for validation and role gating
 - **Done in:** -
-- **Notes:** Backend contracts come from SHARED S-06 (usage metering d, budget enforcement e, limits in CONTRACTS h). Mocks come first; live only after S-06 d and e land (see Handoff blockers).
+- **Notes:** Backend contracts come from SHARED S-06 (usage metering d, budget enforcement e, limits in CONTRACTS h). Mocks come first; live only after S-06 d and e land (see Handoff blockers). UPDATE 2026-11-30 (Roop): page is "AI Usage & Billing" `/admin/ai-usage` (ADMIN) with tabs Usage, Credits & Billing, Limits; usage is per AI capability (Risk Analyst, Recovery Planner, What-if, Evidence check) instead of per agent hub entry; adds credits balance, billing period, invoices. MSW only (endpoints not in CONTRACTS yet, S-06). Plan: piece | runs as | model / effort | branch -- page + MSW mocks + tests | nested session | sonnet / medium | `roop/R-16-ai-usage-controls--page` ; run suites | test-runner | haiku / low ; review | reviewer-lite | sonnet / medium. Branch cut from R-14; merges after R-14.
 
 ### R-17: Agent state UI (Active, Paused, Blocked)
 - **Status:** todo

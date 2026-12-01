@@ -45,7 +45,7 @@ export interface TokenPair {
 }
 
 /** Wire shape of `GET /me` (CONTRACTS s5 / accounts.MeSerializer): flat, no username. */
-export interface MeResponse {
+export interface MeResponse extends ProfileExtras {
   id: string;
   email: string;
   name: string;
@@ -53,9 +53,29 @@ export interface MeResponse {
   tenant: { id: string; name: string };
 }
 
+/** Notification switches on the Profile page. PROVISIONAL: MSW only until a real user-update endpoint exists. */
+export interface NotificationPrefs {
+  critical_risk_email: boolean;
+  approval_requests: boolean;
+  weekly_digest: boolean;
+}
+
+/** Optional profile fields (PROVISIONAL, see NotificationPrefs). */
+export interface ProfileExtras {
+  phone?: string;
+  job_title?: string;
+  notifications?: NotificationPrefs;
+}
+
+/** Body of `PATCH /api/v1/me` (PROVISIONAL, MSW only: real endpoint pending, owner Uday). */
+export interface ProfilePatch extends ProfileExtras {
+  name?: string;
+  email?: string;
+}
+
 /** UI shape of the signed-in user, built from `MeResponse` by `getMe()`. */
 export interface Me {
-  user: { id: string; full_name: string; email: string };
+  user: { id: string; full_name: string; email: string } & ProfileExtras;
   tenant: { id: string; name: string };
   role: Role;
 }
