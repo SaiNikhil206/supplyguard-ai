@@ -24,7 +24,7 @@ const chipCls =
 
 function EntityRef({ id, link }: { id: string; link: boolean }) {
   return link ? (
-    <Link to={`/suppliers/${encodeURIComponent(id)}`} className="font-mono text-primary underline underline-offset-2">
+    <Link to={`/suppliers/${encodeURIComponent(id)}`} className="font-mono text-primary underline underline-offset-2 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
       {id}
     </Link>
   ) : (
