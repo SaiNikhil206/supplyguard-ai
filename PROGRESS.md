@@ -69,12 +69,12 @@
 ## Where each member left off
 
 ### Roop
-- **Last updated:** 2026-12-01 (UI v3 redesign: R-14 + R-15 done, R-16 review; all three in collaboration)
-- **Current task:** - (R-14 done 9bc0835, R-15 done 9d527e6, R-16 `review` - only the S-06 h contract match is open)
-- **Branch:** `roop/R-16-ai-usage-controls` (R-14/R-15 branches deleted by auto-merge)
-- **Where I left off:** Roop dropped the Agents hub. Flat light sidebar (Overview / Supplier Safeguard / Governance with Supplier Lifecycle, Integration Center, Audit Center, AI Usage & Billing, Settings), tagline "Supply chain intelligence", no active strip, header without synthetic chip and Ctrl+K, user menu Profile/Settings/theme/Logout, editable `/profile` (MSW), richer dashboard, restyled chips, `/lifecycle` (4 tabs), `/admin/ai-usage` (Usage, Credits & Billing, Limits). collaboration d5b96d4: lint, typecheck, vitest 320/320, build green.
-- **Next step:** decide R-17/R-18 with Roop: R-17 (agent state badges on hub cards) no longer fits the no-hub UI - re-scope to AI capability state on the AI Usage page or drop. Follow-up nits: lifecycle KPI error state + empty/error component tests; hide Integration/Audit from roles that cannot open them; AI usage cost chart x labels.
-- **Blockers:** Uday: real `PATCH /me` (+ phone, job_title, notifications) and CONTRACTS line; U-07, U-10, U-11, retry endpoint, X-Correlation-ID, U-12 tunnel, S-01 freeze. Nikhil: N-08, N-09, BRD:37 lifecycle scope (S-06 g). Team: tell Nikhil and Uday the agent hub is gone from the UI (S-06 agent registry assumption); S-06 h must define ai-usage/billing/limits endpoints (mock shapes in `frontend/src/mocks/handlers/aiUsage.ts`, GETs must 403 for non-admins) and lifecycle endpoints (`frontend/src/mocks/handlers/lifecycle.ts`). Local venv lacks `anthropic` so local backend pytest errors on `tests/test_agents.py`.
+- **Last updated:** 2026-12-01 (R-17 done, R-18 review; all Roop tasks done or review)
+- **Current task:** - (R-14, R-15, R-17 done; R-16 and R-18 `review`, each waiting only on its S-06 contract)
+- **Branch:** `roop/R-18-erp-indicator`
+- **Where I left off:** UI v3 complete in collaboration: flat light sidebar, profile, rich dashboard, Supplier Lifecycle, AI Usage & Billing with capability state (Active/Paused/Blocked + approve-and-resume), ERP status pill in header, ERP card in Integration Center, sync status on executions. `/integrations` and `/audit` now role-gated to the backend ROLE_MATRIX. Backend audit 2026-12-01: every existing backend API is wired; MSW-only: `/lifecycle/*`, `/admin/ai-usage|billing|ai-limits|ai-capabilities*`, `PATCH /me`, `POST /executions/{id}/retry`, `/integrations/erp-status`, `/agents`. Nothing deployed (deploy/ empty, U-12 todo).
+- **Next step:** nothing ready in ROOP.md. Options: live re-check of wired screens against local Django (`VITE_API_MOCK=false`); S-03 demo rehearsals; build the Flow app in Boomi from `boomi/flow/README.md`; small nits (lifecycle KPI error state + empty/error tests, no confirm on manual Pause/Resume, AI usage cost chart labels).
+- **Blockers:** S-06 (Nikhil + Uday): contracts and endpoints for lifecycle (g), AI usage/billing/limits/capabilities (e, h), ERP status (a, h) - mock shapes in `frontend/src/mocks/handlers/` are the proposal; real endpoints must 403 non-admins. Uday: `PATCH /me` (+ phone, job_title, notifications), retry endpoint, U-10, U-11, U-12 hosting. Nikhil: N-08, N-14, BRD:37. Team: agent hub removed from UI (tell Nikhil + Uday). Nikhil's laptop showed the old UI: he must be on `collaboration` (main is still 19 Nov), `npm install`, clear `node_modules/.vite`, unregister the MSW service worker.
 
 ### Nikhil
 - **Last updated:** 2026-11-27 (review tasks closed; 11 of 14 done)

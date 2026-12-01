@@ -281,3 +281,8 @@ Template:
 - Scope change by Roop: Agents hub removed, flat light sidebar, Governance holds Supplier Lifecycle + AI Usage & Billing; header chip and Ctrl+K removed; editable profile; richer dashboard.
 - R-14 done 9bc0835, R-15 done 9d527e6, R-16 review (S-06 h contract open). Auto-merged into collaboration (3337937, 9bdafca, c75b300). collaboration d5b96d4: vitest 320/320, lint, typecheck, build green.
 - Next: re-scope R-17 with Roop; tell Nikhil and Uday about the hub removal.
+
+## 2026-12-01 - roop - R-17 done, R-18 review, backend wiring audit
+- R-17 re-scoped (no hub) to AI capability state on /admin/ai-usage; done b851d43, merged c7a2989.
+- R-18 ERP pill + ERP card + execution sync status, /integrations and /audit role-gated; review (S-06 a/h open), merged e1b8d8e. Vitest 350/350.
+- Audit: all existing backend APIs wired; new screens MSW-only pending S-06; nothing deployed.
