@@ -6,7 +6,7 @@
 
 | Member | Done | In progress | Review | Blocked | Pending | Overdue | % | Next |
 |---|---|---|---|---|---|---|---|---|
-| Roop | 16 | 0 | 2 | 0 | 0 | 0 | 89% | - |
+| Roop | 17 | 0 | 2 | 0 | 0 | 0 | 89% | - |
 | Nikhil | 11 | 0 | 0 | 0 | 3 | 0 | 79% | N-08 |
 | Uday | 1 | 0 | 8 | 0 | 3 | 6 | 8% | U-10 |
 | Shared | 0 | 1 | 0 | 0 | 5 | 1 | 0% | S-01 |
@@ -61,6 +61,7 @@
 | N-14 | End-to-end integration tests | Nikhil | S5 (22-26 Dec) | todo | 0/2 | - |
 | R-10 | UX polish + demo mode | Roop | S5 (21-26 Dec) | done | 1/1 | `roop/R-10-polish` (in collaboration; click-through 2026-11-27 in mock/demo mode: login admin + manager, all 9 screens, simulate -> new case 265 ms, approve -> execution Succeeded -> Recovered, what-if 536 ms; 0 console errors, 0 alert banners) |
 | R-12 | Marketplace accelerator package | Roop | S5-S6 (24-30 Dec) | done | 0/1 | collaboration (`boomi/marketplace/`: listing, install guide, config templates, architecture, components list, dry-run checklist) |
+| R-19 | Frontend hosting on Vercel | Roop | S5 (1-7 Dec) | done | 4/4 | cfa147b |
 | S-03 | End-to-end demo dry run | Shared | S5 (24 Dec) | todo | 0/1 | - |
 | S-04 | Security review | Shared | S5 (22-23 Dec) | todo | 0/1 | - |
 | R-11 | Demo script, deck, video storyboard | Roop | S6 (27-31 Dec) | done | 0/2 | collaboration (`docs/DEMO_SCRIPT.md`, `docs/demo/`: DECK_OUTLINE, QA_PREP, VIDEO_SHOT_LIST) |
@@ -69,11 +70,11 @@
 ## Where each member left off
 
 ### Roop
-- **Last updated:** 2026-12-01 (R-17 done, R-18 review; all Roop tasks done or review)
+- **Last updated:** 2026-12-01 (R-19 Vercel setup done; R-16/R-18 review)
 - **Current task:** - (R-14, R-15, R-17 done; R-16 and R-18 `review`, each waiting only on its S-06 contract)
 - **Branch:** `roop/R-18-erp-indicator`
 - **Where I left off:** UI v3 complete in collaboration: flat light sidebar, profile, rich dashboard, Supplier Lifecycle, AI Usage & Billing with capability state (Active/Paused/Blocked + approve-and-resume), ERP status pill in header, ERP card in Integration Center, sync status on executions. `/integrations` and `/audit` now role-gated to the backend ROLE_MATRIX. Backend audit 2026-12-01: every existing backend API is wired; MSW-only: `/lifecycle/*`, `/admin/ai-usage|billing|ai-limits|ai-capabilities*`, `PATCH /me`, `POST /executions/{id}/retry`, `/integrations/erp-status`, `/agents`. Nothing deployed (deploy/ empty, U-12 todo).
-- **Next step:** nothing ready in ROOP.md. Options: live re-check of wired screens against local Django (`VITE_API_MOCK=false`); S-03 demo rehearsals; build the Flow app in Boomi from `boomi/flow/README.md`; small nits (lifecycle KPI error state + empty/error tests, no confirm on manual Pause/Resume, AI usage cost chart labels).
+- **Next step:** import the repo in Vercel (root dir `frontend`, `VITE_API_MOCK=true` for the demo site) per `frontend/README.md` "Deploy on Vercel"; switch to live mode once Uday hosts the backend (U-12). Then S-06 contracts to close R-16/R-18.
 - **Blockers:** S-06 (Nikhil + Uday): contracts and endpoints for lifecycle (g), AI usage/billing/limits/capabilities (e, h), ERP status (a, h) - mock shapes in `frontend/src/mocks/handlers/` are the proposal; real endpoints must 403 non-admins. Uday: `PATCH /me` (+ phone, job_title, notifications), retry endpoint, U-10, U-11, U-12 hosting. Nikhil: N-08, N-14, BRD:37. Team: agent hub removed from UI (tell Nikhil + Uday). Nikhil's laptop showed the old UI: he must be on `collaboration` (main is still 19 Nov), `npm install`, clear `node_modules/.vite`, unregister the MSW service worker.
 
 ### Nikhil
@@ -96,23 +97,23 @@
 
 | Date | Commit | Member | Task | Status | Subject |
 |---|---|---|---|---|---|
-| 2026-12-01 | 21b3ba2 | roop | R-04 | done | merge: R-04 Risk Command Center + case detail (auto-merge) |
-| 2026-12-01 | 0d421ed | roop | R-04 | done | fix(frontend): point simulate scenarios at real backend scenario files |
-| 2026-12-01 | 1f112d8 | uday | U-10 | in-progress | docs(boomi): record two-runtime Windows service collision and fix |
-| 2026-12-01 | a53948d | roop | R-18 | review | merge: R-18 ERP connection indicator and synced-to-ERP status (auto-merge) |
-| 2026-12-01 | bfb7939 | roop | R-18 | review | docs(progress): handoff after R-17 done and R-18 review |
-| 2026-12-01 | e1b8d8e | roop | R-18 | review | merge: R-18 ERP connection indicator and synced-to-ERP status (auto-merge) |
-| 2026-12-01 | 071e26b | roop | R-18 | review | docs(tasks): R-18 to review, S-06 a/h contract match open |
-| 2026-12-01 | aa1f4b0 | roop | R-18 | in-progress | fix(frontend): role-gate /integrations and /audit, pill loading placeholder, more ERP tests |
-| 2026-12-01 | 2df5480 | roop | R-18 | in-progress | feat(frontend): ERP status pill, Integration Center ERP card, per-execution sync status |
-| 2026-12-01 | c658d28 | roop | R-18 | in-progress | docs(tasks): R-18 in progress, plan table |
-| 2026-12-01 | c7a2989 | roop | R-17 | done | merge: R-17 Agent state UI (Active, Paused, Blocked) (auto-merge) |
-| 2026-12-01 | 26f8411 | roop | R-17 | done | docs(tasks): R-17 done in b851d43 |
-| 2026-12-01 | b851d43 | roop | R-17 | done | docs(tasks): R-17 done, acceptance evidence |
-| 2026-12-01 | 2ddf849 | roop | R-17 | in-progress | feat(ai-usage): capability state UI (Active/Paused/Blocked) with admin approve-and-resume |
-| 2026-12-01 | 7fa17e5 | uday | U-08 | review | docs(tasks): U-08 publisher recovers after token restored |
-| 2026-12-01 | 3a94792 | uday | U-08 | review | docs(tasks): U-08 Event Streams-down test passed |
-| 2026-12-01 | 33408d9 | uday | U-07 | review | docs(tasks): U-07 extension retried again - platform limit |
-| 2026-12-01 | 0db7808 | uday | U-08 | review | docs(tasks): U-08 subscriber hand-off waits for Nikhil (decision) |
-| 2026-12-01 | 5702c13 | roop | R-17 | in-progress | docs(tasks): R-17 re-scoped to AI capability state on AI Usage page |
-| 2026-12-01 | 28fab9c | roop | R-16 | review | merge: R-16 AI Usage and Controls admin page (auto-merge) |
+| 2026-12-01 | 9135d02 | roop | R-19 | done | merge: R-19 Frontend hosting on Vercel (auto-merge) |
+| 2026-12-01 | 7d770cf | roop | R-19 | done | docs(tasks): R-19 done in cfa147b, handoff |
+| 2026-12-01 | cfa147b | roop | R-19 | done | docs(tasks): R-19 done, acceptance evidence |
+| 2026-12-01 | e23f70f | nikhil | N-08 | in-progress | Merge origin/nikhil/N-08-correlation (SaiNikhil206) into N-08 option B spec |
+| 2026-12-01 | 2e56c6f | nikhil | N-08 | in-progress | merge: N-08 option B spec into task branch |
+| 2026-12-01 | 8104d28 | nikhil | N-08 | in-progress | docs(boomi): N-08 spec - analysis trigger already exists on case creation |
+| 2026-12-01 | 57266c4 | roop | R-19 | in-progress | feat(frontend): Vercel deploy config and docs |
+| 2026-12-01 | e95af84 | nikhil | N-08 | in-progress | docs(boomi): revise N-08 spec for Process Call reads and one Django connection |
+| 2026-12-01 | 7e8829e | uday | U-08 | review | docs(tasks): note SG_Sub_Get_* export done |
+| 2026-12-01 | 13693d6 | uday | U-08 | review | feat(boomi): export SG_Sub_Get_* Data Passthrough processes |
+| 2026-12-01 | 68d3665 | uday | U-08 | review | docs: SG_Sub_Get_* Data Passthrough processes deployed for N-08 |
+| 2026-12-01 | 4c1b337 | roop | R-19 | in-progress | docs(tasks): add R-19 frontend hosting on Vercel |
+| 2026-12-01 | c79177c | uday | U-08 | review | docs: BIMBA SNMP listener undeployed, 1 Test connection slot free |
+| 2026-12-01 | 48929ad | uday | U-08 | review | docs: record option (c) for N-08 and its conditions |
+| 2026-12-01 | 3d7680e | uday | U-08 | review | docs(tasks): note U-08 XML export |
+| 2026-12-01 | 9d5a19e | uday | U-08 | review | feat(boomi): export U-08 Event Streams components as XML |
+| 2026-12-01 | 9578582 | uday | U-07 | review | docs(tasks): tick U-07 acceptance 3 after XML export |
+| 2026-12-01 | e5c691e | uday | U-07 | review | feat(boomi): export 20 SupplyGuard components as XML (U-07 acceptance 3) |
+| 2026-12-01 | a8446dc | roop | R-18 | review | merge: R-18 ERP connection indicator and synced-to-ERP status (auto-merge) |
+| 2026-12-01 | c83b173 | roop | R-18 | review | chore(tasks): handoff R-18 - review, live check passed |
