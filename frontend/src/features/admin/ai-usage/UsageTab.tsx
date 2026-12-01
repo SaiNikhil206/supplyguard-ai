@@ -6,8 +6,9 @@ import { EmptyState, Field, Input, KpiTile, Skeleton, Table, TBody, TD, TH, THea
 import { AdminError } from '@/features/admin/ui/AdminError';
 import { compactInr, shortDate } from '@/lib/format';
 import { CAPABILITIES, CAPABILITY_COLOR, CAPABILITY_LABEL, type AiLimits, type AiUsageResponse } from './api';
+import { CapabilityStateBadge } from './CapabilityState';
 import { fmtCompact, fmtInr, fmtInt, fmtLatency, fmtPct, rangeError, type RangePreset } from './format';
-import { useAiLimits, useAiUsage } from './hooks';
+import { useAiLimits, useAiUsage, useCapabilityStateMap } from './hooks';
 import { effectiveCap } from './limits';
 
 const hsl = (name: string) => `hsl(var(--${name}))`;
@@ -158,6 +159,7 @@ export function UsageTab({ range, onRange, onPreset }: { range: RangeState; onRa
   const invalid = rangeError(range);
   const usage = useAiUsage(invalid ? null : range.from, invalid ? null : range.to);
   const limits = useAiLimits();
+  const states = useCapabilityStateMap();
 
   const picker = <RangePicker value={range} onChange={onRange} onPreset={onPreset} />;
 
@@ -222,6 +224,7 @@ export function UsageTab({ range, onRange, onPreset }: { range: RangeState; onRa
                 <THead>
                   <TR>
                     <TH>Capability</TH>
+                    <TH>State</TH>
                     <TH className="text-right">Runs</TH>
                     <TH className="text-right">Tokens in</TH>
                     <TH className="text-right">Tokens out</TH>
@@ -233,7 +236,7 @@ export function UsageTab({ range, onRange, onPreset }: { range: RangeState; onRa
                 <TBody>
                   {loading ? (
                     <TR>
-                      <TD colSpan={7}>
+                      <TD colSpan={8}>
                         <Skeleton className="h-6 w-full" />
                       </TD>
                     </TR>
@@ -246,6 +249,7 @@ export function UsageTab({ range, onRange, onPreset }: { range: RangeState; onRa
                             {c.label}
                           </span>
                         </TD>
+                        <TD>{states?.[c.capability] ? <CapabilityStateBadge state={states[c.capability].state} /> : <span className="text-muted">-</span>}</TD>
                         <TD className="text-right tabular-nums">{fmtInt(c.runs)}</TD>
                         <TD className="text-right tabular-nums">{fmtInt(c.tokens_in)}</TD>
                         <TD className="text-right tabular-nums">{fmtInt(c.tokens_out)}</TD>
