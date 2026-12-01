@@ -199,7 +199,7 @@
   - [x] Offboarding flow: start, checklist, status; role gating ADMIN + PROCUREMENT_MANAGER (`types.ts:89`, mock 403 `mocks/handlers/lifecycle.ts:189,214`); `frontend/src/features/lifecycle/__tests__/lifecycle.test.tsx` "lets a procurement manager tick...", "is read-only for a viewer". DEFERRED: role set to be confirmed in S-06
   - [x] Everything runs on MSW mocks (`features/lifecycle/api.ts`, provisional); real-API swap waits for S-06 g
   - [x] Vitest tests for stage grouping and the offboarding checklist - `frontend/src/features/lifecycle/__tests__/lifecycle.test.tsx`; reviewer-lite APPROVE WITH NITS 2026-12-01
-- **Done in:** -
+- **Done in:** 9d527e6
 - **Notes:** Assumption: two-agent reading of the CEO lifecycle ask; BRD `docs/BRD_HLD_LLD.md:37` marks onboarding out of scope, so the BRD must be updated first (S-06 g, owner Nikhil). Lifecycle states and data come from S-06 g. Mocks come first. UPDATE 2026-11-30 (Roop): no agent hub; lifecycle is one page `/lifecycle` under Governance with tabs (Pipeline, Documents, Scorecard, Offboarding) via `?tab=`. Plan: piece | runs as | model / effort | branch -- lifecycle page + MSW mocks + tests | nested session | sonnet / medium | `roop/R-15-lifecycle-screens--page` ; run suites | test-runner | haiku / low ; review | reviewer-lite | sonnet / medium. Branch cut from R-14 (needs its shell); merges after R-14. Follow-up nits (not blocking): KPI tiles show zeros instead of an error state when a query fails (`LifecyclePage.tsx:25`); add component tests for empty/error states. BRD:37 scope update still with Nikhil (S-06 g).
 
 ### R-16: AI Usage and Controls admin page
