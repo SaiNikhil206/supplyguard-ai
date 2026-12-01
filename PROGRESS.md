@@ -6,7 +6,7 @@
 
 | Member | Done | In progress | Review | Blocked | Pending | Overdue | % | Next |
 |---|---|---|---|---|---|---|---|---|
-| Roop | 14 | 2 | 0 | 0 | 2 | 0 | 78% | R-15 |
+| Roop | 15 | 1 | 0 | 0 | 2 | 0 | 83% | R-16 |
 | Nikhil | 11 | 0 | 0 | 0 | 3 | 0 | 79% | N-08 |
 | Uday | 1 | 0 | 8 | 0 | 3 | 6 | 8% | U-10 |
 | Shared | 0 | 1 | 0 | 0 | 5 | 1 | 0% | S-01 |
@@ -48,7 +48,7 @@
 | R-05 | AI Recommendations + Approval Center | Roop | S3 (8-12 Dec) | done | 2/2 | `roop/R-05-approvals` (`--wire` d3f96ee merged; reviewer-lite APPROVE on combined diff, 2026-11-25) |
 | R-06 | Boomi Flow approval workflow | Roop | S3 (9-14 Dec) | done | 0/2 | collaboration (`boomi/flow/`: approval-flow-spec.md, test-plan.md, README.md, values.example.json; aligned to the real flat decision API) |
 | R-14 | Re-home existing pages under the Supplier Safeguard agent | Roop | S3 (8-14 Dec) | done | 4/4 | 9bc0835 |
-| R-15 | Supplier Lifecycle Management agent screens | Roop | S3-S4 (8-20 Dec) | in-progress | 0/6 | - |
+| R-15 | Supplier Lifecycle Management agent screens | Roop | S3-S4 (8-20 Dec) | done | 6/6 | 9d527e6 |
 | U-10 | Approved-action execution process | Uday | S3 (9-14 Dec) | todo | 0/2 | - |
 | U-11 | Error handling, retry, dead-letter | Uday | S3-S4 (12-17 Dec) | todo | 0/3 | - |
 | N-12 | Data Hub supplier golden record (OPTIONAL) | Nikhil | S4 (15-20 Dec) | todo | 0/2 | - |
@@ -97,6 +97,9 @@
 
 | Date | Commit | Member | Task | Status | Subject |
 |---|---|---|---|---|---|
+| 2026-12-01 | 9bdafca | roop | R-15 | done | merge: R-15 Supplier Lifecycle Management agent screens (auto-merge) |
+| 2026-12-01 | d61dc49 | roop | R-15 | done | docs(tasks): R-15 done in 9d527e6 |
+| 2026-12-01 | 9d527e6 | roop | R-15 | done | docs(tasks): R-15 done, acceptance evidence |
 | 2026-12-01 | 3337937 | roop | R-14 | done | merge: R-14 Re-home existing pages under the Supplier Safeguard agent (auto-merge) |
 | 2026-12-01 | 721ebd0 | roop | R-14 | done | docs(tasks): R-14 done in 9bc0835 |
 | 2026-12-01 | 9bc0835 | roop | R-14 | done | docs(tasks): R-14 done, acceptance evidence |
@@ -114,6 +117,3 @@
 | 2026-11-30 | 0e61701 | roop | R-15 | in-progress | fix(lifecycle): page h1 "Supplier Lifecycle" to match sidebar, update shell test |
 | 2026-11-30 | 7cedb76 | uday | U-09 | in-progress | docs(tasks): U-09 acceptance 2 met - Django e2e through gateway |
 | 2026-11-30 | a9cbf14 | uday | U-09 | in-progress | docs(tasks): U-09 events API proven through gateway |
-| 2026-11-30 | 983e8f3 | roop | R-14 | in-progress | feat(overview): rich Executive Overview dashboard with 12 widgets |
-| 2026-11-30 | 7990726 | roop | R-14 | in-progress | feat(frontend): design system v3, flat sidebar, profile page, legacy /agents redirects |
-| 2026-11-30 | e17eff8 | roop | R-16 | in-progress | feat(admin): AI Usage & Billing page with usage, billing and limits tabs |
