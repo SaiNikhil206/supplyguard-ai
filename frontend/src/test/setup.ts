@@ -8,6 +8,7 @@ import { resetApprovalsMock } from '@/mocks/approvals';
 import { resetAgentsMock } from '@/mocks/agents';
 import { resetAdminSettingsMock } from '@/mocks/admin/settings';
 import { resetProfileMock } from '@/mocks/handlers/profile';
+import { resetErpStatusMock } from '@/mocks/handlers/erpStatus';
 
 // Default findBy*/waitFor timeout is 1 s; under CPU load (parallel jsdom workers) renders take 2+ s.
 configure({ asyncUtilTimeout: 5000 });
@@ -24,6 +25,7 @@ afterEach(() => {
   resetAdminSettingsMock();
   resetAgentsMock();
   resetProfileMock();
+  resetErpStatusMock();
   document.documentElement.classList.remove('dark');
   try {
     localStorage.clear();

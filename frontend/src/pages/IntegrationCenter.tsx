@@ -7,6 +7,7 @@ import {
 } from "@/api/admin/integrations";
 import { Button, ErrorState, Skeleton } from "@/components/ui";
 import { ConnectionCard } from "@/features/admin/integrations/ConnectionCard";
+import { ErpCard } from "@/features/admin/integrations/ErpCard";
 import { HealthHero } from "@/features/admin/integrations/HealthHero";
 import { describeError } from "@/features/admin/ui/errors";
 import { PageHeader } from "@/features/admin/ui/PageHeader";
@@ -64,6 +65,8 @@ export default function IntegrationCenter() {
         }
       />
 
+      <ErpCard />
+
       {q.isPending && (
         <div role="status" aria-busy="true" className="space-y-6">
           <span className="sr-only">Loading integration status</span>
@@ -111,7 +114,7 @@ export default function IntegrationCenter() {
           <EventCounts counts={data.events_24h} />
           <p className="text-xs text-muted">
             The backend reports Boomi connectivity and event counts only; other
-            services (Event Streams, Agentstudio, Flow, ERP) are not yet monitored here.
+            services (Event Streams, Agentstudio, Flow) are not yet monitored here.
           </p>
         </>
       )}
