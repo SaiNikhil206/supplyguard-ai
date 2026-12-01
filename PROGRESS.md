@@ -6,7 +6,7 @@
 
 | Member | Done | In progress | Review | Blocked | Pending | Overdue | % | Next |
 |---|---|---|---|---|---|---|---|---|
-| Roop | 15 | 0 | 1 | 0 | 2 | 0 | 83% | R-17 |
+| Roop | 16 | 0 | 1 | 0 | 1 | 0 | 89% | R-18 |
 | Nikhil | 11 | 0 | 0 | 0 | 3 | 0 | 79% | N-08 |
 | Uday | 1 | 0 | 8 | 0 | 3 | 6 | 8% | U-10 |
 | Shared | 0 | 1 | 0 | 0 | 5 | 1 | 0% | S-01 |
@@ -55,7 +55,7 @@
 | R-07 | What-if Simulator UI | Roop | S4 (15-17 Dec) | done | 1/1 | `roop/R-07-what-if-ui` (in collaboration; live check 2026-11-27 on real Django + seed: `POST /what-if` SUP-1008 7 days 0.74 s cold, ~0.37 s warm; all response fields match the UI types) |
 | R-08 | Integration Center, Audit Center, Tenant Settings | Roop | S4 (16-20 Dec) | done | 0/1 | collaboration (wired to real API, live-checked 2026-11-27) |
 | R-16 | AI Usage and Controls admin page | Roop | S4 (15-20 Dec) | review | 4/5 | - |
-| R-17 | Agent state UI (Active, Paused, Blocked) | Roop | S4 (15-20 Dec) | todo | 0/5 | - |
+| R-17 | Agent state UI (Active, Paused, Blocked) | Roop | S4 (15-20 Dec) | done | 5/5 | b851d43 |
 | R-18 | ERP connection indicator and synced-to-ERP status | Roop | S4-S5 (15-26 Dec) | todo | 0/5 | - |
 | N-13 | AI governance + approval tests | Nikhil | S5 (21-24 Dec) | done | 2/2 | 2cfa029 |
 | N-14 | End-to-end integration tests | Nikhil | S5 (22-26 Dec) | todo | 0/2 | - |
@@ -96,6 +96,15 @@
 
 | Date | Commit | Member | Task | Status | Subject |
 |---|---|---|---|---|---|
+| 2026-12-01 | c7a2989 | roop | R-17 | done | merge: R-17 Agent state UI (Active, Paused, Blocked) (auto-merge) |
+| 2026-12-01 | 26f8411 | roop | R-17 | done | docs(tasks): R-17 done in b851d43 |
+| 2026-12-01 | b851d43 | roop | R-17 | done | docs(tasks): R-17 done, acceptance evidence |
+| 2026-12-01 | 2ddf849 | roop | R-17 | in-progress | feat(ai-usage): capability state UI (Active/Paused/Blocked) with admin approve-and-resume |
+| 2026-12-01 | 7fa17e5 | uday | U-08 | review | docs(tasks): U-08 publisher recovers after token restored |
+| 2026-12-01 | 3a94792 | uday | U-08 | review | docs(tasks): U-08 Event Streams-down test passed |
+| 2026-12-01 | 33408d9 | uday | U-07 | review | docs(tasks): U-07 extension retried again - platform limit |
+| 2026-12-01 | 0db7808 | uday | U-08 | review | docs(tasks): U-08 subscriber hand-off waits for Nikhil (decision) |
+| 2026-12-01 | 5702c13 | roop | R-17 | in-progress | docs(tasks): R-17 re-scoped to AI capability state on AI Usage page |
 | 2026-12-01 | 28fab9c | roop | R-16 | review | merge: R-16 AI Usage and Controls admin page (auto-merge) |
 | 2026-12-01 | 2e2faa1 | roop | R-16 | review | docs(progress): handoff after UI v3 redesign (R-14, R-15 done, R-16 review) |
 | 2026-12-01 | c75b300 | roop | R-16 | review | merge: R-16 AI Usage and Controls admin page (auto-merge) |
@@ -107,12 +116,3 @@
 | 2026-12-01 | 3337937 | roop | R-14 | done | merge: R-14 Re-home existing pages under the Supplier Safeguard agent (auto-merge) |
 | 2026-12-01 | 721ebd0 | roop | R-14 | done | docs(tasks): R-14 done in 9bc0835 |
 | 2026-12-01 | 9bc0835 | roop | R-14 | done | docs(tasks): R-14 done, acceptance evidence |
-| 2026-12-01 | 8035028 | roop | R-16 | in-progress | feat(admin): runs chart and R-16 limits validation per acceptance |
-| 2026-12-01 | 046d86d | uday | U-10 | in-progress | docs(boomi): U-10 SG_Execute_Approved_Action build spec |
-| 2026-11-30 | 26c6b62 | roop | R-14 | in-progress | feat(frontend): light sidebar, tagline under logo, no active strip |
-| 2026-11-30 | 31c7ef7 | uday | U-10 | in-progress | docs(tasks): U-10 started - plan table |
-| 2026-11-30 | 3f9ce27 | uday | U-09 | review | merge: U-09 Boomi API Management (auto-merge) |
-| 2026-11-30 | 3830335 | uday | U-09 | review | docs(tasks): U-09 to review |
-| 2026-11-30 | db6c15d | uday | U-09 | in-progress | docs(api): U-09 as-built README and OpenAPI for Boomi API Gateway |
-| 2026-11-30 | 3ad5c25 | uday | U-09 | in-progress | docs(boomi-env): U-09 gateway, second runtime, keys, lessons |
-| 2026-11-30 | b70f9e3 | roop | R-14 | in-progress | test(frontend): query-string redirect coverage for safeguard pages, note on getAgents |
