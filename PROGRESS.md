@@ -6,7 +6,7 @@
 
 | Member | Done | In progress | Review | Blocked | Pending | Overdue | % | Next |
 |---|---|---|---|---|---|---|---|---|
-| Roop | 16 | 0 | 1 | 0 | 1 | 0 | 89% | R-18 |
+| Roop | 16 | 0 | 2 | 0 | 0 | 0 | 89% | - |
 | Nikhil | 11 | 0 | 0 | 0 | 3 | 0 | 79% | N-08 |
 | Uday | 1 | 0 | 8 | 0 | 3 | 6 | 8% | U-10 |
 | Shared | 0 | 1 | 0 | 0 | 5 | 1 | 0% | S-01 |
@@ -56,7 +56,7 @@
 | R-08 | Integration Center, Audit Center, Tenant Settings | Roop | S4 (16-20 Dec) | done | 0/1 | collaboration (wired to real API, live-checked 2026-11-27) |
 | R-16 | AI Usage and Controls admin page | Roop | S4 (15-20 Dec) | review | 4/5 | - |
 | R-17 | Agent state UI (Active, Paused, Blocked) | Roop | S4 (15-20 Dec) | done | 5/5 | b851d43 |
-| R-18 | ERP connection indicator and synced-to-ERP status | Roop | S4-S5 (15-26 Dec) | todo | 0/5 | - |
+| R-18 | ERP connection indicator and synced-to-ERP status | Roop | S4-S5 (15-26 Dec) | review | 4/5 | - |
 | N-13 | AI governance + approval tests | Nikhil | S5 (21-24 Dec) | done | 2/2 | 2cfa029 |
 | N-14 | End-to-end integration tests | Nikhil | S5 (22-26 Dec) | todo | 0/2 | - |
 | R-10 | UX polish + demo mode | Roop | S5 (21-26 Dec) | done | 1/1 | `roop/R-10-polish` (in collaboration; click-through 2026-11-27 in mock/demo mode: login admin + manager, all 9 screens, simulate -> new case 265 ms, approve -> execution Succeeded -> Recovered, what-if 536 ms; 0 console errors, 0 alert banners) |
@@ -96,6 +96,11 @@
 
 | Date | Commit | Member | Task | Status | Subject |
 |---|---|---|---|---|---|
+| 2026-12-01 | e1b8d8e | roop | R-18 | review | merge: R-18 ERP connection indicator and synced-to-ERP status (auto-merge) |
+| 2026-12-01 | 071e26b | roop | R-18 | review | docs(tasks): R-18 to review, S-06 a/h contract match open |
+| 2026-12-01 | aa1f4b0 | roop | R-18 | in-progress | fix(frontend): role-gate /integrations and /audit, pill loading placeholder, more ERP tests |
+| 2026-12-01 | 2df5480 | roop | R-18 | in-progress | feat(frontend): ERP status pill, Integration Center ERP card, per-execution sync status |
+| 2026-12-01 | c658d28 | roop | R-18 | in-progress | docs(tasks): R-18 in progress, plan table |
 | 2026-12-01 | c7a2989 | roop | R-17 | done | merge: R-17 Agent state UI (Active, Paused, Blocked) (auto-merge) |
 | 2026-12-01 | 26f8411 | roop | R-17 | done | docs(tasks): R-17 done in b851d43 |
 | 2026-12-01 | b851d43 | roop | R-17 | done | docs(tasks): R-17 done, acceptance evidence |
@@ -111,8 +116,3 @@
 | 2026-12-01 | 46086b6 | roop | R-16 | review | docs(tasks): R-16 to review, S-06 h contract match open |
 | 2026-12-01 | 0002617 | uday | U-10 | in-progress | feat(integrations): BoomiExecutionTrigger for approved actions |
 | 2026-12-01 | 9bdafca | roop | R-15 | done | merge: R-15 Supplier Lifecycle Management agent screens (auto-merge) |
-| 2026-12-01 | d61dc49 | roop | R-15 | done | docs(tasks): R-15 done in 9d527e6 |
-| 2026-12-01 | 9d527e6 | roop | R-15 | done | docs(tasks): R-15 done, acceptance evidence |
-| 2026-12-01 | 3337937 | roop | R-14 | done | merge: R-14 Re-home existing pages under the Supplier Safeguard agent (auto-merge) |
-| 2026-12-01 | 721ebd0 | roop | R-14 | done | docs(tasks): R-14 done in 9bc0835 |
-| 2026-12-01 | 9bc0835 | roop | R-14 | done | docs(tasks): R-14 done, acceptance evidence |
