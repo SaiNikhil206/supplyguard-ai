@@ -25,8 +25,14 @@ function readCollapsed(): boolean {
 function Brand({ collapsed = false }: { collapsed?: boolean }) {
   return (
     <div className={cn('flex h-16 items-center gap-2.5 px-5', collapsed && 'justify-center px-0')}>
-      <LogoMark className="drop-shadow-[0_4px_12px_rgba(168,85,247,0.55)]" />
-      <Wordmark className={cn(collapsed && 'sr-only')} />
+      <LogoMark className="drop-shadow-[0_4px_10px_rgba(168,85,247,0.35)]" />
+      {!collapsed && (
+        <div className="min-w-0">
+          <Wordmark className="block" />
+          <p className="whitespace-nowrap text-[11px] leading-tight text-sidebar-muted">Supply chain intelligence</p>
+        </div>
+      )}
+      {collapsed && <Wordmark className="sr-only" />}
     </div>
   );
 }
@@ -76,7 +82,7 @@ export function AppShell() {
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             aria-pressed={collapsed}
             className={cn(
-              'w-full justify-start rounded-xl text-sidebar-fg hover:bg-white/10 hover:text-white',
+              'w-full justify-start rounded-xl text-sidebar-fg hover:bg-violet-50 hover:text-foreground dark:hover:bg-white/10',
               collapsed && 'justify-center px-0',
             )}
           >
