@@ -9,11 +9,11 @@
 
 ## Handoff
 <!-- Overwrite this block at the end of EVERY session (run /handoff). Newest state only; history goes to progress/SESSION_LOG.md -->
-- **Last updated:** 2026-12-01 late (live check vs real Django passed; simulate dialog fixed 21b3ba2; R-16/R-18 review)
+- **Last updated:** 2026-12-01 (R-19 Vercel setup done; R-16/R-18 review)
 - **Current task:** - (R-14, R-15, R-17 done; R-16 and R-18 `review`, each waiting only on its S-06 contract)
 - **Branch:** `roop/R-18-erp-indicator`
 - **Where I left off:** UI v3 complete in collaboration: flat light sidebar, profile, rich dashboard, Supplier Lifecycle, AI Usage & Billing with capability state (Active/Paused/Blocked + approve-and-resume), ERP status pill in header, ERP card in Integration Center, sync status on executions. `/integrations` and `/audit` now role-gated to the backend ROLE_MATRIX. Backend audit 2026-12-01: every existing backend API is wired; MSW-only: `/lifecycle/*`, `/admin/ai-usage|billing|ai-limits|ai-capabilities*`, `PATCH /me`, `POST /executions/{id}/retry`, `/integrations/erp-status`, `/agents`. Nothing deployed (deploy/ empty, U-12 todo).
-- **Next step:** get S-06 contracts from Nikhil + Uday so R-16/R-18 can close; then S-03 demo rehearsal on the real backend (simulate now uses `data/scenarios` names demo/tc01/tc03/tc05). Live-check recipe: sqlite + `load_seed --demo-users`, AGENT_BACKEND=mock, OFFLINE_CORRELATION=1, frontend `VITE_API_MOCK=false`.
+- **Next step:** import the repo in Vercel (root dir `frontend`, `VITE_API_MOCK=true` for the demo site) per `frontend/README.md` "Deploy on Vercel"; switch to live mode once Uday hosts the backend (U-12). Then S-06 contracts to close R-16/R-18.
 - **Blockers:** S-06 (Nikhil + Uday): contracts and endpoints for lifecycle (g), AI usage/billing/limits/capabilities (e, h), ERP status (a, h) - mock shapes in `frontend/src/mocks/handlers/` are the proposal; real endpoints must 403 non-admins. Uday: `PATCH /me` (+ phone, job_title, notifications), retry endpoint, U-10, U-11, U-12 hosting. Nikhil: N-08, N-14, BRD:37. Team: agent hub removed from UI (tell Nikhil + Uday). Nikhil's laptop showed the old UI: he must be on `collaboration` (main is still 19 Nov), `npm install`, clear `node_modules/.vite`, unregister the MSW service worker.
 ---
 
@@ -256,6 +256,6 @@
   - [x] Demo mode builds and runs with MSW in a production build (`vite build` + `vite preview`) - `src/main.tsx` starts MSW when `VITE_API_MOCK=true`; preview login admin/demo123 verified by the build session; reviewer build PASS
   - [x] Live mode documented: env vars, backend CORS/hosts, optional `/api` rewrite to the backend - `frontend/README.md` "Deploy on Vercel" (mode table, options a/b, "For Uday" checklist)
   - [x] Build, lint and tests green - build session 2026-12-01: lint, typecheck, vitest 350/350, build PASS; reviewer-lite APPROVE, independent build PASS
-- **Done in:** -
+- **Done in:** cfa147b
 - **Notes:** Added 2026-12-01 at Roop's request (nothing is hosted; U-12 backend hosting is Uday's). Plan: piece | runs as | model / effort | branch -- vercel config + docs + prod-build check | nested session | sonnet / medium | `roop/R-19-vercel-frontend--config`.
 
