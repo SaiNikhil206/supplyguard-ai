@@ -8,7 +8,7 @@ API types are hand-written from `docs/CONTRACTS.md` until U-02 lands, then gener
 
     cd frontend
     cp .env.example .env   # VITE_API_MOCK is commented out: unset = MSW mocks on in dev, off in prod build
-    npm install            # needs Node >= 22.22.2 (see .nvmrc; engine-strict)
+    npm install            # needs Node 22 (22.22.2 in .nvmrc; engine-strict)
     npm run dev            # http://localhost:5173, /api proxied to localhost:8000
     npm test               # Vitest + Testing Library
     npm run build          # tsc -b && vite build
@@ -62,3 +62,59 @@ Built on [shadcn/ui](https://ui.shadcn.com) (the Tailwind v3 line, `shadcn@2.3.0
 
 - Access token is kept in memory, refresh token in localStorage (hackathon trade-off). Ask the backend to keep refresh lifetime short and refresh-token rotation off, otherwise multiple tabs can log each other out. Post-hackathon: move to an httpOnly cookie.
 - Only a 400/401 from `/auth/refresh` logs the user out; network or 5xx errors keep the tokens.
+
+## Deploy on Vercel
+
+Config lives in `vercel.json` (Vite framework, `npm ci` / `npm run build` / `dist`, SPA rewrite so deep links like `/risk/RC-000001` work, immutable cache for `/assets/*`, no-cache for `index.html` and `mockServiceWorker.js`, basic security headers). Node 22 is pinned through `engines` in `package.json` (and `.nvmrc`). Vercel free (Hobby) tier is enough. Nothing here creates an account or deploys; do the steps below yourself.
+
+Two modes, chosen only by env vars (set them in Vercel, then redeploy - `VITE_*` values are baked in at build time):
+
+| | Demo (standalone) | Live (hosted Django backend) |
+|---|---|---|
+| `VITE_API_MOCK` | `true` | `false` (or leave unset: production default is the real API) |
+| `VITE_API_BASE_URL` | not needed | option (a): `https://<backend-host>/api/v1`; option (b): leave unset (`/api/v1`) |
+| Data | **Synthetic.** MSW runs in the browser and serves fake `TEN-ACME` data. No backend is called. Login `admin` / `demo123` (also `manager`, `viewer`). | Real tenant data from the backend |
+
+> **Demo mode shows synthetic data only.** Do not present it as live customer data.
+
+### Dashboard steps
+
+1. vercel.com -> **Add New... -> Project** -> import the GitHub repo.
+2. **Root Directory**: `frontend`. Framework preset should auto-detect **Vite** (build/output/install come from `vercel.json`).
+3. **Environment Variables**: add the ones for your mode (table above), for Production (and Preview if wanted).
+4. **Settings -> Git -> Production Branch**: `collaboration` (default is `main`, which only gets milestones).
+5. **Deploy**. Open the URL, sign in, open a deep link such as `/risk` and refresh: it must still load.
+6. Changed an env var? **Deployments -> ... -> Redeploy** (a rebuild is required).
+
+### CLI alternative
+
+    npx vercel --cwd frontend            # preview deploy; first run asks to log in and link the project (root = frontend)
+    npx vercel --cwd frontend --prod     # production deploy
+    npx vercel env add VITE_API_MOCK production --cwd frontend
+
+### Live mode: two ways to reach the backend
+
+**(a) Direct, cross-origin (needs CORS).** Set `VITE_API_BASE_URL=https://<backend-host>/api/v1` and `VITE_API_MOCK=false`. Auth is a bearer JWT plus a refresh token in localStorage (no cookies), so the backend only needs CORS and host allow-listing, see the checklist below.
+
+**(b) Same-origin proxy through Vercel (no CORS).** Leave `VITE_API_BASE_URL` unset (`/api/v1`) and add a rewrite to `vercel.json`, **before** the SPA catch-all. Not active in the repo because the backend host is unknown:
+
+```jsonc
+// vercel.json -> "rewrites": [
+//   { "source": "/api/:path*", "destination": "https://<backend-host>/api/:path*" },
+//   { "source": "/(.*)", "destination": "/index.html" }
+// ]
+```
+
+The backend still needs the `<backend-host>` in `ALLOWED_HOSTS`.
+
+Free-tier backends (Render/Koyeb) may sleep when idle: the **first request can take 30-60 s**. Open the backend health URL before a demo to warm it up.
+
+### For Uday (backend) checklist
+
+- [ ] `CORS_ALLOWED_ORIGINS` contains the Vercel production URL (e.g. `https://<project>.vercel.app`, no trailing slash) and any stable preview/custom domain. Needed for option (a) only.
+- [ ] `ALLOWED_HOSTS` contains the backend's own public hostname.
+- [ ] CORS allows the `Authorization` and `Content-Type` headers and the `GET, POST, PATCH, PUT, DELETE, OPTIONS` methods; no credentials/cookies needed (`CORS_ALLOW_CREDENTIALS` can stay off).
+- [ ] API served under `/api/v1/` over HTTPS (browsers block http from an https page).
+- [ ] Refresh token lifetime short, rotation off (see Auth/token notes above).
+- [ ] Seed data loaded (`load_seed --demo-users`) and a health endpoint available for warm-up.
+- [ ] Send Roop the final backend URL so they set `VITE_API_BASE_URL` (or the rewrite destination).
