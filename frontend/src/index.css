@@ -46,13 +46,13 @@
     --sev-high: 20 90% 34%;
     --sev-critical: 0 72% 40%;
 
-    /* Sidebar stays dark and rich in both themes */
-    --sidebar: 256 55% 12%;
-    --sidebar-from: 262 55% 17%;
-    --sidebar-to: 250 62% 8%;
-    --sidebar-fg: 256 40% 90%;
-    --sidebar-muted: 256 22% 70%;
-    --sidebar-border: 256 35% 24%;
+    /* Sidebar: very light lavender (#FAF9FF -> #F5F3FF), slate text */
+    --sidebar: 252 100% 98.5%;
+    --sidebar-from: 250 100% 99%;
+    --sidebar-to: 255 100% 97.6%;
+    --sidebar-fg: 215 25% 27%;
+    --sidebar-muted: 215 16% 42%;
+    --sidebar-border: 252 30% 91%;
     color-scheme: light;
   }
 
@@ -92,12 +92,13 @@
     --sev-high: 25 95% 66%;
     --sev-critical: 0 90% 72%;
 
-    --sidebar: 254 55% 8%;
-    --sidebar-from: 260 50% 12%;
-    --sidebar-to: 250 60% 6%;
-    --sidebar-fg: 256 40% 90%;
-    --sidebar-muted: 256 22% 68%;
-    --sidebar-border: 256 30% 18%;
+    /* Dark: matches the app's dark surface */
+    --sidebar: 252 30% 9%;
+    --sidebar-from: 252 30% 10%;
+    --sidebar-to: 252 32% 8%;
+    --sidebar-fg: 250 25% 88%;
+    --sidebar-muted: 252 14% 68%;
+    --sidebar-border: 252 20% 20%;
     color-scheme: dark;
   }
 

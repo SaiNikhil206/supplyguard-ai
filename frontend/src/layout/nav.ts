@@ -50,16 +50,16 @@ export const navItems: NavItem[] = [
   { path: '/settings', label: 'Settings', short: 'Settings', icon: Settings, group: 'Governance', tone: 'violet', roles: ['ADMIN'] },
 ];
 
-/** Static class strings (Tailwind must see them whole). Tile = tinted square behind the icon on the dark sidebar. */
+/** Static class strings (Tailwind must see them whole). Tile = tinted square behind the icon (pastel on the light sidebar, translucent on the dark one). */
 export const toneTile: Record<NavTone, string> = {
-  violet: 'bg-violet-400/20 text-violet-300',
-  sky: 'bg-sky-400/20 text-sky-300',
-  rose: 'bg-rose-400/20 text-rose-300',
-  amber: 'bg-amber-400/20 text-amber-300',
-  emerald: 'bg-emerald-400/20 text-emerald-300',
-  fuchsia: 'bg-fuchsia-400/20 text-fuchsia-300',
-  cyan: 'bg-cyan-400/20 text-cyan-300',
-  orange: 'bg-orange-400/20 text-orange-300',
-  indigo: 'bg-indigo-400/20 text-indigo-300',
-  slate: 'bg-slate-400/20 text-slate-300',
+  violet: 'bg-violet-100 text-violet-600 dark:bg-violet-400/20 dark:text-violet-300',
+  sky: 'bg-sky-100 text-sky-600 dark:bg-sky-400/20 dark:text-sky-300',
+  rose: 'bg-rose-100 text-rose-600 dark:bg-rose-400/20 dark:text-rose-300',
+  amber: 'bg-amber-100 text-amber-600 dark:bg-amber-400/20 dark:text-amber-300',
+  emerald: 'bg-emerald-100 text-emerald-600 dark:bg-emerald-400/20 dark:text-emerald-300',
+  fuchsia: 'bg-fuchsia-100 text-fuchsia-600 dark:bg-fuchsia-400/20 dark:text-fuchsia-300',
+  cyan: 'bg-cyan-100 text-cyan-600 dark:bg-cyan-400/20 dark:text-cyan-300',
+  orange: 'bg-orange-100 text-orange-600 dark:bg-orange-400/20 dark:text-orange-300',
+  indigo: 'bg-indigo-100 text-indigo-600 dark:bg-indigo-400/20 dark:text-indigo-300',
+  slate: 'bg-slate-100 text-slate-600 dark:bg-slate-400/20 dark:text-slate-300',
 };
