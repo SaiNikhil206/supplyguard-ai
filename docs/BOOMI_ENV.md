@@ -67,6 +67,8 @@ Other tiles on Home (not used by SupplyGuard): Data Integration, Connect, Metahu
 | Roop | **His own training account** (per Uday; not checked by Claude) | his own | Per Roop - fill section 9 |
 | Nikhil | **His own training account** (per Uday; not checked by Claude) | his own | Per Nikhil - fill section 9 |
 
+**Update 2026-12-01:** Nikhil builds N-08 inside Uday's account (option (c), see `tasks/UDAY.md` U-08), so he needs an invitation to this account with a normal user role (not Administrator, so no API tokens) and works only in the folder `SupplyGuard/Correlation`. Connection licences are the limit: Standard (Test) shows 3 deployed / 0 available (Settings > Licensing), so a slot must be freed (undeploy the BIMBA SNMP listener) and N-08 limited to one new HTTP connection. Until the invitation is sent, the earlier line below still describes the state.
+
 No invitations to Uday's account are needed. The criterion is read as "each member has Boomi platform access" and is ticked on Uday's word. Roop and Nikhil should each confirm which services their account has (section 9).
 
 - [x] Roop and Nikhil have Boomi platform access (own accounts, per Uday - services in their accounts not yet recorded)
