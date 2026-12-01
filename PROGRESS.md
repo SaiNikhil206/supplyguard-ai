@@ -96,6 +96,8 @@
 
 | Date | Commit | Member | Task | Status | Subject |
 |---|---|---|---|---|---|
+| 2026-12-01 | a53948d | roop | R-18 | review | merge: R-18 ERP connection indicator and synced-to-ERP status (auto-merge) |
+| 2026-12-01 | bfb7939 | roop | R-18 | review | docs(progress): handoff after R-17 done and R-18 review |
 | 2026-12-01 | e1b8d8e | roop | R-18 | review | merge: R-18 ERP connection indicator and synced-to-ERP status (auto-merge) |
 | 2026-12-01 | 071e26b | roop | R-18 | review | docs(tasks): R-18 to review, S-06 a/h contract match open |
 | 2026-12-01 | aa1f4b0 | roop | R-18 | in-progress | fix(frontend): role-gate /integrations and /audit, pill loading placeholder, more ERP tests |
@@ -114,5 +116,3 @@
 | 2026-12-01 | 2e2faa1 | roop | R-16 | review | docs(progress): handoff after UI v3 redesign (R-14, R-15 done, R-16 review) |
 | 2026-12-01 | c75b300 | roop | R-16 | review | merge: R-16 AI Usage and Controls admin page (auto-merge) |
 | 2026-12-01 | 46086b6 | roop | R-16 | review | docs(tasks): R-16 to review, S-06 h contract match open |
-| 2026-12-01 | 0002617 | uday | U-10 | in-progress | feat(integrations): BoomiExecutionTrigger for approved actions |
-| 2026-12-01 | 9bdafca | roop | R-15 | done | merge: R-15 Supplier Lifecycle Management agent screens (auto-merge) |
