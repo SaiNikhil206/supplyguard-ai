@@ -1,0 +1,8 @@
+{
+  "expected_date": "2026-12-20",
+  "supplier_id": "SUP-2001",
+  "qty": 400,
+  "item_id": "ITM-501",
+  "approval_id": "APR-000031",
+  "reason": "SupplyGuard RC-000045 REVISED_SCHEDULE"
+}

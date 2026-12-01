@@ -1,0 +1,11 @@
+{
+  "correlation_id": "6f1c0a52-3b8e-4d7a-9c1e-2a5f7b9d4e10",
+  "execution_id": "EXE-000012",
+  "status": "SUCCEEDED",
+  "verified": true,
+  "error_class": null,
+  "error": null,
+  "erp_status": 200,
+  "django": {"http_status": 200, "case_status": "RECOVERED", "retryable": false},
+  "event_published": true
+}

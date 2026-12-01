@@ -1,0 +1,9 @@
+{
+  "status": "SUCCEEDED",
+  "attempt": 1,
+  "verified": true,
+  "response_status": 200,
+  "response_payload": {"change_type": "RESCHEDULE", "po_id": "PO-1024", "created_po_id": null, "verified_fields": ["due_date", "approval_id"]},
+  "error_class": null,
+  "error": null
+}

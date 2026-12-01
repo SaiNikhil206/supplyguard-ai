@@ -1,0 +1,1 @@
+{"execution_id":"EXE-000013","tenant_id":"TEN-ACME","risk_case_id":"RC-000046","approval_id":"APR-000032","recommendation_id":"REC-000104","option_type":"ALTERNATE_SUPPLIER","proposed_action":{"po_id":"PO-1179","change":{"supplier_id":"SUP-2001"}},"correlation_id":"0b7e3c1a-5d2f-4a86-b1c4-7e9a2d6f8c33","attempt":1}
