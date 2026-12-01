@@ -134,19 +134,32 @@ class BoomiClient:
         # follow_redirects stays off: a redirect must not carry the key to another host.
         return httpx.Client(timeout=timeout, transport=self._transport, follow_redirects=False)
 
-    def _headers(self, correlation_id, idempotency_key=None):
+    def _headers(self, correlation_id, idempotency_key=None, api_key=None):
         headers = {"X-Correlation-ID": str(correlation_id), "Accept": "application/json"}
         if idempotency_key:
             headers["Idempotency-Key"] = idempotency_key
-        if self.auth_mode == "apikey" and self._api_key:
-            headers["X-Api-Key"] = self._api_key
+        key = api_key or self._api_key
+        if self.auth_mode == "apikey" and key:
+            headers["X-Api-Key"] = key
         return headers
 
     def publish_event(self, event_payload: dict, correlation_id: str) -> int:
         """POST the canonical event. Returns the HTTP status on success, raises BoomiError."""
         idempotency_key = f"{event_payload.get('tenant_id')}:{event_payload.get('event_id')}"
-        url = self.base_url + self._path
-        headers = self._headers(correlation_id, idempotency_key)
+        return self._post(self._path, event_payload, correlation_id, idempotency_key)
+
+    def post_json(self, path, payload, correlation_id, idempotency_key=None, api_key=None) -> int:
+        """POST `payload` as JSON to `path` (same retry/timeout/error rules as publish_event).
+
+        `api_key` overrides the client key for this call (gateway keys are per API); in basic
+        mode the client credentials are used. Returns the HTTP status, raises BoomiError.
+        """
+        _reject_unsafe_url(path, "Boomi path", is_path=True)
+        return self._post("/" + path.lstrip("/"), payload, correlation_id, idempotency_key, api_key)
+
+    def _post(self, path, event_payload, correlation_id, idempotency_key, api_key=None) -> int:
+        url = self.base_url + path
+        headers = self._headers(correlation_id, idempotency_key, api_key)
         attempts = 0
         last_kind, last_status = TRANSIENT, None
         deadline = self._clock() + self._total_timeout
@@ -209,7 +222,7 @@ class BoomiClient:
         return {"reachable": reachable, "latency_ms": latency if reachable else None}
 
 
-def get_boomi_client(transport=None, sleep=None) -> BoomiClient:
+def get_boomi_client(transport=None, sleep=None, api_key=None) -> BoomiClient:
     """Build the client from settings. Tests override this function (or pass a MockTransport).
 
     Raises BoomiNotConfigured when BOOMI_BASE_URL is empty.
@@ -219,7 +232,7 @@ def get_boomi_client(transport=None, sleep=None) -> BoomiClient:
         kwargs["sleep"] = sleep
     return BoomiClient(
         base_url=settings.BOOMI_BASE_URL,
-        api_key=settings.BOOMI_API_KEY,
+        api_key=api_key or settings.BOOMI_API_KEY,
         auth_mode=settings.BOOMI_AUTH_MODE,
         event_path=settings.BOOMI_EVENT_PATH,
         timeout_connect=settings.BOOMI_TIMEOUT_CONNECT,
