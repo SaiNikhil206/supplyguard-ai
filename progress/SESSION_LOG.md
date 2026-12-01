@@ -291,3 +291,7 @@ Template:
 - Live check vs local Django (sqlite seed, mock agents): dashboard, risk, case detail, approvals, suppliers, audit, integrations, settings all OK on real data.
 - Bug: simulate dialog sent unknown scenario names (400). Fixed to demo/tc01/tc03/tc05 (R-04 fix, merged 21b3ba2, auto-merge checks green).
 - Next: S-06 contracts for R-16/R-18; demo rehearsal.
+
+## 2026-12-01 (late) - roop - R-19 Vercel setup
+- `frontend/vercel.json` (SPA rewrite, cache + security headers, Node 22), README "Deploy on Vercel" (demo vs live mode, checklist for Uday). Done; reviewer-lite APPROVE.
+- Local `collaboration` upstream moved from oldrepo (nexbit-labs) to origin.
