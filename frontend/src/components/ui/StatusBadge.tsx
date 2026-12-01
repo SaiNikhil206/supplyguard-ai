@@ -61,7 +61,7 @@ export function StatusBadge({ status, ...rest }: StatusBadgeProps) {
   const Icon = STATUS_ICON[status];
   return (
     <Badge tone={meta.tone} data-status={status} {...rest}>
-      <Icon aria-hidden="true" />
+      <Icon aria-hidden="true" className={status === 'EXECUTING' ? 'motion-safe:animate-spin' : undefined} />
       {meta.label}
     </Badge>
   );
