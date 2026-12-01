@@ -4,6 +4,7 @@ import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { server } from '@/mocks/server';
 import { setErpStatusMock } from '@/mocks/handlers/erpStatus';
+import { riskCaseDetail45 } from '@/mocks/fixtures';
 import { setExecutionDelay } from '@/mocks/approvals';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { loginAs } from '@/test/loginAs';
@@ -75,6 +76,50 @@ describe('Integration Center ERP card', () => {
     expect(within(card).getByText('950 ms')).toBeInTheDocument();
     expect(within(card).getByText('BAPI timeout')).toBeInTheDocument();
     expect(within(card).getByText('Last sync')).toBeInTheDocument();
+  });
+});
+
+describe('Integration Center ERP card edge states', () => {
+  it('shows ERP status unknown on error', async () => {
+    server.use(http.get('*/api/v1/integrations/erp-status', () => HttpResponse.json({}, { status: 500 })));
+    await loginAs('admin');
+    renderWithProviders({ path: '/integrations' });
+    const card = await screen.findByTestId('erp-card');
+    expect(await within(card).findByText('ERP status unknown.')).toBeInTheDocument();
+  });
+
+  it('shows "never" when there was no sync yet', async () => {
+    setErpStatusMock({ last_sync_at: null });
+    await loginAs('admin');
+    renderWithProviders({ path: '/integrations' });
+    const card = await screen.findByTestId('erp-card');
+    expect(await within(card).findByText('never')).toBeInTheDocument();
+  });
+});
+
+describe('Sync status in the case detail', () => {
+  it('shows synced and failed executions', async () => {
+    const exec = (id: string, status: 'SUCCEEDED' | 'FAILED') => ({
+      id,
+      recommendation_id: 'REC-1',
+      status,
+      started_at: '2026-11-26T13:00:05Z',
+      finished_at: '2026-11-26T13:00:40Z',
+      error: status === 'FAILED' ? 'PO creation rejected by ERP' : null,
+      retryable: false,
+    });
+    server.use(
+      http.get('*/api/v1/risk-cases/:id', () =>
+        HttpResponse.json({ ...riskCaseDetail45, executions: [exec('EXE-A', 'SUCCEEDED'), exec('EXE-B', 'FAILED')] }),
+      ),
+    );
+    await loginAs('admin');
+    renderWithProviders({ path: '/risk/RC-000045' });
+    const region = await screen.findByRole('region', { name: 'Executions' });
+    const states = within(region).getAllByTestId('erp-sync').map((n) => n.getAttribute('data-sync-state'));
+    expect(states).toEqual(['synced', 'failed']);
+    expect(within(region).getByText(/Synced to ERP · /)).toBeInTheDocument();
+    expect(within(region).getByText('PO creation rejected by ERP')).toBeInTheDocument();
   });
 });
 

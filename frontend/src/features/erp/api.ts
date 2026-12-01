@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { apiFetch } from '@/api/client';
+import { ROUTE_ROLES } from '@/auth/routeRoles';
 import type { BadgeTone } from '@/components/ui';
 
 /**
@@ -34,5 +35,5 @@ export const ERP_STATUS_META: Record<ErpConnectionStatus, { label: string; tone:
   down: { label: 'Down', tone: 'danger', dot: 'bg-rose-500' },
 };
 
-/** Roles that can open /integrations (the backend endpoint is ADMIN only). */
-export const INTEGRATION_PAGE_ROLES = ['ADMIN'] as const;
+/** Roles that can open /integrations (same source as the route guard and nav item). */
+export const INTEGRATION_PAGE_ROLES = ROUTE_ROLES.integrations;

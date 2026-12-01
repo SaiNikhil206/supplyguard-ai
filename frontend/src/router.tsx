@@ -18,6 +18,7 @@ import { LegacyAgentRedirect } from '@/routes/legacyRedirects';
 import NotFound from '@/pages/NotFound';
 import Login from '@/pages/Login';
 import { ProtectedRoute } from '@/auth/ProtectedRoute';
+import { ROUTE_ROLES } from '@/auth/routeRoles';
 
 export const routes: RouteObject[] = [
   { path: '/login', element: <Login /> },
@@ -40,8 +41,22 @@ export const routes: RouteObject[] = [
       { path: 'approvals', element: <ApprovalCenter /> },
       { path: 'what-if', element: <WhatIfSimulator /> },
       { path: 'lifecycle', element: <LifecyclePage /> },
-      { path: 'integrations', element: <IntegrationCenter /> },
-      { path: 'audit', element: <AuditCenter /> },
+      {
+        path: 'integrations',
+        element: (
+          <ProtectedRoute roles={[...ROUTE_ROLES.integrations]}>
+            <IntegrationCenter />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'audit',
+        element: (
+          <ProtectedRoute roles={[...ROUTE_ROLES.audit]}>
+            <AuditCenter />
+          </ProtectedRoute>
+        ),
+      },
       {
         path: 'admin/ai-usage',
         element: (

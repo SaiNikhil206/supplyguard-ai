@@ -12,7 +12,10 @@ const PILL =
 export function ErpStatusPill() {
   const { data, isPending, isError } = useErpStatus();
   const { hasRole } = useAuth();
-  if (isPending) return null;
+  if (isPending) {
+    // Same footprint as the loaded pill so the header does not jump.
+    return <span aria-hidden="true" data-testid="erp-pill-loading" className="h-8 w-36 shrink-0 animate-pulse rounded-full bg-surface-2 motion-reduce:animate-none" />;
+  }
 
   let dot = 'bg-slate-400';
   let name = 'ERP status unknown';
