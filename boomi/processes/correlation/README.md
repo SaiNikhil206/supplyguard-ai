@@ -2,7 +2,7 @@
 
 Task N-08: Boomi process `SG_Disruption_Correlate`. Event (from Uday's `SG_Subscribe_Disruption` via a Process Call) -> 4 ERP reads (Process Calls to Uday's `SG_Sub_Get_*` Data Passthrough sub-processes) -> assemble the ERP snapshot -> `POST /api/v1/internal/risk-cases` -> done. Django then creates the case, computes impact and runs the agents.
 
-**Status 2026-12-01: spec revised (spec-b), nothing built in Boomi.** Waiting for Uday's four `SG_Sub_Get_*` sub-processes (he will ping).
+**Status 2026-12-01: spec verified against Uday's four `SG_Sub_Get_*` exports (spec section 1c: all confirmed; deployment itself is not provable from the XML, ask Uday). The sub-processes are built; the N-08 UI build is next. Nothing of N-08 is built in Boomi yet.**
 
 | File | What |
 |---|---|
@@ -25,7 +25,7 @@ Task N-08: Boomi process `SG_Disruption_Correlate`. Event (from Uday's `SG_Subsc
 
 ## Open questions
 1. **U-11:** name of the dead-letter process and its input (spec section 6 path D; until then Throw Exception so Event Streams redelivers).
-2. Uday: confirm the points of spec section 1c once the subs are deployed (error pass-through, `NOT_FOUND`, document-carried `correlation_id`).
+2. Uday: one-line confirmation that the four subs are deployed to `BIMBA-OPCUA-Test` and ran once (the rest of spec section 1c is verified from the exports).
 3. Django on Uday's PC: port 8000 or 8010, and who runs it (section 8).
 4. Where exactly the `X-Api-Key` value is typed (connection has no header field with auth None; plan: operation header, blanked before any export; spec 4.4).
 5. One API key = one tenant: a second demo tenant needs a second key value.
