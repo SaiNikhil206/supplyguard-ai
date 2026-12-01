@@ -245,3 +245,17 @@
   - [ ] MSW shapes match the ERP adapter status contract in S-06 a and h (OPEN: S-06 a/h not written; provisional `GET /api/v1/integrations/erp-status` shape in `features/erp/api.ts`); Vitest green: 39 files / 350 tests, lint, tsc, build pass
 - **Done in:** -
 - **Notes:** Backend items come from SHARED S-06 (canonical layer and ERP adapter a, erp_type per tenant, status in CONTRACTS h). Mocks come first; the live indicator goes live only after S-06 a lands (see Handoff blockers). Plan (2026-12-01): piece | runs as | model / effort | branch -- ERP status pill in header + Integration Center ERP card + sync status on approvals and case timeline + MSW + tests | nested session | sonnet / medium | `roop/R-18-erp-indicator--ui` ; run suites | test-runner | haiku / low ; review | reviewer-lite | sonnet / medium. One session because header, approvals and timeline share the ERP status hook. Status review (2026-12-01): built and merged; only the S-06 a/h contract match is open. Also gated `/integrations` and `/audit` route + nav to the backend ROLE_MATRIX roles (fixes viewers seeing pages they cannot open). reviewer-lite APPROVE, fixes in aa1f4b0.
+### R-19: Frontend hosting on Vercel
+- **Status:** in-progress
+- **Sprint:** S5 (1-7 Dec) | **Est:** 0.5d | **Depends:** R-01
+- **Branch:** `roop/R-19-vercel-frontend`
+- **Model hint:** sonnet / medium
+- **Deliverables:** `frontend/vercel.json` (Vite build, SPA rewrites, security + cache headers); two documented modes: demo (`VITE_API_MOCK=true`, works standalone today) and live (`VITE_API_MOCK=false` + backend URL); README "Deploy on Vercel" section with exact env vars and the backend settings Uday must set (CORS_ALLOWED_ORIGINS, ALLOWED_HOSTS).
+- **Acceptance:**
+  - [ ] `vercel.json` makes deep links (e.g. `/risk/RC-000001`) load instead of 404
+  - [ ] Demo mode builds and runs with MSW in a production build (`vite build` + `vite preview`)
+  - [ ] Live mode documented: env vars, backend CORS/hosts, optional `/api` rewrite to the backend
+  - [ ] Build, lint and tests green
+- **Done in:** -
+- **Notes:** Added 2026-12-01 at Roop's request (nothing is hosted; U-12 backend hosting is Uday's). Plan: piece | runs as | model / effort | branch -- vercel config + docs + prod-build check | nested session | sonnet / medium | `roop/R-19-vercel-frontend--config`.
+
