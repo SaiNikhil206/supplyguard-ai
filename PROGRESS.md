@@ -96,6 +96,9 @@
 
 | Date | Commit | Member | Task | Status | Subject |
 |---|---|---|---|---|---|
+| 2026-12-01 | 21b3ba2 | roop | R-04 | done | merge: R-04 Risk Command Center + case detail (auto-merge) |
+| 2026-12-01 | 0d421ed | roop | R-04 | done | fix(frontend): point simulate scenarios at real backend scenario files |
+| 2026-12-01 | 1f112d8 | uday | U-10 | in-progress | docs(boomi): record two-runtime Windows service collision and fix |
 | 2026-12-01 | a53948d | roop | R-18 | review | merge: R-18 ERP connection indicator and synced-to-ERP status (auto-merge) |
 | 2026-12-01 | bfb7939 | roop | R-18 | review | docs(progress): handoff after R-17 done and R-18 review |
 | 2026-12-01 | e1b8d8e | roop | R-18 | review | merge: R-18 ERP connection indicator and synced-to-ERP status (auto-merge) |
@@ -113,6 +116,3 @@
 | 2026-12-01 | 0db7808 | uday | U-08 | review | docs(tasks): U-08 subscriber hand-off waits for Nikhil (decision) |
 | 2026-12-01 | 5702c13 | roop | R-17 | in-progress | docs(tasks): R-17 re-scoped to AI capability state on AI Usage page |
 | 2026-12-01 | 28fab9c | roop | R-16 | review | merge: R-16 AI Usage and Controls admin page (auto-merge) |
-| 2026-12-01 | 2e2faa1 | roop | R-16 | review | docs(progress): handoff after UI v3 redesign (R-14, R-15 done, R-16 review) |
-| 2026-12-01 | c75b300 | roop | R-16 | review | merge: R-16 AI Usage and Controls admin page (auto-merge) |
-| 2026-12-01 | 46086b6 | roop | R-16 | review | docs(tasks): R-16 to review, S-06 h contract match open |
