@@ -103,3 +103,35 @@ export const getBilling = () => apiFetch<BillingResponse>('/admin/billing');
 export const getAiLimits = () => apiFetch<AiLimits>('/admin/ai-limits');
 export const putAiLimits = (body: AiLimitsInput) =>
   apiFetch<AiLimits>('/admin/ai-limits', { method: 'PUT', body: JSON.stringify(body) });
+
+/**
+ * R-17 capability state (MOCK-ONLY until S-06 e).
+ * GET  /api/v1/admin/ai-capabilities              -> CapabilityState[]  (ADMIN only, 403 otherwise)
+ * POST /api/v1/admin/ai-capabilities/{key}/pause  body {comment?} -> CapabilityState  (Active -> Paused; 409 if Blocked)
+ * POST /api/v1/admin/ai-capabilities/{key}/resume body {comment?} -> CapabilityState  (Paused or Blocked -> Active; the approve-and-resume call)
+ * Blocked is set by the backend when a hard-stop limit fires; only an admin resume clears it.
+ */
+export type CapabilityRunState = 'active' | 'paused' | 'blocked';
+export type FiredLimit = 'daily_token_cap' | 'monthly_token_cap' | 'monthly_cost_cap_inr';
+export interface BlockedReason {
+  limit: FiredLimit;
+  value: number;
+  cap: number;
+  fired_at: string;
+}
+export interface CapabilityState {
+  key: CapabilityId;
+  name: string;
+  state: CapabilityRunState;
+  blocked_reason?: BlockedReason;
+  /** % of the effective cap used (highest of the three caps). */
+  cap_used_pct: number;
+  last_run_at: string | null;
+}
+
+export const getCapabilityStates = () => apiFetch<CapabilityState[]>('/admin/ai-capabilities');
+export const changeCapabilityState = (key: CapabilityId, action: 'pause' | 'resume', comment?: string) =>
+  apiFetch<CapabilityState>(`/admin/ai-capabilities/${key}/${action}`, {
+    method: 'POST',
+    body: JSON.stringify(comment ? { comment } : {}),
+  });
