@@ -97,8 +97,14 @@
 
 | Date | Commit | Member | Task | Status | Subject |
 |---|---|---|---|---|---|
+| 2026-12-01 | 9135d02 | roop | R-19 | done | merge: R-19 Frontend hosting on Vercel (auto-merge) |
+| 2026-12-01 | 7d770cf | roop | R-19 | done | docs(tasks): R-19 done in cfa147b, handoff |
 | 2026-12-01 | cfa147b | roop | R-19 | done | docs(tasks): R-19 done, acceptance evidence |
+| 2026-12-01 | e23f70f | nikhil | N-08 | in-progress | Merge origin/nikhil/N-08-correlation (SaiNikhil206) into N-08 option B spec |
+| 2026-12-01 | 2e56c6f | nikhil | N-08 | in-progress | merge: N-08 option B spec into task branch |
+| 2026-12-01 | 8104d28 | nikhil | N-08 | in-progress | docs(boomi): N-08 spec - analysis trigger already exists on case creation |
 | 2026-12-01 | 57266c4 | roop | R-19 | in-progress | feat(frontend): Vercel deploy config and docs |
+| 2026-12-01 | e95af84 | nikhil | N-08 | in-progress | docs(boomi): revise N-08 spec for Process Call reads and one Django connection |
 | 2026-12-01 | 7e8829e | uday | U-08 | review | docs(tasks): note SG_Sub_Get_* export done |
 | 2026-12-01 | 13693d6 | uday | U-08 | review | feat(boomi): export SG_Sub_Get_* Data Passthrough processes |
 | 2026-12-01 | 68d3665 | uday | U-08 | review | docs: SG_Sub_Get_* Data Passthrough processes deployed for N-08 |
@@ -111,9 +117,3 @@
 | 2026-12-01 | e5c691e | uday | U-07 | review | feat(boomi): export 20 SupplyGuard components as XML (U-07 acceptance 3) |
 | 2026-12-01 | a8446dc | roop | R-18 | review | merge: R-18 ERP connection indicator and synced-to-ERP status (auto-merge) |
 | 2026-12-01 | c83b173 | roop | R-18 | review | chore(tasks): handoff R-18 - review, live check passed |
-| 2026-12-01 | 21b3ba2 | roop | R-04 | done | merge: R-04 Risk Command Center + case detail (auto-merge) |
-| 2026-12-01 | 0d421ed | roop | R-04 | done | fix(frontend): point simulate scenarios at real backend scenario files |
-| 2026-12-01 | 1f112d8 | uday | U-10 | in-progress | docs(boomi): record two-runtime Windows service collision and fix |
-| 2026-12-01 | a53948d | roop | R-18 | review | merge: R-18 ERP connection indicator and synced-to-ERP status (auto-merge) |
-| 2026-12-01 | bfb7939 | roop | R-18 | review | docs(progress): handoff after R-17 done and R-18 review |
-| 2026-12-01 | e1b8d8e | roop | R-18 | review | merge: R-18 ERP connection indicator and synced-to-ERP status (auto-merge) |
