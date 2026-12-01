@@ -96,6 +96,8 @@
 
 | Date | Commit | Member | Task | Status | Subject |
 |---|---|---|---|---|---|
+| 2026-12-01 | 28fab9c | roop | R-16 | review | merge: R-16 AI Usage and Controls admin page (auto-merge) |
+| 2026-12-01 | 2e2faa1 | roop | R-16 | review | docs(progress): handoff after UI v3 redesign (R-14, R-15 done, R-16 review) |
 | 2026-12-01 | c75b300 | roop | R-16 | review | merge: R-16 AI Usage and Controls admin page (auto-merge) |
 | 2026-12-01 | 46086b6 | roop | R-16 | review | docs(tasks): R-16 to review, S-06 h contract match open |
 | 2026-12-01 | 0002617 | uday | U-10 | in-progress | feat(integrations): BoomiExecutionTrigger for approved actions |
@@ -114,5 +116,3 @@
 | 2026-11-30 | db6c15d | uday | U-09 | in-progress | docs(api): U-09 as-built README and OpenAPI for Boomi API Gateway |
 | 2026-11-30 | 3ad5c25 | uday | U-09 | in-progress | docs(boomi-env): U-09 gateway, second runtime, keys, lessons |
 | 2026-11-30 | b70f9e3 | roop | R-14 | in-progress | test(frontend): query-string redirect coverage for safeguard pages, note on getAgents |
-| 2026-11-30 | 6daba1c | uday | U-09 | in-progress | docs(tasks): U-09 read APIs exposed through gateway |
-| 2026-11-30 | d3bc752 | roop | R-16 | in-progress | fix(admin): disable chart animation and pin zero baseline on AI usage charts |
