@@ -1,6 +1,6 @@
 # SG_Disruption_Correlate - BUILD SPEC (N-08)
 
-Status: **spec only, nothing built in Boomi.** First written 2026-11-27; **revised 2026-12-01 (spec-b)** after the decision with Uday: option (c) one account + connection option B (section 0). Written against Uday's real exports on `personal/uday/U-10-execution` (`boomi/processes/export/`), the U-06 Django code (`backend/apps/integrations`) and `docs/CONTRACTS.md`. Items marked **(verify)** come from memory of the Boomi UI; if the UI differs, change the step, not the contract. Naming follows Uday's build: `SG_` prefix, dynamic process properties in **lower case** (`dpp_cid`, as in his `SG_Get_*`), Notify lines with `cid=` first.
+Status: **spec verified against the four `SG_Sub_Get_*` exports on 2026-12-01 (section 1c); N-08 itself is not built in Boomi yet, the UI build is next.** First written 2026-11-27; **revised 2026-12-01 (spec-b)** after the decision with Uday: option (c) one account + connection option B (section 0). Written against Uday's real exports on `personal/uday/U-10-execution` (`boomi/processes/export/`), the U-06 Django code (`backend/apps/integrations`) and `docs/CONTRACTS.md`. Items marked **(verify)** come from memory of the Boomi UI; if the UI differs, change the step, not the contract. Naming follows Uday's build: `SG_` prefix, dynamic process properties in **lower case** (`dpp_cid`, as in his `SG_Get_*`), Notify lines with `cid=` first.
 
 Pipeline analogy: this process is one ETL job. Extract = four reads from the ERP (one per source table, each a sub-process call); Transform = assemble one JSON "snapshot" (the staging record); Load = one POST that makes Django compute impact and create the case. Everything after the load (the agents) is a separate job, see section 5.
 
@@ -11,7 +11,7 @@ Pipeline analogy: this process is one ETL job. Extract = four reads from the ERP
 | D0 | **Option (c), one account, plus connection option B (agreed with Uday 2026-12-01).** N-08 is built in Uday's training account, folder `SupplyGuard/Correlation` only, and runs on his runtime ESI-PC28 (environment `BIMBA-OPCUA-Test`). Nobody edits his `SG_*` components; N-08 only adds components in its own folder. | One account, one runtime, no network hop between the subscriber and N-08. |
 | D1 | **Agents are run by Django (option b)**, not by Boomi Agent Steps. N-08 only creates the case. | The agents need the case's own `impact` and `analysis_round`, both held by Django; re-analysis after a rejection starts inside Django; an Agent Step needs an Agent Control Tower account nobody has; it keeps the 5 s demo path free of LLM latency. Detail in section 5. |
 | D2 | **Entry = Data Passthrough start**, called by a Process Call in Uday's `SG_Subscribe_Disruption`. Uday makes that edit (section 1b). An optional listener wrapper `SG_Disruption_Correlate_Entry` (no connection needed) exposes the same process for tests and the `SG_Disruption_Direct` fallback. | Same runtime, no HTTP hop. |
-| D3 | **The four ERP reads are Process Call shapes** to Uday's four Data Passthrough sub-processes `SG_Sub_Get_Supplier`, `SG_Sub_Get_Open_POs_By_Supplier`, `SG_Sub_Get_Inventory`, `SG_Sub_Get_Alternate_Suppliers`. They reuse his existing `SG_HTTP_MockERP` connection, so they cost **no** connection slot. **They are not deployed yet; Uday will ping.** | The account has exactly ONE free Standard (Test) connection slot, and N-08 needs it for Django. |
+| D3 | **The four ERP reads are Process Call shapes** to Uday's four Data Passthrough sub-processes `SG_Sub_Get_Supplier`, `SG_Sub_Get_Open_POs_By_Supplier`, `SG_Sub_Get_Inventory`, `SG_Sub_Get_Alternate_Suppliers`. They reuse his existing `SG_HTTP_MockERP` connection, so they cost **no** connection slot (verified 2026-12-01: all four operations point at connection id `b7da0424-...` = `SG_HTTP_MockERP`). **Built and exported by Uday (v2, 2026-12-01 06:49-06:52 UTC, branch `uday/U-10-execution`); the export does not prove the deployment, see 1c.** | The account has exactly ONE free Standard (Test) connection slot, and N-08 needs it for Django. |
 | D3b | **Exactly one new connection: `SG_HTTP_Django`** (HTTP Client, POST `/api/v1/internal/risk-cases`, SYSTEM `X-Api-Key` for TEN-ACME). No `SG_HTTP_ERPRead`. Django's gateway (`localhost:8077`, U-09) is not used by N-08. | The slot budget. |
 | D4 | Inventory and alternates are **per item**: one request document per distinct `item_id` over the OPEN PO lines, sent in ONE Process Call each (Boomi runs the sub-process's HTTP shape once per document). | The two ERP operations take one `item_id` each. |
 | D5 | An ERP error aborts the run (no partial snapshot). An **empty** list is data, not an error. | A failed inventory read turned into "no inventory" would understate risk. |
@@ -20,9 +20,9 @@ Pipeline analogy: this process is one ETL job. Extract = four reads from the ERP
 
 ## 1. What the sub-processes expose (the contract N-08 is built against)
 
-Read from Uday's exports of the listener versions (`SG_Get_*.process.xml`, `SG_JSON_Get_Request`, `SG_HTTP_GET_*`, `SG_HTTP_MockERP`). The `SG_Sub_Get_*` copies are announced as the same logic with a Data Passthrough start; **Uday to confirm that nothing else differs** (section 1c).
+Read from Uday's exports of the listener versions (`SG_Get_*.process.xml`, `SG_JSON_Get_Request`, `SG_HTTP_GET_*`, `SG_HTTP_MockERP`). The `SG_Sub_Get_*` exports (2026-12-01, `origin/uday/U-10-execution:boomi/processes/export/SG_Sub_Get_*.process.xml`) were compared shape by shape with this section: **same logic as the listener versions, Data Passthrough start, no other difference** (section 1c). Component ids for the Process Call picker: `SG_Sub_Get_Supplier` `9e1b043e-3e82-47ad-acb5-93e27aa34ee4`, `SG_Sub_Get_Open_POs_By_Supplier` `d49f7a50-20dc-4055-982d-fbe881e4eb2d`, `SG_Sub_Get_Inventory` `e9e835f7-cd06-454b-a287-e1f1d9d4c07c`, `SG_Sub_Get_Alternate_Suppliers` `8befdef9-eba9-4d5e-8790-c0e7e81b9870`. All four live in folder `SupplyGuard` (not `Correlation`) and have `allowSimultaneous=true`.
 
-**Request document** (all four; profile `SG_JSON_Get_Request`, flat object, all strings): `{"correlation_id","tenant_id","supplier_id","item_id"}`. Supplier and POs read `tenant_id` + `supplier_id`; inventory and alternates read `tenant_id` + `item_id`. There is **no** `location_id` (the ERP supports it, the export does not use it: inventory returns all locations of the item). Each sub starts with `Init` (sets `dpp_cid` from the document) and `Tenant valid?` (regex `^TEN-[A-Z0-9]+$`; false -> `VALIDATION_ERROR` document). The ERP call sends `X-Tenant-ID` = request `tenant_id`, `X-Correlation-ID` = `dpp_cid`; connection `SG_HTTP_MockERP` = `http://localhost:8081`, auth NONE, nothing credential-like in it.
+**Request document** (all four; profile `SG_JSON_Get_Request`, flat object, all strings): `{"correlation_id","tenant_id","supplier_id","item_id"}`. Supplier and POs read `tenant_id` + `supplier_id`; inventory and alternates read `tenant_id` + `item_id`. There is **no** `location_id` (the ERP supports it, the export does not use it: inventory returns all locations of the item). The profile `SG_JSON_Get_Request` (id `61e6f3a3-574b-4bba-9c0b-05820ce6a277`) has exactly those four fields; a field missing from the document reads as empty. Each sub starts with `Init` (sets `dpp_cid` from the document, **no fallback**: a document without `correlation_id` gives an empty `dpp_cid`, the ERP then invents its own `X-Correlation-ID` and the end-to-end id is lost, so N-08 must always send it) and `Tenant valid?` (regex `^TEN-[A-Z0-9]+$`; false -> `VALIDATION_ERROR` document). The ERP call sends `X-Tenant-ID` = request `tenant_id`, `X-Correlation-ID` = `dpp_cid`; connection `SG_HTTP_MockERP` = `http://localhost:8081`, auth NONE, nothing credential-like in it.
 
 | Sub-process | ERP call (operation) | Success document |
 |---|---|---|
@@ -34,8 +34,8 @@ Read from Uday's exports of the listener versions (`SG_Get_*.process.xml`, `SG_J
 **Correction to the first spec:** the wrapper key holds the ERP page *as is*, so the rows sit one level deeper (`purchase_orders.results[]`, not top-level `results[]`). The ERP row shapes are unchanged (CONTRACTS s5, `mock-erp/app/main.py`): PO = `{po_id, tenant_id, supplier_id, order_date, expected_date, status, amount{amount,currency}, lines[{line_no,item_id,item_name,qty,due_date,unit_price{amount,currency}}]}`; inventory row = `{tenant_id, item_id, item_name, location_id, on_hand, reserved, safety_stock, daily_demand}`; alternate row = `{tenant_id, item_id, supplier_id, qualified, lead_time_days, unit_price{amount,currency}, capacity}`; supplier = `{supplier_id, tenant_id, name, tax_id, category, city, country, status, risk_level, on_time_delivery_pct, quality_score, capacity_per_week, contact_email, disruption_history[]}`.
 
 **Errors come back as a document, not an exception.** Two sources, both with a top-level `error` key and no wrapper key:
-1. The sub's own `Tenant valid?` false branch: `{"error":{"code":"VALIDATION_ERROR","message":"tenant_id is required and must match TEN-[A-Z0-9]+","details":{"field":"tenant_id"},"correlation_id":".."}}`.
-2. The ERP's own error body, returned unchanged when `meta.base.applicationstatuscode` is not 200 (the `ERP status 200?` decision's false branch goes straight to Return Documents): `{"error":{"code","message","details","correlation_id"}}`, `code` e.g. `NOT_FOUND` (unknown supplier), `VALIDATION_ERROR`, `DOWNSTREAM_ERROR`, `DOWNSTREAM_TIMEOUT`.
+1. The sub's own `Tenant valid?` false branch (message `E3 validation error`, then Return Documents): `{"error":{"code":"VALIDATION_ERROR","message":"tenant_id is required and must match TEN-[A-Z0-9]+","details":{"field":"tenant_id"},"correlation_id":".."}}`.
+2. The ERP's own error body, returned unchanged when `meta.base.applicationstatuscode` is not 200 (the `ERP status 200?` decision's false branch goes straight to Return Documents): `{"error":{"code","message","details","correlation_id"}}`, `code` e.g. `NOT_FOUND` (unknown supplier), `VALIDATION_ERROR`, `DOWNSTREAM_ERROR`, `DOWNSTREAM_TIMEOUT`. **Caveat (mock ERP `store.py`):** an unknown *tenant* also answers `NOT_FOUND` (`unknown tenant ...`), so N-08 must not read every `NOT_FOUND` on the supplier read as "supplier missing": check that `error.details.supplier_id` is present (the supplier miss sets it, the tenant miss does not); otherwise treat it as path A. The error branch returns the raw ERP body, unwrapped, so an ERP reply with an empty or non-JSON body would come back as an empty or invalid document: Groovy must tolerate that and classify it as DOWNSTREAM.
 
 The HTTP status is **not** visible to the caller (a sub-process returns documents only; the old "error key with HTTP 200" of the listener version is now simply "an error document"). **N-08 must test every returned document for a top-level `error` key.** An unknown item gives `count: 0`, not an error. A refused connection inside a sub (ERP down) may instead throw an exception, which the outer Try/Catch handles **(verify: with `returnErrors="true"` on the HTTP operations, as exported, 4xx/5xx bodies come back as documents)**.
 
@@ -50,12 +50,30 @@ Change (Uday, UI):
 
 **Does N-08 need its own start profile?** No. A Data Passthrough start carries no profile; downstream shapes (Notify, Set Properties, Decision) reference the event fields through Uday's existing **`SG_JSON_Event_Disruption`** profile (id `8db744eb-e05c-4706-bdca-77174386914e`; fields `event_id, tenant_id, supplier_id, event_type, severity, event_time, expected_duration_hours, description, source_system, correlation_id`), in the same account: reuse it, create no copy. Same for requests: reuse `SG_JSON_Get_Request`.
 
-### 1c. To confirm with Uday when he pings
-1. The four `SG_Sub_Get_*` are deployed and tested (names above), Data Passthrough start, Return Documents at every end, same documents as section 1.
-2. The ERP error body is passed through for non-200, and a supplier miss gives `error.code = NOT_FOUND`.
-3. His subs read the document's `correlation_id` (his `Init` does in the listener versions), not an inherited `dpp_cid` (D7).
-4. `shipments` (mock ERP `GET /erp/shipments`) is not covered. N-08 omits `snapshot.shipments`; the key is optional in Django.
-5. Django is reachable from his runtime PC (section 8).
+### 1c. Verification against Uday's exports (2026-12-01)
+
+Source: `origin/uday/U-10-execution` (commit `8d35251`), `boomi/processes/export/`. Method: every shape and dragpoint of the four `SG_Sub_Get_*.process.xml` read, plus `SG_HTTP_GET_*.connector-action.xml`, `SG_JSON_Get_Request.profile.json.xml`, `SG_HTTP_MockERP.connector-settings.xml`. Each sub has the same ten shapes: `shape1` Start -> `shape2` Init -> `shape3` Tenant valid? (true -> `shape6` ERP call, false -> `shape4` E3 message -> `shape5` Return Documents) -> `shape7` ERP status 200? (true -> `shape8` Wrap -> `shape9` Return Documents, false -> `shape10` Return Documents).
+
+| # | Question | Verdict | Evidence |
+|---|---|---|---|
+| 1a | Data Passthrough start | **CONFIRMED** | all four: `shape1` is `<passthroughaction/>` |
+| 1b | Return Documents at every end | **CONFIRMED** | all four: three ends (`shape5` validation error, `shape9` success, `shape10` ERP error), all `returndocuments`, none a Stop |
+| 1c | Same documents as section 1 | **CONFIRMED** | Wrap messages: `{"correlation_id":"{1}","supplier":{2}}`, `..."purchase_orders":{2}`, `..."inventory":{2}`, `..."alternate_suppliers":{2}` (`{2}` = the ERP page as is); E3 message identical in all four. ERP calls: `erp/suppliers/<supplier>`, `erp/purchase-orders?status=OPEN&supplier_id=<supplier>`, `erp/inventory?item_id=<item>`, `erp/alternate-suppliers?qualified=true&item_id=<item>`; headers `X-Tenant-ID` (document `tenant_id`), `X-Correlation-ID` (`dpp_cid`) |
+| 1d | Deployed and tested | **NOT PROVEN by the export** | the XML shows built components (v2, modified 2026-12-01 06:49-06:52 UTC), not a deployment or a test run. Ask Uday for a one-line "deployed to `BIMBA-OPCUA-Test` and ran once" before the UI build |
+| 2a | ERP error body passed through for non-200 | **CONFIRMED** | `shape7` `ERP status 200?` (`meta.base.applicationstatuscode` equals 200): false goes straight to `shape10` Return Documents with the raw ERP body; the HTTP operations have `returnErrors="true"` and response profile `NONE`, so 4xx/5xx bodies reach the decision as documents |
+| 2b | Supplier miss gives `error.code = NOT_FOUND` | **CONFIRMED, with a caveat** | `mock-erp/app/store.py:87` raises `NOT_FOUND` with `details.supplier_id`; but `store.py:77` raises `NOT_FOUND` for an unknown tenant too (no `supplier_id` in `details`). See the caveat in section 1 |
+| 3 | Subs read `correlation_id` from the document, not an inherited DPP (D7) | **CONFIRMED** | `shape2` `Init` sets `dpp_cid` from profile element 3 `correlation_id` of `SG_JSON_Get_Request` (`61e6f3a3-...`); no inheritance and no fallback (empty in, empty out) |
+| 4 | `shipments` not covered | **CONFIRMED** | no sub-process and no HTTP operation for `erp/shipments` in the export (only shipment *event* components); N-08 omits `snapshot.shipments` |
+| 5 | Django reachable from his runtime PC | **OPEN** | not visible in any export; settle with Uday (section 8, README open question 3) |
+| 6 | Connection reuse of `SG_HTTP_MockERP` | **CONFIRMED** | all four `connectoraction` shapes use `connectionId="b7da0424-b5b9-41ef-8950-23648c510874"` = `SG_HTTP_MockERP` (`http://localhost:8081`, auth `NONE`, no credentials) |
+
+No item DIFFERS from the spec. Two spec details were added because reality is stricter than the spec said (unknown-tenant `NOT_FOUND`, no `correlation_id` fallback).
+
+**What the UI build must know (beyond the table):**
+- Always put `correlation_id` in every request document (the section 3 messages do); an empty one silently breaks the end-to-end id.
+- The sub decision tests status 200 only; the ERP returns 200 for reads, so any other code is an error document.
+- Error and success documents are told apart only by the top-level key (`error` vs the wrapper key).
+- The Process Call picker needs the four component ids listed in section 1; the subs sit in `SupplyGuard`, N-08's own components in `SupplyGuard/Correlation`.
 
 ## 2. Components to create (account folder `SupplyGuard/Correlation`, names start `SG_`)
 
@@ -287,7 +305,7 @@ Tick the N-08 acceptance boxes from the first two rows only.
 
 ## 10. Build order for the day the four `SG_Sub_Get_*` land (about 3 h)
 
-1. Wait for Uday's ping (the four subs deployed and tested); confirm section 1c.
+1. Ask Uday for the one-line deployed-and-ran-once confirmation (1d in section 1c); the rest of section 1c is verified.
 2. Follow the checklist in section 11: connection, profiles, operation, then the process.
 3. Build the happy path first (shapes 1-3, 6-19, 20-23) and run the DEMO row.
 4. Add classification, paths A-D, the retry, the optional entry wrapper; run the remaining rows.
