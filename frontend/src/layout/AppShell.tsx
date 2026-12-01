@@ -8,6 +8,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { SidebarNav } from './SidebarNav';
 import { Breadcrumbs } from './Breadcrumbs';
 import { UserMenu } from './UserMenu';
+import { ErpStatusPill } from './ErpStatusPill';
 
 const COLLAPSE_KEY = 'sg.sidebar.collapsed';
 
@@ -121,6 +122,7 @@ export function AppShell() {
           </Button>
           <Breadcrumbs />
           <div className="ml-auto flex items-center gap-2">
+            <ErpStatusPill />
             <Button
               variant="ghost"
               size="icon"

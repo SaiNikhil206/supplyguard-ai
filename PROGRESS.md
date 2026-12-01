@@ -6,7 +6,7 @@
 
 | Member | Done | In progress | Review | Blocked | Pending | Overdue | % | Next |
 |---|---|---|---|---|---|---|---|---|
-| Roop | 16 | 0 | 1 | 0 | 1 | 0 | 89% | R-18 |
+| Roop | 16 | 0 | 2 | 0 | 0 | 0 | 89% | - |
 | Nikhil | 11 | 0 | 0 | 0 | 3 | 0 | 79% | N-08 |
 | Uday | 1 | 0 | 8 | 0 | 3 | 6 | 8% | U-10 |
 | Shared | 0 | 1 | 0 | 0 | 5 | 1 | 0% | S-01 |
@@ -56,7 +56,7 @@
 | R-08 | Integration Center, Audit Center, Tenant Settings | Roop | S4 (16-20 Dec) | done | 0/1 | collaboration (wired to real API, live-checked 2026-11-27) |
 | R-16 | AI Usage and Controls admin page | Roop | S4 (15-20 Dec) | review | 4/5 | - |
 | R-17 | Agent state UI (Active, Paused, Blocked) | Roop | S4 (15-20 Dec) | done | 5/5 | b851d43 |
-| R-18 | ERP connection indicator and synced-to-ERP status | Roop | S4-S5 (15-26 Dec) | todo | 0/5 | - |
+| R-18 | ERP connection indicator and synced-to-ERP status | Roop | S4-S5 (15-26 Dec) | review | 4/5 | - |
 | N-13 | AI governance + approval tests | Nikhil | S5 (21-24 Dec) | done | 2/2 | 2cfa029 |
 | N-14 | End-to-end integration tests | Nikhil | S5 (22-26 Dec) | todo | 0/2 | - |
 | R-10 | UX polish + demo mode | Roop | S5 (21-26 Dec) | done | 1/1 | `roop/R-10-polish` (in collaboration; click-through 2026-11-27 in mock/demo mode: login admin + manager, all 9 screens, simulate -> new case 265 ms, approve -> execution Succeeded -> Recovered, what-if 536 ms; 0 console errors, 0 alert banners) |
@@ -69,12 +69,12 @@
 ## Where each member left off
 
 ### Roop
-- **Last updated:** 2026-12-01 (UI v3 redesign: R-14 + R-15 done, R-16 review; all three in collaboration)
-- **Current task:** - (R-14 done 9bc0835, R-15 done 9d527e6, R-16 `review` - only the S-06 h contract match is open)
-- **Branch:** `roop/R-16-ai-usage-controls` (R-14/R-15 branches deleted by auto-merge)
-- **Where I left off:** Roop dropped the Agents hub. Flat light sidebar (Overview / Supplier Safeguard / Governance with Supplier Lifecycle, Integration Center, Audit Center, AI Usage & Billing, Settings), tagline "Supply chain intelligence", no active strip, header without synthetic chip and Ctrl+K, user menu Profile/Settings/theme/Logout, editable `/profile` (MSW), richer dashboard, restyled chips, `/lifecycle` (4 tabs), `/admin/ai-usage` (Usage, Credits & Billing, Limits). collaboration d5b96d4: lint, typecheck, vitest 320/320, build green.
-- **Next step:** decide R-17/R-18 with Roop: R-17 (agent state badges on hub cards) no longer fits the no-hub UI - re-scope to AI capability state on the AI Usage page or drop. Follow-up nits: lifecycle KPI error state + empty/error component tests; hide Integration/Audit from roles that cannot open them; AI usage cost chart x labels.
-- **Blockers:** Uday: real `PATCH /me` (+ phone, job_title, notifications) and CONTRACTS line; U-07, U-10, U-11, retry endpoint, X-Correlation-ID, U-12 tunnel, S-01 freeze. Nikhil: N-08, N-09, BRD:37 lifecycle scope (S-06 g). Team: tell Nikhil and Uday the agent hub is gone from the UI (S-06 agent registry assumption); S-06 h must define ai-usage/billing/limits endpoints (mock shapes in `frontend/src/mocks/handlers/aiUsage.ts`, GETs must 403 for non-admins) and lifecycle endpoints (`frontend/src/mocks/handlers/lifecycle.ts`). Local venv lacks `anthropic` so local backend pytest errors on `tests/test_agents.py`.
+- **Last updated:** 2026-12-01 (R-17 done, R-18 review; all Roop tasks done or review)
+- **Current task:** - (R-14, R-15, R-17 done; R-16 and R-18 `review`, each waiting only on its S-06 contract)
+- **Branch:** `roop/R-18-erp-indicator`
+- **Where I left off:** UI v3 complete in collaboration: flat light sidebar, profile, rich dashboard, Supplier Lifecycle, AI Usage & Billing with capability state (Active/Paused/Blocked + approve-and-resume), ERP status pill in header, ERP card in Integration Center, sync status on executions. `/integrations` and `/audit` now role-gated to the backend ROLE_MATRIX. Backend audit 2026-12-01: every existing backend API is wired; MSW-only: `/lifecycle/*`, `/admin/ai-usage|billing|ai-limits|ai-capabilities*`, `PATCH /me`, `POST /executions/{id}/retry`, `/integrations/erp-status`, `/agents`. Nothing deployed (deploy/ empty, U-12 todo).
+- **Next step:** nothing ready in ROOP.md. Options: live re-check of wired screens against local Django (`VITE_API_MOCK=false`); S-03 demo rehearsals; build the Flow app in Boomi from `boomi/flow/README.md`; small nits (lifecycle KPI error state + empty/error tests, no confirm on manual Pause/Resume, AI usage cost chart labels).
+- **Blockers:** S-06 (Nikhil + Uday): contracts and endpoints for lifecycle (g), AI usage/billing/limits/capabilities (e, h), ERP status (a, h) - mock shapes in `frontend/src/mocks/handlers/` are the proposal; real endpoints must 403 non-admins. Uday: `PATCH /me` (+ phone, job_title, notifications), retry endpoint, U-10, U-11, U-12 hosting. Nikhil: N-08, N-14, BRD:37. Team: agent hub removed from UI (tell Nikhil + Uday). Nikhil's laptop showed the old UI: he must be on `collaboration` (main is still 19 Nov), `npm install`, clear `node_modules/.vite`, unregister the MSW service worker.
 
 ### Nikhil
 - **Last updated:** 2026-11-27 (review tasks closed; 11 of 14 done)
@@ -96,6 +96,13 @@
 
 | Date | Commit | Member | Task | Status | Subject |
 |---|---|---|---|---|---|
+| 2026-12-01 | a53948d | roop | R-18 | review | merge: R-18 ERP connection indicator and synced-to-ERP status (auto-merge) |
+| 2026-12-01 | bfb7939 | roop | R-18 | review | docs(progress): handoff after R-17 done and R-18 review |
+| 2026-12-01 | e1b8d8e | roop | R-18 | review | merge: R-18 ERP connection indicator and synced-to-ERP status (auto-merge) |
+| 2026-12-01 | 071e26b | roop | R-18 | review | docs(tasks): R-18 to review, S-06 a/h contract match open |
+| 2026-12-01 | aa1f4b0 | roop | R-18 | in-progress | fix(frontend): role-gate /integrations and /audit, pill loading placeholder, more ERP tests |
+| 2026-12-01 | 2df5480 | roop | R-18 | in-progress | feat(frontend): ERP status pill, Integration Center ERP card, per-execution sync status |
+| 2026-12-01 | c658d28 | roop | R-18 | in-progress | docs(tasks): R-18 in progress, plan table |
 | 2026-12-01 | c7a2989 | roop | R-17 | done | merge: R-17 Agent state UI (Active, Paused, Blocked) (auto-merge) |
 | 2026-12-01 | 26f8411 | roop | R-17 | done | docs(tasks): R-17 done in b851d43 |
 | 2026-12-01 | b851d43 | roop | R-17 | done | docs(tasks): R-17 done, acceptance evidence |
@@ -109,10 +116,3 @@
 | 2026-12-01 | 2e2faa1 | roop | R-16 | review | docs(progress): handoff after UI v3 redesign (R-14, R-15 done, R-16 review) |
 | 2026-12-01 | c75b300 | roop | R-16 | review | merge: R-16 AI Usage and Controls admin page (auto-merge) |
 | 2026-12-01 | 46086b6 | roop | R-16 | review | docs(tasks): R-16 to review, S-06 h contract match open |
-| 2026-12-01 | 0002617 | uday | U-10 | in-progress | feat(integrations): BoomiExecutionTrigger for approved actions |
-| 2026-12-01 | 9bdafca | roop | R-15 | done | merge: R-15 Supplier Lifecycle Management agent screens (auto-merge) |
-| 2026-12-01 | d61dc49 | roop | R-15 | done | docs(tasks): R-15 done in 9d527e6 |
-| 2026-12-01 | 9d527e6 | roop | R-15 | done | docs(tasks): R-15 done, acceptance evidence |
-| 2026-12-01 | 3337937 | roop | R-14 | done | merge: R-14 Re-home existing pages under the Supplier Safeguard agent (auto-merge) |
-| 2026-12-01 | 721ebd0 | roop | R-14 | done | docs(tasks): R-14 done in 9bc0835 |
-| 2026-12-01 | 9bc0835 | roop | R-14 | done | docs(tasks): R-14 done, acceptance evidence |
