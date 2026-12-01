@@ -8,6 +8,7 @@ import {
   type AiUsageResponse,
   type BillingResponse,
   type CapabilityId,
+  type CapabilityState,
   type CapabilityUsage,
   type Consumption,
 } from '@/features/admin/ai-usage/api';
@@ -222,9 +223,31 @@ const initialLimits = (): AiLimitsInput => ({
 
 let limits = initialLimits();
 
+// --- capability state (R-17, mutable, reset via resetAiUsageMock) --------------------------------
+// Deterministic seed: What-if Simulator is Blocked on its daily token cap (override 100,000), Evidence Check is Paused.
+
+const todayAt = (hhmm: string) => `${todayIso()}T${hhmm}:00Z`;
+
+const initialCapabilities = (): CapabilityState[] => [
+  { key: 'risk_analyst', name: CAPABILITY_LABEL.risk_analyst, state: 'active', cap_used_pct: 62.4, last_run_at: todayAt('09:58') },
+  { key: 'recovery_planner', name: CAPABILITY_LABEL.recovery_planner, state: 'active', cap_used_pct: 48.1, last_run_at: todayAt('09:41') },
+  {
+    key: 'whatif_simulator',
+    name: CAPABILITY_LABEL.whatif_simulator,
+    state: 'blocked',
+    blocked_reason: { limit: 'daily_token_cap', value: 104_200, cap: 100_000, fired_at: todayAt('08:47') },
+    cap_used_pct: 104.2,
+    last_run_at: todayAt('08:46'),
+  },
+  { key: 'evidence_check', name: CAPABILITY_LABEL.evidence_check, state: 'paused', cap_used_pct: 31.7, last_run_at: todayAt('07:15') },
+];
+
+let capabilities = initialCapabilities();
+
 /** Reset mutable mock state (tests). */
 export function resetAiUsageMock() {
   limits = initialLimits();
+  capabilities = initialCapabilities();
 }
 
 function currentConsumption(): Record<CapabilityId, Consumption> {
@@ -283,7 +306,46 @@ function nest(errors: Record<string, string>): Record<string, unknown> {
   return out;
 }
 
+const isCapabilityId = (k: string): k is CapabilityId => (CAPABILITIES as readonly string[]).includes(k);
+
+/** Shared by the three capability routes: 401 / 403 gate, then the lookup. */
+function capabilityTarget(request: Request, key: string): { cap: CapabilityState } | Response {
+  const who = caller(request);
+  if (who instanceof Response) return who;
+  if (who.role !== 'ADMIN') return err(403, 'FORBIDDEN', 'Permission denied.', request);
+  const cap = isCapabilityId(key) ? capabilities.find((c) => c.key === key) : undefined;
+  return cap ? { cap } : err(404, 'NOT_FOUND', 'Unknown capability.', request);
+}
+
+function setCapabilityState(cap: CapabilityState, state: CapabilityState['state']) {
+  const next: CapabilityState = { ...cap, state };
+  delete next.blocked_reason;
+  capabilities = capabilities.map((c) => (c.key === cap.key ? next : c));
+  return next;
+}
+
 export const aiUsageHandlers: HttpHandler[] = [
+  http.get(`${API}/admin/ai-capabilities`, ({ request }) => {
+    const who = caller(request);
+    if (who instanceof Response) return who;
+    if (who.role !== 'ADMIN') return err(403, 'FORBIDDEN', 'Permission denied.', request);
+    return HttpResponse.json(capabilities);
+  }),
+
+  http.post(`${API}/admin/ai-capabilities/:key/pause`, ({ request, params }) => {
+    const t = capabilityTarget(request, String(params.key));
+    if (t instanceof Response) return t;
+    if (t.cap.state === 'blocked') return err(409, 'CONFLICT', 'A blocked capability can only be approved and resumed.', request);
+    return HttpResponse.json(setCapabilityState(t.cap, 'paused'));
+  }),
+
+  /** Approve and resume (clears Blocked) and manual Resume (clears Paused). Idempotent on Active. */
+  http.post(`${API}/admin/ai-capabilities/:key/resume`, ({ request, params }) => {
+    const t = capabilityTarget(request, String(params.key));
+    if (t instanceof Response) return t;
+    return HttpResponse.json(setCapabilityState(t.cap, 'active'));
+  }),
+
   http.get(`${API}/admin/ai-usage`, ({ request }) => {
     const who = caller(request);
     if (who instanceof Response) return who;
