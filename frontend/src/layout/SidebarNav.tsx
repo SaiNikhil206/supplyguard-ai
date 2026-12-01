@@ -1,63 +1,81 @@
 import { NavLink } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui';
-import { navGroups, navItems, type NavItem } from './nav';
+import { useAuth } from '@/auth/AuthProvider';
+import { navGroups, navItems, toneTile, type NavItem } from './nav';
 
 export interface SidebarNavProps {
-  items?: NavItem[];
   collapsed?: boolean;
   label?: string;
   onNavigate?: () => void;
 }
 
-/** Grouped nav links. `collapsed` shows icons only, with tooltips. */
-export function SidebarNav({ items = navItems, collapsed = false, label = 'Main', onNavigate }: SidebarNavProps) {
-  return (
-    <nav aria-label={label} className="flex flex-col gap-5 px-3 py-4">
-      {navGroups.map((group) => {
-        const groupItems = items.filter((i) => i.group === group);
-        if (groupItems.length === 0) return null;
-        return (
-          <div key={group} className="flex flex-col gap-1">
-            <div
+/**
+ * One static nav: every group is always rendered, only the active highlight moves.
+ * `collapsed` = icon tiles only (coloured, with tooltips). Role-gated items are hidden for other roles.
+ */
+export function SidebarNav({ collapsed = false, label = 'Main', onNavigate }: SidebarNavProps) {
+  const { hasRole } = useAuth();
+
+  const renderItem = (item: NavItem) => {
+    const Icon = item.icon;
+    const link = (
+      <NavLink
+        key={item.path}
+        to={item.path}
+        end={item.end}
+        onClick={onNavigate}
+        aria-label={collapsed ? item.label : undefined}
+        className={({ isActive }) =>
+          cn(
+            'group flex items-center gap-3 rounded-xl py-1.5 pl-1.5 pr-3 text-sm font-medium transition-colors',
+            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+            collapsed && 'justify-center px-1.5',
+            isActive
+              ? 'bg-violet-100/80 text-violet-700 dark:bg-violet-400/15 dark:text-violet-200'
+              : 'text-sidebar-fg hover:bg-violet-50 hover:text-foreground dark:hover:bg-white/5',
+          )
+        }
+      >
+        <>
+            <span
+              aria-hidden="true"
               className={cn(
-                'px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-sidebar-muted',
-                collapsed && 'sr-only',
+                'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-transform group-hover:scale-105',
+                toneTile[item.tone],
               )}
             >
-              {group}
-            </div>
-            {groupItems.map((item) => {
-              const Icon = item.icon;
-              const link = (
-                <NavLink
-                  key={item.path}
-                  to={item.path}
-                  end={item.path === '/'}
-                  onClick={onNavigate}
-                  className={({ isActive }) =>
-                    cn(
-                      'group flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
-                      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                      collapsed && 'justify-center px-2',
-                      isActive
-                        ? 'bg-primary text-primary-foreground shadow-soft'
-                        : 'text-sidebar-fg hover:bg-primary/10 hover:text-primary',
-                    )
-                  }
-                >
-                  <Icon aria-hidden="true" className="h-4 w-4 shrink-0" />
-                  <span className={cn(collapsed && 'sr-only')}>{item.label}</span>
-                </NavLink>
-              );
-              if (!collapsed) return link;
-              return (
-                <Tooltip key={item.path}>
-                  <TooltipTrigger asChild>{link}</TooltipTrigger>
-                  <TooltipContent side="right">{item.label}</TooltipContent>
-                </Tooltip>
-              );
-            })}
+              <Icon className="h-[1.05rem] w-[1.05rem]" />
+            </span>
+            <span className={cn('truncate', collapsed && 'sr-only')}>{item.label}</span>
+        </>
+      </NavLink>
+    );
+    if (!collapsed) return link;
+    return (
+      <Tooltip key={item.path}>
+        <TooltipTrigger asChild>{link}</TooltipTrigger>
+        <TooltipContent side="right">{item.label}</TooltipContent>
+      </Tooltip>
+    );
+  };
+
+  return (
+    <nav aria-label={label} className="flex flex-col gap-4 px-3 py-3">
+      {navGroups.map((group, i) => {
+        const items = navItems.filter((n) => n.group === group && (!n.roles || hasRole(...n.roles)));
+        if (items.length === 0) return null;
+        return (
+          <div key={group} className="flex flex-col gap-0.5" data-testid={`nav-group-${group}`}>
+            {i > 0 &&
+              (collapsed ? (
+                <div aria-hidden="true" className="mx-3 mb-1 h-px bg-sidebar-border" />
+              ) : (
+                <div className="px-2 pb-1 pt-1 text-[11px] font-bold uppercase tracking-[0.14em] text-sidebar-muted">
+                  {group}
+                </div>
+              ))}
+            {items.map(renderItem)}
           </div>
         );
       })}

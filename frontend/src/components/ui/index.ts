@@ -13,7 +13,6 @@ export * from './StatusBadge';
 export * from './Table';
 export * from './Alert';
 export * from './Avatar';
-export * from './Command';
 export * from './Dialog';
 export * from './DropdownMenu';
 export * from './Progress';

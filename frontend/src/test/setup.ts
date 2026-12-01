@@ -5,7 +5,10 @@ import { server } from '@/mocks/server';
 import { clearTokens } from '@/api/tokens';
 import { resetMockState } from '@/mocks/fixtures';
 import { resetApprovalsMock } from '@/mocks/approvals';
+import { resetAgentsMock } from '@/mocks/agents';
 import { resetAdminSettingsMock } from '@/mocks/admin/settings';
+import { resetProfileMock } from '@/mocks/handlers/profile';
+import { resetErpStatusMock } from '@/mocks/handlers/erpStatus';
 
 // Default findBy*/waitFor timeout is 1 s; under CPU load (parallel jsdom workers) renders take 2+ s.
 configure({ asyncUtilTimeout: 5000 });
@@ -20,6 +23,9 @@ afterEach(() => {
   resetApprovalsMock();
   clearTokens();
   resetAdminSettingsMock();
+  resetAgentsMock();
+  resetProfileMock();
+  resetErpStatusMock();
   document.documentElement.classList.remove('dark');
   try {
     localStorage.clear();
@@ -42,7 +48,7 @@ if (!window.matchMedia) {
   })) as unknown as typeof window.matchMedia;
 }
 
-// jsdom lacks ResizeObserver / scrollIntoView (needed by Radix ScrollArea and cmdk)
+// jsdom lacks ResizeObserver / scrollIntoView (needed by Radix ScrollArea)
 if (!('ResizeObserver' in globalThis)) {
   globalThis.ResizeObserver = class {
     observe() {}

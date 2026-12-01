@@ -1,16 +1,14 @@
 import { useState } from 'react';
 import { Outlet } from 'react-router-dom';
-import { Menu, PanelLeftClose, PanelLeftOpen, FlaskConical } from 'lucide-react';
-import { Badge, Button, Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui';
+import { Menu, Moon, PanelLeftClose, PanelLeftOpen, Sun } from 'lucide-react';
+import { Button, Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui';
 import { LogoMark, Wordmark } from '@/components/Logo';
 import { cn } from '@/lib/utils';
-import { config } from '@/config';
-import { useAuth } from '@/auth/AuthProvider';
-import { navItems } from './nav';
+import { useTheme } from '@/theme/ThemeProvider';
 import { SidebarNav } from './SidebarNav';
 import { Breadcrumbs } from './Breadcrumbs';
-import { CommandPalette } from './CommandPalette';
 import { UserMenu } from './UserMenu';
+import { ErpStatusPill } from './ErpStatusPill';
 
 const COLLAPSE_KEY = 'sg.sidebar.collapsed';
 
@@ -27,9 +25,15 @@ function readCollapsed(): boolean {
 
 function Brand({ collapsed = false }: { collapsed?: boolean }) {
   return (
-    <div className={cn('flex h-14 items-center gap-2.5 px-5 text-foreground', collapsed && 'justify-center px-0')}>
-      <LogoMark className="text-primary" />
-      <Wordmark className={cn(collapsed && 'sr-only')} />
+    <div className={cn('flex h-16 items-center gap-2.5 px-5', collapsed && 'justify-center px-0')}>
+      <LogoMark className="drop-shadow-[0_4px_10px_rgba(168,85,247,0.35)]" />
+      {!collapsed && (
+        <div className="min-w-0">
+          <Wordmark className="block" />
+          <p className="whitespace-nowrap text-[11px] leading-tight text-sidebar-muted">Supply chain intelligence</p>
+        </div>
+      )}
+      {collapsed && <Wordmark className="sr-only" />}
     </div>
   );
 }
@@ -37,8 +41,7 @@ function Brand({ collapsed = false }: { collapsed?: boolean }) {
 export function AppShell() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(readCollapsed);
-  const { hasRole } = useAuth();
-  const items = navItems.filter((item) => !item.roles || hasRole(...item.roles));
+  const { theme, toggleTheme } = useTheme();
 
   const toggleCollapsed = () =>
     setCollapsed((c) => {
@@ -62,23 +65,27 @@ export function AppShell() {
       {/* Desktop sidebar */}
       <aside
         aria-label="Sidebar"
+        data-collapsed={collapsed}
         className={cn(
-          'sticky top-0 hidden h-screen shrink-0 flex-col border-r border-border bg-sidebar transition-[width] duration-200 md:flex',
+          'sticky top-0 hidden h-screen shrink-0 flex-col border-r border-sidebar-border bg-sidebar bg-sidebar-gradient text-sidebar-fg transition-[width] duration-200 md:flex',
           collapsed ? 'w-[4.5rem]' : 'w-64',
         )}
       >
         <Brand collapsed={collapsed} />
-        <div className="flex-1 overflow-y-auto">
-          <SidebarNav items={items} collapsed={collapsed} />
+        <div className="flex-1 overflow-y-auto overflow-x-hidden">
+          <SidebarNav collapsed={collapsed} />
         </div>
-        <div className="border-t border-border p-3">
+        <div className="border-t border-sidebar-border p-3">
           <Button
             variant="ghost"
             size="sm"
             onClick={toggleCollapsed}
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             aria-pressed={collapsed}
-            className={cn('w-full justify-start text-sidebar-fg hover:bg-primary/10 hover:text-primary', collapsed && 'justify-center px-0')}
+            className={cn(
+              'w-full justify-start rounded-xl text-sidebar-fg hover:bg-violet-50 hover:text-foreground dark:hover:bg-white/10',
+              collapsed && 'justify-center px-0',
+            )}
           >
             {collapsed ? <PanelLeftOpen aria-hidden="true" className="h-4 w-4" /> : <PanelLeftClose aria-hidden="true" className="h-4 w-4" />}
             {!collapsed && <span>Collapse</span>}
@@ -88,18 +95,21 @@ export function AppShell() {
 
       {/* Mobile nav */}
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-        <SheetContent side="left" className="w-72 gap-0 border-border bg-sidebar p-0 text-sidebar-fg [&>button]:text-sidebar-fg">
+        <SheetContent
+          side="left"
+          className="w-72 gap-0 border-sidebar-border bg-sidebar bg-sidebar-gradient p-0 text-sidebar-fg [&>button]:text-sidebar-fg"
+        >
           <SheetTitle className="sr-only">Navigation</SheetTitle>
           <SheetDescription className="sr-only">Main navigation menu</SheetDescription>
           <Brand />
           <div className="flex-1 overflow-y-auto">
-            <SidebarNav items={items} label="Mobile" onNavigate={() => setMobileOpen(false)} />
+            <SidebarNav label="Mobile" onNavigate={() => setMobileOpen(false)} />
           </div>
         </SheetContent>
       </Sheet>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-card/85 px-4 backdrop-blur supports-[backdrop-filter]:bg-card/70">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-card/85 px-4 backdrop-blur supports-[backdrop-filter]:bg-card/70">
           <Button
             variant="ghost"
             size="icon"
@@ -112,13 +122,16 @@ export function AppShell() {
           </Button>
           <Breadcrumbs />
           <div className="ml-auto flex items-center gap-2">
-            {config.apiMock && (
-              <Badge tone="warning" className="hidden sm:inline-flex" title="All figures are generated demo data">
-                <FlaskConical aria-hidden="true" />
-                Illustrative synthetic data
-              </Badge>
-            )}
-            <CommandPalette />
+            <ErpStatusPill />
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-9 w-9 rounded-full"
+              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              onClick={toggleTheme}
+            >
+              {theme === 'dark' ? <Sun aria-hidden="true" className="h-4 w-4" /> : <Moon aria-hidden="true" className="h-4 w-4" />}
+            </Button>
             <UserMenu />
           </div>
         </header>

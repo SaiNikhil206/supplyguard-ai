@@ -1,5 +1,6 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient, type UseQueryResult } from '@tanstack/react-query';
 import {
+  getAgents,
   getDashboardSummary,
   getMe,
   getRiskCase,
@@ -8,10 +9,11 @@ import {
   listSuppliers,
   simulateDisruption,
 } from './endpoints';
-import type { RiskCaseFilters, SimulateScenario, SupplierFilters } from './types';
+import type { AgentSummary, RiskCaseFilters, SimulateScenario, SupplierFilters } from './types';
 
 export const queryKeys = {
   me: ['me'] as const,
+  agents: ['agents'] as const,
   suppliers: (filters: SupplierFilters = {}) => ['suppliers', filters] as const,
   supplier: (id: string) => ['supplier', id] as const,
   dashboard: ['dashboard', 'summary'] as const,
@@ -67,3 +69,6 @@ export const useSimulateDisruption = () => {
     },
   });
 };
+
+export const useAgents = (): UseQueryResult<AgentSummary[]> =>
+  useQuery({ queryKey: queryKeys.agents, queryFn: getAgents, staleTime: 60_000 });

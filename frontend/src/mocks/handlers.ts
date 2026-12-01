@@ -15,8 +15,13 @@ import {
   users,
   type MockUser,
 } from './fixtures';
+import { listAgents } from './agents';
 import { whatIfHandlers } from './whatif';
 import { adminSettingsHandlers } from './admin/settings';
+import { createProfileHandlers } from './handlers/profile';
+import { aiUsageHandlers } from './handlers/aiUsage';
+import { lifecycleHandlers } from './handlers/lifecycle';
+import { erpStatusHandlers } from './handlers/erpStatus';
 
 export const ACCESS_TTL_SECONDS = 15 * 60;
 export const REFRESH_TTL_SECONDS = 7 * 24 * 3600;
@@ -65,7 +70,7 @@ function decode(token: string): Claims | null {
   }
 }
 
-function errorResponse(
+export function errorResponse(
   status: number,
   code: ErrorCode,
   message: string,
@@ -146,7 +151,7 @@ function badFilter(request: Request, checks: [string, string | null, string[] | 
 }
 
 /** Wrap a handler so it requires a valid Bearer token. */
-function protectedRoute(
+export function protectedRoute(
   fn: (ctx: { request: Request; params: Record<string, string | readonly string[] | undefined>; user: MockUser; url: URL }) => Response | Promise<Response>,
 ) {
   return ({ request, params }: { request: Request; params: Record<string, string | readonly string[] | undefined> }) => {
@@ -165,6 +170,7 @@ const API = '*/api/v1';
 
 export const handlers: HttpHandler[] = [
   ...approvalHandlers, // stateful R-05 overrides of /risk-cases* + decision/retry; must stay first
+  ...createProfileHandlers({ protectedRoute, errorResponse }), // R-14: GET/PATCH /me incl. profile fields (overrides the plain GET /me below)
   ...adminSettingsHandlers,
   http.post(`${API}/auth/token`, async ({ request }) => {
     const body = (await request.json().catch(() => ({}))) as { username?: string; password?: string };
@@ -189,6 +195,8 @@ export const handlers: HttpHandler[] = [
     if (!user) return errorResponse(401, 'UNAUTHENTICATED', 'Unknown user.', request);
     return HttpResponse.json({ access: makeToken(user, 'access') });
   }),
+
+  http.get(`${API}/agents`, protectedRoute(() => HttpResponse.json(listAgents()))),
 
   http.get(`${API}/me`, protectedRoute(({ user }) => HttpResponse.json(meFor(user)))),
 
@@ -298,4 +306,7 @@ export const handlers: HttpHandler[] = [
   ...whatIfHandlers,
   ...integrationHandlers,
   ...auditHandlers,
+  ...aiUsageHandlers,
+  ...lifecycleHandlers,
+  ...erpStatusHandlers,
 ];

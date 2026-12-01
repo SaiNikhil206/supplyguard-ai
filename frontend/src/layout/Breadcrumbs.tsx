@@ -3,17 +3,31 @@ import { Link, useLocation } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { navItems } from './nav';
 
-/** Workspace > Section > Details, derived from the URL. */
+type Crumb = { label: string; to?: string };
+
+/** Workspace > Section (> Details on a nested URL). Profile has its own crumb. */
 export function Breadcrumbs() {
   const { pathname } = useLocation();
   const segments = pathname.split('/').filter(Boolean);
-  const section = navItems.find((i) => i.path !== '/' && i.path === `/${segments[0]}`);
-  const crumbs: { label: string; to?: string }[] = [{ label: 'Workspace', to: '/' }];
-  if (!segments.length) crumbs.push({ label: 'Overview' });
-  else if (section) {
-    crumbs.push(segments.length > 1 ? { label: section.short, to: section.path } : { label: section.short });
-    if (segments.length > 1) crumbs.push({ label: 'Details' });
-  } else crumbs.push({ label: 'Not found' });
+  const crumbs: Crumb[] = [{ label: 'Workspace', to: '/' }];
+
+  if (!segments.length) {
+    crumbs.push({ label: 'Overview' });
+  } else if (segments[0] === 'profile') {
+    crumbs.push({ label: 'Profile' });
+  } else {
+    // Longest matching nav path wins (/admin/ai-usage before /admin).
+    const section = navItems
+      .filter((i) => i.path !== '/' && (pathname === i.path || pathname.startsWith(`${i.path}/`)))
+      .sort((a, b) => b.path.length - a.path.length)[0];
+    if (section) {
+      const deeper = pathname !== section.path && pathname !== `${section.path}/`;
+      crumbs.push(deeper ? { label: section.short, to: section.path } : { label: section.short });
+      if (deeper) crumbs.push({ label: 'Details' });
+    } else {
+      crumbs.push({ label: 'Not found' });
+    }
+  }
 
   return (
     <nav aria-label="Location" className="hidden min-w-0 md:block">
@@ -32,7 +46,7 @@ export function Breadcrumbs() {
                     {c.label}
                   </Link>
                 ) : (
-                  <span aria-current={last ? 'page' : undefined} className={last ? 'font-medium text-foreground' : undefined}>
+                  <span aria-current={last ? 'page' : undefined} className={last ? 'font-semibold text-foreground' : undefined}>
                     {c.label}
                   </span>
                 )}

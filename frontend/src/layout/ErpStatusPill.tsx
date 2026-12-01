@@ -1,0 +1,67 @@
+import { Link } from 'react-router-dom';
+import { useAuth } from '@/auth/AuthProvider';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui';
+import { formatTime } from '@/features/approvals/format';
+import { ERP_STATUS_META, INTEGRATION_PAGE_ROLES, useErpStatus } from '@/features/erp/api';
+import { cn } from '@/lib/utils';
+
+const PILL =
+  'inline-flex h-8 max-w-[14rem] items-center gap-2 rounded-full border border-border bg-card px-3 text-xs font-medium text-foreground';
+
+/** Header pill: ERP source name (from the API) + connection state. Links to /integrations only for roles that can open it. */
+export function ErpStatusPill() {
+  const { data, isPending, isError } = useErpStatus();
+  const { hasRole } = useAuth();
+  if (isPending) {
+    // Same footprint as the loaded pill so the header does not jump.
+    return <span aria-hidden="true" data-testid="erp-pill-loading" className="h-8 w-36 shrink-0 animate-pulse rounded-full bg-surface-2 motion-reduce:animate-none" />;
+  }
+
+  let dot = 'bg-slate-400';
+  let name = 'ERP status unknown';
+  let state = '';
+  let tip = 'The ERP connection status could not be loaded.';
+  if (!isError && data) {
+    const meta = ERP_STATUS_META[data.status];
+    dot = meta.dot;
+    name = data.display_name;
+    state = meta.label;
+    tip = [
+      `Last sync: ${data.last_sync_at ? formatTime(data.last_sync_at) : 'never'}`,
+      data.last_error ? `Last error: ${data.last_error}` : null,
+    ]
+      .filter(Boolean)
+      .join(' · ');
+  }
+  const label = state ? `ERP: ${name}, ${state}` : name;
+  const content = (
+    <>
+      <span aria-hidden="true" className={cn('h-2 w-2 shrink-0 rounded-full', dot)} />
+      <span className="truncate">{name}</span>
+      {state && <span className="hidden text-muted sm:inline">{state}</span>}
+    </>
+  );
+  const canOpen = hasRole(...INTEGRATION_PAGE_ROLES);
+
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        {canOpen ? (
+          <Link
+            to="/integrations"
+            aria-label={label}
+            data-testid="erp-pill"
+            className={cn(PILL, 'transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring')}
+          >
+            {content}
+          </Link>
+        ) : (
+          <span role="status" tabIndex={0} aria-label={label} data-testid="erp-pill" className={PILL}>
+            {content}
+          </span>
+        )}
+      </TooltipTrigger>
+      <TooltipContent>{tip}</TooltipContent>
+    </Tooltip>
+  );
+}

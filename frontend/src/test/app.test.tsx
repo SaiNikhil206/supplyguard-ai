@@ -2,36 +2,109 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { loginAs } from '@/test/loginAs';
-import { navItems } from '@/layout/nav';
+
+const GROUPS = ['Supplier Safeguard', 'Governance'];
+const ADMIN_LINKS: [string, string][] = [
+  ['Overview', '/'],
+  ['Suppliers', '/suppliers'],
+  ['Risk Command Center', '/risk'],
+  ['Recommendations', '/recommendations'],
+  ['Approvals', '/approvals'],
+  ['What-if', '/what-if'],
+  ['Supplier Lifecycle', '/lifecycle'],
+  ['Integration Center', '/integrations'],
+  ['Audit Center', '/audit'],
+  ['AI Usage & Billing', '/admin/ai-usage'],
+  ['Settings', '/settings'],
+];
 
 describe('app shell (authenticated)', () => {
   beforeEach(async () => {
+    // jsdom is 1024px wide, which would start the sidebar collapsed; these tests want it expanded.
+    localStorage.setItem('sg.sidebar.collapsed', '0');
     await loginAs('admin');
   });
 
-  it('renders all 9 nav links', async () => {
+  it('renders one flat nav with every group and link, and no Agents item', async () => {
     renderWithProviders({ path: '/' });
     const nav = await screen.findByRole('navigation', { name: 'Main' });
-    expect(navItems).toHaveLength(9);
-    for (const item of navItems) {
-      const link = within(nav).getByRole('link', { name: new RegExp(item.label) });
-      expect(nav).toContainElement(link);
-      expect(link).toHaveAttribute('href', item.path);
+    for (const [name, href] of ADMIN_LINKS) {
+      expect(within(nav).getByRole('link', { name })).toHaveAttribute('href', href);
     }
+    for (const g of GROUPS) expect(within(nav).getByText(g)).toBeInTheDocument();
+    expect(within(nav).queryByRole('link', { name: 'Agents' })).not.toBeInTheDocument();
   });
 
-  it('shows the suppliers page after navigating', async () => {
+  it.each(['/', '/suppliers', '/risk', '/approvals', '/lifecycle', '/integrations', '/audit', '/settings', '/admin/ai-usage', '/profile'])(
+    'keeps every nav group visible on %s',
+    async (path) => {
+      renderWithProviders({ path });
+      const nav = await screen.findByRole('navigation', { name: 'Main' });
+      for (const g of GROUPS) expect(within(nav).getByText(g)).toBeInTheDocument();
+      expect(within(nav).getByRole('link', { name: 'Risk Command Center' })).toBeInTheDocument();
+      expect(within(nav).getByRole('link', { name: 'Integration Center' })).toBeInTheDocument();
+    },
+  );
+
+  it('clicking a Governance item keeps the Supplier Safeguard items and moves the highlight', async () => {
     renderWithProviders({ path: '/' });
-    await userEvent.click(await screen.findByRole('link', { name: /Supplier Intelligence/ }));
-    expect(await screen.findByRole('heading', { level: 1, name: 'Supplier Intelligence' })).toBeInTheDocument();
+    const nav = await screen.findByRole('navigation', { name: 'Main' });
+    await userEvent.click(within(nav).getByRole('link', { name: 'Integration Center' }));
+    expect(await screen.findByRole('heading', { level: 1, name: /Integration/ })).toBeInTheDocument();
+    expect(within(nav).getByRole('link', { name: 'Risk Command Center' })).toBeInTheDocument();
+    expect(within(nav).getByRole('link', { name: 'Integration Center' })).toHaveAttribute('aria-current', 'page');
+    expect(within(nav).getByRole('link', { name: 'Risk Command Center' })).not.toHaveAttribute('aria-current');
   });
 
-  it('is light only: no theme toggle and no dark class on <html>', async () => {
-    document.documentElement.classList.add('dark');
+  it('collapses to coloured icons with accessible names, and remembers the choice', async () => {
+    const { unmount } = renderWithProviders({ path: '/' });
+    await userEvent.click(await screen.findByRole('button', { name: 'Collapse sidebar' }));
+    const aside = screen.getByLabelText('Sidebar');
+    expect(aside).toHaveAttribute('data-collapsed', 'true');
+    const nav = within(aside).getByRole('navigation', { name: 'Main' });
+    expect(within(nav).getAllByRole('link')).toHaveLength(ADMIN_LINKS.length);
+    expect(within(nav).getByRole('link', { name: 'Risk Command Center' })).toBeInTheDocument();
+    expect(localStorage.getItem('sg.sidebar.collapsed')).toBe('1');
+    unmount();
+    renderWithProviders({ path: '/' });
+    expect(await screen.findByRole('button', { name: 'Expand sidebar' })).toBeInTheDocument();
+  });
+
+  it('header has no synthetic-data chip and no search / Ctrl+K palette', async () => {
     renderWithProviders({ path: '/' });
     await screen.findByRole('button', { name: 'Toggle menu' });
-    expect(screen.queryByRole('button', { name: /Dark mode|Light mode/ })).not.toBeInTheDocument();
+    expect(screen.queryByText(/Illustrative synthetic data/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /search/i })).not.toBeInTheDocument();
+    await userEvent.keyboard('{Control>}k{/Control}');
+    expect(screen.queryByPlaceholderText(/Search/)).not.toBeInTheDocument();
+  });
+
+  it('theme toggle switches the dark class and remembers it', async () => {
+    renderWithProviders({ path: '/' });
+    await userEvent.click(await screen.findByRole('button', { name: 'Switch to dark mode' }));
+    await waitFor(() => expect(document.documentElement).toHaveClass('dark'));
+    expect(localStorage.getItem('sg-theme')).toBe('dark');
+    await userEvent.click(screen.getByRole('button', { name: 'Switch to light mode' }));
     await waitFor(() => expect(document.documentElement).not.toHaveClass('dark'));
+  });
+
+  it('user menu: no chevron; Profile, Settings, theme and Logout', async () => {
+    renderWithProviders({ path: '/' });
+    const trigger = await screen.findByRole('button', { name: 'User menu' });
+    expect(trigger.querySelector('svg')).toBeNull();
+    await userEvent.click(trigger);
+    const menu = await screen.findByRole('menu');
+    expect(within(menu).getByRole('menuitem', { name: 'Profile' })).toBeInTheDocument();
+    expect(within(menu).getByRole('menuitem', { name: 'Settings' })).toBeInTheDocument();
+    expect(within(menu).getByRole('menuitem', { name: /theme/i })).toBeInTheDocument();
+    expect(within(menu).getByRole('menuitem', { name: 'Logout' })).toBeInTheDocument();
+  });
+
+  it('user menu Profile opens /profile', async () => {
+    const { router } = renderWithProviders({ path: '/' });
+    await userEvent.click(await screen.findByRole('button', { name: 'User menu' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Profile' }));
+    expect(router.state.location.pathname).toBe('/profile');
   });
 
   it('mobile nav opens in a sheet, Escape closes it, and a skip link targets main', async () => {
@@ -49,24 +122,36 @@ describe('app shell (authenticated)', () => {
     expect(screen.queryByRole('navigation', { name: 'Mobile' })).not.toBeInTheDocument();
   });
 
-  it('opens the command palette with Ctrl+K and jumps to a screen', async () => {
-    const { router } = renderWithProviders({ path: '/' });
-    await screen.findByRole('navigation', { name: 'Main' });
-    await userEvent.keyboard('{Control>}k{/Control}');
-    const input = await screen.findByPlaceholderText(/Search screens/);
-    await userEvent.type(input, 'audit');
-    await userEvent.click(await screen.findByRole('option', { name: /Audit Center/ }));
-    expect(router.state.location.pathname).toBe('/audit');
-  });
-
-  it('groups the sidebar into Monitor / Decide / Govern', async () => {
-    renderWithProviders({ path: '/' });
-    const nav = await screen.findByRole('navigation', { name: 'Main' });
-    for (const g of ['Monitor', 'Decide', 'Govern']) expect(nav).toHaveTextContent(g);
-  });
-
   it('shows NotFound for unknown path', async () => {
     renderWithProviders({ path: '/nope' });
     expect(await screen.findByRole('heading', { level: 1, name: 'Page not found' })).toBeInTheDocument();
+  });
+
+  it('serves the lifecycle page to an admin', async () => {
+    renderWithProviders({ path: '/lifecycle' });
+    expect(await screen.findByRole('heading', { level: 1, name: 'Supplier Lifecycle' })).toBeInTheDocument();
+    expect(await screen.findByRole('tab', { name: 'Pipeline' })).toBeInTheDocument();
+  });
+
+  it('AI usage page renders for an admin', async () => {
+    renderWithProviders({ path: '/admin/ai-usage' });
+    expect(await screen.findByRole('heading', { level: 1, name: 'AI Usage & Billing' })).toBeInTheDocument();
+  });
+});
+
+describe('role gating', () => {
+  beforeEach(() => localStorage.setItem('sg.sidebar.collapsed', '0'));
+
+  it('AI usage is ADMIN only: manager gets no access and no nav link', async () => {
+    await loginAs('manager');
+    renderWithProviders({ path: '/admin/ai-usage' });
+    expect(await screen.findByText('You do not have access')).toBeInTheDocument();
+    renderWithProviders({ path: '/' });
+    const navs = await screen.findAllByRole('navigation', { name: 'Main' });
+    for (const nav of navs) {
+      expect(within(nav).queryByRole('link', { name: 'AI Usage & Billing' })).not.toBeInTheDocument();
+      expect(within(nav).queryByRole('link', { name: 'Settings' })).not.toBeInTheDocument();
+      expect(within(nav).getByRole('link', { name: 'Supplier Lifecycle' })).toBeInTheDocument();
+    }
   });
 });
