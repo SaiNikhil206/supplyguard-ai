@@ -108,7 +108,7 @@ describe('Risk Command Center inbox', () => {
       await screen.findByRole('link', { name: 'RC-000045' });
       expect(screen.queryByText('New')).not.toBeInTheDocument();
 
-      const { caseId } = addSimulatedCase(SCENARIOS[1]);
+      const { caseId } = addSimulatedCase(SCENARIOS[2]);
       expect(screen.queryByRole('link', { name: caseId })).not.toBeInTheDocument();
       await act(async () => {
         await vi.advanceTimersByTimeAsync(3100);
@@ -157,8 +157,8 @@ describe('Risk Command Center inbox', () => {
       expect(radios).toHaveLength(SCENARIOS.length);
       for (const sc of SCENARIOS) expect(within(dialog).getByRole('radio', { name: new RegExp(sc.label) })).toBeInTheDocument();
       expect(radios[0]).toBeChecked();
-      await userEvent.click(within(dialog).getByRole('radio', { name: /Logistics blockade/ }));
-      expect(within(dialog).getByRole('radio', { name: /Logistics blockade/ })).toBeChecked();
+      await userEvent.click(within(dialog).getByRole('radio', { name: /Furnace failure/ }));
+      expect(within(dialog).getByRole('radio', { name: /Furnace failure/ })).toBeChecked();
       await userEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
       await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     });
