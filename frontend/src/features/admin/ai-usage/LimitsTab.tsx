@@ -66,7 +66,7 @@ function LimitsEditor({ data, canEdit }: { data: AiLimits; canEdit: boolean }) {
     });
   }
 
-  const defaultField = (k: keyof LimitsForm['defaults'], label: string, suffix?: string) => {
+  const defaultField = (k: keyof LimitsForm['defaults'], label: string, suffix?: string, hint?: string) => {
     const err = errors[`defaults.${k}`];
     const id = `limit-default-${k}`;
     return (
@@ -88,6 +88,7 @@ function LimitsEditor({ data, canEdit }: { data: AiLimits; canEdit: boolean }) {
           />
           {suffix && <span className="text-sm text-muted">{suffix}</span>}
         </div>
+        {hint && !err && <p className="text-xs text-muted">{hint}</p>}
         {err && (
           <p id={`${id}-error`} role="alert" className="text-xs text-danger">
             {err}
@@ -131,11 +132,11 @@ function LimitsEditor({ data, canEdit }: { data: AiLimits; canEdit: boolean }) {
 
       <ChartCard title="Tenant defaults" description="Apply to every capability unless it has an override below">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {defaultField('daily_token_cap', 'Daily token cap', 'tokens')}
-          {defaultField('monthly_token_cap', 'Monthly token cap', 'tokens')}
-          {defaultField('monthly_cost_cap_inr', 'Monthly cost cap', '₹')}
+          {defaultField('daily_token_cap', 'Daily token cap', 'tokens', '0 disables the cap')}
+          {defaultField('monthly_token_cap', 'Monthly token cap', 'tokens', '0 disables the cap')}
+          {defaultField('monthly_cost_cap_inr', 'Monthly cost cap', '₹', '0 disables the cap')}
           {defaultField('alert_threshold_pct', 'Alert threshold', '% of cap')}
-          {defaultField('stop_threshold_pct', 'Stop threshold', '% of cap')}
+          {defaultField('stop_threshold_pct', 'Stop threshold', '% of cap', 'Whole number, 1 to 100')}
         </div>
         <div className="mt-4">
           <Switch
@@ -151,7 +152,7 @@ function LimitsEditor({ data, canEdit }: { data: AiLimits; canEdit: boolean }) {
         </div>
       </ChartCard>
 
-      <ChartCard title="Per-capability overrides" description="Leave a field empty to inherit the tenant default">
+      <ChartCard title="Per-capability overrides" description="Leave a field empty to inherit the tenant default; 0 disables that cap">
         <div className="overflow-x-auto">
           <Table>
             <THead>

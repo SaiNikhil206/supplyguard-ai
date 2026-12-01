@@ -44,7 +44,7 @@ export type LimitErrors = Record<string, string>;
 
 /**
  * Pure validation shared by the form and the MSW PUT handler.
- * Rules: caps > 0, stop in (0, 100], alert > 0 and alert < stop. An absent override is valid (inherits).
+ * Rules: caps >= 0 (0 = disabled), stop an integer 1..100, alert > 0 and alert < stop. An absent override is valid (inherits).
  */
 export function validateLimits(values: {
   defaults: Record<string, unknown>;
@@ -52,18 +52,20 @@ export function validateLimits(values: {
 }): LimitErrors {
   const errors: LimitErrors = {};
   const isPositive = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n) && n > 0;
+  const isCap = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n) && n >= 0;
   for (const k of CAP_KEYS) {
-    if (!isPositive(values.defaults[k])) errors[`defaults.${k}`] = 'Enter a number greater than 0.';
+    if (!isCap(values.defaults[k])) errors[`defaults.${k}`] = 'Enter a number, 0 or more (0 disables the cap).';
   }
   const alert = values.defaults.alert_threshold_pct;
   const stop = values.defaults.stop_threshold_pct;
-  if (!isPositive(stop) || stop > 100) errors['defaults.stop_threshold_pct'] = 'Enter a percentage above 0 and up to 100.';
+  const stopOk = typeof stop === 'number' && Number.isInteger(stop) && stop >= 1 && stop <= 100;
+  if (!stopOk) errors['defaults.stop_threshold_pct'] = 'Enter a whole number from 1 to 100.';
   if (!isPositive(alert)) errors['defaults.alert_threshold_pct'] = 'Enter a percentage greater than 0.';
-  else if (isPositive(stop) && alert >= stop) errors['defaults.alert_threshold_pct'] = 'Alert threshold must be below the stop threshold.';
+  else if (stopOk && alert >= (stop as number)) errors['defaults.alert_threshold_pct'] = 'Alert threshold must be below the stop threshold.';
   for (const c of CAPABILITIES) {
     for (const k of CAP_KEYS) {
       const v = values.overrides[c]?.[k];
-      if (v !== undefined && v !== null && !isPositive(v)) errors[`overrides.${c}.${k}`] = 'Enter a number greater than 0, or clear to inherit.';
+      if (v !== undefined && v !== null && !isCap(v)) errors[`overrides.${c}.${k}`] = 'Enter 0 or more, or clear to inherit.';
     }
   }
   return errors;

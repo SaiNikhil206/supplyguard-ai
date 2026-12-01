@@ -52,34 +52,39 @@ describe('limits validation (pure)', () => {
     expect(validateForm(ok)).toEqual({});
   });
 
-  it('rejects zero, negative and non-numeric caps', () => {
-    const bad = structuredClone(ok);
-    bad.defaults.daily_token_cap = '0';
-    bad.defaults.monthly_token_cap = '-5';
-    bad.defaults.monthly_cost_cap_inr = 'abc';
-    const e = validateForm(bad);
-    expect(Object.keys(e).sort()).toEqual([
-      'defaults.daily_token_cap',
-      'defaults.monthly_cost_cap_inr',
-      'defaults.monthly_token_cap',
-    ]);
+  it('allows 0 (disabled) but rejects negative and non-numeric caps', () => {
+    const f = structuredClone(ok);
+    f.defaults.daily_token_cap = '0';
+    f.defaults.monthly_token_cap = '0';
+    f.defaults.monthly_cost_cap_inr = '0';
+    expect(validateForm(f)).toEqual({});
+    f.defaults.daily_token_cap = '-5';
+    f.defaults.monthly_cost_cap_inr = 'abc';
+    expect(Object.keys(validateForm(f)).sort()).toEqual(['defaults.daily_token_cap', 'defaults.monthly_cost_cap_inr']);
   });
 
-  it('requires alert below stop and stop at most 100', () => {
+  it('stop must be an integer from 1 to 100 and alert below stop', () => {
     const f = structuredClone(ok);
     f.defaults.alert_threshold_pct = '90';
     f.defaults.stop_threshold_pct = '90';
     expect(validateForm(f)['defaults.alert_threshold_pct']).toMatch(/below the stop/);
-    f.defaults.stop_threshold_pct = '101';
-    expect(validateForm(f)['defaults.stop_threshold_pct']).toMatch(/up to 100/);
+    for (const bad of ['101', '0.5', '0', '99.5']) {
+      f.defaults.stop_threshold_pct = bad;
+      expect(validateForm(f)['defaults.stop_threshold_pct']).toMatch(/whole number from 1 to 100/);
+    }
     f.defaults.stop_threshold_pct = '100';
     f.defaults.alert_threshold_pct = '99';
+    expect(validateForm(f)).toEqual({});
+    f.defaults.stop_threshold_pct = '1';
+    f.defaults.alert_threshold_pct = '0.5';
     expect(validateForm(f)).toEqual({});
   });
 
   it('blank override inherits, a bad override is flagged', () => {
     const f = structuredClone(ok);
     f.overrides.risk_analyst.daily_token_cap = '';
+    expect(validateForm(f)).toEqual({});
+    f.overrides.risk_analyst.daily_token_cap = '0';
     expect(validateForm(f)).toEqual({});
     f.overrides.risk_analyst.daily_token_cap = '-1';
     expect(validateForm(f)['overrides.risk_analyst.daily_token_cap']).toBeTruthy();
@@ -143,6 +148,7 @@ describe('AI Usage & Billing page', () => {
     expect(await screen.findByText('Credits used')).toBeInTheDocument();
     expect(await screen.findByRole('img', { name: /stacked area chart of daily tokens/i })).toBeInTheDocument();
     expect(await screen.findByRole('img', { name: /bar chart of cost by capability/i })).toBeInTheDocument();
+    expect(await screen.findByRole('img', { name: /stacked bar chart of runs per capability/i })).toBeInTheDocument();
     const table = await screen.findByRole('table');
     for (const name of ['Risk Analyst', 'Recovery Planner', 'What-if Simulator', 'Evidence Check']) {
       expect(within(table).getByText(name)).toBeInTheDocument();
