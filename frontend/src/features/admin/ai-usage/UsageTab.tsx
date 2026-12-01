@@ -130,6 +130,30 @@ function CostChart({ data }: { data: AiUsageResponse['by_capability'] }) {
   );
 }
 
+function RunsChart({ data }: { data: AiUsageResponse['by_capability'] }) {
+  const rows = data.map((c) => ({ label: c.label, successful: c.runs - c.blocked_runs, blocked: c.blocked_runs }));
+  return (
+    <>
+      <p className="sr-only">
+        Runs by capability: {data.map((c) => `${c.label} ${fmtInt(c.runs - c.blocked_runs)} successful, ${fmtInt(c.blocked_runs)} blocked`).join('; ')}.
+      </p>
+      <div role="img" aria-label="Stacked bar chart of runs per capability, successful and blocked" className="h-72 w-full">
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart data={rows} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+            <CartesianGrid stroke={hsl('border')} strokeOpacity={0.5} vertical={false} />
+            <XAxis dataKey="label" tick={axisTick} axisLine={false} tickLine={false} />
+            <YAxis allowDecimals={false} tickFormatter={fmtCompact} tick={axisTick} axisLine={false} tickLine={false} width={44} domain={[0, 'auto']} />
+            <Tooltip cursor={{ fill: hsl('surface-2'), fillOpacity: 0.6 }} content={<ChartTooltip valueFormatter={fmtInt} />} />
+            <Legend verticalAlign="bottom" height={28} iconType="circle" />
+            <Bar dataKey="successful" name="Successful" stackId="runs" fill="#6366f1" maxBarSize={56} isAnimationActive={false} />
+            <Bar dataKey="blocked" name="Blocked" stackId="runs" fill="#ef4444" radius={[8, 8, 0, 0]} maxBarSize={56} isAnimationActive={false} />
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+    </>
+  );
+}
+
 export function UsageTab({ range, onRange, onPreset }: { range: RangeState; onRange: (r: RangeState) => void; onPreset: (p: RangePreset) => void }) {
   const invalid = rangeError(range);
   const usage = useAiUsage(invalid ? null : range.from, invalid ? null : range.to);
@@ -181,15 +205,18 @@ export function UsageTab({ range, onRange, onPreset }: { range: RangeState; onRa
           </div>
 
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
-            <ChartCard title="Daily tokens by capability" description="Stacked per day" className="xl:col-span-2">
+            <ChartCard title="Daily tokens by capability" description="Stacked per day" className="xl:col-span-3">
               {loading ? <div data-testid="chart-skeleton"><Skeleton className="h-72 w-full rounded-xl" /></div> : <TokensChart data={d.days} />}
             </ChartCard>
-            <ChartCard title="Cost by capability" description="Selected period, INR">
+            <ChartCard title="Cost by capability" description="Selected period, INR" className="xl:col-span-1">
               {loading ? <div data-testid="chart-skeleton"><Skeleton className="h-72 w-full rounded-xl" /></div> : <CostChart data={d.by_capability} />}
+            </ChartCard>
+            <ChartCard title="Runs by capability" description="Successful vs blocked" className="xl:col-span-2">
+              {loading ? <div data-testid="chart-skeleton"><Skeleton className="h-72 w-full rounded-xl" /></div> : <RunsChart data={d.by_capability} />}
             </ChartCard>
           </div>
 
-          <ChartCard title="Runs per capability" description="Selected period">
+          <ChartCard title="Capability detail" description="Runs, tokens, latency and cost for the selected period">
             <div className="overflow-x-auto">
               <Table>
                 <THead>
