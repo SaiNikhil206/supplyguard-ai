@@ -286,3 +286,8 @@ Template:
 - R-17 re-scoped (no hub) to AI capability state on /admin/ai-usage; done b851d43, merged c7a2989.
 - R-18 ERP pill + ERP card + execution sync status, /integrations and /audit role-gated; review (S-06 a/h open), merged e1b8d8e. Vitest 350/350.
 - Audit: all existing backend APIs wired; new screens MSW-only pending S-06; nothing deployed.
+
+## 2026-12-01 (late) - roop - live check + simulate fix
+- Live check vs local Django (sqlite seed, mock agents): dashboard, risk, case detail, approvals, suppliers, audit, integrations, settings all OK on real data.
+- Bug: simulate dialog sent unknown scenario names (400). Fixed to demo/tc01/tc03/tc05 (R-04 fix, merged 21b3ba2, auto-merge checks green).
+- Next: S-06 contracts for R-16/R-18; demo rehearsal.
