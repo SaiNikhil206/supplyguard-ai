@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { PageHeader } from '@/components/patterns';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui';
 import { BillingTab } from './BillingTab';
+import { CapabilityStatusStrip } from './CapabilityState';
 import { presetRange, type RangePreset } from './format';
 import { LimitsTab } from './LimitsTab';
 import { UsageTab, type RangeState } from './UsageTab';
@@ -28,6 +29,7 @@ export function AiUsagePage() {
         title="AI Usage & Billing"
         description="Credits, cost and limits for AI capabilities across your tenant."
       />
+      <CapabilityStatusStrip />
       <Tabs
         value={tab}
         onValueChange={(v) =>
