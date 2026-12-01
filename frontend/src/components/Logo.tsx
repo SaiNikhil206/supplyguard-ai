@@ -32,12 +32,12 @@ export function LogoMark({ className }: { className?: string }) {
   );
 }
 
-/** Designed for the dark sidebar: white name, gradient "AI". */
+/** Sidebar wordmark: themed name, gradient "AI". */
 export function Wordmark({ className }: { className?: string }) {
   return (
-    <span className={cn('text-base font-extrabold tracking-tight text-white', className)}>
+    <span className={cn('text-base font-extrabold leading-tight tracking-tight text-foreground', className)}>
       SupplyGuard
-      <span className="ml-1 bg-gradient-to-r from-violet-300 to-orange-300 bg-clip-text font-bold text-transparent">AI</span>
+      <span className="ml-1 bg-gradient-to-r from-violet-600 to-orange-500 dark:from-violet-300 dark:to-orange-300 bg-clip-text font-bold text-transparent">AI</span>
     </span>
   );
 }
