@@ -96,6 +96,8 @@
 
 | Date | Commit | Member | Task | Status | Subject |
 |---|---|---|---|---|---|
+| 2026-12-01 | a8446dc | roop | R-18 | review | merge: R-18 ERP connection indicator and synced-to-ERP status (auto-merge) |
+| 2026-12-01 | c83b173 | roop | R-18 | review | chore(tasks): handoff R-18 - review, live check passed |
 | 2026-12-01 | 21b3ba2 | roop | R-04 | done | merge: R-04 Risk Command Center + case detail (auto-merge) |
 | 2026-12-01 | 0d421ed | roop | R-04 | done | fix(frontend): point simulate scenarios at real backend scenario files |
 | 2026-12-01 | 1f112d8 | uday | U-10 | in-progress | docs(boomi): record two-runtime Windows service collision and fix |
@@ -114,5 +116,3 @@
 | 2026-12-01 | 3a94792 | uday | U-08 | review | docs(tasks): U-08 Event Streams-down test passed |
 | 2026-12-01 | 33408d9 | uday | U-07 | review | docs(tasks): U-07 extension retried again - platform limit |
 | 2026-12-01 | 0db7808 | uday | U-08 | review | docs(tasks): U-08 subscriber hand-off waits for Nikhil (decision) |
-| 2026-12-01 | 5702c13 | roop | R-17 | in-progress | docs(tasks): R-17 re-scoped to AI capability state on AI Usage page |
-| 2026-12-01 | 28fab9c | roop | R-16 | review | merge: R-16 AI Usage and Controls admin page (auto-merge) |
