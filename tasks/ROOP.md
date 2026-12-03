@@ -264,11 +264,24 @@
 - **Sprint:** S4 (8-14 Dec) | **Est:** 1d | **Depends:** R-22, N-15 (usage data), U-14 (adapter health; until then derive from Boomi execution/connection data only (adapter health unknown))
 - **Branch:** `roop/R-21-portal-billing-erp`
 - **Model hint:** sonnet / medium (Claude explains DRF as "the backend side of the screens you build")
-- **Deliverables:** in `backend/apps/portal`: `GET /admin/billing` (ADMIN; plan, credits included/used/balance, billing period, projected spend, overage rate, invoices) computed read-only from N-15 usage x tenant rate; `GET /integrations/erp-status` (erp_type, display_name, status CONNECTED/DEGRADED/DOWN/UNKNOWN, last_sync_at, last_error, latency_ms); per CONTRACTS (R-22); pytest incl. tenancy and role checks.
+- **Deliverables:** in `backend/apps/portal`, per CONTRACTS (R-22); pytest incl. tenancy and role checks.
+  - `GET /admin/billing` (ADMIN; plan, credits included/used/balance, billing period, projected spend, overage rate, invoices), computed read-only from N-15 usage x tenant rate.
+  - `GET /integrations/erp-status` (CONTRACTS section 14):
+    - Fields: `erp_type`, `display_name`, `status` (`CONNECTED`/`DEGRADED`/`DOWN`/`UNKNOWN`), `last_sync_at`, `last_error`, `latency_ms`.
+    - Roles: all 4 user roles, through the new role-matrix key `erp.status.read`. The key goes in `ROLE_MATRIX` (`backend/apps/accounts/permissions.py`, Uday's file: ask Uday, or agree before editing). `GET /integrations/status` keeps `integrations.status` (ADMIN only). SYSTEM gets 403.
+    - `last_error` is sanitised and is always `null` for non-ADMIN callers.
+    - Source:
+      - `erp_type` and `display_name` come from `Tenant.erp_type` / `Tenant.erp_display_name` (U-14); until then `MOCK` / `Mock ERP`.
+      - Health, `last_sync_at` and `latency_ms` come from `ErpConnectionState` (U-14), which is filled only from Boomi-reported results.
+      - Until U-14 lands, derive them from the Boomi execution/connection data Django already stores (U-10/U-11).
+      - `UNKNOWN` when adapter health is unknown and there is no Boomi data.
+    - Django never calls mock-erp `/health` or any ERP URL (CONTRACTS section 5: Boomi only).
+    - Always `200`, even when the ERP is down; the status is reported, not raised.
 - **Acceptance:**
   - [ ] R-16 Credits & Billing tab and the R-18 ERP pill/card work with `VITE_API_MOCK=false`
   - [ ] Tenant-scoped; non-admin 403 on billing; pytest green
   - [ ] erp-status serves all 4 user roles, with `last_error` null for non-admins
+  - [ ] erp-status makes no direct ERP/mock-erp call (test asserts no outbound HTTP), returns `UNKNOWN` with no data, and returns 200 when the status is `DOWN`
 - **Done in:** -
 - **Notes:** From the S-06 split (`tasks/proposals/S-06-split.md`).
 

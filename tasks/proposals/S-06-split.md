@@ -55,16 +55,23 @@ Nikhil and Uday: if you agree, paste your blocks into your own task file and rep
     - daily tokens, monthly tokens, monthly cost
     - alert % and stop %, both integers
     - `HARD_STOP` vs `ALERT_ONLY`
-  - Budget check per capability, right before each agent call in the orchestrator (`run_analysis_for_case` -> `_step`). It covers the trigger, the runner and `run_pending_analysis`, and skips only the refused agent (its `blocked_runs` is counted).
+  - Budget check per capability, right before each agent call in the Django orchestrator (`run_analysis_for_case` -> `_step`), for every `AGENT_BACKEND` (mock, claude, boomi client). It covers the trigger, the runner and `run_pending_analysis`, and skips only the refused agent (its `blocked_runs` is counted).
+    - A refusal marks the case (`RiskCase.analysis_refused_capability`) and is counted once. Marked cases are skipped before `analysis.started` until a resume.
     - When a limit fires, the capability becomes `BLOCKED` and the call is refused.
     - The RiskCase stays `ANALYZING`, with audit `analysis.refused`.
   - Extend the N-09 `run_pending_analysis`:
     - skip a case whose next capability is not `ACTIVE` before writing `analysis.started`
-    - after a resume or a raised cap, restart the refused cases after commit via `runner.submit`
-  - Boomi-native path:
+    - after a resume or a raised cap, clear the marker and restart the refused cases (N-08 cases too) through the Django orchestrator after commit via `runner.submit`; Boomi is not re-invoked
+  - N-08 Boomi-native path (Boomi's own process invokes the agents after `POST /internal/risk-cases`; not tied to `AGENT_BACKEND`). Only here:
     - the `POST /internal/risk-cases` response returns `agents_allowed {RISK_ANALYST, RECOVERY_PLANNER}`
-    - `POST /internal/risk-cases/{id}/analysis` accepts an optional `usage {tokens_in, tokens_out, latency_ms}`, and refuses (409, `analysis.refused`) output for a capability that is not `ACTIVE`
-  - **Note for N-08:** the Boomi process must not invoke an agent whose `agents_allowed` flag is false, and it should pass `usage` from the Execute API reply when it has token counts.
+    - `POST /internal/risk-cases/{id}/analysis` takes `agent` (`RISK_ANALYST` / `RECOVERY_PLANNER`) and sends one callback per agent, plus an optional `usage {tokens_in, tokens_out, latency_ms}`
+    - Django refuses that callback (409, `analysis.refused`) for a capability that is not `ACTIVE`
+  - **Note for N-08:** on the Boomi-native path, the Boomi process:
+    - must not invoke an agent whose `agents_allowed` flag is false
+    - posts one analysis callback per agent with `agent` set
+    - passes `usage` from the Execute API reply when it has token counts
+
+    Restarts after a resume are done by Django, not by Boomi.
   - Endpoints per CONTRACTS section 12 (R-22):
     - `GET /admin/ai-usage?from&to`
     - `GET/PUT /admin/ai-limits`. PUT is audited with before/after and rejects unknown top-level fields.
@@ -90,24 +97,48 @@ Nikhil and Uday: if you agree, paste your blocks into your own task file and rep
 - **Sprint:** S4 (10-18 Dec) | **Est:** 2d | **Depends:** R-22
 - **Branch:** `nikhil/N-16-lifecycle-backend`
 - **Model hint:** opus / medium (data model + states), sonnet / medium (endpoints, seed)
-- **Deliverables:**
-  - Lifecycle stage per supplier, with days-in-stage and owner. Stages: `PROSPECT`, `ONBOARDING`, `QUALIFICATION`, `ACTIVE`, `UNDER_REVIEW`, `OFFBOARDING`, `OFFBOARDED`.
-  - Compliance documents: type, status (`VALID` / `EXPIRING` / `EXPIRED` / `MISSING`), expiry date.
-  - Scorecard per supplier: on-time %, quality, cost variance, responsiveness, 6-month trend. Compute from seed/PO data where possible.
-  - Offboardings with reason, target date and checklist items.
-  - Endpoints per CONTRACTS (R-22):
-    - `GET /lifecycle/suppliers`
-    - `GET /lifecycle/documents`
+- **Deliverables:** logic in Nikhil's stream; the lifecycle models are migrations in Uday's `apps/core` (CONTRACTS section 10 deltas; coordinate the order with Uday).
+  - Lifecycle stage per supplier, with `days_in_stage` (whole UTC days) and `owner` (display name).
+    - Stages: `PROSPECT`, `ONBOARDING`, `QUALIFICATION`, `ACTIVE`, `UNDER_REVIEW`, `OFFBOARDING`, `OFFBOARDED`.
+    - Every stage change resets `days_in_stage` to 0.
+  - Compliance documents (`DOC-000001` ids from IdSequence):
+    - type `ISO_9001` / `INSURANCE` / `TAX_CERT` / `NDA` / `ESG` / `BANK_DETAILS`
+    - `expires_on`
+    - status derived on read, never stored: `MISSING` when `expires_on` is null, `EXPIRED` when it is before today, `EXPIRING` when it is 0-30 days ahead, `VALID` otherwise
+  - Scorecard per supplier: on-time %, quality, cost variance, responsiveness, 6-month trend.
+    - Compute from seed/PO data where possible; a metric with no source is `null`, never invented.
+    - Always an object for a tenant supplier, never a 404; an all-`null` object with `trend: []` when there is no data.
+    - `quality_acceptance_pct` = the last point's `quality_pct`, and `quality_ppm` = `round((100 - quality_pct) x 10000)`.
+    - `grade` is A >= 92, B 85-91, C 75-84, D < 75, or `null` when `overall_score` is null.
+  - Offboardings (`OFB-000001`): reason, target date, `started_on`, and the 5 fixed checklist items.
+    - The checklist is a manual record only: ticking `ERP_VENDOR_BLOCKED` makes no ERP or Boomi call.
+    - All items done -> `COMPLETED`, and the supplier moves to `OFFBOARDED`.
+    - Un-ticking an item reopens the offboarding: `IN_PROGRESS`, and the supplier moves back to `OFFBOARDING`.
+  - Endpoints per CONTRACTS section 13 (R-22):
+    - `GET /lifecycle/suppliers?stage=`
+    - `GET /lifecycle/documents?supplier_id=&status=`
     - `GET /lifecycle/scorecards/{supplier_id}`
-    - `GET/POST /lifecycle/offboardings`
+    - `GET /lifecycle/offboardings?status=`
+    - `POST /lifecycle/offboardings`
     - `PATCH /lifecycle/offboardings/{id}/checklist`
-    - Writes are ADMIN or PROCUREMENT_MANAGER.
+    - Lists use the paginated envelope (25, max 100).
+    - Reads: all 4 user roles (`lifecycle.read`). Writes: ADMIN or PROCUREMENT_MANAGER (`lifecycle.write`, in `ROLE_MATRIX`, coordinated with Uday).
+    - Error rules:
+      - a bad enum filter gives 400; an unknown `supplier_id` filter gives an empty list
+      - an unknown or other-tenant id in the path gives 404; in the body, 400 with `details`
+      - POST gives 409 when an offboarding is already IN_PROGRESS or the supplier is already OFFBOARDED
+  - Audit rows (`entity_type=Offboarding`); a no-op write writes none:
+    - `offboarding.started`
+    - `offboarding.checklist_updated`
+    - `offboarding.completed`
+    - `offboarding.reopened`
   - Seed data for both tenants.
   - Update BRD line 37, which currently marks onboarding as out of scope.
 - **Acceptance:**
-  - [ ] R-15 screens work with `VITE_API_MOCK=false`
-  - [ ] Tenant-scoped; role gating on writes; audit rows for offboarding actions
-  - [ ] pytest for stage grouping, document status from expiry, checklist updates, tenancy
+  - [ ] Shapes match CONTRACTS section 13 (R-22), and the R-15 screens work with `VITE_API_MOCK=false`
+  - [ ] Tenant-scoped; role gating on writes; audit rows for offboarding actions (incl. reopen)
+  - [ ] Scorecard returns an object (nullable metrics) for every tenant supplier; nothing invented
+  - [ ] pytest for stage grouping, document status from expiry, checklist complete/reopen, 409 cases, filter errors, pagination, tenancy
 - **Done in:** -
 - **Notes:** From S-06 g.
 
@@ -145,12 +176,20 @@ Nikhil and Uday: if you agree, paste your blocks into your own task file and rep
 - **Deliverables:**
   - Canonical JSON model: supplier, PO, shipment, inventory.
   - ERP adapter interface, with the mock-erp adapter.
-  - `erp_type` and `erp_display_name` per tenant.
+  - New tenant fields `Tenant.erp_type` (`MOCK` / `SAP`, default `MOCK`) and `Tenant.erp_display_name` (default `Mock ERP`), with a migration in `apps/tenants`.
   - The adapter reaches the ERP only through Boomi; Django never calls mock-erp or any ERP URL (CONTRACTS section 5).
-  - Adapter health comes from Boomi-reported results and is stored in `ErpConnectionState` (including `last_sync_at`; CONTRACTS section 10 deltas). It is used by `GET /integrations/erp-status` (R-21).
+  - `ErpConnectionState` in `apps/core`, one row per tenant (CONTRACTS section 10 deltas). Fields:
+    - `health`: `CONNECTED` / `DEGRADED` / `DOWN` / `UNKNOWN`
+    - `last_sync_at`: the last successful Boomi-reported ERP round trip
+    - `last_error`: sanitised, no secrets or credential URLs
+    - `latency_ms`
+    - `updated_at`
+  - `ErpConnectionState` is written only from Boomi-reported results: the execution-result callback (U-10) and the Boomi connection status (U-11). Before any data arrives, `health` is `UNKNOWN`.
+  - R-21 reads these fields for `GET /integrations/erp-status` (CONTRACTS section 14). The endpoint, its roles (`erp.status.read`, all 4 user roles) and the `last_error` masking for non-admins are R-21's. Uday's part is adding the `erp.status.read` key to `ROLE_MATRIX` (`apps/accounts/permissions.py`), or approving R-21's edit there.
   - SAP adapter as a stub, only if time allows.
 - **Acceptance:**
-  - [ ] No direct ERP calls outside the adapter; existing flows still pass
-  - [ ] `erp_type` per tenant; health exposed for R-21
+  - [ ] No direct ERP calls outside the adapter, and none from Django to mock-erp; existing flows still pass
+  - [ ] `erp_type` / `erp_display_name` per tenant; `ErpConnectionState` is updated from Boomi results (pytest: success sets `CONNECTED` + `last_sync_at`, failure sets `last_error` sanitised); `UNKNOWN` before any data
+  - [ ] `erp.status.read` is in `ROLE_MATRIX` for all 4 user roles; `integrations.status` stays ADMIN
 - **Done in:** -
 - **Notes:** From S-06 a. If time is short, cut to the mock adapter + `erp_type` only. Also add to U-11: agent-call rate limiting (S-06 f) and `POST /executions/{id}/retry`.
