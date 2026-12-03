@@ -44,28 +44,34 @@ Nikhil and Uday: if you agree, paste your blocks into your own task file and rep
 - **Sprint:** S4 (8-16 Dec) | **Est:** 2.5d | **Depends:** R-22, N-09
 - **Branch:** `nikhil/N-15-ai-governance`
 - **Model hint:** opus / medium (budget enforcement + state), sonnet / medium (aggregation, endpoints)
-- **Deliverables:** all in `apps/intelligence`.
-  - Capability registry per tenant: Risk Analyst, Recovery Planner, What-if Simulator, Evidence Check.
-    - State ACTIVE / PAUSED / BLOCKED.
-    - `blocked_reason {limit, value, cap, fired_at}`.
-  - Tokens in/out, cost and latency on every AgentRun.
-  - Usage aggregation per tenant + capability + day.
-  - Tenant default limits + per-capability overrides: daily tokens, monthly tokens, monthly cost, alert %, stop %, and hard stop vs alert-only.
-  - Budget check before each agent call. When a limit fires it sets BLOCKED and refuses the call.
-  - Endpoints per CONTRACTS (R-22):
+- **Deliverables:** logic in `apps/intelligence` / `apps/workflow`; models and migrations in Uday's `apps/core` (CONTRACTS section 10, "R-22 deltas").
+  - Capability registry per tenant, with only the two LLM agents: `RISK_ANALYST` and `RECOVERY_PLANNER` (the same values as `AgentRun.agent`). What-if and the evidence check are deterministic, so they are not metered.
+    - State `ACTIVE` / `PAUSED` / `BLOCKED`.
+    - `blocked_reason {limit, value, cap, unit, currency, fired_at}` and `exempt_until`.
+  - `tokens_in`, `tokens_out`, `cost` and `latency_ms` on every AgentRun.
+  - Daily usage aggregation per tenant + capability + day (`AiUsageDaily`).
+  - Credits = tokens / 1000, ROUND_HALF_UP on summed tokens. Cost = credits x the tenant's `rate_per_credit`.
+  - Tenant default limits + per-capability overrides:
+    - daily tokens, monthly tokens, monthly cost
+    - alert % and stop %, both integers
+    - `HARD_STOP` vs `ALERT_ONLY`
+  - Budget check at the analysis trigger (`WORKFLOW_ANALYSIS_TRIGGER`), before an agent starts. When a limit fires, the capability becomes `BLOCKED` and the call is refused. The RiskCase stays `ANALYZING`, with audit `analysis.refused`.
+  - `run_pending_analysis` starts the refused cases after a resume or a raised cap.
+  - Endpoints per CONTRACTS section 12 (R-22):
     - `GET /admin/ai-usage?from&to`
-    - `GET/PUT /admin/ai-limits`
+    - `GET/PUT /admin/ai-limits`. PUT is audited with before/after and rejects unknown top-level fields.
     - `GET /admin/ai-capabilities`
-    - `POST /admin/ai-capabilities/{key}/pause|resume`. Resume of a BLOCKED capability is the admin approval; it audit-logs the comment and the approver.
+    - `POST /admin/ai-capabilities/{key}/pause|resume`. Resume of a `BLOCKED` capability is the admin approval: it sets `exempt_until` to the end of the fired period and audit-logs the comment and the approver. Raising the cap also clears the block.
   - All of these are ADMIN only: 403 for everyone else, including on GET. 409 on pause-while-blocked.
   - Fix S-06 b: `whatif.py:78` calls the ERP directly; route it through the adapter.
 - **Acceptance:**
-  - [ ] Shapes match CONTRACTS (R-22) and the R-16/R-17 screens work with `VITE_API_MOCK=false`
-  - [ ] Exceeding a cap blocks the capability and the next agent call is refused; only an ADMIN resume clears it; audit row written
+  - [ ] Shapes match CONTRACTS section 12 (R-22), and the R-16/R-17 screens work with `VITE_API_MOCK=false`
+  - [ ] Exceeding a cap blocks the capability and the next analysis is refused (case stays `ANALYZING`)
+  - [ ] Only an ADMIN resume or a raised cap clears the block; no re-block before `exempt_until`; audit rows written
   - [ ] Tenant-scoped everywhere; non-admins get 403 on every route
-  - [ ] pytest for aggregation, limit validation (caps >= 0, stop 1-100, alert < stop), block/resume, tenancy
+  - [ ] pytest for aggregation and rounding, limit validation (caps >= 0, integer stop 1-100, integer alert < stop), block/resume/exemption, tenancy
 - **Done in:** -
-- **Notes:** From S-06 c, d, e, b. Migration in `apps/core` if shared models are needed (coordinate with Uday).
+- **Notes:** From S-06 c, d, e, b. The models (AgentRun fields, AiUsageDaily, AiCapabilityState, AiLimits) are migrations in Uday's `apps/core`; coordinate the order with Uday.
 
 ### N-16: Supplier Lifecycle backend
 - **Status:** todo
