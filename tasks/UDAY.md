@@ -173,3 +173,51 @@
   - [ ] `.env.example` complete, no real secrets committed
 - **Done in:** -
 - **Notes:** -
+
+### U-13: Profile update endpoint (`PATCH /me`)
+- **Status:** todo
+- **Sprint:** S4 (8-10 Dec) | **Est:** 0.5d | **Depends:** R-22
+- **Branch:** `uday/U-13-patch-me`
+- **Model hint:** sonnet / medium
+- **Deliverables:** `PATCH /me` in `apps/accounts`.
+  - Editable fields:
+    - `name`
+    - email (validated; unique per tenant, case-insensitive; a clash gives 409 with `details.email`). The same 409 mapping applies to the existing `POST /users`.
+    - phone
+    - job_title
+    - notification preferences, as defined in CONTRACTS
+  - No role or tenant changes.
+  - Writes an audit row.
+  - `GET /me` returns the new fields.
+- **Acceptance:**
+  - [ ] Shape matches CONTRACTS (R-22); the R-14 Profile page saves with `VITE_API_MOCK=false`
+  - [ ] Cannot change role, tenant or another user; pytest incl. validation errors
+  - [ ] An email clash returns 409 with `details.email` on both `PATCH /me` and `POST /users`
+- **Done in:** -
+- **Notes:** Frontend mock: `frontend/src/mocks/handlers/profile.ts`. Added to this file by Roop (via Claude) on 2026-12-03 from `tasks/proposals/S-06-split.md`; Uday to confirm or adjust.
+
+### U-14: Canonical ERP layer + adapter port (mock adapter)
+- **Status:** todo
+- **Sprint:** S4-S5 (after U-10, U-11) | **Est:** 2d | **Depends:** U-10, U-11, R-22
+- **Branch:** `uday/U-14-erp-adapter`
+- **Model hint:** opus / medium
+- **Deliverables:**
+  - Canonical JSON model: supplier, PO, shipment, inventory.
+  - ERP adapter interface, with the mock-erp adapter.
+  - New tenant fields `Tenant.erp_type` (`MOCK` / `SAP`, default `MOCK`) and `Tenant.erp_display_name` (default `Mock ERP`), with a migration in `apps/tenants`.
+  - The adapter reaches the ERP only through Boomi; Django never calls mock-erp or any ERP URL (CONTRACTS section 5).
+  - `ErpConnectionState` in `apps/core`, one row per tenant (CONTRACTS section 10 deltas). Fields:
+    - `health`: `CONNECTED` / `DEGRADED` / `DOWN` / `UNKNOWN`
+    - `last_sync_at`: the last successful Boomi-reported ERP round trip
+    - `last_error`: sanitised, no secrets or credential URLs
+    - `latency_ms`
+    - `updated_at`
+  - `ErpConnectionState` is written only from Boomi-reported results: the execution-result callback (U-10) and the Boomi connection status (U-11). Before any data arrives, `health` is `UNKNOWN`.
+  - R-21 reads these fields for `GET /integrations/erp-status` (CONTRACTS section 14). The endpoint, its roles (`erp.status.read`, all 4 user roles) and the `last_error` masking for non-admins are R-21's. Uday's part is adding the `erp.status.read` key to `ROLE_MATRIX` (`apps/accounts/permissions.py`), or approving R-21's edit there.
+  - SAP adapter as a stub, only if time allows.
+- **Acceptance:**
+  - [ ] No direct ERP calls outside the adapter, and none from Django to mock-erp; existing flows still pass
+  - [ ] `erp_type` / `erp_display_name` per tenant; `ErpConnectionState` is updated from Boomi results (pytest: success sets `CONNECTED` + `last_sync_at`, failure sets `last_error` sanitised); `UNKNOWN` before any data
+  - [ ] `erp.status.read` is in `ROLE_MATRIX` for all 4 user roles; `integrations.status` stays ADMIN
+- **Done in:** -
+- **Notes:** From S-06 a. If time is short, cut to the mock adapter + `erp_type` only. Also add to U-11: agent-call rate limiting (S-06 f) and `POST /executions/{id}/retry`. Added to this file by Roop (via Claude) on 2026-12-03 from `tasks/proposals/S-06-split.md`; Uday to confirm or adjust.

@@ -9,7 +9,7 @@ The frontend is built and merged on MSW mocks for these screens:
 
 The matching backend has no task IDs: S-06 a-g are not yet assigned to any N- or U- task. This file proposes the split.
 
-Nikhil and Uday: if you agree, paste your blocks into your own task file and reply in the team channel. Roop does not edit `tasks/NIKHIL.md` or `tasks/UDAY.md`, with one exception: on 2026-12-03 Roop added N-15 and N-16 to `tasks/NIKHIL.md` (Nikhil to confirm).
+Nikhil and Uday: if you agree, paste your blocks into your own task file and reply in the team channel. Roop does not edit `tasks/NIKHIL.md` or `tasks/UDAY.md`, with one exception: on 2026-12-03 Roop added N-15 and N-16 to `tasks/NIKHIL.md` and U-13 and U-14 to `tasks/UDAY.md` (Nikhil and Uday to confirm).
 
 **Order:**
 1. **R-22 (CONTRACTS draft) first**, so everyone builds the same shapes.
