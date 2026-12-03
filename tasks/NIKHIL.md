@@ -211,3 +211,106 @@
   - [ ] Event-to-risk latency measured and recorded (target < 10 s)
 - **Done in:** -
 - **Notes:** -
+
+### N-15: AI governance backend (capability state, usage, limits, approve-and-resume)
+- **Status:** todo
+- **Sprint:** S4 (8-16 Dec) | **Est:** 2.5d | **Depends:** R-22, N-09
+- **Branch:** `nikhil/N-15-ai-governance`
+- **Model hint:** opus / medium (budget enforcement + state), sonnet / medium (aggregation, endpoints)
+- **Deliverables:** logic in `apps/intelligence` / `apps/workflow`; models and migrations in Uday's `apps/core` (CONTRACTS section 10, "R-22 deltas").
+  - Capability registry per tenant, with only the two LLM agents: `RISK_ANALYST` and `RECOVERY_PLANNER` (the same values as `AgentRun.agent`). What-if and the evidence check are deterministic, so they are not metered.
+    - State `ACTIVE` / `PAUSED` / `BLOCKED`.
+    - `blocked_reason {limit, value, cap, unit, currency, fired_at}`, `exempt_limit` and `exempt_until`.
+  - `tokens_in`, `tokens_out`, `cost` and `latency_ms` on every AgentRun (null when Boomi sends no `usage`).
+  - Daily usage aggregation per tenant + capability + day (`AiUsageDaily`).
+  - Credits = tokens / 1000, ROUND_HALF_UP on summed tokens. Cost = credits x the tenant's `rate_per_credit`.
+  - Tenant default limits + per-capability overrides:
+    - daily tokens, monthly tokens, monthly cost
+    - alert % and stop %, both integers
+    - `HARD_STOP` vs `ALERT_ONLY`
+  - Budget check per capability, right before each agent call in the Django orchestrator (`run_analysis_for_case` -> `_step`), for every `AGENT_BACKEND` (mock, claude, boomi client). It covers the trigger, the runner and `run_pending_analysis`, and skips only the refused agent (its `blocked_runs` is counted).
+    - A refusal marks the case (`RiskCase.analysis_refused_capability`) and is counted once. Marked cases are skipped before `analysis.started` until a resume.
+    - When a limit fires, the capability becomes `BLOCKED` and the call is refused.
+    - The RiskCase stays `ANALYZING`, with audit `analysis.refused`.
+  - Extend the N-09 `run_pending_analysis`:
+    - skip a case whose next capability is not `ACTIVE` before writing `analysis.started`
+    - after a resume or a raised cap, clear the marker and restart the refused cases (N-08 cases too) through the Django orchestrator after commit via `runner.submit`; Boomi is not re-invoked
+  - N-08 Boomi-native path (Boomi's own process invokes the agents after `POST /internal/risk-cases`; not tied to `AGENT_BACKEND`). Only here:
+    - the `POST /internal/risk-cases` response returns `agents_allowed {RISK_ANALYST, RECOVERY_PLANNER}`
+    - `POST /internal/risk-cases/{id}/analysis` takes `agent` (`RISK_ANALYST` / `RECOVERY_PLANNER`) and sends one callback per agent, plus an optional `usage {tokens_in, tokens_out, latency_ms}`
+    - Django refuses that callback (409, `analysis.refused`) for a capability that is not `ACTIVE`
+  - **Note for N-08:** on the Boomi-native path, the Boomi process:
+    - must not invoke an agent whose `agents_allowed` flag is false
+    - posts one analysis callback per agent with `agent` set
+    - passes `usage` from the Execute API reply when it has token counts
+
+    Restarts after a resume are done by Django, not by Boomi.
+  - Endpoints per CONTRACTS section 12 (R-22):
+    - `GET /admin/ai-usage?from&to`
+    - `GET/PUT /admin/ai-limits`. PUT is audited with before/after and rejects unknown top-level fields.
+    - `GET /admin/ai-capabilities`
+    - `POST /admin/ai-capabilities/{key}/pause|resume`. Resume of a `BLOCKED` capability is the admin approval: it sets `exempt_limit` and `exempt_until` (end of the fired period) and audit-logs the comment and the approver. Raising the cap also clears the block.
+  - All of these are ADMIN only: 403 for everyone else, including on GET. 409 on pause-while-blocked.
+  - Fix S-06 b: `whatif.py:78` calls the ERP directly; route it through the adapter.
+- **Acceptance:**
+  - [ ] Shapes match CONTRACTS section 12 (R-22), and the R-16/R-17 screens work with `VITE_API_MOCK=false`
+  - [ ] Reaching `stop_threshold_pct` of an effective cap with `HARD_STOP` blocks the capability and its next agent call is refused (case stays `ANALYZING`)
+  - [ ] Only an ADMIN resume or a raised cap clears the block; the exempt limit does not re-block before `exempt_until`, other limits still apply; audit rows written
+  - [ ] Tenant-scoped everywhere; non-admins get 403 on every route
+  - [ ] Boomi path:
+    - `agents_allowed` matches the budget check
+    - the analysis callback returns 409 + `analysis.refused` for a non-`ACTIVE` capability
+    - a run without `usage` is excluded from usage, limits and billing
+  - [ ] pytest for aggregation and rounding, limit validation (caps >= 0, integer stop 1-100, integer alert < stop), block/resume/exemption, tenancy
+- **Done in:** -
+- **Notes:** From S-06 c, d, e, b. The models (AgentRun fields, AiUsageDaily, AiCapabilityState, AiLimits) are migrations in Uday's `apps/core`; coordinate the order with Uday. Added to this file by Roop (via Claude) on 2026-12-03 from `tasks/proposals/S-06-split.md`; Nikhil to confirm or adjust.
+
+### N-16: Supplier Lifecycle backend
+- **Status:** todo
+- **Sprint:** S4 (10-18 Dec) | **Est:** 2d | **Depends:** R-22
+- **Branch:** `nikhil/N-16-lifecycle-backend`
+- **Model hint:** opus / medium (data model + states), sonnet / medium (endpoints, seed)
+- **Deliverables:** logic in Nikhil's stream; the lifecycle models are migrations in Uday's `apps/core` (CONTRACTS section 10 deltas; coordinate the order with Uday).
+  - Lifecycle stage per supplier, with `days_in_stage` (whole UTC days) and `owner` (display name).
+    - Stages: `PROSPECT`, `ONBOARDING`, `QUALIFICATION`, `ACTIVE`, `UNDER_REVIEW`, `OFFBOARDING`, `OFFBOARDED`.
+    - Every stage change resets `days_in_stage` to 0.
+  - Compliance documents (`DOC-000001` ids from IdSequence):
+    - type `ISO_9001` / `INSURANCE` / `TAX_CERT` / `NDA` / `ESG` / `BANK_DETAILS`
+    - `expires_on`
+    - status derived on read, never stored: `MISSING` when `expires_on` is null, `EXPIRED` when it is before today, `EXPIRING` when it is 0-30 days ahead, `VALID` otherwise
+  - Scorecard per supplier: on-time %, quality, cost variance, responsiveness, 6-month trend.
+    - Compute from seed/PO data where possible; a metric with no source is `null`, never invented.
+    - Always an object for a tenant supplier, never a 404; an all-`null` object with `trend: []` when there is no data.
+    - `quality_acceptance_pct` = the last point's `quality_pct`, and `quality_ppm` = `round((100 - quality_pct) x 10000)`.
+    - `grade` is A >= 92, B 85-91, C 75-84, D < 75, or `null` when `overall_score` is null.
+  - Offboardings (`OFB-000001`): reason, target date, `started_on`, and the 5 fixed checklist items.
+    - The checklist is a manual record only: ticking `ERP_VENDOR_BLOCKED` makes no ERP or Boomi call.
+    - All items done -> `COMPLETED`, and the supplier moves to `OFFBOARDED`.
+    - Un-ticking an item reopens the offboarding: `IN_PROGRESS`, and the supplier moves back to `OFFBOARDING`.
+  - Endpoints per CONTRACTS section 13 (R-22):
+    - `GET /lifecycle/suppliers?stage=`
+    - `GET /lifecycle/documents?supplier_id=&status=`
+    - `GET /lifecycle/scorecards/{supplier_id}`
+    - `GET /lifecycle/offboardings?status=`
+    - `POST /lifecycle/offboardings`
+    - `PATCH /lifecycle/offboardings/{id}/checklist`
+    - Lists use the paginated envelope (25, max 100).
+    - Reads: all 4 user roles (`lifecycle.read`). Writes: ADMIN or PROCUREMENT_MANAGER (`lifecycle.write`, in `ROLE_MATRIX`, coordinated with Uday).
+    - Error rules:
+      - a bad enum filter gives 400; an unknown `supplier_id` filter gives an empty list
+      - an unknown or other-tenant id in the path gives 404; in the body, 400 with `details`
+      - POST gives 409 when an offboarding is already IN_PROGRESS or the supplier is already OFFBOARDED
+  - Audit rows (`entity_type=Offboarding`); a no-op write writes none:
+    - `offboarding.started`
+    - `offboarding.checklist_updated`
+    - `offboarding.completed`
+    - `offboarding.reopened`
+  - Seed data for both tenants.
+  - Update BRD line 37, which currently marks onboarding as out of scope.
+- **Acceptance:**
+  - [ ] Shapes match CONTRACTS section 13 (R-22), and the R-15 screens work with `VITE_API_MOCK=false`
+  - [ ] Tenant-scoped; role gating on writes; audit rows for offboarding actions (incl. reopen)
+  - [ ] Scorecard returns an object (nullable metrics) for every tenant supplier; nothing invented
+  - [ ] pytest for stage grouping, document status from expiry, checklist complete/reopen, 409 cases, filter errors, pagination, tenancy
+- **Done in:** -
+- **Notes:** From S-06 g. Added to this file by Roop (via Claude) on 2026-12-03 from `tasks/proposals/S-06-split.md`; Nikhil to confirm or adjust.
