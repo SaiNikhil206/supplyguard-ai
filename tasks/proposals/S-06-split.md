@@ -145,12 +145,20 @@ Nikhil and Uday: if you agree, paste your blocks into your own task file and rep
 - **Deliverables:**
   - Canonical JSON model: supplier, PO, shipment, inventory.
   - ERP adapter interface, with the mock-erp adapter.
-  - `erp_type` and `erp_display_name` per tenant.
+  - New tenant fields `Tenant.erp_type` (`MOCK` / `SAP`, default `MOCK`) and `Tenant.erp_display_name` (default `Mock ERP`), with a migration in `apps/tenants`.
   - The adapter reaches the ERP only through Boomi; Django never calls mock-erp or any ERP URL (CONTRACTS section 5).
-  - Adapter health comes from Boomi-reported results and is stored in `ErpConnectionState` (including `last_sync_at`; CONTRACTS section 10 deltas). It is used by `GET /integrations/erp-status` (R-21).
+  - `ErpConnectionState` in `apps/core`, one row per tenant (CONTRACTS section 10 deltas). Fields:
+    - `health`: `CONNECTED` / `DEGRADED` / `DOWN` / `UNKNOWN`
+    - `last_sync_at`: the last successful Boomi-reported ERP round trip
+    - `last_error`: sanitised, no secrets or credential URLs
+    - `latency_ms`
+    - `updated_at`
+  - `ErpConnectionState` is written only from Boomi-reported results: the execution-result callback (U-10) and the Boomi connection status (U-11). Before any data arrives, `health` is `UNKNOWN`.
+  - R-21 reads these fields for `GET /integrations/erp-status` (CONTRACTS section 14). The endpoint, its roles (`erp.status.read`, all 4 user roles) and the `last_error` masking for non-admins are R-21's. Uday's part is adding the `erp.status.read` key to `ROLE_MATRIX` (`apps/accounts/permissions.py`), or approving R-21's edit there.
   - SAP adapter as a stub, only if time allows.
 - **Acceptance:**
-  - [ ] No direct ERP calls outside the adapter; existing flows still pass
-  - [ ] `erp_type` per tenant; health exposed for R-21
+  - [ ] No direct ERP calls outside the adapter, and none from Django to mock-erp; existing flows still pass
+  - [ ] `erp_type` / `erp_display_name` per tenant; `ErpConnectionState` is updated from Boomi results (pytest: success sets `CONNECTED` + `last_sync_at`, failure sets `last_error` sanitised); `UNKNOWN` before any data
+  - [ ] `erp.status.read` is in `ROLE_MATRIX` for all 4 user roles; `integrations.status` stays ADMIN
 - **Done in:** -
 - **Notes:** From S-06 a. If time is short, cut to the mock adapter + `erp_type` only. Also add to U-11: agent-call rate limiting (S-06 f) and `POST /executions/{id}/retry`.
