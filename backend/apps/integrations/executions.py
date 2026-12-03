@@ -137,7 +137,10 @@ def execution_verification(tenant, execution_id) -> dict:
         "option_type": approval.recommendation.option_type,
         "approval_id": approval.id,
         "approval_decision": approval.decision,
-        "proposed_action": redact(execution.request_payload),
+        # Returned as stored, NOT redacted: it is schema-bound and holds no secrets, and
+        # redact() would rewrite values such as "Bearer ..." so Boomi would see a false
+        # MISMATCH:proposed_action against what it compares with.
+        "proposed_action": execution.request_payload,
         "approved": (
             execution.status == Execution.Status.RUNNING
             and approval.decision == "APPROVE"
