@@ -97,24 +97,48 @@ Nikhil and Uday: if you agree, paste your blocks into your own task file and rep
 - **Sprint:** S4 (10-18 Dec) | **Est:** 2d | **Depends:** R-22
 - **Branch:** `nikhil/N-16-lifecycle-backend`
 - **Model hint:** opus / medium (data model + states), sonnet / medium (endpoints, seed)
-- **Deliverables:**
-  - Lifecycle stage per supplier, with days-in-stage and owner. Stages: `PROSPECT`, `ONBOARDING`, `QUALIFICATION`, `ACTIVE`, `UNDER_REVIEW`, `OFFBOARDING`, `OFFBOARDED`.
-  - Compliance documents: type, status (`VALID` / `EXPIRING` / `EXPIRED` / `MISSING`), expiry date.
-  - Scorecard per supplier: on-time %, quality, cost variance, responsiveness, 6-month trend. Compute from seed/PO data where possible.
-  - Offboardings with reason, target date and checklist items.
-  - Endpoints per CONTRACTS (R-22):
-    - `GET /lifecycle/suppliers`
-    - `GET /lifecycle/documents`
+- **Deliverables:** logic in Nikhil's stream; the lifecycle models are migrations in Uday's `apps/core` (CONTRACTS section 10 deltas; coordinate the order with Uday).
+  - Lifecycle stage per supplier, with `days_in_stage` (whole UTC days) and `owner` (display name).
+    - Stages: `PROSPECT`, `ONBOARDING`, `QUALIFICATION`, `ACTIVE`, `UNDER_REVIEW`, `OFFBOARDING`, `OFFBOARDED`.
+    - Every stage change resets `days_in_stage` to 0.
+  - Compliance documents (`DOC-000001` ids from IdSequence):
+    - type `ISO_9001` / `INSURANCE` / `TAX_CERT` / `NDA` / `ESG` / `BANK_DETAILS`
+    - `expires_on`
+    - status derived on read, never stored: `MISSING` when `expires_on` is null, `EXPIRED` when it is before today, `EXPIRING` when it is 0-30 days ahead, `VALID` otherwise
+  - Scorecard per supplier: on-time %, quality, cost variance, responsiveness, 6-month trend.
+    - Compute from seed/PO data where possible; a metric with no source is `null`, never invented.
+    - Always an object for a tenant supplier, never a 404; an all-`null` object with `trend: []` when there is no data.
+    - `quality_acceptance_pct` = the last point's `quality_pct`, and `quality_ppm` = `round((100 - quality_pct) x 10000)`.
+    - `grade` is A >= 92, B 85-91, C 75-84, D < 75, or `null` when `overall_score` is null.
+  - Offboardings (`OFB-000001`): reason, target date, `started_on`, and the 5 fixed checklist items.
+    - The checklist is a manual record only: ticking `ERP_VENDOR_BLOCKED` makes no ERP or Boomi call.
+    - All items done -> `COMPLETED`, and the supplier moves to `OFFBOARDED`.
+    - Un-ticking an item reopens the offboarding: `IN_PROGRESS`, and the supplier moves back to `OFFBOARDING`.
+  - Endpoints per CONTRACTS section 13 (R-22):
+    - `GET /lifecycle/suppliers?stage=`
+    - `GET /lifecycle/documents?supplier_id=&status=`
     - `GET /lifecycle/scorecards/{supplier_id}`
-    - `GET/POST /lifecycle/offboardings`
+    - `GET /lifecycle/offboardings?status=`
+    - `POST /lifecycle/offboardings`
     - `PATCH /lifecycle/offboardings/{id}/checklist`
-    - Writes are ADMIN or PROCUREMENT_MANAGER.
+    - Lists use the paginated envelope (25, max 100).
+    - Reads: all 4 user roles (`lifecycle.read`). Writes: ADMIN or PROCUREMENT_MANAGER (`lifecycle.write`, in `ROLE_MATRIX`, coordinated with Uday).
+    - Error rules:
+      - a bad enum filter gives 400; an unknown `supplier_id` filter gives an empty list
+      - an unknown or other-tenant id in the path gives 404; in the body, 400 with `details`
+      - POST gives 409 when an offboarding is already IN_PROGRESS or the supplier is already OFFBOARDED
+  - Audit rows (`entity_type=Offboarding`); a no-op write writes none:
+    - `offboarding.started`
+    - `offboarding.checklist_updated`
+    - `offboarding.completed`
+    - `offboarding.reopened`
   - Seed data for both tenants.
   - Update BRD line 37, which currently marks onboarding as out of scope.
 - **Acceptance:**
-  - [ ] R-15 screens work with `VITE_API_MOCK=false`
-  - [ ] Tenant-scoped; role gating on writes; audit rows for offboarding actions
-  - [ ] pytest for stage grouping, document status from expiry, checklist updates, tenancy
+  - [ ] Shapes match CONTRACTS section 13 (R-22), and the R-15 screens work with `VITE_API_MOCK=false`
+  - [ ] Tenant-scoped; role gating on writes; audit rows for offboarding actions (incl. reopen)
+  - [ ] Scorecard returns an object (nullable metrics) for every tenant supplier; nothing invented
+  - [ ] pytest for stage grouping, document status from expiry, checklist complete/reopen, 409 cases, filter errors, pagination, tenancy
 - **Done in:** -
 - **Notes:** From S-06 g.
 
