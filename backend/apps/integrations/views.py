@@ -269,6 +269,8 @@ class ExecutionVerifyView(APIView):
     """Boomi re-checks an execution (tenant-bound SYSTEM key) before it writes to the ERP."""
 
     permission_key = "internal.execution-verify"
+    throttle_classes = [CredentialScopedThrottle]
+    throttle_scope = "execution_verify"
 
     @extend_schema(
         summary="Read-only verification of an execution for Boomi (404 for foreign/unknown ids)",

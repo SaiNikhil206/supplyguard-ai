@@ -144,3 +144,18 @@ def test_proposed_action_round_trips_unredacted(key, acme):
     execution.request_payload = payload
     execution.save()
     assert key.get(url(execution.id)).json()["proposed_action"] == payload
+
+
+def test_verify_is_throttled_per_credential(acme, monkeypatch):
+    from apps.integrations.throttles import CredentialScopedThrottle
+
+    monkeypatch.setattr(
+        CredentialScopedThrottle, "THROTTLE_RATES", {"execution_verify": "2/min"}
+    )
+    execution = running_execution(acme)
+    first, other = api_key_client(acme, label="a"), api_key_client(acme, label="b")
+    assert first.get(url(execution.id)).status_code == 200
+    assert first.get(url(execution.id)).status_code == 200
+    blocked = first.get(url(execution.id))
+    assert blocked.status_code == 429 and blocked.json()["error"]["code"] == "RATE_LIMITED"
+    assert other.get(url(execution.id)).status_code == 200  # own bucket

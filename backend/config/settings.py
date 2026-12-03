@@ -139,6 +139,8 @@ REST_FRAMEWORK = {
         # Event intake and the demo trigger, per credential (apps/integrations/throttles.py).
         "events": env("EVENTS_THROTTLE_RATE", default="300/min"),
         "simulate": env("SIMULATE_THROTTLE_RATE", default="10/min"),
+        # Boomi verification read before each ERP write, per credential.
+        "execution_verify": env("EXECUTION_VERIFY_THROTTLE_RATE", default="300/min"),
     },
     # Number of trusted reverse proxies in front of Django (0 = none, 1 = behind the U-12
     # proxy). The client IP for throttles and failed-credential counters is read from

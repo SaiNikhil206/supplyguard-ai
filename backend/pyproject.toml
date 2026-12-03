@@ -25,5 +25,6 @@ env = [
     # Pinned high so the suite is unthrottled; dedicated tests lower them.
     "EVENTS_THROTTLE_RATE=100000/min",
     "SIMULATE_THROTTLE_RATE=100000/min",
+    "EXECUTION_VERIFY_THROTTLE_RATE=100000/min",
     "D:DATABASE_URL=sqlite:///:memory:",
 ]
