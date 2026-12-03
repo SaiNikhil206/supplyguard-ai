@@ -1,0 +1,136 @@
+# S-06 split proposal (Roop, 2026-12-03) - pending Nikhil + Uday OK
+
+The frontend is built and merged on MSW mocks for these screens:
+- Supplier Lifecycle (R-15)
+- AI Usage & Billing (R-16)
+- capability state (R-17)
+- ERP status (R-18)
+- Profile edit (R-14)
+
+The matching backend has no task IDs: S-06 a-g are not yet assigned to any N- or U- task. This file proposes the split.
+
+Nikhil and Uday: if you agree, paste your blocks into your own task file and reply in the team channel. Roop does not edit `tasks/NIKHIL.md` or `tasks/UDAY.md`.
+
+**Order:**
+1. **R-22 (CONTRACTS draft) first**, so everyone builds the same shapes.
+2. Then N-15, N-16 and R-21 in parallel, with U-13 fitted in alongside.
+3. U-10, U-11 and U-12 stay Uday's top priority, because they are the demo path.
+
+**Driver:** proposed to move S-06 from Uday to Nikhil.
+
+| Gap | Owner | Task |
+|---|---|---|
+| AI governance (S-06 c, d, e): capability registry (Active/Paused/Blocked), token + cost on AgentRun, usage aggregation, limits + budget stop, pause/resume/approve endpoints. Plus the what-if ERP call fix (S-06 b) | Nikhil | N-15 |
+| Supplier Lifecycle backend + BRD line 37 scope update (S-06 g) | Nikhil | N-16 |
+| `PATCH /me` profile fields | Uday | U-13 |
+| `POST /executions/{id}/retry` + agent-call rate limiting (S-06 f) | Uday | in U-11 |
+| Canonical ERP layer + adapter port, mock adapter, SAP stub optional (S-06 a) | Uday, after U-10/U-11 | U-14 |
+| `/admin/billing` and `/integrations/erp-status` read APIs in `apps/portal` | Roop | R-21 |
+| CONTRACTS additions from the MSW shapes (S-06 h); all three sign | Roop drafts | R-22 |
+
+**Mock shapes to build against** (frontend, already merged). R-22 turns these into CONTRACTS sections.
+- Handlers in `frontend/src/mocks/handlers/`: `aiUsage.ts`, `lifecycle.ts`, `erpStatus.ts`, `profile.ts`
+- Typed clients:
+  - `frontend/src/features/admin/ai-usage/api.ts`
+  - `frontend/src/features/lifecycle/api.ts`
+  - `frontend/src/features/erp/api.ts`
+
+---
+
+## Paste into `tasks/NIKHIL.md`
+
+### N-15: AI governance backend (capability state, usage, limits, approve-and-resume)
+- **Status:** todo
+- **Sprint:** S4 (8-16 Dec) | **Est:** 2.5d | **Depends:** R-22, N-09
+- **Branch:** `nikhil/N-15-ai-governance`
+- **Model hint:** opus / medium (budget enforcement + state), sonnet / medium (aggregation, endpoints)
+- **Deliverables:** all in `apps/intelligence`.
+  - Capability registry per tenant: Risk Analyst, Recovery Planner, What-if Simulator, Evidence Check.
+    - State ACTIVE / PAUSED / BLOCKED.
+    - `blocked_reason {limit, value, cap, fired_at}`.
+  - Tokens in/out, cost and latency on every AgentRun.
+  - Usage aggregation per tenant + capability + day.
+  - Tenant default limits + per-capability overrides: daily tokens, monthly tokens, monthly cost, alert %, stop %, and hard stop vs alert-only.
+  - Budget check before each agent call. When a limit fires it sets BLOCKED and refuses the call.
+  - Endpoints per CONTRACTS (R-22):
+    - `GET /admin/ai-usage?from&to`
+    - `GET/PUT /admin/ai-limits`
+    - `GET /admin/ai-capabilities`
+    - `POST /admin/ai-capabilities/{key}/pause|resume`. Resume of a BLOCKED capability is the admin approval; it audit-logs the comment and the approver.
+  - All of these are ADMIN only: 403 for everyone else, including on GET. 409 on pause-while-blocked.
+  - Fix S-06 b: `whatif.py:78` calls the ERP directly; route it through the adapter.
+- **Acceptance:**
+  - [ ] Shapes match CONTRACTS (R-22) and the R-16/R-17 screens work with `VITE_API_MOCK=false`
+  - [ ] Exceeding a cap blocks the capability and the next agent call is refused; only an ADMIN resume clears it; audit row written
+  - [ ] Tenant-scoped everywhere; non-admins get 403 on every route
+  - [ ] pytest for aggregation, limit validation (caps >= 0, stop 1-100, alert < stop), block/resume, tenancy
+- **Done in:** -
+- **Notes:** From S-06 c, d, e, b. Migration in `apps/core` if shared models are needed (coordinate with Uday).
+
+### N-16: Supplier Lifecycle backend
+- **Status:** todo
+- **Sprint:** S4 (10-18 Dec) | **Est:** 2d | **Depends:** R-22
+- **Branch:** `nikhil/N-16-lifecycle-backend`
+- **Model hint:** opus / medium (data model + states), sonnet / medium (endpoints, seed)
+- **Deliverables:**
+  - Lifecycle stage per supplier, with days-in-stage and owner. Stages: Prospect, Onboarding, Qualification, Active, Under review, Offboarding, Offboarded.
+  - Compliance documents: type, status (valid / expiring / expired / missing), expiry date.
+  - Scorecard per supplier: on-time %, quality, cost variance, responsiveness, 6-month trend. Compute from seed/PO data where possible.
+  - Offboardings with reason, target date and checklist items.
+  - Endpoints per CONTRACTS (R-22):
+    - `GET /lifecycle/suppliers`
+    - `GET /lifecycle/documents`
+    - `GET /lifecycle/scorecards/{supplier_id}`
+    - `GET/POST /lifecycle/offboardings`
+    - `PATCH /lifecycle/offboardings/{id}/checklist`
+    - Writes are ADMIN or PROCUREMENT_MANAGER.
+  - Seed data for both tenants.
+  - Update BRD line 37, which currently marks onboarding as out of scope.
+- **Acceptance:**
+  - [ ] R-15 screens work with `VITE_API_MOCK=false`
+  - [ ] Tenant-scoped; role gating on writes; audit rows for offboarding actions
+  - [ ] pytest for stage grouping, document status from expiry, checklist updates, tenancy
+- **Done in:** -
+- **Notes:** From S-06 g.
+
+---
+
+## Paste into `tasks/UDAY.md`
+
+### U-13: Profile update endpoint (`PATCH /me`)
+- **Status:** todo
+- **Sprint:** S4 (8-10 Dec) | **Est:** 0.5d | **Depends:** R-22
+- **Branch:** `uday/U-13-patch-me`
+- **Model hint:** sonnet / medium
+- **Deliverables:** `PATCH /me` in `apps/accounts`.
+  - Editable fields:
+    - display name
+    - email (validated, unique per tenant)
+    - phone
+    - job_title
+    - notification preferences, as defined in CONTRACTS
+  - No role or tenant changes.
+  - Writes an audit row.
+  - `GET /me` returns the new fields.
+- **Acceptance:**
+  - [ ] Shape matches CONTRACTS (R-22); the R-14 Profile page saves with `VITE_API_MOCK=false`
+  - [ ] Cannot change role, tenant or another user; pytest incl. validation errors
+- **Done in:** -
+- **Notes:** Frontend mock: `frontend/src/mocks/handlers/profile.ts`.
+
+### U-14: Canonical ERP layer + adapter port (mock adapter)
+- **Status:** todo
+- **Sprint:** S4-S5 (after U-10, U-11) | **Est:** 2d | **Depends:** U-10, U-11, R-22
+- **Branch:** `uday/U-14-erp-adapter`
+- **Model hint:** opus / medium
+- **Deliverables:**
+  - Canonical JSON model: supplier, PO, shipment, inventory.
+  - ERP adapter interface, with the mock-erp adapter.
+  - `erp_type` per tenant.
+  - Adapter health, used by `GET /integrations/erp-status` (R-21).
+  - SAP adapter as a stub, only if time allows.
+- **Acceptance:**
+  - [ ] No direct ERP calls outside the adapter; existing flows still pass
+  - [ ] `erp_type` per tenant; health exposed for R-21
+- **Done in:** -
+- **Notes:** From S-06 a. If time is short, cut to the mock adapter + `erp_type` only. Also add to U-11: agent-call rate limiting (S-06 f) and `POST /executions/{id}/retry`.

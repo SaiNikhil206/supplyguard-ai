@@ -259,3 +259,27 @@
 - **Done in:** cfa147b
 - **Notes:** Added 2026-12-01 at Roop's request (nothing is hosted; U-12 backend hosting is Uday's). Plan: piece | runs as | model / effort | branch -- vercel config + docs + prod-build check | nested session | sonnet / medium | `roop/R-19-vercel-frontend--config`.
 
+### R-21: Read APIs for billing and ERP status (`apps/portal`)
+- **Status:** todo
+- **Sprint:** S4 (8-14 Dec) | **Est:** 1d | **Depends:** R-22, N-15 (usage data), U-14 (adapter health; until then derive from mock-erp `/health` + Boomi status)
+- **Branch:** `roop/R-21-portal-billing-erp`
+- **Model hint:** sonnet / medium (Claude explains DRF as "the backend side of the screens you build")
+- **Deliverables:** in `backend/apps/portal`: `GET /admin/billing` (ADMIN; plan, credits included/used/balance, billing period, projected spend, overage rate, invoices) computed read-only from N-15 usage x tenant rate; `GET /integrations/erp-status` (erp_type, display_name, status connected/degraded/down, last_sync_at, last_error, latency_ms); per CONTRACTS (R-22); pytest incl. tenancy and role checks.
+- **Acceptance:**
+  - [ ] R-16 Credits & Billing tab and the R-18 ERP pill/card work with `VITE_API_MOCK=false`
+  - [ ] Tenant-scoped; non-admin 403 on billing; pytest green
+- **Done in:** -
+- **Notes:** From the S-06 split (`tasks/proposals/S-06-split.md`).
+
+### R-22: CONTRACTS additions for the new screens (S-06 h)
+- **Status:** in-progress
+- **Sprint:** S4 (3-6 Dec) | **Est:** 0.5d | **Depends:** -
+- **Branch:** `roop/R-22-contracts-draft`
+- **Model hint:** opus / medium (CONTRACTS change)
+- **Deliverables:** new sections in `docs/CONTRACTS.md` from the merged MSW shapes: AI governance (`/admin/ai-usage`, `/admin/ai-limits`, `/admin/ai-capabilities` + pause/resume), billing (`/admin/billing`), lifecycle (`/lifecycle/*`), ERP status (`/integrations/erp-status`), profile (`PATCH /me`); roles, errors (403/409/400 VALIDATION_ERROR), changelog line; Nikhil and Uday sign off.
+- **Acceptance:**
+  - [ ] Every MSW-only endpoint has a CONTRACTS entry that matches the frontend types
+  - [ ] Changelog line added; Nikhil and Uday sign off
+- **Done in:** -
+- **Notes:** First step of the S-06 split; unblocks N-15, N-16, U-13, U-14, R-21 and closes the S-06 h acceptance items in R-16 and R-18.
+
