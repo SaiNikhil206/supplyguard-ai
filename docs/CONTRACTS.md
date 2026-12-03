@@ -157,6 +157,7 @@ Only `apps.workflow.services.transition(case, to_state, actor)` may change state
 | 0.2 | 2026-11-19 | Roop (via Claude) | Owners re-assigned by role: UI read endpoints -> Roop (`apps/portal`), event intake/execution/integrations -> Uday, mock ERP -> Nikhil. No shape changes. |
 | 0.3 | 2026-11-23 | Uday (via Claude) | DRAFT: added section 10 (Entities: model field names). D-10.1 approved in principle by Roop and Nikhil; the table is to be approved in the U-03 PR. Opus-reviewed. Section 7 transitions PENDING_APPROVAL -> ANALYZING and RECOMMENDATION_READY -> CLOSED (approved by Nikhil) are applied at the S-01 freeze. No existing shape changed. |
 | 0.4 | 2026-11-23 | Uday (via Claude) | DRAFT: Tenant `settings.risk_thresholds` gains optional `exposure_full_scale` (number > 0, default 500000, per-tenant currency; requested and approved by Nikhil for N-04). Section 10 point 7 agreed by Nikhil: `transition()` (N-10) is the only writer of `RiskCase.status` (`select_for_update` + `status_change_allowed()`, `save(update_fields=...)`, never `.update(status=...)`); CHANGES_REQUESTED -> ANALYZING raises `analysis_round`; N-07 writes one `AgentRun` per call and flags rejected options with `unsupported`. Additive only. Needs Roop's ack. |
+| 0.5 | 2026-12-03 | Roop (via Claude) | DRAFT (R-22): added sections 11-16 for the screens that run on MSW only: AI governance (`/admin/ai-usage`, `/admin/ai-limits`, `/admin/ai-capabilities` + pause/resume; N-15), billing (`/admin/billing`; R-21), Supplier Lifecycle (`/lifecycle/*`; N-16), ERP status (`/integrations/erp-status`; R-21 + U-14), profile (`PATCH /me`, plus additive fields on `GET /me`; U-13). `GET /agents` is superseded by `/admin/ai-capabilities`. No existing shape changed; money follows section 1, so the frontend renames its `*_inr` fields (section 16). Pending sign-off: Nikhil, Uday. |
 
 ## 10. Entities (Django models) - DRAFT 0.3, added by U-03, table approval pending in the U-03 PR
 Rule from S-01 (D-10.1, approved by Roop and Nikhil 2026-11-23): where a field appears in an API response the API name wins (sections 3-6, else `frontend/src/api/types.ts`); otherwise the LLD 16.1 name. Fields below are **model field names**; where the API shows a different name it is written `-> api_name`. Derived values are computed in the API and never stored. Reviewed by the opus reviewer on 2026-11-23 (3 blockers fixed in this version).
@@ -204,3 +205,293 @@ Rule from S-01 (D-10.1, approved by Roop and Nikhil 2026-11-23): where a field a
 5. `EXECUTION_MAX_RETRIES` default 3, counting user-requested retries, paired with `error_class`.
 6. **Roop:** please confirm the AffectedPO and exposure names above (they come from the agent input schema, which is only part of CONTRACTS once D-6.1 is approved) and the three supplier gaps.
 7. **Nikhil:** `RiskCase.status` guard and the re-analysis fields (`analysis_round`, `Recommendation.round`, `AgentRun`) change how `transition()` and N-07 write; also the pending transitions `PENDING_APPROVAL -> ANALYZING` and `RECOMMENDATION_READY -> CLOSED` land in section 7 at the S-01 freeze.
+
+## 11. New screens: shared rules (DRAFT 0.5, R-22, pending sign-off: Nikhil, Uday)
+Sections 11-16 add the endpoints that the merged screens (R-14 Profile, R-15 Supplier Lifecycle, R-16 AI Usage & Billing, R-17 capability state, R-18 ERP status) call today only through MSW. Field names come from the frontend types; where a mock broke a rule of sections 1-2 or 4, the rule of sections 1-2 or 4 wins and the frontend change is listed in section 16.
+- All paths are under `/api/v1`, JWT only. `SYSTEM` (API key) is refused (403) on every route in sections 12-15. Tenant comes from the JWT claim only. No path, query or body field selects a tenant.
+- Every lookup by id is `(tenant, id)`: another tenant's id answers `404 NOT_FOUND`, exactly like an unknown id.
+- Errors use the envelope and codes of section 1. `400 VALIDATION_ERROR` puts field errors in `details` DRF-style: `{"field": ["message"]}`, nested for nested bodies.
+- Money follows section 1: `{ "amount": "<decimal string>", "currency": "<tenant currency>" }`. The currency is always the tenant's `currency` (section 10), never a hard-coded `INR`. Token, run and latency counts are plain integers.
+- Paginated lists use the section 4 envelope `{count, next, previous, results}` with `?page=` and `?page_size=` (default 25, max 100). Lists without that note return a plain JSON value.
+- Dates are `YYYY-MM-DD`, months are `YYYY-MM`, and timestamps are ISO-8601 UTC (section 1).
+- Enum values that the frontend already sends in lower case (capability keys and states, `enforcement`, invoice `status`, ERP `status`) are written below exactly as the frontend sends them. This differs from the upper-case enums of sections 3-10. See the open questions in section 16.
+- Role-matrix keys (`backend/apps/accounts/permissions.py`, `ROLE_MATRIX`) are proposed in brackets. The matrix stays the single place where roles are decided.
+
+## 12. AI governance (owner Nikhil, N-15; billing endpoint owner Roop, R-21)
+Capabilities (fixed set, per tenant):
+
+| Key | Label |
+|---|---|
+| `risk_analyst` | Risk Analyst |
+| `recovery_planner` | Recovery Planner |
+| `whatif_simulator` | What-if Simulator |
+| `evidence_check` | Evidence Check |
+
+1 credit = 1,000 tokens (`credits = round(tokens / 1000)`).
+
+| Method & path | Owner | Roles | Notes |
+|---|---|---|---|
+| `GET /admin/ai-usage?from=&to=` | Nikhil (N-15) | `ADMIN` [`ai.usage.read`] | usage for a date range |
+| `GET /admin/ai-limits` | Nikhil (N-15) | `ADMIN` [`ai.limits.read`] | limits + current consumption |
+| `PUT /admin/ai-limits` | Nikhil (N-15) | `ADMIN` [`ai.limits.write`] | replaces the limits; returns the GET shape |
+| `GET /admin/ai-capabilities` | Nikhil (N-15) | `ADMIN` [`ai.capabilities.read`] | plain array, not paginated |
+| `POST /admin/ai-capabilities/{key}/pause` | Nikhil (N-15) | `ADMIN` [`ai.capabilities.write`] | `active -> paused` |
+| `POST /admin/ai-capabilities/{key}/resume` | Nikhil (N-15) | `ADMIN` [`ai.capabilities.write`] | `paused -> active`, and `blocked -> active` (the admin approval) |
+| `GET /admin/billing` | Roop (R-21) | `ADMIN` [`billing.read`] | read-only, computed from N-15 usage x the tenant's plan |
+
+Every route is ADMIN only, **including GET**: `PROCUREMENT_MANAGER`, `OPS_MANAGER` and `VIEWER` get `403 FORBIDDEN`. A missing or expired token gets `401 UNAUTHENTICATED`.
+
+**`GET /admin/ai-usage?from=YYYY-MM-DD&to=YYYY-MM-DD`**
+- `from` and `to` are required, inclusive, UTC dates. `from <= to`, and the range is at most 366 days. Otherwise `400 VALIDATION_ERROR` with `details.from` / `details.to`.
+- Response:
+  ```json
+  {
+    "from": "2026-11-04", "to": "2026-12-03", "currency": "INR",
+    "days": [{ "date": "2026-11-04", "tokens": { "risk_analyst": 152000, "recovery_planner": 0, "whatif_simulator": 61000, "evidence_check": 70500 } }],
+    "by_capability": [{
+      "capability": "risk_analyst", "label": "Risk Analyst", "runs": 36,
+      "tokens_in": 109440, "tokens_out": 42560, "avg_latency_ms": 3210,
+      "cost": { "amount": "251.71", "currency": "INR" }, "blocked_runs": 1
+    }],
+    "totals": { "credits_used": 284, "tokens": 283500, "runs": 98, "cost": { "amount": "612.40", "currency": "INR" }, "blocked_runs": 2 },
+    "month_to_date": { "tokens": 1250000, "cost": { "amount": "2710.55", "currency": "INR" } }
+  }
+  ```
+- `days` has one entry for every date in the range, in ascending order. Every entry's `tokens` has all 4 capability keys, with 0 when there was no usage.
+- `by_capability` always has 4 entries, in the order of the table above.
+- `tokens = tokens_in + tokens_out`. `avg_latency_ms` is 0 when there were no runs. `blocked_runs` counts calls refused by a limit or by a paused/blocked state.
+- `currency` is the tenant currency.
+- `month_to_date` covers the current calendar month up to today, whatever the selected range. The UI uses it for "% of monthly cap".
+
+**`GET /admin/ai-limits`** and **`PUT /admin/ai-limits`**
+- PUT body (the editable part of the GET response):
+  ```json
+  {
+    "defaults": {
+      "daily_token_cap": 400000, "monthly_token_cap": 6000000,
+      "monthly_cost_cap": { "amount": "40000.00", "currency": "INR" },
+      "alert_threshold_pct": 80, "stop_threshold_pct": 100, "enforcement": "hard_stop"
+    },
+    "overrides": { "whatif_simulator": { "daily_token_cap": 100000 } }
+  }
+  ```
+- GET response: the same fields, plus `current`:
+  ```json
+  "current": { "risk_analyst": { "daily_tokens": 152000, "monthly_tokens": 410000, "monthly_cost": { "amount": "890.10", "currency": "INR" } } }
+  ```
+  `current` has all 4 capability keys. `daily_tokens` is today (UTC); the other two are month to date.
+- `defaults` apply to every capability individually. `overrides` is keyed by capability; each value may set any of `daily_token_cap`, `monthly_token_cap` and `monthly_cost_cap`. A key that is absent or `null` inherits the default.
+- PUT **replaces** `defaults` and `overrides` as a whole: an override missing from the body is removed. The response is the full GET shape.
+- Validation (`400 VALIDATION_ERROR`):
+  - every cap is a number `>= 0`, and `0` disables that cap
+  - `stop_threshold_pct` is an integer from 1 to 100
+  - `alert_threshold_pct` is a number `> 0` and `< stop_threshold_pct`
+  - `enforcement` is `hard_stop` or `alert_only`
+  - `monthly_cost_cap.currency` equals the tenant currency
+  - override keys are capability keys, and override fields are the 3 cap names
+  - `details` is nested like the body, for example `{"defaults": {"stop_threshold_pct": ["..."]}, "overrides": {"whatif_simulator": {"daily_token_cap": ["..."]}}}`
+- Enforcement (N-15):
+  - Before every agent call, the effective cap is the override if set, else the default.
+  - At `alert_threshold_pct` of any effective cap, the capability is flagged in the UI.
+  - At `stop_threshold_pct` with `hard_stop`, the call is refused, the capability becomes `blocked` and `blocked_reason` is set.
+  - `alert_only` never blocks.
+  - Changing limits does not clear `blocked`; only a resume does.
+
+**`GET /admin/ai-capabilities`** returns a plain array of 4 `CapabilityState`:
+```json
+{ "key": "whatif_simulator", "name": "What-if Simulator", "state": "blocked",
+  "blocked_reason": { "limit": "daily_token_cap", "value": 104200, "cap": 100000, "fired_at": "2026-12-03T08:47:00Z" },
+  "cap_used_pct": 104.2, "last_run_at": "2026-12-03T08:46:00Z" }
+```
+- `state` is one of `active`, `paused` or `blocked`.
+- `blocked_reason` is present only when `state` is `blocked`; otherwise the key is omitted.
+  - `limit` is one of `daily_token_cap`, `monthly_token_cap` or `monthly_cost_cap`.
+  - `value` and `cap` are integers (tokens) for the two token limits, and money objects for `monthly_cost_cap`.
+- `cap_used_pct` is the highest percentage used across the 3 effective caps (number, may exceed 100). Caps set to 0 are ignored.
+- `last_run_at` is a timestamp, or null if the capability never ran.
+
+**`POST /admin/ai-capabilities/{key}/pause`** and **`.../resume`**
+- Body `{ "comment": "optional text, max 500" }` (or `{}`). The response is the updated `CapabilityState`.
+- An unknown `key` gives `404 NOT_FOUND`.
+- `pause`:
+  - `active -> paused`.
+  - On a `paused` capability it is a no-op (200).
+  - On a `blocked` capability it returns `409 CONFLICT` ("a blocked capability can only be approved and resumed").
+- `resume`:
+  - `paused -> active`, and `blocked -> active`, which clears `blocked_reason`.
+  - On an `active` capability it is a no-op (200).
+- Resuming a `blocked` capability **is the admin approval**. It writes an AuditEvent with `action=AI_CAPABILITY_APPROVED_RESUME`, the actor `USR-<n>`, the comment and the cleared `blocked_reason`.
+- Pause and the other resumes write `AI_CAPABILITY_PAUSED` / `AI_CAPABILITY_RESUMED`.
+- A paused or blocked capability refuses agent calls; those refusals are counted in `blocked_runs`.
+
+**`GET /admin/billing`** (R-21, read-only)
+```json
+{
+  "currency": "INR",
+  "plan": { "name": "Growth", "monthly_fee": { "amount": "24999.00", "currency": "INR" }, "included_credits": 15000,
+            "overage_rate_per_credit": { "amount": "2.50", "currency": "INR" } },
+  "credit_balance": 4200, "credits_used": 12800,
+  "period": { "start": "2026-12-01", "end": "2026-12-31" },
+  "projected_month_end_spend": { "amount": "24999.00", "currency": "INR" },
+  "invoices": [{ "id": "INV-202611", "period": "Nov 2026", "credits": 15420,
+                 "amount": { "amount": "26049.00", "currency": "INR" }, "status": "due" }]
+}
+```
+- `period` is the current calendar month.
+- `credits_used` is month-to-date credits from N-15 usage.
+- `credit_balance` is the included credits plus top-ups, minus `credits_used`, never below 0.
+- `projected_month_end_spend` = `monthly_fee` + `max(0, projected credits - included_credits)` x `overage_rate_per_credit`. Projected credits = `credits_used` / elapsed days x days in the month.
+- `invoices`: past months, newest first, at most 12, plain array. `id` is `INV-YYYYMM`, `period` is a display label and `status` is `paid` or `due`. There is no payment action in v1.
+- Where the plan, top-ups and invoices are stored is decided in R-21; the shape above is fixed.
+
+**`GET /agents` is not used by the UI.** The agent hub was removed on 2026-11-30 (R-14). The frontend keeps an unused `getAgents()` client. The capability registry above supersedes it. `GET /agents` is not part of this contract; a future S-06 c "agent registry" endpoint would need its own entry.
+
+## 13. Supplier Lifecycle (owner Nikhil, N-16)
+| Method & path | Roles | Notes |
+|---|---|---|
+| `GET /lifecycle/suppliers?stage=` | `ADMIN`, `PROCUREMENT_MANAGER`, `OPS_MANAGER`, `VIEWER` [`lifecycle.read`] | paginated |
+| `GET /lifecycle/documents?supplier_id=&status=` | same [`lifecycle.read`] | paginated |
+| `GET /lifecycle/scorecards/{supplier_id}` | same [`lifecycle.read`] | one object |
+| `GET /lifecycle/offboardings?status=` | same [`lifecycle.read`] | paginated |
+| `POST /lifecycle/offboardings` | `ADMIN`, `PROCUREMENT_MANAGER` [`lifecycle.write`] | `201` + Offboarding |
+| `PATCH /lifecycle/offboardings/{id}/checklist` | `ADMIN`, `PROCUREMENT_MANAGER` [`lifecycle.write`] | returns the updated Offboarding |
+
+All filters are optional. Other roles get `403 FORBIDDEN` on the writes.
+
+**LifecycleSupplier** (`GET /lifecycle/suppliers`, ordered by `name`, then `id`)
+- `id`: `SUP-...`
+- `name`, `category`, `country` (ISO-2)
+- `stage`: `PROSPECT | ONBOARDING | QUALIFICATION | ACTIVE | UNDER_REVIEW | OFFBOARDING | OFFBOARDED`
+- `days_in_stage`: integer, whole days since the supplier entered the current stage
+- `owner`: display name (string)
+- `score`: integer 0-100, the latest scorecard `overall_score`; `null` before the supplier has any deliveries (always null for `PROSPECT` and `ONBOARDING`)
+
+**SupplierDocument** (`GET /lifecycle/documents`, ordered by `supplier_name`, then `type`)
+- `id`: `DOC-...`
+- `supplier_id`, `supplier_name`
+- `type`: `ISO_9001 | INSURANCE | TAX_CERT | NDA | ESG | BANK_DETAILS`
+- `status`: `VALID | EXPIRING | EXPIRED | MISSING`
+- `expires_on`: date or `null`
+- `status` is derived on read from `expires_on` and today (UTC), never stored stale:
+  - `MISSING` exactly when `expires_on` is null
+  - `EXPIRED` when it is before today
+  - `EXPIRING` when it is 0-30 days ahead
+  - `VALID` otherwise
+
+**Scorecard** (`GET /lifecycle/scorecards/{supplier_id}`; unknown or other-tenant supplier: `404`)
+```json
+{ "supplier_id": "SUP-1008", "supplier_name": "...", "grade": "B", "overall_score": 87,
+  "on_time_pct": 91, "quality_ppm": 4200, "quality_acceptance_pct": 99.6,
+  "cost_variance_pct": 1.6, "responsiveness_hours": 9,
+  "trend": [{ "month": "2026-07", "on_time_pct": 93, "quality_pct": 99.4, "cost_variance_pct": 0.8, "responsiveness_hours": 7 }] }
+```
+- `grade` follows from `overall_score`: `A` for 92 and above, `B` for 85-91, `C` for 75-84, `D` below 75.
+- `cost_variance_pct` is positive when the tenant pays more than the quoted price.
+- `trend` covers the last 6 months, oldest first.
+- The top-level metrics equal the last trend point.
+- Data that has no source is `null` (CLAUDE.md: missing data is stated, never invented); see the open questions in section 16.
+
+**Offboarding**
+- `id`: `OFB-<n>`
+- `supplier_id`, `supplier_name`
+- `reason`: text
+- `status`: `IN_PROGRESS | COMPLETED`
+- `target_date`, `started_on`: dates
+- `checklist`: always 5 items `{key, label, done}`, in this order:
+
+| `key` | `label` |
+|---|---|
+| `OPEN_POS_CLOSED` | Open purchase orders closed |
+| `FINAL_PAYMENT` | Final payment made |
+| `ACCESS_REVOKED` | System access revoked |
+| `DOCUMENTS_ARCHIVED` | Documents archived |
+| `ERP_VENDOR_BLOCKED` | ERP vendor blocked |
+
+The list is ordered by `started_on` descending, then `id`.
+
+- **`POST /lifecycle/offboardings`**: body `{ "supplier_id": "SUP-1009", "reason": "text", "target_date": "2026-12-31" }`
+  - `400 VALIDATION_ERROR` with field `details` when:
+    - `supplier_id` is unknown in the tenant
+    - `reason` is blank (max 1000)
+    - `target_date` is missing or invalid
+  - `409 CONFLICT` when the supplier already has an `IN_PROGRESS` offboarding, or is `OFFBOARDED`.
+  - On success: `started_on` = today, all checklist items `done: false`, and the supplier moves to `OFFBOARDING` with `days_in_stage` 0.
+  - Writes AuditEvent `OFFBOARDING_STARTED`.
+- **`PATCH /lifecycle/offboardings/{id}/checklist`**: body `{ "key": "FINAL_PAYMENT", "done": true }`
+  - An unknown `key`, or a `done` that is not a boolean, gives `400`. An unknown or other-tenant `id` gives `404`.
+  - When all 5 items are done, `status` becomes `COMPLETED` and the supplier moves to `OFFBOARDED`.
+  - Un-ticking an item on a `COMPLETED` offboarding reopens it: `IN_PROGRESS`, and the supplier moves back to `OFFBOARDING`.
+  - Each stage change resets `days_in_stage` to 0.
+  - Writes AuditEvent `OFFBOARDING_CHECKLIST_UPDATED` (and `OFFBOARDING_COMPLETED` on completion).
+
+## 14. ERP status (endpoint owner Roop, R-21; adapter health owner Uday, U-14)
+| Method & path | Roles | Notes |
+|---|---|---|
+| `GET /integrations/erp-status` | `ADMIN` [`integrations.status`, the same key and roles as `GET /integrations/status`] | one object; the UI polls it every 60 s |
+
+```json
+{ "erp_type": "mock", "display_name": "Mock ERP", "status": "connected",
+  "last_sync_at": "2026-12-03T10:13:00Z", "last_error": null, "latency_ms": 84 }
+```
+- `erp_type`: the tenant's adapter type (U-14); `mock` now, `sap` later.
+- `display_name`: the only source of the ERP name in the UI. Screens never hard-code "Mock ERP" or "SAP".
+- `status`: `connected | degraded | down`.
+- `last_sync_at`: the last successful ERP call for this tenant, or `null` if none.
+- `last_error`: sanitised text, no secrets or URLs with credentials, or `null`.
+- `latency_ms`: integer from the last health probe, or `null` when `down` or unknown.
+- The endpoint itself answers `200` even when the ERP is down. It reports the state and does not fail with it.
+- Until U-14 lands, R-21 derives the status from the mock-erp `/health` probe and the latest Boomi execution status.
+
+## 15. Profile (owner Uday, U-13)
+| Method & path | Roles | Notes |
+|---|---|---|
+| `GET /me` | all four user roles [`me.read`] | **additive change** to the existing section 4 row: adds `phone`, `job_title` and `notifications` |
+| `PATCH /me` | all four user roles [`me.write`] | partial update of the caller's own profile only; returns the full `GET /me` shape |
+
+- `GET /me` response, flat: `{id, email, name, role, tenant{id,name}}` (section 10) plus:
+  - `phone`: string, `""` when unset, max 32
+  - `job_title`: string, `""` when unset, max 100
+  - `notifications`: always the full object `{ "critical_risk_email": true, "approval_requests": true, "weekly_digest": false }`, with these defaults for a new user
+- `PATCH /me` body: any subset of `name`, `email`, `phone`, `job_title`, `notifications`.
+  - `name` must not be blank (max 150).
+  - `email` must be a valid address and unique among the tenant's users.
+  - `notifications`, when sent, must be the full 3-boolean object.
+  - `id`, `role`, `tenant`, or any other unknown field gives `400 VALIDATION_ERROR` with that field in `details` ("read-only"), so the role or tenant can never change through this endpoint.
+  - There is no `{id}` in the path; another user's profile cannot be addressed.
+  - A changed email does not change the login `username`.
+  - Writes AuditEvent `PROFILE_UPDATED` with the changed field names. The values are not logged, because email and phone are personal data.
+
+## 16. Frontend changes needed and open questions (R-22)
+**Frontend changes** (Roop, follow-up to R-22; the mocks and types move to the shapes above):
+1. Money in `features/admin/ai-usage/api.ts`, `limits.ts` and the `aiUsage.ts` mock: bare `*_inr` numbers become money objects. Renames:
+   - `by_capability[].cost_inr` -> `cost`
+   - `totals.cost_inr` -> `totals.cost`
+   - `month_to_date.cost_inr` -> `month_to_date.cost`
+   - `plan.monthly_fee_inr` -> `plan.monthly_fee`
+   - `plan.overage_rate_inr_per_credit` -> `plan.overage_rate_per_credit`
+   - `projected_month_end_spend_inr` -> `projected_month_end_spend`
+   - `invoices[].amount_inr` -> `invoices[].amount`
+   - `defaults/overrides.monthly_cost_cap_inr` -> `monthly_cost_cap`
+   - `current.*.monthly_cost_inr` -> `monthly_cost`
+   - `blocked_reason.limit` value `monthly_cost_cap_inr` -> `monthly_cost_cap`
+
+   Also: `currency` becomes the tenant currency instead of the literal `'INR'`.
+2. Lifecycle lists use the paginated envelope: the client must follow `next` (or send `page_size=100` and page). A tenant has about 50 suppliers and about 250 documents, so reading only `results` would show page 1 only.
+3. Mocks must enforce the role rules above:
+   - `GET /admin/ai-usage`, `GET /admin/ai-limits` and `GET /admin/billing` give 403 for non-admins.
+   - The lifecycle and erp-status handlers give 401 without a token, and erp-status gives 403 for non-admins.
+   - Lifecycle 400s carry field `details`.
+   - `POST /lifecycle/offboardings` gives 409 when the supplier is `OFFBOARDED`.
+4. The profile mock rejects `role`/`tenant`/`id` in the PATCH body with 400.
+
+**Open questions**
+- Nikhil (N-15):
+  - Keep lower-case enum values (`active`, `hard_stop`, `connected`, ...) as the frontend sends them, or switch all new enums to upper case like sections 3-10? If upper case, the frontend changes; nothing else in this draft changes.
+  - Is `blocked_runs` meant to include paused/blocked refusals as well as limit refusals?
+- Nikhil (N-16):
+  - Prospects and onboarding suppliers (not in the ERP seed) need `core.Supplier` rows or their own table. Do they share the `SUP-` id space with ERP ids?
+  - `cost_variance_pct`, `responsiveness_hours`, `quality_ppm` and the 6-month trend have no Django source today. Compute them from PO/seed data, or return them as `null`?
+  - What does a scorecard return for a `PROSPECT`/`ONBOARDING` supplier: `404`, or an all-`null` object?
+  - May a `COMPLETED` offboarding be reopened by un-ticking an item (drafted as yes)?
+- Uday (U-13): should a duplicate email be `409 CONFLICT` (section 1 "duplicate") or `400 VALIDATION_ERROR` (drafted as 400)? Are the max lengths fine?
+- Uday (U-14): is `last_sync_at` the last successful call of any kind, or of a scheduled sync? Who stores it?
