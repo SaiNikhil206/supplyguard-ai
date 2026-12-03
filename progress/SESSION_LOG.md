@@ -295,3 +295,12 @@ Template:
 ## 2026-12-01 (late) - roop - R-19 Vercel setup
 - `frontend/vercel.json` (SPA rewrite, cache + security headers, Node 22), README "Deploy on Vercel" (demo vs live mode, checklist for Uday). Done; reviewer-lite APPROVE.
 - Local `collaboration` upstream moved from oldrepo (nexbit-labs) to origin.
+
+## 2026-12-03 - uday - U-10 (plus U-07/U-08/U-09 follow-ups)
+- Branch: uday/U-10-execution @ 26a69ed (pushed)
+- Did: restored the original Boomi runtime (own Windows service), exported 33 SG_* components, freed a licence slot and built/deployed four SG_Sub_Get_* Data Passthrough processes for N-08, invited Nikhil; U-10: three nested sessions fixed the Opus review (trigger, Django verify endpoint, verify-first spec), Opus re-review APPROVE.
+- Tests: targeted execution files 102 passed; full backend 1299 passed / 6 skipped at round 1 (SQLite); final full run on 26a69ed not finished at handoff; no Postgres (Docker off).
+- Status now: in-progress
+- Next: fresh advisor: Docker up, Django SYSTEM key, build SG_Execute_Approved_Action in Boomi, run TC-06/TC-07.
+- Blockers: Docker off; CONTRACTS v0.5 needs Roop + Nikhil ack; tell Nikhil about SG_HTTP_Django.
+- Models used: advisor sonnet (session ran Sonnet 5.5); nested sessions x3 (trigger, verifyapi, specfix); subagents reviewer (Opus) x3, test-runner x4
