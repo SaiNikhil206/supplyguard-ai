@@ -7,7 +7,10 @@ Hand-written examples (the process is not built yet; values follow the mock ERP 
 | `request.reschedule.json` / `response.reschedule.success.json` | approve + reschedule, success, verified |
 | `request.supplier_switch.json` | ALTERNATE_SUPPLIER, whole PO reassign |
 | `request.split.json` | SPLIT_ORDER (400 of the line moved) |
-| `request.invalid_no_approval.json` / `response.invalid_no_approval.json` | empty `approval_id`: no ERP call, FAILED / VALIDATION reported to Django |
+| `request.invalid_no_approval.json` / `response.invalid_no_approval.json` | empty `approval_id`: fails the S2c verification (mismatch), error body `EXECUTION_NOT_VERIFIED`, no ERP call, nothing posted to Django |
+| `django_verify.200.json` | Django verify answer (`GET /api/v1/internal/executions/{id}/`) for `request.reschedule.json`; import as `SG_JSON_Execute_Verify` |
+| `response.spoofed_tenant.json` | request `tenant_id` differs from the verified one: `EXECUTION_NOT_VERIFIED`, no ERP call |
+| `response.erp_in_flight.json` | ERP 409 IN_FLIGHT: `ERP_IN_FLIGHT` error body, nothing reported to Django |
 | `response.invalid_tenant.json` | bad tenant: error body only, nothing sent anywhere |
 | `response.erp_timeout.json`, `django_result.erp_timeout.json` | chaos `timeout`: FAILED / TRANSIENT; body sent to Django |
 | `response.verification_mismatch.json`, `django_result.verification_mismatch.json` | PATCH 200 but re-read differs: FAILED / BUSINESS, `verified:false` |

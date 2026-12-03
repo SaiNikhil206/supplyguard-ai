@@ -1,0 +1,1 @@
+{"execution_id":"EXE-000012","tenant_id":"TEN-ACME","status":"RUNNING","attempt":1,"risk_case_id":"RC-000045","recommendation_id":"REC-000101","option_type":"REVISED_SCHEDULE","approval_id":"APR-000031","approval_decision":"APPROVE","proposed_action":{"po_id":"PO-1024","change":{"expected_date":"2026-12-20"}},"approved":true}
