@@ -47,7 +47,7 @@ Nikhil and Uday: if you agree, paste your blocks into your own task file and rep
 - **Deliverables:** logic in `apps/intelligence` / `apps/workflow`; models and migrations in Uday's `apps/core` (CONTRACTS section 10, "R-22 deltas").
   - Capability registry per tenant, with only the two LLM agents: `RISK_ANALYST` and `RECOVERY_PLANNER` (the same values as `AgentRun.agent`). What-if and the evidence check are deterministic, so they are not metered.
     - State `ACTIVE` / `PAUSED` / `BLOCKED`.
-    - `blocked_reason {limit, value, cap, unit, currency, fired_at}` and `exempt_until`.
+    - `blocked_reason {limit, value, cap, unit, currency, fired_at}`, `exempt_limit` and `exempt_until`.
   - `tokens_in`, `tokens_out`, `cost` and `latency_ms` on every AgentRun.
   - Daily usage aggregation per tenant + capability + day (`AiUsageDaily`).
   - Credits = tokens / 1000, ROUND_HALF_UP on summed tokens. Cost = credits x the tenant's `rate_per_credit`.
@@ -55,19 +55,27 @@ Nikhil and Uday: if you agree, paste your blocks into your own task file and rep
     - daily tokens, monthly tokens, monthly cost
     - alert % and stop %, both integers
     - `HARD_STOP` vs `ALERT_ONLY`
-  - Budget check at the analysis trigger (`WORKFLOW_ANALYSIS_TRIGGER`), before an agent starts. When a limit fires, the capability becomes `BLOCKED` and the call is refused. The RiskCase stays `ANALYZING`, with audit `analysis.refused`.
-  - `run_pending_analysis` starts the refused cases after a resume or a raised cap.
+  - Budget check per capability, right before each agent call in the orchestrator (`run_analysis_for_case` -> `_step`). It covers the trigger, the runner and `run_pending_analysis`, and skips only the refused agent (its `blocked_runs` is counted).
+    - When a limit fires, the capability becomes `BLOCKED` and the call is refused.
+    - The RiskCase stays `ANALYZING`, with audit `analysis.refused`.
+  - Extend the N-09 `run_pending_analysis`:
+    - skip a case whose next capability is not `ACTIVE` before writing `analysis.started`
+    - after a resume or a raised cap, restart the refused cases after commit via `runner.submit`
+  - Boomi-native path:
+    - the `POST /internal/risk-cases` response returns `agents_allowed {RISK_ANALYST, RECOVERY_PLANNER}`
+    - `POST /internal/risk-cases/{id}/analysis` accepts an optional `usage {tokens_in, tokens_out, latency_ms}`, and refuses (409, `analysis.refused`) output for a capability that is not `ACTIVE`
+  - **Note for N-08:** the Boomi process must not invoke an agent whose `agents_allowed` flag is false, and it should pass `usage` from the Execute API reply when it has token counts.
   - Endpoints per CONTRACTS section 12 (R-22):
     - `GET /admin/ai-usage?from&to`
     - `GET/PUT /admin/ai-limits`. PUT is audited with before/after and rejects unknown top-level fields.
     - `GET /admin/ai-capabilities`
-    - `POST /admin/ai-capabilities/{key}/pause|resume`. Resume of a `BLOCKED` capability is the admin approval: it sets `exempt_until` to the end of the fired period and audit-logs the comment and the approver. Raising the cap also clears the block.
+    - `POST /admin/ai-capabilities/{key}/pause|resume`. Resume of a `BLOCKED` capability is the admin approval: it sets `exempt_limit` and `exempt_until` (end of the fired period) and audit-logs the comment and the approver. Raising the cap also clears the block.
   - All of these are ADMIN only: 403 for everyone else, including on GET. 409 on pause-while-blocked.
   - Fix S-06 b: `whatif.py:78` calls the ERP directly; route it through the adapter.
 - **Acceptance:**
   - [ ] Shapes match CONTRACTS section 12 (R-22), and the R-16/R-17 screens work with `VITE_API_MOCK=false`
   - [ ] Reaching `stop_threshold_pct` of an effective cap with `HARD_STOP` blocks the capability and its next agent call is refused (case stays `ANALYZING`)
-  - [ ] Only an ADMIN resume or a raised cap clears the block; no re-block before `exempt_until`; audit rows written
+  - [ ] Only an ADMIN resume or a raised cap clears the block; the exempt limit does not re-block before `exempt_until`, other limits still apply; audit rows written
   - [ ] Tenant-scoped everywhere; non-admins get 403 on every route
   - [ ] pytest for aggregation and rounding, limit validation (caps >= 0, integer stop 1-100, integer alert < stop), block/resume/exemption, tenancy
 - **Done in:** -
@@ -110,8 +118,8 @@ Nikhil and Uday: if you agree, paste your blocks into your own task file and rep
 - **Model hint:** sonnet / medium
 - **Deliverables:** `PATCH /me` in `apps/accounts`.
   - Editable fields:
-    - display name
-    - email (validated, unique per tenant)
+    - `name`
+    - email (validated; unique per tenant, case-insensitive; a clash gives 409 with `details.email`)
     - phone
     - job_title
     - notification preferences, as defined in CONTRACTS
@@ -132,9 +140,9 @@ Nikhil and Uday: if you agree, paste your blocks into your own task file and rep
 - **Deliverables:**
   - Canonical JSON model: supplier, PO, shipment, inventory.
   - ERP adapter interface, with the mock-erp adapter.
-  - `erp_type` per tenant.
+  - `erp_type` and `erp_display_name` per tenant.
   - The adapter reaches the ERP only through Boomi; Django never calls mock-erp or any ERP URL (CONTRACTS section 5).
-  - Adapter health comes from Boomi-reported results and is stored in `ErpConnectionState` (CONTRACTS section 10 deltas). It is used by `GET /integrations/erp-status` (R-21).
+  - Adapter health comes from Boomi-reported results and is stored in `ErpConnectionState` (including `last_sync_at`; CONTRACTS section 10 deltas). It is used by `GET /integrations/erp-status` (R-21).
   - SAP adapter as a stub, only if time allows.
 - **Acceptance:**
   - [ ] No direct ERP calls outside the adapter; existing flows still pass
