@@ -70,6 +70,7 @@ Other topics: `shipment.delay` (same shape, `event_type=SHIPMENT_DELAY`, plus `s
 | `POST /internal/risk-cases/{id}/analysis` | Nikhil | `SYSTEM` - agent output; validated by N-07 before persisting |
 | `POST /risk-cases/{id}/what-if` and `POST /what-if` | Nikhil | no persistence; returns estimate + assumptions |
 | `POST /recommendations/{id}/decision` | Nikhil | `PROCUREMENT_MANAGER`; body `{decision: APPROVE|REJECT|REQUEST_CHANGES, comments}` |
+| `GET /internal/executions/{id}/` | Uday | `SYSTEM`, read-only, tenant from the key. Boomi verifies before the ERP write. 200 `{execution_id, tenant_id, status, attempt, risk_case_id, recommendation_id, option_type, approval_id, approval_decision, proposed_action, approved}` (`approved` = RUNNING and APPROVE); foreign, unknown or malformed id = same 404 |
 | `POST /internal/executions/{id}/result` | Uday | `SYSTEM` - Boomi reports ERP write result |
 | `POST /executions/{id}/retry` | Uday | `PROCUREMENT_MANAGER`; only if `EXECUTION_FAILED` and error is retryable |
 | `GET /integrations/status` | Uday | connection health for Integration Center |
@@ -157,6 +158,7 @@ Only `apps.workflow.services.transition(case, to_state, actor)` may change state
 | 0.2 | 2026-11-19 | Roop (via Claude) | Owners re-assigned by role: UI read endpoints -> Roop (`apps/portal`), event intake/execution/integrations -> Uday, mock ERP -> Nikhil. No shape changes. |
 | 0.3 | 2026-11-23 | Uday (via Claude) | DRAFT: added section 10 (Entities: model field names). D-10.1 approved in principle by Roop and Nikhil; the table is to be approved in the U-03 PR. Opus-reviewed. Section 7 transitions PENDING_APPROVAL -> ANALYZING and RECOMMENDATION_READY -> CLOSED (approved by Nikhil) are applied at the S-01 freeze. No existing shape changed. |
 | 0.4 | 2026-11-23 | Uday (via Claude) | DRAFT: Tenant `settings.risk_thresholds` gains optional `exposure_full_scale` (number > 0, default 500000, per-tenant currency; requested and approved by Nikhil for N-04). Section 10 point 7 agreed by Nikhil: `transition()` (N-10) is the only writer of `RiskCase.status` (`select_for_update` + `status_change_allowed()`, `save(update_fields=...)`, never `.update(status=...)`); CHANGES_REQUESTED -> ANALYZING raises `analysis_round`; N-07 writes one `AgentRun` per call and flags rejected options with `unsupported`. Additive only. Needs Roop's ack. |
+| 0.5 | 2026-12-03 | Uday (via Claude) | U-10: GET /internal/executions/{id} verification read for Boomi. Additive only. Needs Roop's and Nikhil's ack. |
 
 ## 10. Entities (Django models) - DRAFT 0.3, added by U-03, table approval pending in the U-03 PR
 Rule from S-01 (D-10.1, approved by Roop and Nikhil 2026-11-23): where a field appears in an API response the API name wins (sections 3-6, else `frontend/src/api/types.ts`); otherwise the LLD 16.1 name. Fields below are **model field names**; where the API shows a different name it is written `-> api_name`. Derived values are computed in the API and never stored. Reviewed by the opus reviewer on 2026-11-23 (3 blockers fixed in this version).

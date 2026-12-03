@@ -106,3 +106,40 @@ def apply_execution_result(tenant, execution_id, data, actor="SYSTEM") -> CaseRe
         correlation_id=execution.approval.risk_case.correlation_id,
     )
     return CaseResult(200, _body(execution))
+
+
+_EXECUTION_ID = re.compile(r"^[A-Za-z0-9_-]{1,20}$")
+
+
+def execution_verification(tenant, execution_id) -> dict:
+    """Read-only facts Boomi checks before an ERP write (GET /internal/executions/<id>/).
+
+    The tenant is the credential's. Foreign, unknown and malformed ids are the same plain 404
+    (no existence leak, no audit write). Nothing is written and no secret column is returned.
+    """
+    if not isinstance(execution_id, str) or not _EXECUTION_ID.match(execution_id):
+        raise NotFound()
+    execution = (
+        Execution.objects.select_related("approval__recommendation")
+        .filter(tenant=tenant, id=execution_id)
+        .first()
+    )
+    if execution is None:
+        raise NotFound()
+    approval = execution.approval
+    return {
+        "execution_id": execution.id,
+        "tenant_id": execution.tenant_id,
+        "status": execution.status,
+        "attempt": execution.retry_count + 1,
+        "risk_case_id": approval.risk_case_id,
+        "recommendation_id": approval.recommendation_id,
+        "option_type": approval.recommendation.option_type,
+        "approval_id": approval.id,
+        "approval_decision": approval.decision,
+        "proposed_action": redact(execution.request_payload),
+        "approved": (
+            execution.status == Execution.Status.RUNNING
+            and approval.decision == "APPROVE"
+        ),
+    }
