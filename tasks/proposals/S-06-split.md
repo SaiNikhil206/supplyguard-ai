@@ -48,7 +48,7 @@ Nikhil and Uday: if you agree, paste your blocks into your own task file and rep
   - Capability registry per tenant, with only the two LLM agents: `RISK_ANALYST` and `RECOVERY_PLANNER` (the same values as `AgentRun.agent`). What-if and the evidence check are deterministic, so they are not metered.
     - State `ACTIVE` / `PAUSED` / `BLOCKED`.
     - `blocked_reason {limit, value, cap, unit, currency, fired_at}`, `exempt_limit` and `exempt_until`.
-  - `tokens_in`, `tokens_out`, `cost` and `latency_ms` on every AgentRun.
+  - `tokens_in`, `tokens_out`, `cost` and `latency_ms` on every AgentRun (null when Boomi sends no `usage`).
   - Daily usage aggregation per tenant + capability + day (`AiUsageDaily`).
   - Credits = tokens / 1000, ROUND_HALF_UP on summed tokens. Cost = credits x the tenant's `rate_per_credit`.
   - Tenant default limits + per-capability overrides:
@@ -77,6 +77,10 @@ Nikhil and Uday: if you agree, paste your blocks into your own task file and rep
   - [ ] Reaching `stop_threshold_pct` of an effective cap with `HARD_STOP` blocks the capability and its next agent call is refused (case stays `ANALYZING`)
   - [ ] Only an ADMIN resume or a raised cap clears the block; the exempt limit does not re-block before `exempt_until`, other limits still apply; audit rows written
   - [ ] Tenant-scoped everywhere; non-admins get 403 on every route
+  - [ ] Boomi path:
+    - `agents_allowed` matches the budget check
+    - the analysis callback returns 409 + `analysis.refused` for a non-`ACTIVE` capability
+    - a run without `usage` is excluded from usage, limits and billing
   - [ ] pytest for aggregation and rounding, limit validation (caps >= 0, integer stop 1-100, integer alert < stop), block/resume/exemption, tenancy
 - **Done in:** -
 - **Notes:** From S-06 c, d, e, b. The models (AgentRun fields, AiUsageDaily, AiCapabilityState, AiLimits) are migrations in Uday's `apps/core`; coordinate the order with Uday.
@@ -119,7 +123,7 @@ Nikhil and Uday: if you agree, paste your blocks into your own task file and rep
 - **Deliverables:** `PATCH /me` in `apps/accounts`.
   - Editable fields:
     - `name`
-    - email (validated; unique per tenant, case-insensitive; a clash gives 409 with `details.email`)
+    - email (validated; unique per tenant, case-insensitive; a clash gives 409 with `details.email`). The same 409 mapping applies to the existing `POST /users`.
     - phone
     - job_title
     - notification preferences, as defined in CONTRACTS
@@ -129,6 +133,7 @@ Nikhil and Uday: if you agree, paste your blocks into your own task file and rep
 - **Acceptance:**
   - [ ] Shape matches CONTRACTS (R-22); the R-14 Profile page saves with `VITE_API_MOCK=false`
   - [ ] Cannot change role, tenant or another user; pytest incl. validation errors
+  - [ ] An email clash returns 409 with `details.email` on both `PATCH /me` and `POST /users`
 - **Done in:** -
 - **Notes:** Frontend mock: `frontend/src/mocks/handlers/profile.ts`.
 
