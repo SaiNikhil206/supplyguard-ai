@@ -163,7 +163,7 @@ Only `apps.workflow.services.transition(case, to_state, actor)` may change state
 | 0.2 | 2026-11-19 | Roop (via Claude) | Owners re-assigned by role: UI read endpoints -> Roop (`apps/portal`), event intake/execution/integrations -> Uday, mock ERP -> Nikhil. No shape changes. |
 | 0.3 | 2026-11-23 | Uday (via Claude) | DRAFT: added section 10 (Entities: model field names). D-10.1 approved in principle by Roop and Nikhil; the table is to be approved in the U-03 PR. Opus-reviewed. Section 7 transitions PENDING_APPROVAL -> ANALYZING and RECOMMENDATION_READY -> CLOSED (approved by Nikhil) are applied at the S-01 freeze. No existing shape changed. |
 | 0.4 | 2026-11-23 | Uday (via Claude) | DRAFT: Tenant `settings.risk_thresholds` gains optional `exposure_full_scale` (number > 0, default 500000, per-tenant currency; requested and approved by Nikhil for N-04). Section 10 point 7 agreed by Nikhil: `transition()` (N-10) is the only writer of `RiskCase.status` (`select_for_update` + `status_change_allowed()`, `save(update_fields=...)`, never `.update(status=...)`); CHANGES_REQUESTED -> ANALYZING raises `analysis_round`; N-07 writes one `AgentRun` per call and flags rejected options with `unsupported`. Additive only. Needs Roop's ack. |
-| 0.5 | 2026-12-03 | Roop (via Claude) | DRAFT (R-22, revised after two strict reviews): added sections 11-16 for the screens that run on MSW only: AI governance (`/admin/ai-usage`, `/admin/ai-limits`, `/admin/ai-capabilities` + pause/resume; logic N-15), billing (`/admin/billing`; R-21), Supplier Lifecycle (`/lifecycle/*`; N-16), ERP status (`/integrations/erp-status`, new key `erp.status.read` for all user roles; R-21 + U-14), profile (`PATCH /me`, plus additive fields on `GET /me`; U-13). Section 2 notes the new role-matrix keys. Additive `agent` (one callback per agent) and optional `usage` on `POST /internal/risk-cases/{id}/analysis`, and additive `agents_allowed` in the `POST /internal/risk-cases` response, which N-08 must honour (section 4 rows). `POST /internal/risk-cases/{id}/analysis` answers 409 for a capability that is not ACTIVE. Additive model deltas at the end of section 10: AgentRun usage fields, AiUsageDaily, AiCapabilityState, AiLimits, `Tenant.settings.billing` (seed/superuser only, rejected by `PATCH /settings`), User `phone`/`job_title`/`notifications` plus case-insensitive per-tenant email uniqueness, Tenant `erp_type`/`erp_display_name`, ErpConnectionState. Models and migrations are in Uday's `core`/`tenants`/`accounts` apps; the logic is Nikhil's. New id prefixes `DOC-`, `OFB-`, `INV-`. Only the two LLM agents are metered. `GET /agents` is superseded by `/admin/ai-capabilities`. No existing field changed; the frontend changes are listed in section 16. Pending sign-off: Nikhil, Uday. |
+| 0.5 | 2026-12-03 | Roop (via Claude) | DRAFT (R-22, revised after two strict reviews): added sections 11-16 for the screens that run on MSW only: AI governance (`/admin/ai-usage`, `/admin/ai-limits`, `/admin/ai-capabilities` + pause/resume; logic N-15), billing (`/admin/billing`; R-21), Supplier Lifecycle (`/lifecycle/*`; N-16), ERP status (`/integrations/erp-status`, new key `erp.status.read` for all user roles; R-21 + U-14), profile (`PATCH /me`, plus additive fields on `GET /me`; U-13). Section 2 notes the new role-matrix keys. Additive `agent` (one callback per agent) and optional `usage` on `POST /internal/risk-cases/{id}/analysis`, and additive `agents_allowed` in the `POST /internal/risk-cases` response, which N-08 must honour (section 4 rows). `POST /internal/risk-cases/{id}/analysis` answers 409 for a capability that is not ACTIVE. These two guards apply only to the N-08 Boomi-native path; every Django-orchestrated run (any `AGENT_BACKEND`) uses the `_step` check. RiskCase gains `analysis_refused_capability`, so each refusal is counted once. Additive model deltas at the end of section 10: AgentRun usage fields, AiUsageDaily, AiCapabilityState, AiLimits, `Tenant.settings.billing` (seed/superuser only, rejected by `PATCH /settings`), User `phone`/`job_title`/`notifications` plus case-insensitive per-tenant email uniqueness, Tenant `erp_type`/`erp_display_name`, ErpConnectionState. Models and migrations are in Uday's `core`/`tenants`/`accounts` apps; the logic is Nikhil's. New id prefixes `DOC-`, `OFB-`, `INV-`. Only the two LLM agents are metered. `GET /agents` is superseded by `/admin/ai-capabilities`. No existing field changed; the frontend changes are listed in section 16. Pending sign-off: Nikhil, Uday. |
 
 ## 10. Entities (Django models) - DRAFT 0.3, added by U-03, table approval pending in the U-03 PR
 Rule from S-01 (D-10.1, approved by Roop and Nikhil 2026-11-23): where a field appears in an API response the API name wins (sections 3-6, else `frontend/src/api/types.ts`); otherwise the LLD 16.1 name. Fields below are **model field names**; where the API shows a different name it is written `-> api_name`. Derived values are computed in the API and never stored. Reviewed by the opus reviewer on 2026-11-23 (3 blockers fixed in this version).
@@ -220,6 +220,7 @@ Rule from S-01 (D-10.1, approved by Roop and Nikhil 2026-11-23): where a field a
 - **AiUsageDaily**: `date`, `capability` (`RISK_ANALYST` / `RECOVERY_PLANNER`), `runs`, `tokens_in`, `tokens_out`, `latency_ms_sum`, `latency_runs`, `blocked_runs`.
   - Unique (tenant, date, capability).
   - Updated in the same transaction as the AgentRun or refusal it counts.
+- **RiskCase** gains `analysis_refused_capability` (`RISK_ANALYST` / `RECOVERY_PLANNER`, null). It marks a case whose analysis was refused for that capability, so each refusal is counted once (section 12).
 - **AiCapabilityState**: `capability`, `state` (`ACTIVE` / `PAUSED` / `BLOCKED`), `blocked_reason` (JSON, null), `exempt_until` (null), `exempt_limit` (`daily_token_cap` / `monthly_token_cap` / `monthly_cost_cap`, null), `last_run_at` (null).
   - Unique (tenant, capability).
   - Rows for both capabilities are created per tenant.
@@ -352,22 +353,31 @@ Every route is ADMIN only, **including GET**. `PROCUREMENT_MANAGER`, `OPS_MANAGE
 - A successful PUT writes AuditEvent `ai_limits.updated` with `entity_type=AiLimits`, `entity_id=<tenant id>` and `data={before, after}`, where before and after are the full `{defaults, overrides}`. An unchanged body writes no row.
 - **Enforcement (N-15).**
   - The check runs in Django, **per capability, right before each agent call** in the orchestrator (`apps/intelligence`, `run_analysis_for_case` -> `_step`).
-    - So it covers every way in: the analysis trigger (`WORKFLOW_ANALYSIS_TRIGGER`), the runner and `run_pending_analysis`.
+    - So it covers every Django-orchestrated run, whatever `AGENT_BACKEND` is (`mock`, `claude` or `boomi`). `AGENT_BACKEND` only swaps the agent client that `_step` calls.
+    - That includes the analysis trigger (`WORKFLOW_ANALYSIS_TRIGGER`, default `AgentAnalysisTrigger`), the runner and `run_pending_analysis`.
     - Only the agent whose capability is refused is skipped, and its `blocked_runs` is counted.
   - The effective cap is the override if set, else the default.
   - At `alert_threshold_pct` of any effective cap, the capability is flagged in the UI and nothing is refused.
   - At `stop_threshold_pct` with `HARD_STOP`, the call is refused, the capability becomes `BLOCKED` with `blocked_reason` set, and AuditEvent `ai_capability.blocked` is written (`entity_type=AiCapabilityState`, `entity_id=<key>`). `ALERT_ONLY` never blocks.
   - A refused call (`BLOCKED` or `PAUSED`) starts no agent and the RiskCase stays in `ANALYZING`. AuditEvent `analysis.refused` is written with `entity_type=RiskCase`, `entity_id=RC-...`, `data.capability` and `data.reason` (`BUDGET_BLOCKED` or `CAPABILITY_PAUSED`).
+  - **Each refusal is counted once per case and capability.**
+    - The first refusal, from `_step`, the N-08 creation gate or the N-08 callback, sets `RiskCase.analysis_refused_capability`, writes `analysis.refused` and increments `blocked_runs`.
+    - `run_analysis_for_case` (so the trigger and the runner), and `run_pending_analysis`, skip a case with this marker **before** writing `analysis.started`.
+    - A later refusal of an already-marked case writes no new audit row and no new count.
   - `run_pending_analysis` is the existing N-09 command, extended by N-15.
-    - It skips a case whose next capability is not `ACTIVE` **before** writing `analysis.started`. So a still-blocked case is not retried, and there is no repeated `analysis.refused` and no `blocked_runs` inflation.
-    - When a capability becomes `ACTIVE` again (resume or raised cap), N-15 restarts that tenant's refused `ANALYZING` cases **after the transaction commits**, through `runner.submit` (`transaction.on_commit`), not inside the request and without the `--older-than` wait.
+    - It skips a marked case, and any case whose next capability is not `ACTIVE`, **before** writing `analysis.started`. So a still-blocked case is not retried, and there is no repeated `analysis.refused` and no `blocked_runs` inflation.
+  - **Restart, on every path (N-08 cases included).** When a capability becomes `ACTIVE` again (resume or raised cap), N-15:
+    - clears `analysis_refused_capability` on that tenant's `ANALYZING` cases marked with that capability
+    - **after the transaction commits** (`transaction.on_commit`), runs them through the Django orchestrator with `runner.submit(AnalysisRequest(...))`
+
+    The restart is not inside the request, and the `--older-than` wait does not apply. It runs the `_step` check again. A valid risk analysis already stored for the round is reused, so only the refused agent runs. Boomi is not re-invoked, and `agents_allowed` is not involved.
   - **Unblocking by a limit change.** A PUT clears the block (`BLOCKED -> ACTIVE`) when, for the fired limit, any of these is true:
     - consumption < `effective_cap x stop_threshold_pct / 100`
     - the effective cap becomes 0
     - `enforcement` becomes `ALERT_ONLY`
 
     The PUT then sets `blocked_reason` to null and writes `ai_capability.unblocked` (`entity_type=AiCapabilityState`, `entity_id=<key>`, actor = the admin, `data.reason=LIMIT_CHANGED`). The pending cases are started as after a resume.
-- **Boomi-native path (`AGENT_BACKEND=boomi`, N-08).** The orchestrator check above does not run when Boomi invokes the agents, so this path uses two guards:
+- **N-08 Boomi-native path: Boomi's own process invokes the agents after `POST /internal/risk-cases`.** This path is not tied to `AGENT_BACKEND`. Because no Django `_step` runs here, the two guards below apply **only** to this path:
   1. **Gate:** the `POST /internal/risk-cases` response also returns `agents_allowed: {"RISK_ANALYST": bool, "RECOVERY_PLANNER": bool}`. `agents_allowed[cap]` is `true` exactly when the capability is `ACTIVE` **and** the budget check above would not refuse the call. That check:
      - ignores caps set to 0
      - never refuses under `ALERT_ONLY`
@@ -378,9 +388,9 @@ Every route is ADMIN only, **including GET**. `PROCUREMENT_MANAGER`, `OPS_MANAGE
      - `analysis.refused` is written for the case
      - that capability's `blocked_runs` is incremented
      - the case stays `ANALYZING`
-  2. **Defence in depth:** the analysis callback body gains `agent` (`RISK_ANALYST` / `RECOVERY_PLANNER`): one callback per agent, so refusal and `usage` are per capability. At `POST /internal/risk-cases/{id}/analysis`, Django refuses output for a capability that is not `ACTIVE`. The output is not applied, AuditEvent `analysis.refused` is written (as above), the case stays `ANALYZING`, and the response is `409 CONFLICT`.
+  2. **Defence in depth:** the analysis callback body gains `agent` (`RISK_ANALYST` / `RECOVERY_PLANNER`): one callback per agent, so refusal and `usage` are per capability. At `POST /internal/risk-cases/{id}/analysis`, Django refuses output for a capability that is not `ACTIVE`. The output is not applied, AuditEvent `analysis.refused` is written (as above), the case stays `ANALYZING` (and is marked, as above), and the response is `409 CONFLICT`.
   - **Usage:** Boomi sends the optional `usage {tokens_in, tokens_out, latency_ms}` (integers) with `POST /internal/risk-cases/{id}/analysis`, taken from the Agentstudio Execute API reply when that reply carries token counts. Without `usage`, the AgentRun usage fields are null and the run is **not** counted in usage, limits or billing.
-  - **Restart:** under `AGENT_BACKEND=boomi`, the restart of refused cases after a resume or a raised cap goes through `WORKFLOW_ANALYSIS_TRIGGER` (the configured path), after commit, so Boomi is asked again and receives fresh `agents_allowed`.
+  - **Restart:** as for every path, a refused N-08 case is restarted by N-15 through the Django orchestrator (see Restart above). Boomi is not asked again.
 
 **`GET /admin/ai-capabilities`** returns a plain array of 2 `CapabilityState`:
 ```json
@@ -589,10 +599,13 @@ The list is ordered by `started_on` descending, then `id`.
 6. **Credits:** `tokens / 1000` on summed tokens, ROUND_HALF_UP (D-1.2), the same in ai-usage and billing.
 7. **Cost:** `credits x rate_per_credit` from tenant settings, in the tenant currency, and the same number everywhere. Provider USD pricing is not exposed.
 8. **Metering:** only `RISK_ANALYST` and `RECOVERY_PLANNER` are metered.
-   - The budget check runs per capability before each agent call in the orchestrator.
+   - The budget check runs per capability before each agent call in the Django orchestrator (`_step`), for every `AGENT_BACKEND`.
    - A refused case stays `ANALYZING`, with audit `analysis.refused`.
-   - After a resume or a raised cap, N-15 restarts refused cases after commit via `runner.submit` (`transaction.on_commit`), not inside the request; under `AGENT_BACKEND=boomi` via `WORKFLOW_ANALYSIS_TRIGGER`. The extended `run_pending_analysis` skips cases whose capability is not `ACTIVE`.
-   - On the Boomi-native path, `agents_allowed` gates N-08, Django refuses analysis output for a non-`ACTIVE` capability, and the optional `usage` field reports tokens.
+   - A refusal marks the case (`analysis_refused_capability`) and is counted once. The trigger and `run_pending_analysis` skip marked cases until a resume.
+   - After a resume or a raised cap, N-15 restarts refused cases on every path through the Django orchestrator, after commit, via `runner.submit` (`transaction.on_commit`), not inside the request. Boomi is not re-invoked.
+   - Only on the N-08 Boomi-native path, where Boomi's own process invokes the agents:
+     - `agents_allowed` gates N-08
+     - the per-agent callback (`agent` + optional `usage`) is refused with 409 for a non-`ACTIVE` capability
    - The models are in Uday's `core` app (Uday writes the migrations; Nikhil owns the logic).
 9. **`blocked_reason`:** `value`/`cap` are plain numbers, plus `unit` and `currency`.
 10. **Scorecard:** an object for every tenant supplier, never a 404; the nullable fields are listed; `grade` is null when `overall_score` is null.

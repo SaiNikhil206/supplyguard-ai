@@ -55,16 +55,23 @@ Nikhil and Uday: if you agree, paste your blocks into your own task file and rep
     - daily tokens, monthly tokens, monthly cost
     - alert % and stop %, both integers
     - `HARD_STOP` vs `ALERT_ONLY`
-  - Budget check per capability, right before each agent call in the orchestrator (`run_analysis_for_case` -> `_step`). It covers the trigger, the runner and `run_pending_analysis`, and skips only the refused agent (its `blocked_runs` is counted).
+  - Budget check per capability, right before each agent call in the Django orchestrator (`run_analysis_for_case` -> `_step`), for every `AGENT_BACKEND` (mock, claude, boomi client). It covers the trigger, the runner and `run_pending_analysis`, and skips only the refused agent (its `blocked_runs` is counted).
+    - A refusal marks the case (`RiskCase.analysis_refused_capability`) and is counted once. Marked cases are skipped before `analysis.started` until a resume.
     - When a limit fires, the capability becomes `BLOCKED` and the call is refused.
     - The RiskCase stays `ANALYZING`, with audit `analysis.refused`.
   - Extend the N-09 `run_pending_analysis`:
     - skip a case whose next capability is not `ACTIVE` before writing `analysis.started`
-    - after a resume or a raised cap, restart the refused cases after commit via `runner.submit`
-  - Boomi-native path:
+    - after a resume or a raised cap, clear the marker and restart the refused cases (N-08 cases too) through the Django orchestrator after commit via `runner.submit`; Boomi is not re-invoked
+  - N-08 Boomi-native path (Boomi's own process invokes the agents after `POST /internal/risk-cases`; not tied to `AGENT_BACKEND`). Only here:
     - the `POST /internal/risk-cases` response returns `agents_allowed {RISK_ANALYST, RECOVERY_PLANNER}`
-    - `POST /internal/risk-cases/{id}/analysis` accepts an optional `usage {tokens_in, tokens_out, latency_ms}`, and refuses (409, `analysis.refused`) output for a capability that is not `ACTIVE`
-  - **Note for N-08:** the Boomi process must not invoke an agent whose `agents_allowed` flag is false, and it should pass `usage` from the Execute API reply when it has token counts.
+    - `POST /internal/risk-cases/{id}/analysis` takes `agent` (`RISK_ANALYST` / `RECOVERY_PLANNER`) and sends one callback per agent, plus an optional `usage {tokens_in, tokens_out, latency_ms}`
+    - Django refuses that callback (409, `analysis.refused`) for a capability that is not `ACTIVE`
+  - **Note for N-08:** on the Boomi-native path, the Boomi process:
+    - must not invoke an agent whose `agents_allowed` flag is false
+    - posts one analysis callback per agent with `agent` set
+    - passes `usage` from the Execute API reply when it has token counts
+
+    Restarts after a resume are done by Django, not by Boomi.
   - Endpoints per CONTRACTS section 12 (R-22):
     - `GET /admin/ai-usage?from&to`
     - `GET/PUT /admin/ai-limits`. PUT is audited with before/after and rejects unknown top-level fields.
