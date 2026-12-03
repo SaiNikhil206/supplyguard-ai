@@ -112,8 +112,11 @@ def test_secret_not_leaked_on_network_error(tenant_a, wire, caplog):
 
 def test_execution_uses_its_own_timeout_and_no_retries(tenant_a, settings, monkeypatch):
     settings.BOOMI_BASE_URL = BASE
+    settings.BOOMI_API_KEY = "k"
+    settings.BOOMI_AUTH_MODE = "apikey"
     settings.BOOMI_EXECUTE_TIMEOUT = 40
-    assert settings.BOOMI_TIMEOUT_READ == 5 and settings.BOOMI_MAX_RETRIES == 1
+    settings.BOOMI_TIMEOUT_READ = 5
+    settings.BOOMI_MAX_RETRIES = 1
     seen = {}
     real = boomi.BoomiClient
 
@@ -165,7 +168,11 @@ def test_misconfiguration_raises_never_stubs(tenant_a, wire, settings, overrides
     assert not AuditEvent.objects.filter(action="execution.dispatch_stubbed").exists()
 
 
-@pytest.mark.parametrize("failure", [httpx.ReadTimeout("slow"), 504])
+@pytest.mark.parametrize(
+    "failure",
+    [httpx.ReadTimeout("slow"), httpx.WriteTimeout("w"), httpx.ReadError("r"),
+     httpx.RemoteProtocolError("p"), 504],
+)
 def test_unknown_outcome_one_post_no_exception_audited(tenant_a, wire, failure, caplog):
     exe, req = build(tenant_a)
     rec = wire([failure, 202])
@@ -267,3 +274,106 @@ def test_execute_key_falls_back_to_boomi_key(settings, monkeypatch):
     assert rec.requests[0].headers["X-Api-Key"] == "fallback-key"
     boomi.get_boomi_client().post_json("/x/", {}, CID, "k", api_key="exec-key")
     assert rec.requests[1].headers["X-Api-Key"] == "exec-key"
+
+
+def test_event_path_not_needed_for_execution(tenant_a, wire, settings):
+    settings.BOOMI_EVENT_PATH = "/bad?x=1"  # would break publish, must not break execution
+    _, req = build(tenant_a)
+    rec = wire([202])
+    et.BoomiExecutionTrigger().trigger(req)
+    assert rec.calls == 1
+
+
+def test_audit_failure_does_not_fail_an_unknown_outcome(tenant_a, wire, monkeypatch):
+    from apps.workflow import hooks
+
+    def boom(*a, **k):
+        raise RuntimeError("audit down")
+
+    monkeypatch.setattr(hooks, "_audit", boom)
+    _, req = build(tenant_a)
+    rec = wire([httpx.ReadTimeout("slow")])
+    et.BoomiExecutionTrigger().trigger(req)  # must not raise
+    assert rec.calls == 1
+
+
+def test_execute_timeout_must_be_positive(monkeypatch):
+    import importlib
+
+    from django.core.exceptions import ImproperlyConfigured
+
+    import config.settings as cfg
+
+    monkeypatch.setenv("BOOMI_EXECUTE_TIMEOUT", "0")
+    with pytest.raises(ImproperlyConfigured):
+        importlib.reload(cfg)
+    monkeypatch.delenv("BOOMI_EXECUTE_TIMEOUT")
+    importlib.reload(cfg)
+
+
+# --- Boomi answers 200 with an error body (N-2) -------------------------------------------------
+class BodyRecorder(Recorder):
+    def __init__(self, body, status=200):
+        super().__init__([status])
+        self.body, self.status = body, status
+
+    def __call__(self, request):
+        self.requests.append(request)
+        return httpx.Response(self.status, json=self.body)
+
+
+def wire_body(monkeypatch, body, status=200):
+    rec = BodyRecorder(body, status)
+    real = boomi.get_boomi_client
+    monkeypatch.setattr(
+        et, "get_boomi_client",
+        lambda **k: real(transport=httpx.MockTransport(rec), sleep=lambda s: None, **k),
+    )
+    return rec
+
+
+@pytest.mark.parametrize(
+    "code,reason",
+    [("EXECUTION_NOT_VERIFIED", "AUTH"), ("EXECUTION_NOT_VERIFIED", "MISMATCH:attempt"),
+     ("VALIDATION_ERROR", None), ("ERP_IN_FLIGHT", "IN_FLIGHT")],
+)
+def test_error_body_is_audited_state_unchanged(
+    tenant_a, settings, monkeypatch, caplog, code, reason
+):
+    settings.BOOMI_BASE_URL = BASE
+    settings.BOOMI_EXECUTE_API_KEY = EXE_KEY
+    exe, req = build(tenant_a)
+    body = {"error": {"code": code, "message": "SECRET-BODY-TEXT", "correlation_id": CID,
+                      "details": {"reason": reason} if reason else {}}}
+    rec = wire_body(monkeypatch, body)
+    caplog.set_level(logging.DEBUG)
+    et.BoomiExecutionTrigger().trigger(req)  # no exception
+    assert rec.calls == 1
+    exe.refresh_from_db()
+    assert exe.status == "RUNNING" and exe.error_class is None
+    (ev,) = AuditEvent.objects.filter(action="execution.dispatch_rejected")
+    assert ev.entity_id == exe.pk
+    assert code in caplog.text
+    assert "SECRET-BODY-TEXT" not in caplog.text
+    assert "SECRET-BODY-TEXT" not in json.dumps(ev.data, default=str)
+    assert ev.data["code"] == code and ev.data["reason"] == reason
+
+
+def test_hostile_error_body_is_sanitised(tenant_a, settings, monkeypatch, caplog):
+    settings.BOOMI_BASE_URL = BASE
+    exe, req = build(tenant_a)
+    hostile = {"error": {"code": "bad code INJECT", "details": {"reason": "x" * 500}}}
+    wire_body(monkeypatch, hostile)
+    caplog.set_level(logging.DEBUG)
+    et.BoomiExecutionTrigger().trigger(req)
+    (ev,) = AuditEvent.objects.filter(action="execution.dispatch_rejected")
+    assert ev.data["code"] == "UNKNOWN" and ev.data["reason"] is None
+    assert "INJECT" not in caplog.text
+
+
+def test_success_body_has_no_rejection_audit(tenant_a, settings, monkeypatch):
+    settings.BOOMI_BASE_URL = BASE
+    _, req = build(tenant_a)
+    wire_body(monkeypatch, {"status": "SUCCEEDED", "verified": True})
+    et.BoomiExecutionTrigger().trigger(req)
+    assert not AuditEvent.objects.filter(action="execution.dispatch_rejected").exists()

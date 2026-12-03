@@ -12,14 +12,21 @@ Rules (CLAUDE.md s6):
   execution; Boomi additionally verifies the approval through Django before it writes to the ERP.
 - Dispatch is synchronous with its own long read timeout (BOOMI_EXECUTE_TIMEOUT) and is NEVER
   retried: a retry could repeat an ERP write.
-- A read timeout or HTTP 504 means "outcome unknown, Boomi may still be running": nothing is
-  raised, `execution.dispatch_timeout` is audited and the execution stays RUNNING for the Boomi
+- A read timeout / write timeout / read error / remote protocol error or HTTP 504 means "outcome
+  unknown, Boomi may still be running": nothing is raised, `execution.dispatch_timeout` is
+  audited and the execution stays RUNNING for the Boomi
   callback (POST /internal/executions/<id>/result) to decide.
+- Boomi answers HTTP 200 with a JSON `error.code` when it refused or could not verify the run
+  (EXECUTION_NOT_VERIFIED, VALIDATION_ERROR, ERP_IN_FLIGHT). That is logged (ids and code only),
+  audited as `execution.dispatch_rejected` and the execution state is left unchanged (the Boomi
+  callback / the U-11 sweep decide). The body is never logged wholesale.
+- Execution dispatch does not use BOOMI_EVENT_PATH (the client is built without it).
 - Other failures raise `ExecutionDispatchError` with a sanitised message: no payload, no API key.
 - BOOMI_BASE_URL empty -> behaves like the logging stub (nothing is sent). Any other
   misconfiguration raises; it never silently stubs.
 """
 import logging
+import re
 
 from django.conf import settings
 from django.db import transaction
@@ -29,6 +36,9 @@ from apps.core.models import Approval, Execution
 from .boomi import BoomiError, BoomiNotConfigured, get_boomi_client
 
 logger = logging.getLogger(__name__)
+
+_CODE_RE = re.compile(r"^[A-Za-z0-9_]{1,40}$")
+_REASON_RE = re.compile(r"^[A-Za-z0-9_:.\- ]{1,60}$")
 
 
 class ExecutionDispatchError(Exception):
@@ -101,6 +111,7 @@ class BoomiExecutionTrigger:
             client = get_boomi_client(
                 timeout_read=settings.BOOMI_EXECUTE_TIMEOUT,
                 max_retries=0,
+                for_publish=False,
                 total_timeout=settings.BOOMI_EXECUTE_TIMEOUT + settings.BOOMI_TIMEOUT_CONNECT + 5,
             )
         except BoomiNotConfigured as exc:
@@ -113,7 +124,7 @@ class BoomiExecutionTrigger:
             StubExecutionTrigger().trigger(request)
             return
         try:
-            status = client.post_json(
+            status, body = client.post_json_detailed(
                 settings.BOOMI_EXECUTE_PATH,
                 payload,
                 request.correlation_id,
@@ -123,7 +134,7 @@ class BoomiExecutionTrigger:
         except BoomiNotConfigured as exc:  # unsafe BOOMI_EXECUTE_PATH
             raise ExecutionDispatchError(f"Boomi dispatch not possible: {exc}") from None
         except BoomiError as exc:
-            if exc.read_timeout or exc.status == 504:
+            if exc.outcome_unknown or exc.status == 504:
                 self._outcome_unknown(request, payload, exc)
                 return
             logger.warning(
@@ -139,19 +150,51 @@ class BoomiExecutionTrigger:
             "execution dispatched execution=%s status=%s attempt=%s correlation_id=%s",
             payload["execution_id"], status, payload["attempt"], request.correlation_id,
         )
+        self._check_rejection_body(request, payload, status, body)
+
+    @staticmethod
+    def _check_rejection_body(request, payload, status, body) -> None:
+        """Boomi answers 200 with {"error": {"code", "details": {"reason"}}} when it did not run
+        the action. Keep only a validated code and reason; never the body."""
+        error = body.get("error") if isinstance(body, dict) else None
+        if not isinstance(error, dict):
+            return
+        code = error.get("code")
+        if not isinstance(code, str) or not _CODE_RE.match(code):
+            code = "UNKNOWN"
+        details = error.get("details")
+        reason = details.get("reason") if isinstance(details, dict) else None
+        if not isinstance(reason, str) or not _REASON_RE.match(reason):
+            reason = None
+        logger.warning(
+            "execution dispatch rejected by boomi execution=%s code=%s reason=%s attempt=%s "
+            "correlation_id=%s",
+            request.execution_id, code, reason, payload["attempt"], request.correlation_id,
+        )
+        _safe_audit(
+            "execution.dispatch_rejected", request, payload,
+            {"code": code, "reason": reason, "http_status": status},
+        )
 
     @staticmethod
     def _outcome_unknown(request, payload, exc) -> None:
-        from apps.workflow.hooks import _audit
-
-        reason = "read_timeout" if exc.read_timeout else f"http_{exc.status}"
+        reason = "outcome_unknown" if exc.outcome_unknown else f"http_{exc.status}"
         logger.warning(
             "execution dispatch outcome unknown execution=%s reason=%s attempt=%s "
             "correlation_id=%s",
             request.execution_id, reason, payload["attempt"], request.correlation_id,
         )
+        _safe_audit("execution.dispatch_timeout", request, payload, {"reason": reason})
+
+
+def _safe_audit(action, request, payload, extra) -> None:
+    """Audit write that only logs on failure: an audit problem must never turn an unknown
+    outcome into a failed execution."""
+    try:
+        from apps.workflow.hooks import _audit
+
         _audit(
-            "execution.dispatch_timeout",
+            action,
             "Execution",
             payload["execution_id"],
             payload["tenant_id"],
@@ -161,6 +204,8 @@ class BoomiExecutionTrigger:
                 "risk_case_id": payload["risk_case_id"],
                 "approval_id": payload["approval_id"],
                 "attempt": payload["attempt"],
-                "reason": reason,
+                **extra,
             },
         )
+    except Exception:
+        logger.exception("audit write %s failed for execution %s", action, request.execution_id)

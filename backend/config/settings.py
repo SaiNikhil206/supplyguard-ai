@@ -239,6 +239,10 @@ BOOMI_EXECUTE_API_KEY = env("BOOMI_EXECUTE_API_KEY", default="")
 # Execution dispatch is synchronous and is NEVER retried (a retry could repeat an ERP write):
 # read timeout in seconds. A read timeout / 504 leaves the execution RUNNING (outcome unknown).
 BOOMI_EXECUTE_TIMEOUT = env.float("BOOMI_EXECUTE_TIMEOUT", default=40)
+if BOOMI_EXECUTE_TIMEOUT <= 0:
+    from django.core.exceptions import ImproperlyConfigured
+
+    raise ImproperlyConfigured("BOOMI_EXECUTE_TIMEOUT must be greater than 0 (seconds).")
 # PLACEHOLDER path until U-08/U-09 define the real Boomi listener / gateway route.
 BOOMI_EVENT_PATH = env("BOOMI_EVENT_PATH", default="/ws/simple/createDisruptionEvent")
 BOOMI_TIMEOUT_CONNECT = env.float("BOOMI_TIMEOUT_CONNECT", default=3)
