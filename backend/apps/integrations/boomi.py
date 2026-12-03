@@ -37,10 +37,13 @@ class BoomiNotConfigured(Exception):
 class BoomiError(Exception):
     """A failed Boomi call. `kind` is one of the class names above; no payload or secret inside."""
 
-    def __init__(self, kind, status=None, attempts=1):
+    def __init__(self, kind, status=None, attempts=1, read_timeout=False):
         self.kind = kind
         self.status = status
         self.attempts = attempts
+        # True when the request was sent but no response arrived in time (httpx.ReadTimeout):
+        # the remote side may still be working, so the outcome is unknown.
+        self.read_timeout = read_timeout
         super().__init__(f"Boomi call failed: kind={kind} status={status} attempts={attempts}")
 
 
@@ -162,11 +165,12 @@ class BoomiClient:
         headers = self._headers(correlation_id, idempotency_key, api_key)
         attempts = 0
         last_kind, last_status = TRANSIENT, None
+        last_read_timeout = False
         deadline = self._clock() + self._total_timeout
         while True:
             remaining = deadline - self._clock()
             if remaining <= 0:  # budget used up: stop, never start another attempt
-                raise BoomiError(TRANSIENT, last_status, attempts)
+                raise BoomiError(TRANSIENT, last_status, attempts, last_read_timeout)
             attempts += 1
             status = None
             try:
@@ -183,6 +187,7 @@ class BoomiClient:
                     self.host, type(exc).__name__, attempts, correlation_id,
                 )
                 last_kind, last_status = TRANSIENT, None
+                last_read_timeout = isinstance(exc, httpx.ReadTimeout)
             except httpx.HTTPError as exc:
                 logger.warning(
                     "boomi request failed method=POST host=%s error=%s attempt=%s "
@@ -199,13 +204,14 @@ class BoomiClient:
                 if 200 <= status < 300:
                     return status
                 last_kind, last_status = _classify_status(status), status
+                last_read_timeout = False
                 if status not in RETRYABLE_STATUSES:
                     raise BoomiError(last_kind, status, attempts)
             if attempts > self._max_retries:
-                raise BoomiError(last_kind, last_status, attempts)
+                raise BoomiError(last_kind, last_status, attempts, last_read_timeout)
             delay = self._backoff * (2 ** (attempts - 1))
             if deadline - self._clock() <= delay:  # no budget left for the wait + another try
-                raise BoomiError(last_kind, last_status, attempts)
+                raise BoomiError(last_kind, last_status, attempts, last_read_timeout)
             self._sleep(delay)
 
     def health(self) -> dict:
@@ -222,10 +228,14 @@ class BoomiClient:
         return {"reachable": reachable, "latency_ms": latency if reachable else None}
 
 
-def get_boomi_client(transport=None, sleep=None, api_key=None) -> BoomiClient:
+def get_boomi_client(
+    transport=None, sleep=None, api_key=None, *, timeout_read=None, max_retries=None,
+    total_timeout=None,
+) -> BoomiClient:
     """Build the client from settings. Tests override this function (or pass a MockTransport).
 
-    Raises BoomiNotConfigured when BOOMI_BASE_URL is empty.
+    `timeout_read` / `max_retries` / `total_timeout` override the publish budget (U-10 execution
+    dispatch uses its own). Raises BoomiNotConfigured when BOOMI_BASE_URL is empty.
     """
     kwargs = {}
     if sleep is not None:
@@ -236,10 +246,12 @@ def get_boomi_client(transport=None, sleep=None, api_key=None) -> BoomiClient:
         auth_mode=settings.BOOMI_AUTH_MODE,
         event_path=settings.BOOMI_EVENT_PATH,
         timeout_connect=settings.BOOMI_TIMEOUT_CONNECT,
-        timeout_read=settings.BOOMI_TIMEOUT_READ,
-        max_retries=settings.BOOMI_MAX_RETRIES,
+        timeout_read=settings.BOOMI_TIMEOUT_READ if timeout_read is None else timeout_read,
+        max_retries=settings.BOOMI_MAX_RETRIES if max_retries is None else max_retries,
         backoff_seconds=settings.BOOMI_BACKOFF_SECONDS,
-        total_timeout=settings.BOOMI_TOTAL_TIMEOUT_SECONDS,
+        total_timeout=(
+            settings.BOOMI_TOTAL_TIMEOUT_SECONDS if total_timeout is None else total_timeout
+        ),
         transport=transport,
         **kwargs,
     )
