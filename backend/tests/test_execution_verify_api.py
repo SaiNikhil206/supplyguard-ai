@@ -136,3 +136,11 @@ def test_response_has_no_secret_fields(key, acme):
     text = key.get(url(execution.id)).content.decode()
     for word in ("response_payload", "error", "api_key", "sgk_", "password"):
         assert word not in text
+
+
+def test_proposed_action_round_trips_unredacted(key, acme):
+    payload = {"note": "Bearer abc", "other": "Basic xyz", "token": "keep-as-stored"}
+    execution = running_execution(acme)
+    execution.request_payload = payload
+    execution.save()
+    assert key.get(url(execution.id)).json()["proposed_action"] == payload
