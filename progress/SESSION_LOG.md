@@ -304,3 +304,4 @@ Template:
 - Next: fresh advisor: Docker up, Django SYSTEM key, build SG_Execute_Approved_Action in Boomi, run TC-06/TC-07.
 - Blockers: Docker off; CONTRACTS v0.5 needs Roop + Nikhil ack; tell Nikhil about SG_HTTP_Django.
 - Models used: advisor sonnet (session ran Sonnet 5.5); nested sessions x3 (trigger, verifyapi, specfix); subagents reviewer (Opus) x3, test-runner x4
+- Addendum 2026-12-03: final test run on 26a69ed passed: execution/role files 103 passed; full backend suite (excl test_agents) 1313 passed, 0 failed, 6 skipped (Postgres row locks), SQLite only. Mock ERP started locally on 127.0.0.1:8081 for Nikhil's N-08 test.
