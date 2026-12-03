@@ -13,7 +13,7 @@ Data-pipeline analogy: Django hands over a job row (one approved change). The pr
 3. **The case becomes RECOVERED only after the PO is re-read and the change is confirmed (TC-07).** The process sends `verified: true` only after the compare in step V passes. Django also downgrades `SUCCEEDED` without `verified: true` to `FAILED / BUSINESS`.
 4. **Never call the ERP without `X-Tenant-ID`** (the mock ERP treats a missing header as all tenants).
 5. No secrets in git or logs. The Django key and the ERP key live in environment extensions.
-6. **Boomi does not trust the request body.** Before the PATCH, step S2c calls Django `GET /api/v1/internal/executions/{execution_id}/` with the Django SYSTEM key and proceeds only when `approved` is true, the execution is `RUNNING`, and `approval_id`, `attempt`, `tenant_id` and `proposed_action` of the request equal the verified values. `X-Tenant-ID` for the ERP comes from the verified Django answer, never from the request. Any 404, 401/403, non-RUNNING, mismatch or Django unreachable = no PATCH.
+6. **Boomi does not trust the request body.** Before the PATCH, step S2c calls Django `GET /api/v1/internal/executions/{execution_id}/` with the Django SYSTEM key and proceeds only when `approved` is true, the execution is `RUNNING`, and `approval_id`, `attempt`, `tenant_id`, `option_type`, `risk_case_id`, `recommendation_id` and `proposed_action` of the request equal the verified values; the verified values are the ones used everywhere afterwards. `X-Tenant-ID` for the ERP comes from the verified Django answer, never from the request. Any 404, 401/403, non-RUNNING, mismatch or Django unreachable = no PATCH.
 
 ## Layout
 ```
@@ -67,15 +67,15 @@ Both runtime-2 extension sets are needed because the process is deployed on the 
 |---|---|---|
 | `execution_id` | string | `^EXE-[A-Za-z0-9-]+$` (Django ids are `EXE-000012`); it is the ERP `Idempotency-Key` and the key in the result URL |
 | `tenant_id` | string | `^TEN-[A-Z0-9]+$` |
-| `risk_case_id` | string | not empty (`RC-000045`); only used in logs and the `recovery.status` message |
+| `risk_case_id` | string | not empty (`RC-000045`); must equal the verified value; the verified value is used in the ERP `reason`, the logs and the `recovery.status` message |
 | `approval_id` | string | **not empty**, `^APR-[A-Za-z0-9-]+$` (assumed pk shape; confirm, see Gaps) |
 | `recommendation_id` | string | not empty (`REC-000101`); informational |
 | `option_type` | enum | `ALTERNATE_SUPPLIER`, `SPLIT_ORDER`, `REVISED_SCHEDULE` are executable. `INVENTORY_TRANSFER` is **not** (no inventory write in the ERP, see Gaps): the process reports FAILED / BUSINESS `option_type not supported by ERP write API` |
-| `proposed_action` | object | `{"po_id":"PO-1001","change":{...}}`; `po_id` matches `^PO-[0-9]+$`; `change` fields by option (from `ai/schemas/recovery_plan.schema.json`): REVISED_SCHEDULE `expected_date` (ISO date); ALTERNATE_SUPPLIER `supplier_id` (+ optional `qty`, `item_id`); SPLIT_ORDER `supplier_id`, `qty` (+ optional `item_id`); other keys are ignored |
+| `proposed_action` | object | `{"po_id":"PO-1001","change":{...}}`; `po_id` matches `^PO-[0-9]+$`; `change` fields by option (from `ai/schemas/recovery_plan.schema.json`): REVISED_SCHEDULE `expected_date` (ISO date); ALTERNATE_SUPPLIER `supplier_id` (+ optional `qty`, `item_id`); SPLIT_ORDER `supplier_id`, `qty` (+ optional `item_id`); S3 copies only the four ERP keys (`expected_date`, `supplier_id`, `qty`, `item_id`) from the **verified** `change`; a key that Django's stored `proposed_action` does not have (or lacks) fails S2c as `MISMATCH:proposed_action` |
 | `correlation_id` | string (uuid) | else a generated Unique Value |
 | `attempt` | integer >= 1 | echoed back to Django unchanged (Django rejects a stale attempt with 409); must equal the verified `attempt` |
 
-The body is **claims, not facts**: `tenant_id`, `approval_id`, `attempt` and `proposed_action` are compared in S2c with what Django itself says about `execution_id`; the verified values win.
+The body is **claims, not facts**: `tenant_id`, `approval_id`, `attempt`, `option_type`, `risk_case_id`, `recommendation_id` and `proposed_action` are compared in S2c with what Django itself says about `execution_id`; the verified values win and are the only ones used afterwards.
 
 ## Output contract (HTTP 200 always; check for the `error` key first, as for the SG_Get_* processes)
 Success or failure after the process ran: `profiles/SG_Execute_Approved_Action.response.json`:
@@ -90,7 +90,7 @@ Django ExecutionRequest (attempt n)
    v
 [Start: WSS listener SG_WSS_ExecuteApprovedAction]
    v
-[S2 Set Properties Init: DPP_TENANT, DPP_EXE, DPP_RC, DPP_APR, DPP_OPT, DPP_PO, DPP_CID, DPP_ATTEMPT, DPP_CHG_*]
+[S2 Init (claims only): DPP_CLAIM_*, DPP_EXE, DPP_CID]
    v
 [S2a Decision tenant valid?]--no--> [E3 error body] -> Return Documents
    v yes
@@ -98,8 +98,10 @@ Django ExecutionRequest (attempt n)
    v yes
 [S2c HTTP GET Django /api/v1/internal/executions/{id}/ (SYSTEM key) -> Data Process compare]
    |--404 / 401 / 403 / non-RUNNING / not approved / mismatch / Django down--> [E5 error body EXECUTION_NOT_VERIFIED, nothing posted] -> Return Documents
-   v verified (X-Tenant-ID for the ERP = verified tenant_id)
-[S3 Data Process (Groovy): validate approval_id, option_type, po_id, change; build PATCH body; set DPP_VALID, DPP_ERR]
+   v verified
+[S2d Set Properties: replace DPP_TENANT/APR/ATTEMPT/OPT/RC/REC/PO/ACTION from the verified answer, blank the DPP_CLAIM_* (X-Tenant-ID for the ERP = verified tenant_id)]
+   v
+[S3 Data Process (Groovy, reads only the verified DPPs): validate approval_id, option_type, po_id, change; build PATCH body; set DPP_VALID, DPP_ERR]
    v
 [S3a Decision DPP_VALID=true?]--no--> [R1 set FAILED / VALIDATION or BUSINESS] ----------------------+
    v yes  (NO ERP CALL BEFORE THIS POINT PASSES)                                                       |
@@ -139,14 +141,14 @@ Lessons applied (all from U-07/U-08/U-09):
 3. HTTP Client operations (all use connection `SG_HTTP_MockERP` except the third; Return HTTP Errors **ON** if offered, else see "Two behaviours" in `../README.md`; request profile type for PATCH/POST = JSON, response profile type JSON):
    - `SG_HTTP_PATCH_PurchaseOrder`: PATCH, Resource Path elements: static `erp/purchase-orders/` + variable `po`. Request headers defined: `Idempotency-Key`, `X-Tenant-ID`, `X-Correlation-ID`, `X-Api-Key`, `Content-Type: application/json`, `Accept: application/json`. Request profile `SG_JSON_ERP_PO_Patch`.
    - `SG_HTTP_GET_PurchaseOrder`: GET, same path elements, headers `X-Tenant-ID`, `X-Correlation-ID`, `X-Api-Key`, `Accept`; no `Idempotency-Key` on GET. Response profile `SG_JSON_ERP_PO_Response`.
-   - `SG_HTTP_GET_ExecutionVerify`: GET, connection `SG_HTTP_Django`, path elements static `/api/v1/internal/executions/` + variable `exe` + static `/`. Request headers: `X-Api-Key`, `X-Correlation-ID`, `Accept`. Response profile `SG_JSON_Execute_Verify` (fields `execution_id`, `tenant_id`, `status`, `attempt`, `risk_case_id`, `recommendation_id`, `option_type`, `approval_id`, `approval_decision`, `proposed_action`, `approved`). The endpoint exists (`GET /api/v1/internal/executions/<id>/`, trailing slash, `backend/apps/integrations/executions.py` `execution_verification`); import the profile from `samples/django_verify.200.json`. Its `proposed_action` is the stored request payload (as sent at dispatch; another session is removing a redaction on it, so compare exactly what the endpoint returns). `approved` is true only when the execution is RUNNING and the decision is APPROVE; 404 covers unknown, malformed and other-tenant ids.
+   - `SG_HTTP_GET_ExecutionVerify`: GET, connection `SG_HTTP_Django`, path elements static `/api/v1/internal/executions/` + variable `exe` + static `/`. Request headers: `X-Api-Key`, `X-Correlation-ID`, `Accept`. Response profile `SG_JSON_Execute_Verify` (fields `execution_id`, `tenant_id`, `status`, `attempt`, `risk_case_id`, `recommendation_id`, `option_type`, `approval_id`, `approval_decision`, `proposed_action`, `approved`). The endpoint exists (`GET /api/v1/internal/executions/<id>/`, trailing slash, `backend/apps/integrations/executions.py` `execution_verification`); import the profile from `samples/django_verify.200.json`. Its `proposed_action` is the stored request payload. `approved` is true only when the execution is RUNNING and the decision is APPROVE; 404 covers unknown, malformed and other-tenant ids.
    - `SG_HTTP_POST_ExecutionResult`: POST, connection `SG_HTTP_Django`, path elements static `/api/v1/internal/executions/` + variable `exe` + static `/result` (the Django route is `.../<id>/result` with NO trailing slash, so send none). Request headers: `X-Api-Key`, `X-Correlation-ID`, `Content-Type: application/json`, `Accept`. Request profile `SG_JSON_Django_Result`.
 4. WSS listener operation `SG_WSS_ExecuteApprovedAction`: Create (POST), request profile `SG_JSON_Execute_Request`, response profile `SG_JSON_Execute_Response`, Return Application Error Responses ON.
 5. Event Streams operation `SG_ES_Publish_RecoveryStatus` on connection `SG_ES_Events`: Produce, topic `recovery.status` (created in U-08), message properties `correlation_id`, `tenant_id`, `execution_id`, `idempotency_key` (= execution_id).
 
 **S1 Start** = connector shape, operation `SG_WSS_ExecuteApprovedAction`.
 
-**S2 Set Properties "Init" (claims only).** Everything read from the inbound body is an unverified **claim** and is stored under claim names: `DPP_CLAIM_TENANT` = `tenant_id`; `DPP_CLAIM_APR` = `approval_id`; `DPP_CLAIM_ATTEMPT` = `attempt`; `DPP_CLAIM_OPT` = `option_type`; `DPP_CLAIM_RC` = `risk_case_id`; `DPP_CLAIM_REC` = `recommendation_id`; `DPP_CLAIM_ACTION` = the whole `proposed_action` object as JSON text (Set Properties > a Data Process/Groovy step or Current Data of that sub-document). `DPP_EXE` = `execution_id` (it is the URL key, so it is the one value used both as claim and as key; S2c proves Django knows it) and `DPP_CID` = `correlation_id`. Add a Decision "DPP_CID empty?" -> true: Set Properties `DPP_CID` = Unique Value. **The inbound document is not kept**: there is no `DPP_REQUEST`, and no later step may read `proposed_action`, `change`, `option_type`, `risk_case_id` or `recommendation_id` from the inbound body. The only DPPs the claims feed are the comparisons in S2c; after S2c passes they are never read again.
+**S2 Set Properties "Init" (claims only).** Everything read from the inbound body is an unverified **claim** and is stored under claim names: `DPP_CLAIM_TENANT` = `tenant_id`; `DPP_CLAIM_APR` = `approval_id`; `DPP_CLAIM_ATTEMPT` = `attempt`; `DPP_CLAIM_OPT` = `option_type`; `DPP_CLAIM_RC` = `risk_case_id`; `DPP_CLAIM_REC` = `recommendation_id`; `DPP_CLAIM_ACTION` = the whole `proposed_action` object as JSON text, produced by a **Groovy Data Process step that reads the RAW inbound document text with JsonSlurper and serialises `proposed_action` from that**. Never read it through a JSON profile element or Set Properties > Current Data of a profile: Boomi drops keys the request profile does not define (e.g. an extra `change.supplier_id`), so check 7 would pass and the extra-key test row could never show `MISMATCH`. `DPP_EXE` = `execution_id` (it is the URL key, so it is the one value used both as claim and as key; S2c proves Django knows it) and `DPP_CID` = `correlation_id`. Add a Decision "DPP_CID empty?" -> true: Set Properties `DPP_CID` = Unique Value. **The inbound document is not kept**: there is no `DPP_REQUEST`, and no later step may read `proposed_action`, `change`, `option_type`, `risk_case_id` or `recommendation_id` from the inbound body. The only DPPs the claims feed are the comparisons in S2c; after S2c passes they are never read again.
 
 **S2a Decision "Tenant valid?"** (mandatory, no ERP and no Django call on false): `DPP_CLAIM_TENANT` starts with `TEN-` AND matches `^TEN-[A-Z0-9]+$` (the regex is checked in a small Groovy step and written into `DPP_TENANT_OK`; a Decision on `DPP_TENANT_OK = true`). This only checks the format of the claim; the tenant actually used afterwards is the verified one from S2c. Run both format checks in one script if you prefer; the two Decisions must exist anyway. False -> Message E3:
 ```
@@ -165,7 +167,7 @@ E4: {"error":{"code":"VALIDATION_ERROR","message":"execution_id is required and 
 | 2 | verified `status` = `RUNNING` | `NOT_RUNNING` |
 | 3 | verified `approved` = true | `NOT_APPROVED` |
 | 4 | verified `approval_id` = `DPP_CLAIM_APR` | `MISMATCH:approval_id` |
-| 5 | verified `attempt` = `DPP_CLAIM_ATTEMPT` | `MISMATCH:attempt` |
+| 5 | verified `attempt` = `DPP_CLAIM_ATTEMPT` (compare as strings, or parse both to integers, so `1` vs `"1"` is not a false mismatch) | `MISMATCH:attempt` |
 | 6 | verified `tenant_id` = `DPP_CLAIM_TENANT` | `MISMATCH:tenant_id` |
 | 7 | verified `proposed_action` is **exactly, symmetrically equal** to `DPP_CLAIM_ACTION`: parse both as JSON and compare the whole object recursively; any key present on only one side (an extra OR a missing key, at any depth, e.g. an extra `change.supplier_id`), any different value or type = mismatch. Do NOT iterate only the verified keys | `MISMATCH:proposed_action` |
 | 8 | verified `option_type` = `DPP_CLAIM_OPT` | `MISMATCH:option_type` |
@@ -221,7 +223,7 @@ Pass -> `DPP_VERIFIED=true`, `DPP_STATUS=SUCCEEDED`. Any difference, or the GET 
 | # | Situation | ERP status | Django `status` / `error_class` | Boomi retry | Django retry | Message to Django |
 |---|---|---|---|---|---|---|
 | X1 | S2c: Django 404 / 401 / 403 / unreachable | no call | **no report** (error body `EXECUTION_NOT_VERIFIED`) | none | n/a; U-11 sweep if legitimate | reason in `details` |
-| X2 | S2c: non-RUNNING, not approved, or a mismatch (`approval_id`, `attempt`, `tenant_id`, `proposed_action`) | no call | **no report** | none | n/a | `EXECUTION_NOT_VERIFIED` + reason |
+| X2 | S2c: non-RUNNING, not approved, or a mismatch (`approval_id`, `attempt`, `tenant_id`, `option_type`, `risk_case_id`, `recommendation_id`, `proposed_action`) | no call | **no report** | none | n/a | `EXECUTION_NOT_VERIFIED` + reason |
 | V1 | verified, but `approval_id` does not match `APR-...` | no call | FAILED / VALIDATION | none | no (not retryable) | `approval_id missing or malformed; no ERP write without an approval` (an empty request `approval_id` never gets here: it fails X2) |
 | V2 | bad `option_type`, `po_id`, change fields | no call | FAILED / VALIDATION | none | no | what field failed |
 | V3 | `INVENTORY_TRANSFER` | no call | FAILED / BUSINESS | none | no | `not supported by the ERP write API` |
