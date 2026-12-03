@@ -14,7 +14,8 @@ Rules (CLAUDE.md s6):
   retried: a retry could repeat an ERP write.
 - A read timeout / write timeout / read error / remote protocol error or HTTP 504 means "outcome
   unknown, Boomi may still be running": nothing is raised, `execution.dispatch_timeout` is
-  audited and the execution stays RUNNING for the Boomi callback (POST /internal/executions/<id>/result) to decide.
+  audited and the execution stays RUNNING for the Boomi
+  callback (POST /internal/executions/<id>/result) to decide.
 - Boomi answers HTTP 200 with a JSON `error.code` when it refused or could not verify the run
   (EXECUTION_NOT_VERIFIED, VALIDATION_ERROR, ERP_IN_FLIGHT). That is logged (ids and code only),
   audited as `execution.dispatch_rejected` and the execution state is left unchanged (the Boomi
