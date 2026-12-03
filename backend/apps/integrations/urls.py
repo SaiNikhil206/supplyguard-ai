@@ -3,6 +3,7 @@ from django.urls import path
 from .views import (
     EventIntakeView,
     ExecutionResultView,
+    ExecutionVerifyView,
     IntegrationStatusView,
     RiskCaseCallbackView,
     SimulateDisruptionView,
@@ -17,5 +18,10 @@ urlpatterns = [
         "internal/executions/<str:execution_id>/result",
         ExecutionResultView.as_view(),
         name="internal-execution-result",
+    ),
+    path(
+        "internal/executions/<str:execution_id>/",
+        ExecutionVerifyView.as_view(),
+        name="internal-execution-verify",
     ),
 ]

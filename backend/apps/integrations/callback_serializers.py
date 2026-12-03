@@ -109,3 +109,17 @@ class ExecutionResultResponseSerializer(serializers.Serializer):
     finished_at = serializers.DateTimeField(allow_null=True)
     case_status = serializers.CharField()
     retryable = serializers.BooleanField()
+
+
+class ExecutionVerifyResponseSerializer(serializers.Serializer):
+    execution_id = serializers.CharField()
+    tenant_id = serializers.CharField()
+    status = serializers.CharField()
+    attempt = serializers.IntegerField()
+    risk_case_id = serializers.CharField()
+    recommendation_id = serializers.CharField()
+    option_type = serializers.CharField()
+    approval_id = serializers.CharField()
+    approval_decision = serializers.CharField()
+    proposed_action = serializers.JSONField()
+    approved = serializers.BooleanField()

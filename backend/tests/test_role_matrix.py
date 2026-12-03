@@ -61,6 +61,12 @@ def _execution_path():
     return f"{API}internal/executions/{running_execution(_matrix_tenant()).id}/result"
 
 
+def _verify_path():
+    from tests.test_execution_callback import running_execution
+
+    return f"{API}internal/executions/{running_execution(_matrix_tenant()).id}/"
+
+
 def _execution_body():
     return {"status": "FAILED", "attempt": 1, "error_class": "TRANSIENT", "error": "ERP timeout"}
 
@@ -88,13 +94,14 @@ EXPECTED = {
     "internal.risk-cases": {"POST": {"SYSTEM"}},
     "internal.analysis": {"POST": {"SYSTEM"}},
     "internal.execution-result": {"POST": {"SYSTEM"}},
+    "internal.execution-verify": {"GET": {"SYSTEM"}},
     "integrations.status": {"GET": {"ADMIN"}},
 }
 # keys that have a real endpoint today; add when routed
 EXPECTED_ROUTED = {
     "me.read", "settings.read", "settings.write", "users.read", "users.write", "audit.read",
     "events.create", "demo.simulate", "integrations.status",
-    "internal.risk-cases", "internal.execution-result",
+    "internal.risk-cases", "internal.execution-result", "internal.execution-verify",
     "recommendations.decision", "what-if", "internal.analysis",
     "suppliers.read", "dashboard.read", "risk-cases.read",
 }
@@ -114,6 +121,7 @@ ROUTES = {
     "suppliers.read": (API + "suppliers", None),
     "dashboard.read": (API + "dashboard/summary", None),
     "risk-cases.read": (API + "risk-cases", None),
+    "internal.execution-verify": (_verify_path, None),
     # callable path: a fresh PENDING execution per request
     "internal.execution-result": (_execution_path, _execution_body),
     # An id that does not exist: wrong roles get 403 before the lookup, the allowed role reaches
@@ -334,6 +342,7 @@ def test_matrix_shape_and_roles():
     }
     assert system_keys == {
         "events.create", "internal.risk-cases", "internal.analysis", "internal.execution-result",
+        "internal.execution-verify",
     }
 
 

@@ -60,6 +60,7 @@ ROLE_MATRIX: dict[str, Rule] = {
     "demo.simulate": _rule({"POST": (ADMIN,)}),
     "internal.risk-cases": _rule({"POST": (SYSTEM,)}),
     "internal.execution-result": _rule({"POST": (SYSTEM,)}),
+    "internal.execution-verify": _rule({"GET": (SYSTEM,)}),
     "integrations.status": _rule({"GET": (ADMIN,)}),
 }
 
