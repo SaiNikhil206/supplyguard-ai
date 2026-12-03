@@ -230,13 +230,16 @@ BOOMI_BASE_URL = env("BOOMI_BASE_URL", default="").strip()
 BOOMI_API_KEY = env("BOOMI_API_KEY", default="")  # secret: never log it
 # 'apikey' -> X-Api-Key header; 'basic' -> BOOMI_API_KEY is 'user:password' (HTTP Basic).
 BOOMI_AUTH_MODE = env("BOOMI_AUTH_MODE", default="apikey").strip().lower()
-# PLACEHOLDER path until U-08/U-09 define the real Boomi listener / gateway route.
 # Execution process SG_Execute_Approved_Action (U-10). Gateway keys are per API: empty falls
 # back to BOOMI_API_KEY. Secret: never log it.
 BOOMI_EXECUTE_PATH = env(
     "BOOMI_EXECUTE_PATH", default="/ws/rest-sg/supplyguard/v1/executions/ApprovedAction/"
 )
 BOOMI_EXECUTE_API_KEY = env("BOOMI_EXECUTE_API_KEY", default="")
+# Execution dispatch is synchronous and is NEVER retried (a retry could repeat an ERP write):
+# read timeout in seconds. A read timeout / 504 leaves the execution RUNNING (outcome unknown).
+BOOMI_EXECUTE_TIMEOUT = env.float("BOOMI_EXECUTE_TIMEOUT", default=40)
+# PLACEHOLDER path until U-08/U-09 define the real Boomi listener / gateway route.
 BOOMI_EVENT_PATH = env("BOOMI_EVENT_PATH", default="/ws/simple/createDisruptionEvent")
 BOOMI_TIMEOUT_CONNECT = env.float("BOOMI_TIMEOUT_CONNECT", default=3)
 BOOMI_TIMEOUT_READ = env.float("BOOMI_TIMEOUT_READ", default=5)
