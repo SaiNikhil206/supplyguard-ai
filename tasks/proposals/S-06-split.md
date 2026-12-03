@@ -66,7 +66,7 @@ Nikhil and Uday: if you agree, paste your blocks into your own task file and rep
   - Fix S-06 b: `whatif.py:78` calls the ERP directly; route it through the adapter.
 - **Acceptance:**
   - [ ] Shapes match CONTRACTS section 12 (R-22), and the R-16/R-17 screens work with `VITE_API_MOCK=false`
-  - [ ] Exceeding a cap blocks the capability and the next analysis is refused (case stays `ANALYZING`)
+  - [ ] Reaching `stop_threshold_pct` of an effective cap with `HARD_STOP` blocks the capability and its next agent call is refused (case stays `ANALYZING`)
   - [ ] Only an ADMIN resume or a raised cap clears the block; no re-block before `exempt_until`; audit rows written
   - [ ] Tenant-scoped everywhere; non-admins get 403 on every route
   - [ ] pytest for aggregation and rounding, limit validation (caps >= 0, integer stop 1-100, integer alert < stop), block/resume/exemption, tenancy
@@ -79,8 +79,8 @@ Nikhil and Uday: if you agree, paste your blocks into your own task file and rep
 - **Branch:** `nikhil/N-16-lifecycle-backend`
 - **Model hint:** opus / medium (data model + states), sonnet / medium (endpoints, seed)
 - **Deliverables:**
-  - Lifecycle stage per supplier, with days-in-stage and owner. Stages: Prospect, Onboarding, Qualification, Active, Under review, Offboarding, Offboarded.
-  - Compliance documents: type, status (valid / expiring / expired / missing), expiry date.
+  - Lifecycle stage per supplier, with days-in-stage and owner. Stages: `PROSPECT`, `ONBOARDING`, `QUALIFICATION`, `ACTIVE`, `UNDER_REVIEW`, `OFFBOARDING`, `OFFBOARDED`.
+  - Compliance documents: type, status (`VALID` / `EXPIRING` / `EXPIRED` / `MISSING`), expiry date.
   - Scorecard per supplier: on-time %, quality, cost variance, responsiveness, 6-month trend. Compute from seed/PO data where possible.
   - Offboardings with reason, target date and checklist items.
   - Endpoints per CONTRACTS (R-22):
@@ -133,7 +133,8 @@ Nikhil and Uday: if you agree, paste your blocks into your own task file and rep
   - Canonical JSON model: supplier, PO, shipment, inventory.
   - ERP adapter interface, with the mock-erp adapter.
   - `erp_type` per tenant.
-  - Adapter health, used by `GET /integrations/erp-status` (R-21).
+  - The adapter reaches the ERP only through Boomi; Django never calls mock-erp or any ERP URL (CONTRACTS section 5).
+  - Adapter health comes from Boomi-reported results and is stored in `ErpConnectionState` (CONTRACTS section 10 deltas). It is used by `GET /integrations/erp-status` (R-21).
   - SAP adapter as a stub, only if time allows.
 - **Acceptance:**
   - [ ] No direct ERP calls outside the adapter; existing flows still pass
