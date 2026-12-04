@@ -4,7 +4,8 @@
  * Offboardings are stateful (reset with `resetLifecycleMock()`).
  */
 import { http, HttpResponse, type HttpHandler } from 'msw';
-import { suppliers as baseSuppliers } from '../fixtures';
+import { suppliers as baseSuppliers, users } from '../fixtures';
+import { documentCheck, failingDocuments, nextStageFor } from '@/features/lifecycle/logic';
 import {
   CHECKLIST_KEYS,
   type ChecklistKey,
@@ -14,6 +15,7 @@ import {
   type LifecycleSupplier,
   type Offboarding,
   type Scorecard,
+  type StageRequest,
   type SupplierDocument,
 } from '@/features/lifecycle/types';
 
@@ -28,9 +30,9 @@ const CHECKLIST_LABELS: Record<ChecklistKey, string> = {
   ERP_VENDOR_BLOCKED: 'ERP vendor blocked',
 };
 
-function err(status: number, code: string, message: string, request: Request) {
+function err(status: number, code: string, message: string, request: Request, details: Record<string, unknown> = {}) {
   const cid = request.headers.get('X-Correlation-ID') ?? crypto.randomUUID();
-  return HttpResponse.json({ error: { code, message, details: {}, correlation_id: cid } }, { status, headers: { 'X-Correlation-ID': cid } });
+  return HttpResponse.json({ error: { code, message, details, correlation_id: cid } }, { status, headers: { 'X-Correlation-ID': cid } });
 }
 
 function roleOf(request: Request): string | null {
@@ -44,6 +46,33 @@ function roleOf(request: Request): string | null {
     return null;
   }
 }
+
+function userOf(request: Request): { id: string; name: string } | null {
+  const h = request.headers.get('Authorization') ?? '';
+  const parts = h.startsWith('Bearer ') ? h.slice(7).split('.') : [];
+  if (parts.length !== 3) return null;
+  try {
+    const p = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const id = (JSON.parse(atob(p + '='.repeat((4 - (p.length % 4)) % 4))) as { user_id: string }).user_id;
+    const u = users.find((x) => x.id === id);
+    return u ? { id: u.id, name: u.full_name } : null;
+  } catch {
+    return null;
+  }
+}
+
+const isDecider = (role: string | null) => role === 'ADMIN' || role === 'PROCUREMENT_MANAGER';
+
+/** Audit trail of stage requests and decisions (mock stand-in for the backend audit rows). */
+export interface LifecycleAuditRow {
+  action: 'lifecycle.stage.requested' | 'lifecycle.stage.changed' | 'lifecycle.stage.rejected';
+  request_id: string;
+  supplier_id: string;
+  actor: string;
+  at: string;
+  detail: string;
+}
+export let lifecycleAudit: LifecycleAuditRow[] = [];
 
 // ---- suppliers ----
 type Base = Omit<LifecycleSupplier, 'score'>;
@@ -89,6 +118,8 @@ function addDays(iso: string, n: number): string {
   return new Date(Date.parse(`${iso}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 }
 
+const CLEAN_DOCS = ['SUP-1015', 'SUP-1016'];
+
 function buildDocuments(list: LifecycleSupplier[]): SupplierDocument[] {
   const docs: SupplierDocument[] = [];
   list.forEach((s, si) => {
@@ -104,6 +135,17 @@ function buildDocuments(list: LifecycleSupplier[]): SupplierDocument[] {
       } else if (offset < 0) status = 'EXPIRED';
       else if (offset <= 30) status = 'EXPIRING';
       else status = 'VALID';
+      // Demo guarantees for the stage-request flow: 1015/1016 hold clean documents, 1014 does not.
+      if (CLEAN_DOCS.includes(s.id)) {
+        status = 'VALID';
+        expires_on = addDays(MOCK_TODAY, 180 + ti * 30);
+      } else if (s.id === 'SUP-1014' && type === 'ISO_9001') {
+        status = 'EXPIRED';
+        expires_on = addDays(MOCK_TODAY, -12);
+      } else if (s.id === 'SUP-1014' && type === 'INSURANCE') {
+        status = 'MISSING';
+        expires_on = null;
+      }
       docs.push({ id: `DOC-${s.id.slice(4)}-${type}`, supplier_id: s.id, supplier_name: s.name, type, status, expires_on });
     });
   });
@@ -143,6 +185,8 @@ let lifecycleSuppliers: LifecycleSupplier[] = [];
 let offboardings: Offboarding[] = [];
 let documents: SupplierDocument[] = [];
 let seq = 0;
+let stageRequests: StageRequest[] = [];
+let srqSeq = 0;
 
 const checklistOf = (done: ChecklistKey[]) => CHECKLIST_KEYS.map((key) => ({ key, label: CHECKLIST_LABELS[key], done: done.includes(key) }));
 
@@ -150,6 +194,9 @@ export function resetLifecycleMock() {
   lifecycleSuppliers = buildSuppliers();
   documents = buildDocuments(lifecycleSuppliers);
   seq = 2;
+  stageRequests = [];
+  srqSeq = 0;
+  lifecycleAudit = [];
   offboardings = [
     {
       id: 'OFB-1',
@@ -229,4 +276,83 @@ export const lifecycleHandlers: HttpHandler[] = [
     }
     return HttpResponse.json(o);
   }),
+
+  http.get(`${API}/lifecycle/stage-requests`, ({ request }) => {
+    const status = new URL(request.url).searchParams.get('status');
+    return HttpResponse.json({ results: stageRequests.filter((r) => !status || r.status === status) });
+  }),
+  http.post(`${API}/lifecycle/suppliers/:id/stage-requests`, async ({ params, request }) => {
+    const role = roleOf(request);
+    const user = userOf(request);
+    if (!user) return err(401, 'UNAUTHENTICATED', 'Authentication credentials were not provided or are invalid.', request);
+    if (!isDecider(role)) return err(403, 'FORBIDDEN', 'Your role cannot request a stage change.', request);
+    const supplier = lifecycleSuppliers.find((s) => s.id === params.id);
+    if (!supplier) return err(404, 'NOT_FOUND', 'Supplier not found.', request);
+    const body = (await request.json().catch(() => ({}))) as { to_stage?: LifecycleStage; reason?: string };
+    if (!body.reason?.trim()) return err(400, 'VALIDATION_ERROR', 'A note is required.', request);
+    if (!body.to_stage || nextStageFor(supplier.stage) !== body.to_stage) {
+      return err(422, 'BUSINESS_RULE', 'Not a legal move: only Prospect or Onboarding to Qualified, and Qualified to Active.', request);
+    }
+    if (stageRequests.some((r) => r.supplier_id === supplier.id && r.status === 'PENDING')) {
+      return err(409, 'CONFLICT', 'A stage request is already pending for this supplier.', request);
+    }
+    const sr: StageRequest = {
+      id: `SRQ-${String(++srqSeq).padStart(6, '0')}`,
+      supplier_id: supplier.id,
+      supplier_name: supplier.name,
+      from_stage: supplier.stage,
+      to_stage: body.to_stage,
+      status: 'PENDING',
+      requested_by: user.id,
+      requested_by_name: user.name,
+      requested_at: `${MOCK_TODAY}T09:00:00Z`,
+      decided_by: null,
+      decided_at: null,
+      reason: body.reason.trim(),
+      comment: null,
+    };
+    stageRequests = [sr, ...stageRequests];
+    lifecycleAudit.push({ action: 'lifecycle.stage.requested', request_id: sr.id, supplier_id: sr.supplier_id, actor: user.name, at: sr.requested_at, detail: `${sr.from_stage} -> ${sr.to_stage}` });
+    return HttpResponse.json(sr, { status: 201 });
+  }),
+  ...(['approve', 'reject'] as const).map((decision) =>
+    http.post(`${API}/lifecycle/stage-requests/:id/${decision}`, async ({ params, request }) => {
+      const role = roleOf(request);
+      const user = userOf(request);
+      if (!user) return err(401, 'UNAUTHENTICATED', 'Authentication credentials were not provided or are invalid.', request);
+      if (!isDecider(role)) return err(403, 'FORBIDDEN', 'Your role cannot decide a stage request.', request);
+      const sr = stageRequests.find((r) => r.id === params.id);
+      if (!sr) return err(404, 'NOT_FOUND', 'Stage request not found.', request);
+      const body = (await request.json().catch(() => ({}))) as { comment?: string };
+      const comment = body.comment?.trim() ?? '';
+      if (decision === 'reject' && !comment) return err(400, 'VALIDATION_ERROR', 'A comment is required to reject.', request);
+      if (sr.status !== 'PENDING') return err(409, 'CONFLICT', 'This request has already been decided.', request);
+      if (sr.requested_by === user.id) return err(409, 'CONFLICT', 'You cannot decide your own request.', request);
+      const supplier = lifecycleSuppliers.find((s) => s.id === sr.supplier_id);
+      if (decision === 'approve') {
+        if (!supplier || supplier.stage !== sr.from_stage) return err(409, 'CONFLICT', 'The supplier is no longer in the requested starting stage.', request);
+        const failing = failingDocuments(documentCheck(documents, sr.supplier_id));
+        if (failing.length > 0) {
+          return err(422, 'BUSINESS_RULE', 'Required documents are missing, expired or expiring. Nothing was changed.', request, {
+            documents: failing.map((f) => ({ type: f.type, status: f.status, expires_on: f.expires_on })),
+          });
+        }
+        supplier.stage = sr.to_stage;
+        supplier.days_in_stage = 0;
+      }
+      sr.status = decision === 'approve' ? 'APPROVED' : 'REJECTED';
+      sr.decided_by = user.id;
+      sr.decided_at = `${MOCK_TODAY}T10:00:00Z`;
+      sr.comment = comment || null;
+      lifecycleAudit.push({
+        action: decision === 'approve' ? 'lifecycle.stage.changed' : 'lifecycle.stage.rejected',
+        request_id: sr.id,
+        supplier_id: sr.supplier_id,
+        actor: user.name,
+        at: sr.decided_at,
+        detail: comment,
+      });
+      return HttpResponse.json(sr);
+    }),
+  ),
 ];
