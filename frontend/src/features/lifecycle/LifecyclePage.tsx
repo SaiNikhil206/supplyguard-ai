@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { FileWarning, LogOut, ShieldCheck, Star, UserPlus } from 'lucide-react';
+import { useAuth } from '@/auth/AuthProvider';
 import { PageHeader } from '@/components/patterns';
 import { KpiTile, Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui';
 import { useDocuments, useLifecycleSuppliers, useOffboardings } from './api';
@@ -8,15 +9,18 @@ import { DocumentsTab } from './DocumentsTab';
 import { OffboardingTab } from './OffboardingTab';
 import { PipelineTab } from './PipelineTab';
 import { ScorecardTab } from './ScorecardTab';
-import { computeKpis } from './logic';
+import { ApprovalsTab } from './ApprovalsTab';
+import { canRequestStage, computeKpis } from './logic';
 
-const TABS = ['pipeline', 'documents', 'scorecard', 'offboarding'] as const;
+const TABS = ['pipeline', 'documents', 'scorecard', 'offboarding', 'approvals'] as const;
 type Tab = (typeof TABS)[number];
 
 export function LifecyclePage() {
   const [params, setParams] = useSearchParams();
+  const { me } = useAuth();
+  const canApprove = canRequestStage(me?.role);
   const raw = params.get('tab');
-  const tab: Tab = (TABS as readonly string[]).includes(raw ?? '') ? (raw as Tab) : 'pipeline';
+  const tab: Tab = (TABS as readonly string[]).includes(raw ?? '') && (raw !== 'approvals' || canApprove) ? (raw as Tab) : 'pipeline';
 
   const suppliers = useLifecycleSuppliers();
   const docs = useDocuments();
@@ -42,6 +46,7 @@ export function LifecyclePage() {
           <TabsTrigger value="documents">Documents</TabsTrigger>
           <TabsTrigger value="scorecard">Scorecard</TabsTrigger>
           <TabsTrigger value="offboarding">Offboarding</TabsTrigger>
+          {canApprove && <TabsTrigger value="approvals">Approvals</TabsTrigger>}
         </TabsList>
         <TabsContent value="pipeline">
           <PipelineTab />
@@ -55,6 +60,11 @@ export function LifecyclePage() {
         <TabsContent value="offboarding">
           <OffboardingTab />
         </TabsContent>
+        {canApprove && (
+          <TabsContent value="approvals">
+            <ApprovalsTab />
+          </TabsContent>
+        )}
       </Tabs>
     </div>
   );

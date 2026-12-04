@@ -8,4 +8,5 @@ import type { Role } from '@/api/types';
 export const ROUTE_ROLES = {
   integrations: ['ADMIN'],
   audit: ['ADMIN', 'PROCUREMENT_MANAGER'],
+  reconciliation: ['ADMIN', 'PROCUREMENT_MANAGER'],
 } as const satisfies Record<string, readonly Role[]>;
