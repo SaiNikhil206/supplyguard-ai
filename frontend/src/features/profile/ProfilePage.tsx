@@ -107,7 +107,7 @@ export function ProfilePage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Bell aria-hidden="true" className="h-4 w-4 text-warm" /> Notifications
+              <Bell aria-hidden="true" className="h-4 w-4 text-muted" /> Notifications
             </CardTitle>
           </CardHeader>
           <CardBody className="space-y-3">
@@ -117,7 +117,7 @@ export function ProfilePage() {
                   type="checkbox"
                   checked={prefs[key]}
                   onChange={(e) => setPrefs((p) => ({ ...p, [key]: e.target.checked }))}
-                  className="mt-0.5 h-4 w-4 rounded border-input accent-[hsl(var(--primary))]"
+                  className="mt-0.5 h-4 w-4 rounded border-input accent-[hsl(var(--primary))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
                 <span>
                   <span className="block text-sm font-medium">{label}</span>
@@ -131,7 +131,7 @@ export function ProfilePage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Palette aria-hidden="true" className="h-4 w-4 text-fuchsia-500" /> Appearance
+              <Palette aria-hidden="true" className="h-4 w-4 text-muted" /> Appearance
             </CardTitle>
             <CardDescription>Applies immediately and is remembered on this device.</CardDescription>
           </CardHeader>

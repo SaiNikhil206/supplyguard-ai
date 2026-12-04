@@ -38,7 +38,7 @@ export function CaseTable({ items, fresh, now }: Props) {
                 )}
               >
                 <TD className="whitespace-nowrap">
-                  <Link to={`/risk/${c.id}`} className="font-mono font-medium text-primary hover:underline">
+                  <Link to={`/risk/${c.id}`} className="font-mono font-medium text-primary hover:underline rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                     {c.id}
                   </Link>
                   {isNew && (

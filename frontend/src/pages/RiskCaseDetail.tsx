@@ -17,7 +17,7 @@ export default function RiskCaseDetail() {
 
   const crumb = (
     <nav aria-label="Breadcrumb" className="mb-4 text-sm text-muted">
-      <Link className="hover:underline" to="/risk">
+      <Link className="hover:underline rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" to="/risk">
         Risk Command Center
       </Link>
       <span aria-hidden="true"> / </span>
@@ -44,7 +44,7 @@ export default function RiskCaseDetail() {
           {crumb}
           <ErrorState title="Risk case not found" message={`No risk case with id ${id} exists for your tenant.`} />
           <p className="text-center">
-            <Link className="text-primary hover:underline" to="/risk">
+            <Link className="text-primary hover:underline rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" to="/risk">
               ← Back to Risk Command Center
             </Link>
           </p>

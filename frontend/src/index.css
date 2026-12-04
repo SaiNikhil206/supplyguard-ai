@@ -4,37 +4,37 @@
 
 /*
  * Design tokens (shadcn convention): space-separated HSL triples, consumed as hsl(var(--x) / <alpha>).
- * Design system v3: violet/indigo primary, warm orange accent, dark gradient sidebar, violet-tinted neutrals. All text/background pairs are >= 4.5:1.
+ * Design system v3.1 (calm): ONE indigo brand accent, cool-slate neutral chrome; colour is reserved for meaning (severity/status/deltas). All text/background pairs are >= 4.5:1.
  * Legacy semantic tokens (success/warning/danger/info/sev-*) are kept and re-tuned per theme.
  */
 @layer base {
   :root {
-    --background: 250 45% 97.5%;
+    --background: 225 25% 97.5%;
     --foreground: 255 35% 12%;
     --card: 0 0% 100%;
     --card-foreground: 255 35% 12%;
     --popover: 0 0% 100%;
     --popover-foreground: 255 35% 12%;
-    --primary: 252 83% 57%;
+    --primary: 244 70% 52%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 252 30% 94%;
+    --secondary: 225 20% 94%;
     --secondary-foreground: 255 30% 22%;
-    --surface-2: 252 33% 95.5%;
-    --muted-text: 252 10% 38%;
-    --accent: 252 100% 96.5%;
-    --accent-foreground: 252 60% 38%;
+    --surface-2: 225 22% 95.5%;
+    --muted-text: 225 10% 38%;
+    --accent: 244 80% 96.5%;
+    --accent-foreground: 244 60% 38%;
     --destructive: 0 72% 42%;
     --destructive-foreground: 0 0% 100%;
-    --border: 252 24% 90%;
-    --input: 252 14% 80%;
-    --ring: 252 83% 57%;
+    --border: 225 16% 90%;
+    --input: 225 10% 54%;
+    --ring: 244 70% 52%;
     --radius: 0.875rem;
     --shadow: 255 55% 22%;
 
-    /* v3 brand: violet primary, fuchsia second stop, warm orange accent */
-    --brand-2: 285 80% 58%;
-    --brand-3: 340 85% 58%;
-    --warm: 24 95% 54%;
+    /* v3.1: second gradient stop stays in the same indigo/violet family; no warm/pink accent */
+    --brand-2: 256 70% 56%;
+    --brand-3: 256 70% 56%;
+    --warm: 244 70% 52%;
     --warm-foreground: 24 95% 14%;
 
     --success: 142 76% 24%;
@@ -46,41 +46,41 @@
     --sev-high: 20 90% 34%;
     --sev-critical: 0 72% 40%;
 
-    /* Sidebar: very light lavender (#FAF9FF -> #F5F3FF), slate text */
-    --sidebar: 252 100% 98.5%;
-    --sidebar-from: 250 100% 99%;
-    --sidebar-to: 255 100% 97.6%;
+    /* Sidebar: very light cool gray, slate text */
+    --sidebar: 225 30% 98.5%;
+    --sidebar-from: 225 30% 99%;
+    --sidebar-to: 225 28% 97.6%;
     --sidebar-fg: 215 25% 27%;
     --sidebar-muted: 215 16% 42%;
-    --sidebar-border: 252 30% 91%;
+    --sidebar-border: 225 18% 91%;
     color-scheme: light;
   }
 
   .dark {
-    --background: 252 35% 7%;
+    --background: 228 25% 8%;
     --foreground: 250 30% 95%;
-    --card: 252 30% 10.5%;
+    --card: 228 22% 11%;
     --card-foreground: 250 30% 95%;
-    --popover: 252 30% 12%;
+    --popover: 228 22% 12.5%;
     --popover-foreground: 250 30% 95%;
-    --primary: 255 92% 76%;
+    --primary: 244 90% 79%;
     --primary-foreground: 252 50% 10%;
-    --secondary: 252 22% 17%;
+    --secondary: 228 16% 17%;
     --secondary-foreground: 250 25% 90%;
-    --surface-2: 252 24% 14.5%;
-    --muted-text: 252 14% 72%;
-    --accent: 255 42% 22%;
-    --accent-foreground: 255 90% 88%;
+    --surface-2: 228 18% 14.5%;
+    --muted-text: 225 12% 72%;
+    --accent: 244 38% 22%;
+    --accent-foreground: 244 90% 89%;
     --destructive: 0 84% 70%;
     --destructive-foreground: 252 50% 10%;
-    --border: 252 20% 21%;
-    --input: 252 16% 29%;
-    --ring: 255 92% 76%;
+    --border: 228 14% 21%;
+    --input: 228 12% 47%;
+    --ring: 244 90% 79%;
     --shadow: 250 60% 2%;
 
-    --brand-2: 290 85% 70%;
-    --brand-3: 340 90% 70%;
-    --warm: 28 95% 60%;
+    --brand-2: 256 90% 78%;
+    --brand-3: 256 90% 78%;
+    --warm: 244 90% 79%;
     --warm-foreground: 24 95% 12%;
 
     --success: 142 70% 56%;
@@ -93,12 +93,12 @@
     --sev-critical: 0 90% 72%;
 
     /* Dark: matches the app's dark surface */
-    --sidebar: 252 30% 9%;
-    --sidebar-from: 252 30% 10%;
-    --sidebar-to: 252 32% 8%;
+    --sidebar: 228 22% 9.5%;
+    --sidebar-from: 228 22% 10.5%;
+    --sidebar-to: 228 22% 8.5%;
     --sidebar-fg: 250 25% 88%;
-    --sidebar-muted: 252 14% 68%;
-    --sidebar-border: 252 20% 20%;
+    --sidebar-muted: 225 12% 68%;
+    --sidebar-border: 228 14% 20%;
     color-scheme: dark;
   }
 

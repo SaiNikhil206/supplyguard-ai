@@ -74,7 +74,7 @@ export function SupplierTable({ suppliers, loading }: { suppliers?: Supplier[]; 
                     <div className="flex items-center gap-3">
                       <SupplierMonogram name={s.name} level={s.risk_level} />
                       <div className="min-w-0">
-                        <Link to={`/suppliers/${s.id}`} className="block truncate font-medium text-foreground hover:text-primary hover:underline">
+                        <Link to={`/suppliers/${s.id}`} className="block truncate font-medium text-foreground hover:text-primary hover:underline rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                           {s.name}
                         </Link>
                         <div className="font-mono text-xs text-muted">{s.id}</div>

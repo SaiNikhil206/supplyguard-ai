@@ -69,7 +69,7 @@ export default function Login() {
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-32 -left-16 h-96 w-96 rounded-full bg-sky-500/20 blur-3xl"
+          className="pointer-events-none absolute -bottom-32 -left-16 h-96 w-96 rounded-full bg-violet-500/20 blur-3xl"
         />
         <div className="relative flex items-center gap-2.5 text-lg font-semibold">
           <LogoMark className="h-9 w-9 text-white" />

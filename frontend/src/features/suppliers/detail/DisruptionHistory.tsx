@@ -45,7 +45,7 @@ export function DisruptionHistory({ items }: { items: SupplierDisruption[] }) {
                 <div className="mt-3 text-sm">
                   {d.risk_case_id ? (
                     <Link
-                      className="font-medium text-primary hover:underline"
+                      className="rounded-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       to={`/risk?case=${encodeURIComponent(d.risk_case_id)}`}
                     >
                       View case {d.risk_case_id}

@@ -17,7 +17,7 @@ export interface KpiTileProps {
   delta?: KpiDelta;
   hint?: string;
   loading?: boolean;
-  /** Optional lucide icon (or any node) shown top-right in a tinted chip. */
+  /** Optional lucide icon (or any node) shown top-right on a neutral gray tile. */
   icon?: ReactNode;
   /** Slot for a small chart (e.g. a Recharts sparkline) rendered under the value. */
   sparkline?: ReactNode;
@@ -39,7 +39,7 @@ export function KpiTile({ label, value, delta, hint, loading = false, icon, spar
         {icon && (
           <div
             aria-hidden="true"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-accent text-accent-foreground [&_svg]:h-4 [&_svg]:w-4"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-surface-2 text-muted [&_svg]:h-4 [&_svg]:w-4"
           >
             {icon}
           </div>
