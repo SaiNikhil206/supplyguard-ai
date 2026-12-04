@@ -101,6 +101,8 @@
 
 | Date | Commit | Member | Task | Status | Subject |
 |---|---|---|---|---|---|
+| 2026-12-04 | a89cdac | roop | R-26 | review | merge: R-26 December enhancement plan (BRD V2 review package) (auto-merge) |
+| 2026-12-04 | 9da2814 | roop | R-26 | review | docs(plan): December enhancement plan and BRD V2 review package |
 | 2026-12-03 | 79e4e5a | roop | R-22 | in-progress | docs(tasks): add U-13 and U-14 to UDAY.md from the S-06 split |
 | 2026-12-03 | f530ee3 | roop | R-22 | in-progress | docs(tasks): add N-15 and N-16 to NIKHIL.md from the S-06 split |
 | 2026-12-03 | 6949b98 | roop | R-22 | in-progress | docs(tasks): align N-16 paste block with CONTRACTS section 13 |
@@ -119,5 +121,3 @@
 | 2026-12-03 | ee4bf57 | uday | U-10 | in-progress | docs(boomi): U-10 spec consistency - claims-only flow box, option_type/risk_case/recommendation compared everywhere, raw-JSON claim capture |
 | 2026-12-03 | 43dbe0a | uday | U-10 | in-progress | style(integrations): wrap docstring line (ruff E501) |
 | 2026-12-03 | e3777ba | uday | U-10 | in-progress | fix(integrations): execution dispatch review round 2 (N-2, N-3, N-4) |
-| 2026-12-03 | 2ef83ed | uday | U-10 | in-progress | fix(integrations): return proposed_action unredacted in verify read |
-| 2026-12-03 | 0669421 | uday | U-10 | in-progress | docs(boomi): U-10 spec - exact verified proposed_action, claims discarded after verify, verify Try/Catch |
