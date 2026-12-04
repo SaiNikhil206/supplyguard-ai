@@ -23,6 +23,7 @@ import { aiUsageHandlers } from './handlers/aiUsage';
 import { lifecycleHandlers } from './handlers/lifecycle';
 import { erpStatusHandlers } from './handlers/erpStatus';
 import { impactChainHandlers } from './handlers/impactChain';
+import { createRiskScoreHandlers } from './handlers/riskScore';
 
 export const ACCESS_TTL_SECONDS = 15 * 60;
 export const REFRESH_TTL_SECONDS = 7 * 24 * 3600;
@@ -311,4 +312,5 @@ export const handlers: HttpHandler[] = [
   ...lifecycleHandlers,
   ...erpStatusHandlers,
   ...impactChainHandlers,
+  ...createRiskScoreHandlers({ protectedRoute, errorResponse }), // R-28: supplier risk score + /admin/risk-weights
 ];
