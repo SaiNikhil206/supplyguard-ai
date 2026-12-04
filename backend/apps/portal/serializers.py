@@ -212,3 +212,42 @@ class RiskCaseDetailSerializer(RiskCaseListSerializer):
                 }
             )
         return out
+
+
+# ---- impact chain (R-23, FR-03). PROPOSED in API_CONTRACT_CHANGES.md s A ---------------------
+class _MoneySerializer(serializers.Serializer):
+    amount = serializers.CharField()
+    currency = serializers.CharField()
+
+
+class ImpactNodeSerializer(serializers.Serializer):
+    id = serializers.CharField()
+    level = serializers.CharField()
+    label = serializers.CharField()
+    link_id = serializers.CharField(allow_null=True)
+    parent_ids = serializers.ListField(child=serializers.CharField())
+    exposure = _MoneySerializer(allow_null=True)
+    status = serializers.ChoiceField(choices=["SHORTAGE", "AT_RISK", "OK", "UNKNOWN"])
+    missing = serializers.ListField(child=serializers.CharField())
+    meta = serializers.DictField()
+
+
+class ImpactLevelSerializer(serializers.Serializer):
+    level = serializers.CharField()
+    available = serializers.BooleanField()
+    unavailable_reason = serializers.CharField(allow_null=True)
+    nodes = ImpactNodeSerializer(many=True)
+
+
+class ExposureCheckSerializer(serializers.Serializer):
+    matches = serializers.BooleanField()
+    node_sum = _MoneySerializer()
+    gap = _MoneySerializer()
+
+
+class ImpactChainSerializer(serializers.Serializer):
+    case_id = serializers.CharField()
+    generated_at = serializers.DateTimeField()
+    total_exposure = _MoneySerializer()
+    exposure_check = ExposureCheckSerializer()
+    levels = ImpactLevelSerializer(many=True)
