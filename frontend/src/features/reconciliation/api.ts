@@ -4,8 +4,9 @@
  *   POST /executions/reconciliation/run   -> 202 { run }; same roles; 409 if a run is already in flight
  * Nothing here writes to the ERP; a drift fix needs a new approval on the case.
  */
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/api/client';
+import type { Paginated } from '@/api/types';
 
 export type DriftKind = 'MISSING' | 'PARTIAL' | 'CHANGED_AFTER_WRITE';
 /** ASSUMPTION: contract L has no per-item status. OPEN = drift still present, RESOLVED = fixed by a later approved change. */
@@ -25,6 +26,8 @@ export interface ReconciliationRun {
   trigger: 'SCHEDULED' | 'ON_DEMAND';
   checked_count: number;
   drift_count: number;
+  /** ASSUMPTION (extra): open drift per kind across the whole run, so the summary is right when the table is paged. */
+  drift_by_kind: Record<DriftKind, number>;
   status: 'RUNNING' | 'COMPLETED' | 'FAILED';
 }
 
@@ -40,18 +43,43 @@ export interface DriftItem {
   status: DriftStatus;
 }
 
-export interface ReconciliationReport {
+/** ASSUMPTION: standard paginated envelope (CONTRACTS section 1) plus `run`; contract L names the list `items[]`. */
+export interface ReconciliationReport extends Paginated<DriftItem> {
   run: ReconciliationRun;
-  items: DriftItem[];
 }
+
+export interface ReconciliationQuery {
+  kind: DriftKind | '';
+  status: DriftStatus | '';
+  from: string;
+  to: string;
+  page: number;
+}
+
+export const RECONCILIATION_PAGE_SIZE = 4;
+export const RUN_POLL_MS = 1000;
 
 export const reconciliationKey = ['executions', 'reconciliation'] as const;
 
-export const getReconciliation = () => apiFetch<ReconciliationReport>('/executions/reconciliation?page_size=100');
+export function getReconciliation(q: ReconciliationQuery) {
+  const p = new URLSearchParams({ page: String(q.page), page_size: String(RECONCILIATION_PAGE_SIZE) });
+  if (q.kind) p.set('kind', q.kind);
+  if (q.status) p.set('status', q.status);
+  if (q.from) p.set('from', q.from);
+  if (q.to) p.set('to', q.to);
+  return apiFetch<ReconciliationReport>(`/executions/reconciliation?${p.toString()}`);
+}
 export const runReconciliation = () =>
   apiFetch<{ run: ReconciliationRun }>('/executions/reconciliation/run', { method: 'POST' });
 
-export const useReconciliation = () => useQuery({ queryKey: reconciliationKey, queryFn: getReconciliation, retry: false });
+export const useReconciliation = (q: ReconciliationQuery) =>
+  useQuery({
+    queryKey: [...reconciliationKey, q],
+    queryFn: () => getReconciliation(q),
+    retry: false,
+    placeholderData: keepPreviousData,
+    refetchInterval: (query) => (query.state.data?.run.status === 'RUNNING' ? RUN_POLL_MS : false),
+  });
 
 export function useRunReconciliation() {
   const qc = useQueryClient();
@@ -59,14 +87,4 @@ export function useRunReconciliation() {
     mutationFn: runReconciliation,
     onSuccess: () => qc.invalidateQueries({ queryKey: reconciliationKey }),
   });
-}
-
-export function countByKind(items: DriftItem[]): Record<DriftKind, number> {
-  const out: Record<DriftKind, number> = { MISSING: 0, PARTIAL: 0, CHANGED_AFTER_WRITE: 0 };
-  for (const i of items) if (i.status === 'OPEN') out[i.kind] += 1;
-  return out;
-}
-
-export function filterDrift(items: DriftItem[], kind: DriftKind | '', status: DriftStatus | ''): DriftItem[] {
-  return items.filter((i) => (!kind || i.kind === kind) && (!status || i.status === status));
 }

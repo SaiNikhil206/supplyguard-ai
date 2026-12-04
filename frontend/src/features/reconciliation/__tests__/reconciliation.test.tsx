@@ -105,31 +105,97 @@ describe('Reconciliation page', () => {
     expect(screen.getByTestId('count-CHANGED_AFTER_WRITE')).toHaveTextContent('1');
     expect(screen.getByText(/No automatic correction - open the case to request a new approved change/)).toBeInTheDocument();
     const table = screen.getByRole('table', { name: 'Drift items' });
-    expect(within(table).getAllByRole('row')).toHaveLength(6);
+    expect(within(table).getAllByRole('row')).toHaveLength(5); // header + 4 (page size)
     expect(within(table).getAllByRole('link', { name: 'RC-000043' })[0]).toHaveAttribute('href', '/risk/RC-000043');
     expect(await serious(container)).toEqual([]);
   });
 
-  it('filters by type and status', async () => {
+  it('pages through results on the server (4 per page)', async () => {
+    const user = userEvent.setup();
+    await loginAs('admin');
+    renderWithProviders({ path: '/reconciliation' });
+    const table = await screen.findByRole('table', { name: 'Drift items' });
+    expect(within(table).getAllByRole('row')).toHaveLength(5);
+    expect(screen.getByText('Page 1 of 2')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    expect(await screen.findByText('Page 2 of 2')).toBeInTheDocument();
+    await waitFor(() => expect(within(screen.getByRole('table', { name: 'Drift items' })).getAllByRole('row')).toHaveLength(2));
+  });
+
+  it('filters by type and status through the API and resets to page 1', async () => {
     const user = userEvent.setup();
     await loginAs('manager');
     renderWithProviders({ path: '/reconciliation' });
-    const table = await screen.findByRole('table', { name: 'Drift items' });
+    await screen.findByRole('table', { name: 'Drift items' });
     await user.selectOptions(screen.getByLabelText('Drift type'), 'MISSING');
-    expect(within(table).getAllByRole('row')).toHaveLength(3);
+    await waitFor(() => expect(within(screen.getByRole('table', { name: 'Drift items' })).getAllByRole('row')).toHaveLength(3));
     await user.selectOptions(screen.getByLabelText('Status'), 'RESOLVED');
-    expect(within(table).getAllByRole('row')).toHaveLength(2);
+    await waitFor(() => expect(within(screen.getByRole('table', { name: 'Drift items' })).getAllByRole('row')).toHaveLength(2));
     await user.selectOptions(screen.getByLabelText('Drift type'), 'PARTIAL');
     expect(await screen.findByText('No drift items match')).toBeInTheDocument();
   });
 
-  it('runs a reconciliation on demand', async () => {
+  it('filters by date range', async () => {
+    const user = userEvent.setup();
+    await loginAs('admin');
+    renderWithProviders({ path: '/reconciliation' });
+    await screen.findByRole('table', { name: 'Drift items' });
+    await user.type(screen.getByLabelText('From'), '2026-12-01');
+    await waitFor(() => expect(within(screen.getByRole('table', { name: 'Drift items' })).getAllByRole('row')).toHaveLength(4));
+  });
+
+  it('runs a reconciliation on demand, shows it running, then completed', async () => {
     const user = userEvent.setup();
     await loginAs('admin');
     renderWithProviders({ path: '/reconciliation' });
     await screen.findByTestId('last-run');
     await user.click(screen.getByRole('button', { name: /Run reconciliation now/ }));
-    await waitFor(() => expect(screen.getByText(/On demand/)).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText(/On demand/)).toBeInTheDocument(), { timeout: 5000 });
+    await waitFor(() => expect(screen.getByRole('button', { name: /Run reconciliation now/ })).toBeEnabled(), { timeout: 5000 });
+  });
+});
+
+describe('Reconciliation API', () => {
+  const call = async (path: string, init?: RequestInit) => {
+    const { apiFetch } = await import('@/api/client');
+    return apiFetch<unknown>(path, init);
+  };
+
+  it('envelope, kind/from/to filters and page_size', async () => {
+    await loginAs('admin');
+    const r = (await call('/executions/reconciliation?kind=MISSING&page_size=1')) as { count: number; next: string | null; previous: string | null; results: unknown[] };
+    expect(r.count).toBe(2);
+    expect(r.results).toHaveLength(1);
+    expect(r.next).not.toBeNull();
+    expect(r.previous).toBeNull();
+    const d = (await call('/executions/reconciliation?from=2026-12-01&to=2026-12-04')) as { count: number };
+    expect(d.count).toBe(3);
+  });
+
+  it('400 on an invalid kind', async () => {
+    await loginAs('admin');
+    await expect(call('/executions/reconciliation?kind=NOPE')).rejects.toMatchObject({ status: 400 });
+  });
+
+  it('POST /run returns 202, then 409 while in flight, then completes', async () => {
+    await loginAs('manager');
+    await expect(call('/executions/reconciliation/run', { method: 'POST' })).resolves.toMatchObject({ run: { status: 'RUNNING' } });
+    await expect(call('/executions/reconciliation/run', { method: 'POST' })).rejects.toMatchObject({ status: 409 });
+    await call('/executions/reconciliation'); // served as RUNNING
+    const done = (await call('/executions/reconciliation')) as { run: { status: string } };
+    expect(done.run.status).toBe('COMPLETED');
+    await expect(call('/executions/reconciliation/run', { method: 'POST' })).resolves.toBeTruthy();
+  });
+
+  it('403 for viewer on GET and POST', async () => {
+    await loginAs('viewer');
+    await expect(call('/executions/reconciliation')).rejects.toMatchObject({ status: 403 });
+    await expect(call('/executions/reconciliation/run', { method: 'POST' })).rejects.toMatchObject({ status: 403 });
+  });
+
+  it('401 without a valid token', async () => {
+    const res = await fetch('http://localhost/api/v1/executions/reconciliation');
+    expect(res.status).toBe(401);
   });
 });
 
