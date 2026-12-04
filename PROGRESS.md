@@ -6,7 +6,7 @@
 
 | Member | Done | In progress | Review | Blocked | Pending | Overdue | % | Next |
 |---|---|---|---|---|---|---|---|---|
-| Roop | 18 | 0 | 3 | 0 | 3 | 0 | 75% | R-23 |
+| Roop | 18 | 0 | 4 | 0 | 2 | 0 | 75% | R-24 |
 | Nikhil | 11 | 0 | 0 | 0 | 3 | 0 | 79% | N-08 |
 | Uday | 1 | 0 | 8 | 0 | 3 | 6 | 8% | U-10 |
 | Shared | 0 | 1 | 0 | 0 | 5 | 1 | 0% | S-01 |
@@ -57,7 +57,7 @@
 | R-16 | AI Usage and Controls admin page | Roop | S4 (15-20 Dec) | review | 4/5 | - |
 | R-17 | Agent state UI (Active, Paused, Blocked) | Roop | S4 (15-20 Dec) | done | 5/5 | b851d43 |
 | R-18 | ERP connection indicator and synced-to-ERP status | Roop | S4-S5 (15-26 Dec) | review | 4/5 | - |
-| R-23 | Impact chain view on case detail | Roop | S4 (8-14 Dec) | todo | 0/5 | - |
+| R-23 | Impact chain view on case detail | Roop | S4 (8-14 Dec) | review | 4/5 | - |
 | R-26 | December enhancement plan (BRD V2 review package) | Roop | S4 (3-6 Dec) | review | 4/5 | - |
 | N-13 | AI governance + approval tests | Nikhil | S5 (21-24 Dec) | done | 2/2 | 2cfa029 |
 | N-14 | End-to-end integration tests | Nikhil | S5 (22-26 Dec) | todo | 0/2 | - |
@@ -102,6 +102,15 @@
 
 | Date | Commit | Member | Task | Status | Subject |
 |---|---|---|---|---|---|
+| 2026-12-04 | e33e9ae | roop | R-23 | review | merge: R-23 Impact chain view on case detail (auto-merge) |
+| 2026-12-04 | a216b1d | roop | R-23 | review | docs(tasks): R-23 to review, sign-off of section A open |
+| 2026-12-04 | 23e1d97 | roop | R-23 | in-progress | fix(frontend): single tab stop in impact tree, scroll-margin test (R-23) |
+| 2026-12-04 | 2780a71 | roop | R-23 | in-progress | fix(portal): impact chain EVENT/SUPPLIER roll up descendants |
+| 2026-12-04 | 068abf5 | roop | R-23 | in-progress | docs(R-23): impact chain evidence, test names, spec synced to build |
+| 2026-12-04 | 03690f3 | roop | R-23 | in-progress | fix(frontend): align impact chain types and mock with real API shape (R-23) |
+| 2026-12-04 | 7afff28 | roop | R-23 | in-progress | feat(portal): impact chain read API (GET /risk-cases/{id}/impact-chain) |
+| 2026-12-04 | e470786 | roop | R-23 | in-progress | feat(frontend): impact chain card on risk case detail (R-23) |
+| 2026-12-04 | 9056d3e | roop | R-23 | in-progress | docs(tasks): R-23 in progress, plan table |
 | 2026-12-04 | 0ffe55c | roop | R-20 | done | merge: R-20 Calm color pass + keyboard accessibility (auto-merge) |
 | 2026-12-04 | ba70cbd | roop | R-20 | done | docs(tasks): R-20 done in 0fbd8b2 |
 | 2026-12-04 | 0fbd8b2 | roop | R-20 | done | docs(tasks): R-20 done, acceptance evidence |
@@ -113,12 +122,3 @@
 | 2026-12-03 | 28e64df | roop | R-22 | in-progress | docs(contracts): R-22 path rules match the orchestrator code |
 | 2026-12-03 | 46d8144 | roop | R-22 | in-progress | docs(tasks): align U-14 paste block with CONTRACTS section 14 |
 | 2026-12-03 | a50b348 | roop | R-22 | in-progress | docs(tasks): R-21 erp-status deliverables per CONTRACTS section 14 |
-| 2026-12-03 | 20d2c3f | roop | R-22 | in-progress | docs(contracts): R-22 final check fixes (Boomi gate wording) |
-| 2026-12-03 | c3de1d0 | roop | R-22 | in-progress | docs(contracts): R-22 third review fixes (Boomi gate, N-15 block) |
-| 2026-12-03 | fd10bc5 | roop | R-22 | in-progress | docs(contracts): apply R-22 re-review fixes (6 majors, 13 minors) |
-| 2026-12-03 | f59b65c | roop | R-22 | in-progress | docs(contracts): apply R-22 review decisions to sections 11-16 |
-| 2026-12-03 | f5b28f8 | roop | R-22 | in-progress | docs(contracts): draft sections 11-16 for MSW-only screens |
-| 2026-12-03 | b108d6a | roop | R-22 | in-progress | docs(tasks): S-06 backend split proposal, add R-21 and R-22 |
-| 2026-12-03 | 65c5466 | uday | U-10 | in-progress | chore(tasks): handoff addendum - final U-10 test run passed |
-| 2026-12-03 | 935a797 | uday | U-10 | in-progress | chore(tasks): handoff U-10 - code and spec approved, Boomi build pending |
-| 2026-12-03 | c8078ab | uday | U-10 | in-progress | feat(integrations): throttle the execution verify read per credential |
