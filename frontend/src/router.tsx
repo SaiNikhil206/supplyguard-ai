@@ -12,6 +12,7 @@ import IntegrationCenter from '@/pages/IntegrationCenter';
 import AuditCenter from '@/pages/AuditCenter';
 import TenantSettings from '@/pages/TenantSettings';
 import { LifecyclePage } from '@/features/lifecycle/LifecyclePage';
+import { ReconciliationPage } from '@/features/reconciliation/ReconciliationPage';
 import { AiUsagePage } from '@/features/admin/ai-usage/AiUsagePage';
 import { ProfilePage } from '@/features/profile/ProfilePage';
 import { LegacyAgentRedirect } from '@/routes/legacyRedirects';
@@ -54,6 +55,14 @@ export const routes: RouteObject[] = [
         element: (
           <ProtectedRoute roles={[...ROUTE_ROLES.audit]}>
             <AuditCenter />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'reconciliation',
+        element: (
+          <ProtectedRoute roles={[...ROUTE_ROLES.reconciliation]}>
+            <ReconciliationPage />
           </ProtectedRoute>
         ),
       },

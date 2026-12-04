@@ -14,6 +14,7 @@ const ADMIN_LINKS: [string, string][] = [
   ['Supplier Lifecycle', '/lifecycle'],
   ['Integration Center', '/integrations'],
   ['Audit Center', '/audit'],
+  ['Reconciliation', '/reconciliation'],
   ['AI Usage & Billing', '/admin/ai-usage'],
   ['Settings', '/settings'],
 ];

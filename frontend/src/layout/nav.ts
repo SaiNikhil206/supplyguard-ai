@@ -9,6 +9,7 @@ import {
   Plug,
   ScrollText,
   Coins,
+  FileCheck2,
   Settings,
   type LucideIcon,
 } from 'lucide-react';
@@ -44,6 +45,7 @@ export const navItems: NavItem[] = [
   { path: '/lifecycle', label: 'Supplier Lifecycle', short: 'Supplier Lifecycle', icon: Users, group: 'Governance' },
   { path: '/integrations', label: 'Integration Center', short: 'Integration Center', icon: Plug, group: 'Governance', roles: [...ROUTE_ROLES.integrations] },
   { path: '/audit', label: 'Audit Center', short: 'Audit Center', icon: ScrollText, group: 'Governance', roles: [...ROUTE_ROLES.audit] },
+  { path: '/reconciliation', label: 'Reconciliation', short: 'Reconciliation', icon: FileCheck2, group: 'Governance', roles: [...ROUTE_ROLES.reconciliation] },
   { path: '/admin/ai-usage', label: 'AI Usage & Billing', short: 'AI Usage & Billing', icon: Coins, group: 'Governance', roles: ['ADMIN'] },
   { path: '/settings', label: 'Settings', short: 'Settings', icon: Settings, group: 'Governance', roles: ['ADMIN'] },
 ];
