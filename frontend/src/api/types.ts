@@ -388,27 +388,39 @@ export interface AgentSummary {
 export type ImpactLevel = 'EVENT' | 'SUPPLIER' | 'PURCHASE_ORDER' | 'ITEM' | 'LOCATION' | 'CUSTOMER_ORDER';
 export type ImpactNodeStatus = 'SHORTAGE' | 'AT_RISK' | 'OK' | 'UNKNOWN';
 
-export interface ImpactChainLevel {
-  level: ImpactLevel;
-  available: boolean;
-  unavailable_reason: string | null;
-}
-
 export interface ImpactChainNode {
   id: string;
   level: ImpactLevel;
   label: string;
+  /** Record id to link to (supplier id for SUPPLIER); equals id today. */
+  link_id: string | null;
   parent_ids: string[];
-  /** null = unknown data, never 0. */
+  /** null = unknown data, never 0; the reason is in `missing`. */
   exposure: Money | null;
   status: ImpactNodeStatus;
-  meta: { due_date?: string; estimated_delay_days?: number; inventory_coverage_days?: number | null };
+  /** Named gaps for this node, e.g. "exposure (not apportioned by location)". */
+  missing: string[];
+  /** Real API sends decimals as strings ("35.00") and some counts as numbers. */
+  meta: Record<string, string | number | null | undefined>;
+}
+
+export interface ImpactChainLevel {
+  level: ImpactLevel;
+  available: boolean;
+  unavailable_reason: string | null;
+  nodes: ImpactChainNode[];
+}
+
+export interface ImpactExposureCheck {
+  matches: boolean;
+  node_sum: Money;
+  gap: Money;
 }
 
 export interface ImpactChain {
   case_id: string;
   generated_at: string;
   total_exposure: Money;
+  exposure_check: ImpactExposureCheck;
   levels: ImpactChainLevel[];
-  nodes: ImpactChainNode[];
 }

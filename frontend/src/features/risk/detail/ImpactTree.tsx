@@ -4,7 +4,7 @@ import { ChevronRight } from 'lucide-react';
 import type { ImpactChain, ImpactNodeStatus } from '@/api/types';
 import { formatMoney } from '@/components/ui/Money';
 import { cn } from '@/lib/utils';
-import { LEVEL_LABEL, buildTree, type TreeNode } from './impactChainModel';
+import { LEVEL_LABEL, allNodes, buildTree, type TreeNode } from './impactChainModel';
 
 const STATUS_LABEL: Record<ImpactNodeStatus, string> = { SHORTAGE: 'Shortage', AT_RISK: 'At risk', OK: 'OK', UNKNOWN: 'Unknown' };
 /** Colour only where it means something: shortage = danger, at risk = warning. OK / unknown stay neutral (no badge). */
@@ -23,7 +23,7 @@ interface Row {
 }
 
 export function ImpactTree({ chain, describedBy }: { chain: ImpactChain; describedBy: string }) {
-  const forest = useMemo(() => buildTree(chain.nodes), [chain.nodes]);
+  const forest = useMemo(() => buildTree(allNodes(chain)), [chain]);
   const rootKey = forest[0]?.key;
   // Unavailable levels (customer orders) are leaf rows under the root, so "Not in ERP data" lives in the tree itself.
   const pseudo = useMemo(
@@ -156,7 +156,7 @@ export function ImpactTree({ chain, describedBy }: { chain: ImpactChain; describ
               {n ? (
                 n.level === 'SUPPLIER' ? (
                   <Link
-                    to={`/suppliers/${n.id}`}
+                    to={`/suppliers/${n.link_id ?? n.id}`}
                     tabIndex={active ? 0 : -1}
                     onClick={(e) => e.stopPropagation()}
                     className="inline-flex min-h-6 items-center rounded-sm text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -172,11 +172,12 @@ export function ImpactTree({ chain, describedBy }: { chain: ImpactChain; describ
                 <span className="text-muted">Not in ERP data</span>
               )}
             </span>
+            {n && !n.exposure && n.missing.length > 0 && <span className="block text-xs text-muted">{n.missing.join('; ')}</span>}
             {!n && row.note && <span className="block text-xs text-muted">{row.note}</span>}
-            {n?.meta.due_date && (
+            {n?.meta.due_date != null && (
               <span className="block text-xs text-muted">
-                Due {n.meta.due_date}
-                {n.meta.estimated_delay_days ? `, ${n.meta.estimated_delay_days} d late` : ''}
+                Due {String(n.meta.due_date)}
+                {Number(n.meta.estimated_delay_days) > 0 ? `, ${Number(n.meta.estimated_delay_days)} d late` : ''}
               </span>
             )}
           </span>

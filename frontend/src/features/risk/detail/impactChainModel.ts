@@ -16,6 +16,9 @@ export const LEVEL_LABEL: Record<ImpactLevel, string> = {
   CUSTOMER_ORDER: 'Customer orders',
 };
 
+/** Flatten levels[].nodes (wire shape) into one list. */
+export const allNodes = (chain: ImpactChain): ImpactChainNode[] => chain.levels.flatMap((l) => l.nodes);
+
 /** Build a forest from flat nodes via parent_ids. Roots = nodes with no parents. */
 export function buildTree(nodes: ImpactChainNode[]): TreeNode[] {
   const byParent = new Map<string, ImpactChainNode[]>();
@@ -44,23 +47,21 @@ export interface ExposureCheck {
   hasGap: boolean;
 }
 
-/** Sum of PURCHASE_ORDER node exposures vs case total. Null exposure is unknown, so it adds nothing. */
+/** Uses the server's exposure_check (node_sum = PO-level sum, gap = total - node_sum). */
 export function checkExposure(chain: ImpactChain): ExposureCheck {
-  const poSum = chain.nodes
-    .filter((n) => n.level === 'PURCHASE_ORDER')
-    .reduce((a, n) => a + (n.exposure ? Number(n.exposure.amount) : 0), 0);
+  const c = chain.exposure_check;
+  const poSum = Number(c.node_sum.amount);
   const total = Number(chain.total_exposure.amount);
-  const gap = total - poSum;
-  return { poSum, total, gap, currency: chain.total_exposure.currency, hasGap: Math.abs(gap) >= 0.005 };
+  return { poSum, total, gap: Number(c.gap.amount), currency: chain.total_exposure.currency, hasGap: !c.matches };
 }
 
 export const asMoney = (n: number, currency: string): Money => ({ amount: n.toFixed(2), currency });
 
 /** Plain-text alternative for the tree (screen readers). */
 export function summaryText(chain: ImpactChain, fmt: (m: Money | null) => string): string {
-  const count = (l: ImpactLevel) => chain.nodes.filter((n) => n.level === l).length;
-  const event = chain.nodes.find((n) => n.level === 'EVENT');
-  const supplier = chain.nodes.find((n) => n.level === 'SUPPLIER');
+  const count = (l: ImpactLevel) => allNodes(chain).filter((n) => n.level === l).length;
+  const event = allNodes(chain).find((n) => n.level === 'EVENT');
+  const supplier = allNodes(chain).find((n) => n.level === 'SUPPLIER');
   const parts = [
     `Impact chain for ${chain.case_id}. Total exposure ${fmt(chain.total_exposure)}.`,
     event ? `Event: ${event.label}.` : '',

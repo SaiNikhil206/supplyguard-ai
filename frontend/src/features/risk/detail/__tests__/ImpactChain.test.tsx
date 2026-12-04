@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { axe } from 'vitest-axe';
+import real from '@/api/__fixtures__/real-impact-chain.json';
 import { server } from '@/mocks/server';
 import { riskCaseDetail45 } from '@/mocks/fixtures';
 import { buildImpactChain } from '@/mocks/handlers/impactChain';
@@ -46,7 +47,7 @@ describe('Impact chain card (R-23)', () => {
     const { tree } = await openCard();
     const item = within(tree).getByRole('treeitem', { name: /Customer orders/ });
     expect(item).toHaveTextContent('Not in ERP data');
-    expect(item).toHaveTextContent('No customer order data in the ERP.');
+    expect(item).toHaveTextContent('no customer-order data in the ERP model');
   });
 
   it('expands and collapses with the keyboard (arrows, Enter, Space, Home, End)', async () => {
@@ -92,7 +93,12 @@ describe('Impact chain card (R-23)', () => {
     server.use(
       http.get(URL, () => {
         const chain = buildImpactChain(riskCaseDetail45);
-        return HttpResponse.json({ ...chain, total_exposure: { amount: '1500000.00', currency: 'INR' } });
+        const total = { amount: '1500000.00', currency: 'INR' };
+        return HttpResponse.json({
+          ...chain,
+          total_exposure: total,
+          exposure_check: { matches: false, node_sum: chain.exposure_check.node_sum, gap: { amount: '250000.00', currency: 'INR' } },
+        });
       }),
     );
     const { region } = await openCard();
@@ -103,7 +109,10 @@ describe('Impact chain card (R-23)', () => {
 
   it('shows an empty state when there are no purchase orders', async () => {
     server.use(
-      http.get(URL, () => HttpResponse.json({ ...buildImpactChain(riskCaseDetail45), nodes: [] })),
+      http.get(URL, () => {
+        const c = buildImpactChain(riskCaseDetail45);
+        return HttpResponse.json({ ...c, levels: c.levels.map((l) => ({ ...l, nodes: [] })) });
+      }),
     );
     renderWithProviders({ path: '/risk/RC-000045' });
     const region = await screen.findByRole('region', { name: 'Impact chain' });
@@ -139,5 +148,18 @@ describe('Impact chain card (R-23)', () => {
     const results = await axe(container, { rules: { 'color-contrast': { enabled: false } } });
     const bad = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
     expect(bad.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([]);
+  });
+
+  it('renders the card from the REAL backend response (realContract)', async () => {
+    server.use(http.get(URL, () => HttpResponse.json(real)));
+    const { region, tree } = await openCard();
+    for (const po of ['PO-1167', 'PO-1274']) expect(within(tree).getByText(po)).toBeInTheDocument();
+    expect(within(tree).getByRole('link', { name: /Orion Forgings/ })).toHaveAttribute('href', '/suppliers/SUP-1002');
+    expect(within(region).getByTestId('chain-total')).toHaveTextContent('₹33,58,568.50');
+    expect(within(region).queryByTestId('chain-gap')).not.toBeInTheDocument();
+    expect(within(tree).getByRole('treeitem', { name: /Customer orders/ })).toHaveTextContent('Not in ERP data');
+    // unknown location exposure is stated, with the server's reason
+    const summary = document.getElementById(tree.getAttribute('aria-describedby') as string) as HTMLElement;
+    expect(summary).toHaveTextContent(/2 purchase orders, 3 items, 3 locations/);
   });
 });
