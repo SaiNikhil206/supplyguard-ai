@@ -360,3 +360,20 @@
 - **Done in:** c824aa1
 - **Notes:** From BRD V2 (approved 4 Dec). Plan: piece | runs as | model / effort | branch -- a11y + components (WCAG 2.2 delta, Table.tsx, SupplierTable links, login hint, error/retry standard) | nested session | sonnet / medium | `roop/R-27-ui-fixes-wcag22--a11y` ; pages (approvals/recommendations auto-select, risk mobile cards + row links, overview KPIs, case detail stepper + sticky bar) | nested session | sonnet / medium | `roop/R-27-ui-fixes-wcag22--pages` ; run suites | test-runner | haiku / low ; review | reviewer-lite | sonnet / medium. Deferred to R-24 (cut candidate): nav count badges (#6), risk default sort (#8); item #2 waits on U-11 retry.
 
+### R-28: Frontend for BRD V2 backend features on mocks
+- **Status:** review
+- **Sprint:** S4 (4-10 Dec) | **Est:** 3d | **Depends:** R-27, R-22 (draft)
+- **Branch:** `roop/R-28-v2-frontend-mocks`
+- **Model hint:** sonnet / medium
+- **Deliverables:** frontend on MSW mocks, built to `docs/proposals/2026-12-enhancement/API_CONTRACT_CHANGES.md` (PROPOSED, pending Nikhil + Uday sign-off):
+  - FR-04 supplier risk score panel: score, 5 factors with weight, value, evidence coverage, missing inputs, formula version, "insufficient evidence" state (section B). Score history sparkline (C). Admin risk-weights form in Settings: sum 100, validation, audited (N).
+  - FR-09 minimal lifecycle qualify/activate: request a stage move, approve or reject by allowed role, refused when documents are invalid (J).
+  - FR-21 execution verification badge (VERIFIED / MISMATCH / PENDING) on execution rows (K), and a reconciliation report page for ADMIN and PROCUREMENT_MANAGER (L).
+- **Acceptance:**
+  - [x] Risk score panel shows all factors, coverage and the insufficient-evidence state; weights form rejects sums other than 100; ADMIN-only edit - `RiskScorePanel.tsx`, risk-weights tab; tests incl. "PUT with a bad sum", "procurement manager sees it read-only", "viewer gets a 403 state"; never-computed case and section E list fields (e990b45)
+  - [x] Lifecycle qualify/activate request and approve flow works on mocks; invalid documents refuse the move with a reason; role gating - `stageRequests.test.tsx` (14 tests), 422 BUSINESS_RULE with failing documents, requester cannot self-approve, paginated list (4200ee8)
+  - [x] Verification badge on executions; reconciliation page lists drift items with filters; role gating - `VerificationBadge`, `/reconciliation` (ADMIN, PROCUREMENT_MANAGER), server-side filters + pagination, 409 on run in flight, 401 via protectedRoute (72b18d3)
+  - [x] MSW handlers mirror the spec exactly; Vitest + axe for each feature; lint, typecheck, tests, build green - review deviations fixed; combined branch 0ba96e5: lint, typecheck, 453/453 tests, build PASS (4 Dec)
+- **Done in:** -
+- **Notes:** Roop 4 Dec: "frontend with mock for now is enough". Real APIs come later from N-17, N-16, U-10/U-11 once R-22 and the proposal sections are signed. Plan: piece | runs as | model / effort | branch -- risk score + weights | nested session | sonnet / medium | `roop/R-28-v2-frontend-mocks--risk` ; lifecycle qualify/activate | nested session | sonnet / medium | `roop/R-28-v2-frontend-mocks--lifecycle` ; verification badge + reconciliation page | nested session | sonnet / medium | `roop/R-28-v2-frontend-mocks--recon` ; run suites | test-runner | haiku / low ; review | reviewer-lite | sonnet / medium. Status review (4 Dec): built and green on mocks; done once the PROPOSED sections B, C, E, J, K, L, N are signed by Nikhil and Uday and the real endpoints (N-17, N-16, U-10/U-11) replace the mocks. Extra field kept beyond spec L: drift item `status` OPEN/RESOLVED (added to the proposal).
+

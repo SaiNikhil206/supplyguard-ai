@@ -1,9 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState, type MouseEvent } from 'react';
 import { Clock, Search, User } from 'lucide-react';
-import { Badge, EmptyState, ErrorState, Input, Select, Skeleton, type BadgeTone } from '@/components/ui';
-import { useLifecycleSuppliers } from './api';
-import { filterSuppliers, groupByStage, STAGE_LABEL } from './logic';
-import { STAGES, type LifecycleStage } from './types';
+import { useAuth } from '@/auth/AuthProvider';
+import { Badge, Button, EmptyState, ErrorState, Input, Select, Skeleton, type BadgeTone } from '@/components/ui';
+import { useLifecycleSuppliers, useStageRequests } from './api';
+import { RequestStageDialog } from './RequestStageDialog';
+import { canRequestStage, filterSuppliers, groupByStage, requestActionLabel, STAGE_LABEL } from './logic';
+import { STAGES, type LifecycleStage, type LifecycleSupplier } from './types';
 
 const STAGE_TONE: Record<LifecycleStage, BadgeTone> = {
   PROSPECT: 'neutral',
@@ -17,6 +19,17 @@ const STAGE_TONE: Record<LifecycleStage, BadgeTone> = {
 
 export function PipelineTab() {
   const q = useLifecycleSuppliers();
+  const { me } = useAuth();
+  const canRequest = canRequestStage(me?.role);
+  const requests = useStageRequests();
+  const pendingIds = useMemo(() => new Set((requests.data ?? []).filter((r) => r.status === 'PENDING').map((r) => r.supplier_id)), [requests.data]);
+  const [target, setTarget] = useState<LifecycleSupplier | null>(null);
+  // Radix has no trigger here, so we put focus back ourselves: the button on cancel, the card after a request is sent.
+  const focusBack = useRef<HTMLElement | null>(null);
+  const openFor = (s: LifecycleSupplier) => (e: MouseEvent<HTMLButtonElement>) => {
+    focusBack.current = e.currentTarget;
+    setTarget(s);
+  };
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('');
 
@@ -54,7 +67,7 @@ export function PipelineTab() {
             </header>
             <ul className="space-y-2">
               {columns[stage].map((s) => (
-                <li key={s.id} className="rounded-xl border border-border/60 bg-card p-3 shadow-soft">
+                <li key={s.id} id={`sup-card-${s.id}`} tabIndex={-1} className="rounded-xl border border-border/60 bg-card p-3 shadow-soft">
                   <div className="text-sm font-medium text-foreground">{s.name}</div>
                   <div className="text-xs text-muted">
                     {s.category} · {s.country}
@@ -69,6 +82,18 @@ export function PipelineTab() {
                       {s.owner}
                     </span>
                   </div>
+                  {pendingIds.has(s.id) ? (
+                    <Badge tone="warning" size="sm" className="mt-2">
+                      Pending approval
+                    </Badge>
+                  ) : (
+                    canRequest &&
+                    requestActionLabel(s.stage) && (
+                      <Button size="sm" variant="secondary" className="mt-2 min-h-6" onClick={openFor(s)} aria-label={`${requestActionLabel(s.stage)}: ${s.name}`}>
+                        {requestActionLabel(s.stage)}
+                      </Button>
+                    )
+                  )}
                 </li>
               ))}
               {columns[stage].length === 0 && <li className="px-1 py-4 text-center text-xs text-muted">No suppliers</li>}
@@ -76,6 +101,14 @@ export function PipelineTab() {
           </section>
         ))}
       </div>
+      <RequestStageDialog
+        supplier={target}
+        onClose={(sent) => {
+          if (sent && target) focusBack.current = document.getElementById(`sup-card-${target.id}`);
+          setTarget(null);
+        }}
+        onRestoreFocus={() => focusBack.current?.focus()}
+      />
     </div>
   );
 }

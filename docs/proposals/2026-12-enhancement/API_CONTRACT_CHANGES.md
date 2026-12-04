@@ -224,6 +224,9 @@ PROPOSED - needs Nikhil + Uday sign-off. Roles `ADMIN`, `PROCUREMENT_MANAGER` on
 
 Read is through a Boomi process (Django never calls the mock ERP directly). Nothing here writes to the ERP. Foreign tenant data never appears.
 
+
+Note (R-28 mock, 4 Dec): each drift item also carries `status` (`OPEN` | `RESOLVED`) so the report can hide resolved drift; proposed addition, needs sign-off.
+
 ### M. Idempotency rules (FR-21, U-10 and U-11)
 
 PROPOSED - needs Nikhil + Uday sign-off. No new endpoint; rules for the existing internal and ERP legs.

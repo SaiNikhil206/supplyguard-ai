@@ -97,6 +97,35 @@ function seed() {
     willFail: false,
     settled: true,
   });
+  // FR-21 (R-28): one execution per verification state, on the already-recovered case RC-000043.
+  const recovered = caseState('RC-000043');
+  const done = (id: string, rec: string, extra: Partial<Execution>): ExecRec => ({
+    exec: {
+      id,
+      recommendation_id: rec,
+      status: 'SUCCEEDED',
+      started_at: '2026-11-28T09:00:05Z',
+      finished_at: '2026-11-28T09:00:40Z',
+      error: null,
+      retryable: false,
+      ...extra,
+    },
+    startedMs: 0,
+    willFail: false,
+    settled: true,
+  });
+  recovered.executions.push(
+    done('EXE-000043', 'REC-000071', { verification_status: 'VERIFIED', verified_at: '2026-11-28T09:02:10Z', mismatch_details: null }),
+    done('EXE-000044', 'REC-000072', {
+      verification_status: 'MISMATCH',
+      verified_at: '2026-11-28T09:03:30Z',
+      mismatch_details: [
+        { field: 'supplier_id', expected: 'SUP-1003', actual: 'SUP-1001' },
+        { field: 'qty', expected: '400', actual: '250' },
+      ],
+    }),
+    done('EXE-000045', 'REC-000073', { verification_status: 'PENDING', verified_at: null, mismatch_details: null }),
+  );
 }
 
 /** Reset all decisions/executions back to the seeded demo state. Call from test setup. */
@@ -117,7 +146,7 @@ function settle() {
       const now = new Date().toISOString();
       r.exec = r.willFail
         ? { ...r.exec, status: 'FAILED', finished_at: now, error: 'ERP rejected the write: connection reset.', retryable: true }
-        : { ...r.exec, status: 'SUCCEEDED', finished_at: now, error: null, retryable: false };
+        : { ...r.exec, status: 'SUCCEEDED', finished_at: now, error: null, retryable: false, verification_status: 'PENDING', verified_at: null, mismatch_details: null };
       s.status = r.willFail ? 'EXECUTION_FAILED' : 'RECOVERED';
       s.updatedAt = now;
       s.timeline.push({

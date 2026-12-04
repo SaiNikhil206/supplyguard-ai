@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ShieldAlert, SlidersHorizontal, Users } from "lucide-react";
+import { Scale, ShieldAlert, SlidersHorizontal, Users } from "lucide-react";
 import {
   ErrorState,
   Skeleton,
@@ -10,6 +10,7 @@ import {
 } from "@/components/ui";
 import { useSettings } from "@/features/admin/settings/hooks";
 import { ThresholdsForm } from "@/features/admin/settings/ThresholdsForm";
+import { RiskWeightsForm } from "@/features/admin/settings/RiskWeightsForm";
 import { PolicyForm } from "@/features/admin/settings/PolicyForm";
 import { describeError } from "@/features/admin/ui/errors";
 import { UsersPanel } from "@/features/admin/settings/UsersPanel";
@@ -17,6 +18,7 @@ import { PageHeader } from "@/features/admin/ui/PageHeader";
 
 const TABS = [
   { id: "thresholds", label: "Risk thresholds", icon: SlidersHorizontal },
+  { id: "weights", label: "Risk weights", icon: Scale },
   { id: "policy", label: "Recovery policy", icon: ShieldAlert },
   { id: "users", label: "Users & roles", icon: Users },
 ] as const;
@@ -77,6 +79,9 @@ export default function TenantSettings() {
           ))}
         </TabsList>
         <TabsContent value="thresholds">{body("thresholds")}</TabsContent>
+        <TabsContent value="weights">
+          <RiskWeightsForm />
+        </TabsContent>
         <TabsContent value="policy">{body("policy")}</TabsContent>
         <TabsContent value="users">
           <UsersPanel />
