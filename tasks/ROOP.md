@@ -345,18 +345,18 @@
 - **Notes:** Approved by Roop on 4 Dec 2026. Cross-team items stay PROPOSED until Nikhil and Uday confirm. Proposed deltas to Roop's own tasks: R-20 WCAG 2.2 AA follow-up (NFR-05), R-21 adds the reconciliation report UI (FR-21), R-19 adds the kiosk judge user doc (NFR-10). Key finding: ERP execution is stubbed at baseline (`StubExecutionTrigger`), so U-10 heads the critical path.
 
 ### R-27: WCAG 2.2 AA upgrade and UI review fixes
-- **Status:** in-progress
+- **Status:** done
 - **Sprint:** S4 (4-9 Dec) | **Est:** 3.5d | **Depends:** R-20, R-23
 - **Branch:** `roop/R-27-ui-fixes-wcag22`
 - **Model hint:** sonnet / medium
 - **Deliverables:** NFR-05 WCAG 2.2 AA delta (24x24 px targets 2.5.8, focus not obscured 2.4.11, dragging alternative 2.5.7, consistent help 3.2.6, redundant entry 3.3.7, accessible authentication 3.3.8) and the no-backend items from UI_UX_IMPROVEMENT_PLAN.md section 8: auto-select first case in Approvals/Recommendations (#1), mobile case cards below 640 px (#3), real links in rows + `Table.tsx` scroll-region a11y (#4), Overview KPI order/links and suppressed low-base deltas (#5), case detail compact stepper + sticky action bar (#7), login demo hint behind an env flag (#9), standard error/retry with MSW 500 tests on 3 main pages (#10).
 - **Acceptance:**
-  - [ ] Interactive targets >= 24x24 px or spaced per 2.5.8; focused elements never hidden behind the sticky header; tests or documented manual checks for each 2.2 criterion
-  - [ ] Approvals and Recommendations open with the first case selected; selection kept in the URL
-  - [ ] Risk list shows cards below 640 px with no horizontal page scroll; rows are real links reachable by keyboard
-  - [ ] Overview deltas hidden or labelled when the base is too small; KPIs link to their lists
-  - [ ] Login demo hint only when `VITE_DEMO_HINT=true`; error states share one pattern with Retry; MSW 500 tests on Overview, Risk, Suppliers
-  - [ ] Lint, typecheck, full tests, build green; axe clean on main pages
+  - [x] Interactive targets >= 24x24 px or spaced per 2.5.8; focused elements never hidden behind the sticky header; tests or documented manual checks for each 2.2 criterion - `src/test/wcag22.test.tsx`, `index.css` scroll-padding, `CaseActionBar.tsx`, README WCAG 2.2 table
+  - [x] Approvals and Recommendations open with the first case selected; selection kept in the URL - `R27Pages.test.tsx` "writes the first waiting case into the URL", "keeps an explicit ?case"
+  - [x] Risk list shows cards below 640 px with no horizontal page scroll; rows are real links reachable by keyboard - `CaseCardList.tsx`, `CaseTable.tsx`, `SupplierTable.tsx`; tests "below 640px renders one link card per case", "supplier rows are real links"
+  - [x] Overview deltas hidden or labelled when the base is too small; KPIs link to their lists - `format.ts` trendDelta (MIN_DELTA_BASE=5) unit tests; `KpiCard.tsx` `to` links
+  - [x] Login demo hint only when `VITE_DEMO_HINT=true`; error states share one pattern with Retry; MSW 500 tests on Overview, Risk, Suppliers - `config.ts` parseDemoHint; `ErrorState` with onRetry; MSW 500 tests in ExecutiveOverview/OverviewWidgets/RiskInbox/SupplierIntelligence tests
+  - [x] Lint, typecheck, full tests, build green; axe clean on main pages - combined branch 403/403 after the erp sync timing-flake fix (f911550); lint, typecheck, build PASS; reviewer-lite APPROVE (4 Dec)
 - **Done in:** -
 - **Notes:** From BRD V2 (approved 4 Dec). Plan: piece | runs as | model / effort | branch -- a11y + components (WCAG 2.2 delta, Table.tsx, SupplierTable links, login hint, error/retry standard) | nested session | sonnet / medium | `roop/R-27-ui-fixes-wcag22--a11y` ; pages (approvals/recommendations auto-select, risk mobile cards + row links, overview KPIs, case detail stepper + sticky bar) | nested session | sonnet / medium | `roop/R-27-ui-fixes-wcag22--pages` ; run suites | test-runner | haiku / low ; review | reviewer-lite | sonnet / medium. Deferred to R-24 (cut candidate): nav count badges (#6), risk default sort (#8); item #2 waits on U-11 retry.
 
