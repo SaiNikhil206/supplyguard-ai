@@ -5,7 +5,7 @@ const COLOR: Record<RiskLevel, string> = {
   LOW: '#10b981',
   MEDIUM: '#f59e0b',
   HIGH: '#f97316',
-  CRITICAL: '#f43f5e',
+  CRITICAL: '#e11d48',
 };
 
 /** Radial 0-100 risk gauge exposed as an accessible meter. */

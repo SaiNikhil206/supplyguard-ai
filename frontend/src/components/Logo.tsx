@@ -11,9 +11,8 @@ export function LogoMark({ className }: { className?: string }) {
     >
       <defs>
         <linearGradient id="sg-logo-grad" x1="4" y1="2" x2="28" y2="30" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#8b5cf6" />
-          <stop offset="0.6" stopColor="#c026d3" />
-          <stop offset="1" stopColor="#f97316" />
+          <stop stopColor="#4f46e5" />
+          <stop offset="1" stopColor="#7c3aed" />
         </linearGradient>
       </defs>
       <path
@@ -37,7 +36,7 @@ export function Wordmark({ className }: { className?: string }) {
   return (
     <span className={cn('text-base font-extrabold leading-tight tracking-tight text-foreground', className)}>
       SupplyGuard
-      <span className="ml-1 bg-gradient-to-r from-violet-600 to-orange-500 dark:from-violet-300 dark:to-orange-300 bg-clip-text font-bold text-transparent">AI</span>
+      <span className="ml-1 font-bold text-primary">AI</span>
     </span>
   );
 }

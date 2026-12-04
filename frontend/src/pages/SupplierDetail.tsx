@@ -16,7 +16,7 @@ function Breadcrumb({ name }: { name?: string }) {
     <nav aria-label="Breadcrumb" className="text-sm text-muted">
       <ol className="flex items-center gap-1">
         <li>
-          <Link to="/suppliers" className="font-medium text-primary hover:underline">
+          <Link to="/suppliers" className="font-medium text-primary hover:underline rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             Suppliers
           </Link>
         </li>

@@ -46,7 +46,7 @@ export function CasePicker() {
                 </div>
               </div>
               <Link
-                className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-primary hover:underline"
+                className="inline-flex shrink-0 items-center gap-1 rounded-sm text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 to={`?case=${encodeURIComponent(c.id)}`}
                 aria-label={`View options for ${c.id}`}
               >
