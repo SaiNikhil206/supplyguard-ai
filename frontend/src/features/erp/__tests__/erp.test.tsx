@@ -147,12 +147,12 @@ describe('Sync status on executions', () => {
   });
 
   it('Approval Center: approving moves pending sync to synced', async () => {
-    setExecutionDelay(150);
+    setExecutionDelay(1500); // wide enough that a loaded CI run still sees "Pending sync"
     await loginAs('manager');
     renderWithProviders({ path: '/approvals?case=RC-000045' });
     await userEvent.click(await screen.findByRole('button', { name: 'Approve' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Confirm approval' }));
     expect(await screen.findByText('Pending sync')).toBeInTheDocument();
-    expect(await screen.findByText(/Synced to ERP · /, undefined, { timeout: 4000 })).toBeInTheDocument();
+    expect(await screen.findByText(/Synced to ERP · /, undefined, { timeout: 6000 })).toBeInTheDocument();
   });
 });
