@@ -6,7 +6,7 @@
 
 | Member | Done | In progress | Review | Blocked | Pending | Overdue | % | Next |
 |---|---|---|---|---|---|---|---|---|
-| Roop | 17 | 0 | 3 | 0 | 3 | 0 | 74% | R-23 |
+| Roop | 18 | 0 | 3 | 0 | 3 | 0 | 75% | R-23 |
 | Nikhil | 11 | 0 | 0 | 0 | 3 | 0 | 79% | N-08 |
 | Uday | 1 | 0 | 8 | 0 | 3 | 6 | 8% | U-10 |
 | Shared | 0 | 1 | 0 | 0 | 5 | 1 | 0% | S-01 |
@@ -64,6 +64,7 @@
 | R-10 | UX polish + demo mode | Roop | S5 (21-26 Dec) | done | 1/1 | `roop/R-10-polish` (in collaboration; click-through 2026-11-27 in mock/demo mode: login admin + manager, all 9 screens, simulate -> new case 265 ms, approve -> execution Succeeded -> Recovered, what-if 536 ms; 0 console errors, 0 alert banners) |
 | R-12 | Marketplace accelerator package | Roop | S5-S6 (24-30 Dec) | done | 0/1 | collaboration (`boomi/marketplace/`: listing, install guide, config templates, architecture, components list, dry-run checklist) |
 | R-19 | Frontend hosting on Vercel | Roop | S5 (1-7 Dec) | done | 4/4 | cfa147b |
+| R-20 | Calm color pass + keyboard accessibility | Roop | S5 (1-7 Dec) | done | 4/4 | 0fbd8b2 |
 | R-24 | My work inbox, saved views, guided empty states | Roop | S5 (15-20 Dec) | todo | 0/5 | - |
 | R-25 | Supplier 360 page and visual regression baseline | Roop | S5 (15-20 Dec) | todo | 0/4 | - |
 | S-03 | End-to-end demo dry run | Shared | S5 (24 Dec) | todo | 0/1 | - |
@@ -101,6 +102,9 @@
 
 | Date | Commit | Member | Task | Status | Subject |
 |---|---|---|---|---|---|
+| 2026-12-04 | 0ffe55c | roop | R-20 | done | merge: R-20 Calm color pass + keyboard accessibility (auto-merge) |
+| 2026-12-04 | ba70cbd | roop | R-20 | done | docs(tasks): R-20 done in 0fbd8b2 |
+| 2026-12-04 | 0fbd8b2 | roop | R-20 | done | docs(tasks): R-20 done, acceptance evidence |
 | 2026-12-04 | a89cdac | roop | R-26 | review | merge: R-26 December enhancement plan (BRD V2 review package) (auto-merge) |
 | 2026-12-04 | 9da2814 | roop | R-26 | review | docs(plan): December enhancement plan and BRD V2 review package |
 | 2026-12-03 | 79e4e5a | roop | R-22 | in-progress | docs(tasks): add U-13 and U-14 to UDAY.md from the S-06 split |
@@ -118,6 +122,3 @@
 | 2026-12-03 | 65c5466 | uday | U-10 | in-progress | chore(tasks): handoff addendum - final U-10 test run passed |
 | 2026-12-03 | 935a797 | uday | U-10 | in-progress | chore(tasks): handoff U-10 - code and spec approved, Boomi build pending |
 | 2026-12-03 | c8078ab | uday | U-10 | in-progress | feat(integrations): throttle the execution verify read per credential |
-| 2026-12-03 | ee4bf57 | uday | U-10 | in-progress | docs(boomi): U-10 spec consistency - claims-only flow box, option_type/risk_case/recommendation compared everywhere, raw-JSON claim capture |
-| 2026-12-03 | 43dbe0a | uday | U-10 | in-progress | style(integrations): wrap docstring line (ruff E501) |
-| 2026-12-03 | e3777ba | uday | U-10 | in-progress | fix(integrations): execution dispatch review round 2 (N-2, N-3, N-4) |
