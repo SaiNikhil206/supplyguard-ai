@@ -1,0 +1,142 @@
+import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Info, Play } from 'lucide-react';
+import { ApiError } from '@/api/client';
+import { PageHeader } from '@/components/patterns';
+import { Alert, AlertDescription, AlertTitle, Badge, Button, EmptyState, ErrorState, Select, Skeleton, Table, TBody, TD, TH, THead, TR, type BadgeTone } from '@/components/ui';
+import { formatDateTime } from '@/features/risk/detail/format';
+import {
+  countByKind,
+  DRIFT_KINDS,
+  DRIFT_LABEL,
+  filterDrift,
+  useReconciliation,
+  useRunReconciliation,
+  type DriftKind,
+  type DriftStatus,
+} from './api';
+
+const KIND_TONE: Record<DriftKind, BadgeTone> = { MISSING: 'danger', PARTIAL: 'warning', CHANGED_AFTER_WRITE: 'info' };
+
+const fmt = (v: Record<string, string | number> | null) =>
+  v ? Object.entries(v).map(([k, val]) => `${k}: ${val}`).join(', ') : 'Not found in ERP';
+
+/** Reconciliation report (FR-21, R-28). ADMIN / PROCUREMENT_MANAGER only. Read-only: a fix needs a new approved change on the case. */
+export function ReconciliationPage() {
+  const q = useReconciliation();
+  const run = useRunReconciliation();
+  const [kind, setKind] = useState<DriftKind | ''>('');
+  const [status, setStatus] = useState<DriftStatus | ''>('');
+
+  const items = q.data?.items;
+  const counts = useMemo(() => countByKind(items ?? []), [items]);
+  const rows = useMemo(() => filterDrift(items ?? [], kind, status), [items, kind, status]);
+
+  const forbidden = q.error instanceof ApiError && q.error.status === 403;
+
+  return (
+    <section className="space-y-6">
+      <PageHeader
+        eyebrow="Governance"
+        title="Reconciliation"
+        description="ERP write-backs compared with the approved changes, to catch drift."
+        actions={
+          !forbidden && (
+            <Button size="sm" variant="secondary" loading={run.isPending} onClick={() => run.mutate()}>
+              <Play aria-hidden="true" className="h-4 w-4" />
+              Run reconciliation now
+            </Button>
+          )
+        }
+      />
+      {forbidden ? (
+        <div role="alert" className="rounded-xl border border-border/70 bg-card p-6 text-center">
+          <h2 className="text-lg font-semibold">You do not have access</h2>
+          <p className="text-sm text-muted">Only admins and procurement managers can view reconciliation.</p>
+        </div>
+      ) : q.isPending ? (
+        <Skeleton className="h-64 w-full" />
+      ) : q.isError ? (
+        <ErrorState message="Could not load the reconciliation report." onRetry={() => void q.refetch()} />
+      ) : (
+        <>
+          {run.isError && (
+            <Alert variant="destructive">
+              <AlertTitle>Run not started</AlertTitle>
+              <AlertDescription>{run.error instanceof ApiError ? run.error.message : 'Could not start a run.'}</AlertDescription>
+            </Alert>
+          )}
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="Last run summary" role="group">
+            <div className="rounded-xl border border-border/70 bg-card p-4">
+              <p className="text-xs text-muted">Last run</p>
+              <p className="text-sm font-semibold" data-testid="last-run">
+                {q.data.run.finished_at ? formatDateTime(q.data.run.finished_at) : 'Running'}
+              </p>
+              <p className="text-xs text-muted">
+                {q.data.run.trigger === 'ON_DEMAND' ? 'On demand' : 'Scheduled'} · {q.data.run.checked_count} executions checked
+              </p>
+            </div>
+            {DRIFT_KINDS.map((k) => (
+              <div key={k} className="rounded-xl border border-border/70 bg-card p-4">
+                <p className="text-xs text-muted">{DRIFT_LABEL[k]}</p>
+                <p className="text-2xl font-semibold" data-testid={`count-${k}`}>{counts[k]}</p>
+                <p className="text-xs text-muted">open drift items</p>
+              </div>
+            ))}
+          </div>
+          <p className="flex items-start gap-2 text-sm text-muted">
+            <Info aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
+            No automatic correction - open the case to request a new approved change.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <Select aria-label="Drift type" className="w-52" value={kind} onChange={(e) => setKind(e.target.value as DriftKind | '')}>
+              <option value="">All types</option>
+              {DRIFT_KINDS.map((k) => (
+                <option key={k} value={k}>{DRIFT_LABEL[k]}</option>
+              ))}
+            </Select>
+            <Select aria-label="Status" className="w-40" value={status} onChange={(e) => setStatus(e.target.value as DriftStatus | '')}>
+              <option value="">All statuses</option>
+              <option value="OPEN">Open</option>
+              <option value="RESOLVED">Resolved</option>
+            </Select>
+          </div>
+          {rows.length === 0 ? (
+            <EmptyState title="No drift items match" description="Change the filters or run a new reconciliation." />
+          ) : (
+            <Table aria-label="Drift items">
+              <THead>
+                <TR>
+                  <TH>PO</TH>
+                  <TH>Case</TH>
+                  <TH>Drift type</TH>
+                  <TH>Expected</TH>
+                  <TH>Actual</TH>
+                  <TH>Status</TH>
+                  <TH>Detected</TH>
+                </TR>
+              </THead>
+              <TBody>
+                {rows.map((i) => (
+                  <TR key={`${i.execution_id}-${i.po_id}`}>
+                    <TD className="font-mono text-xs">{i.po_id}</TD>
+                    <TD>
+                      <Link to={`/risk/${i.case_id}`} className="inline-flex min-h-6 items-center font-mono text-xs text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                        {i.case_id}
+                      </Link>
+                    </TD>
+                    <TD><Badge tone={KIND_TONE[i.kind]}>{DRIFT_LABEL[i.kind]}</Badge></TD>
+                    <TD className="font-mono text-xs">{fmt(i.expected)}</TD>
+                    <TD className="font-mono text-xs">{fmt(i.actual)}</TD>
+                    <TD><Badge tone={i.status === 'OPEN' ? 'warning' : 'success'}>{i.status === 'OPEN' ? 'Open' : 'Resolved'}</Badge></TD>
+                    <TD><time dateTime={i.detected_at}>{formatDateTime(i.detected_at)}</time></TD>
+                  </TR>
+                ))}
+              </TBody>
+            </Table>
+          )}
+        </>
+      )}
+    </section>
+  );
+}

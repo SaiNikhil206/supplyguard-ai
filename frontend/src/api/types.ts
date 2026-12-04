@@ -323,6 +323,18 @@ export interface Execution {
   finished_at: string | null;
   error: string | null;
   retryable: boolean; // Execution.retryable property
+  /** API contract change K (FR-21, PROPOSED): write-back verification, set after the ERP sync. Absent on older payloads. */
+  verification_status?: VerificationStatus;
+  verified_at?: string | null; // null while PENDING
+  mismatch_details?: MismatchDetail[] | null; // only when MISMATCH
+}
+
+export type VerificationStatus = 'PENDING' | 'VERIFIED' | 'MISMATCH';
+
+export interface MismatchDetail {
+  field: string;
+  expected: string;
+  actual: string;
 }
 
 /** From `audit.AuditEvent` rows for the case: at=timestamp, actor, action, detail=summary of `data`. */
