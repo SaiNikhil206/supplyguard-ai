@@ -383,3 +383,44 @@ export interface AgentSummary {
   status: AgentStatus;
   status_reason?: string | null;
 }
+
+// ---- Impact chain (FR-03, R-23). PROPOSED: API_CONTRACT_CHANGES.md section A ----
+export type ImpactLevel = 'EVENT' | 'SUPPLIER' | 'PURCHASE_ORDER' | 'ITEM' | 'LOCATION' | 'CUSTOMER_ORDER';
+export type ImpactNodeStatus = 'SHORTAGE' | 'AT_RISK' | 'OK' | 'UNKNOWN';
+
+export interface ImpactChainNode {
+  id: string;
+  level: ImpactLevel;
+  label: string;
+  /** Record id to link to (supplier id for SUPPLIER); equals id today. */
+  link_id: string | null;
+  parent_ids: string[];
+  /** null = unknown data, never 0; the reason is in `missing`. */
+  exposure: Money | null;
+  status: ImpactNodeStatus;
+  /** Named gaps for this node, e.g. "exposure (not apportioned by location)". */
+  missing: string[];
+  /** Real API sends decimals as strings ("35.00") and some counts as numbers. */
+  meta: Record<string, string | number | null | undefined>;
+}
+
+export interface ImpactChainLevel {
+  level: ImpactLevel;
+  available: boolean;
+  unavailable_reason: string | null;
+  nodes: ImpactChainNode[];
+}
+
+export interface ImpactExposureCheck {
+  matches: boolean;
+  node_sum: Money;
+  gap: Money;
+}
+
+export interface ImpactChain {
+  case_id: string;
+  generated_at: string;
+  total_exposure: Money;
+  exposure_check: ImpactExposureCheck;
+  levels: ImpactChainLevel[];
+}

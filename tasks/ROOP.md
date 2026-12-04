@@ -274,7 +274,7 @@
 - **Notes:** Roop 2026-12-01: "many colors might distract users; show color only where they need to see concerns; add keyboard accessibility." Keep v3 layout and light sidebar; not the flat v2 (rejected as too basic). Plan: piece | runs as | model / effort | branch -- calm colors (tokens, components/ui, SidebarNav/nav icons, KPI tiles, chart palettes) | nested session | sonnet / medium | `roop/R-20-calm-a11y--colors` ; keyboard a11y (AppShell skip link, focus mgmt, widgets, tests) | nested session | sonnet / medium | `roop/R-20-calm-a11y--keyboard` ; run suites | test-runner | haiku / low ; review | reviewer-lite | sonnet / medium. Follow-up (BRD V2, approved 4 Dec): WCAG 2.2 AA delta (NFR-05: 24 px targets, focus not obscured, dragging alternative, consistent help, redundant entry, accessible authentication), about 4 h, tracked under R-26 notes / UI_UX_IMPROVEMENT_PLAN.md.
 
 ### R-23: Impact chain view on case detail
-- **Status:** todo
+- **Status:** review
 - **Sprint:** S4 (8-14 Dec) | **Est:** 3d | **Depends:** R-22, N-04 (done)
 - **Branch:** `roop/R-23-impact-chain`
 - **Model hint:** sonnet / medium (UI, serializers, tests); opus / medium only if the chain needs a new model
@@ -284,12 +284,12 @@
   - Seed check: if customer-order data is absent in the seed, show "not in ERP data" and record the gap in Notes.
 - **Acceptance:**
   - [ ] Shape matches API_CONTRACT_CHANGES.md as signed in CONTRACTS
-  - [ ] Foreign or unknown case id returns the same 404 (NFR-01); pytest names recorded
-  - [ ] Exposure per node sums to the case exposure, or the gap is shown
-  - [ ] Vitest for expand/collapse and keyboard use; axe clean on the page
-  - [ ] Screenshot saved at `docs/evidence/impact-chain.png`
+  - [x] Foreign or unknown case id returns the same 404 (NFR-01); pytest names recorded - `test_foreign_id_same_404_as_unknown` (see Notes)
+  - [x] Exposure per node sums to the case exposure, or the gap is shown - `test_totals_match`, `test_totals_gap`; EVENT/SUPPLIER roll up from POs (2780a71); UI `chain-gap` note
+  - [x] Vitest for expand/collapse and keyboard use; axe clean on the page - `ImpactChain.test.tsx` keyboard tree, single tab stop incl. supplier row, axe; `realContract` on `real-impact-chain.json` (23e1d97)
+  - [x] Screenshot saved at `docs/evidence/impact-chain.png` (mock mode, RC-000045, 4 Dec)
 - **Done in:** -
-- **Notes:** Implements FR-03. Plan table to be written at start. Cut-down version: read API plus one component reusing case-detail data.
+- **Notes:** Implements FR-03. Started 2026-12-04 against the draft endpoint (API_CONTRACT_CHANGES.md section A, PROPOSED - pending Nikhil + Uday sign-off). Plan: piece | runs as | model / effort | branch -- portal read API + pytest | nested session | sonnet / medium | `roop/R-23-impact-chain--api` ; chain component + MSW + Vitest/axe | nested session | sonnet / medium | `roop/R-23-impact-chain--ui` ; run suites | test-runner | haiku / low ; review | reviewer-lite | sonnet / medium. Cut-down version: read API plus one component reusing case-detail data. Progress 4 Dec: API (`backend/apps/portal/impact_chain.py`) and UI (`ImpactTree.tsx`) merged on the task branch; pytest incl. `test_foreign_id_same_404_as_unknown`, `test_every_user_role_can_read`, `test_customer_orders_unavailable`, `test_totals_match`, `test_totals_gap`, `test_query_count_bounded`; Vitest keyboard tree + axe + `realContract` on `real-impact-chain.json`. Seed check: no customer-order (or plant) data in the ERP model, so that level returns `available: false` and the UI shows "Not in ERP data" (moved to 2027, R27-13). Response adds `link_id`, `missing[]`, `exposure_check{matches,node_sum,gap}` beyond the draft section A; spec updated in docs/proposals API_CONTRACT_CHANGES.md section A. Blocker: section A still needs Nikhil + Uday sign-off (with R-22), so the first acceptance box stays open.
 
 
 ### R-24: My work inbox, saved views, guided empty states

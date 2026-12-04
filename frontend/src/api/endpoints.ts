@@ -6,6 +6,7 @@ import type {
   MeResponse,
   ProfilePatch,
   Paginated,
+  ImpactChain,
   RiskCaseDetail,
   RiskCaseFilters,
   RiskCaseListItem,
@@ -62,6 +63,10 @@ export const listRiskCases = (filters: RiskCaseFilters = {}) =>
 
 export const getRiskCase = (id: string) =>
   apiFetch<RiskCaseDetail>(`/risk-cases/${encodeURIComponent(id)}`);
+
+/** PROPOSED (API_CONTRACT_CHANGES.md A): GET /risk-cases/{id}/impact-chain. */
+export const getImpactChain = (id: string) =>
+  apiFetch<ImpactChain>(`/risk-cases/${encodeURIComponent(id)}/impact-chain`);
 
 export const simulateDisruption = (scenario: SimulateScenario | string) =>
   apiFetch<SimulateResult>('/demo/simulate-disruption', {
