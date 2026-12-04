@@ -2,6 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient, type UseQueryR
 import {
   getAgents,
   getDashboardSummary,
+  getImpactChain,
   getMe,
   getRiskCase,
   getSupplier,
@@ -19,6 +20,7 @@ export const queryKeys = {
   dashboard: ['dashboard', 'summary'] as const,
   riskCases: (filters: RiskCaseFilters = {}) => ['risk-cases', filters] as const,
   riskCase: (id: string) => ['risk-case', id] as const,
+  impactChain: (id: string) => ['risk-case', id, 'impact-chain'] as const,
 };
 
 export const useMe = (enabled = true) =>
@@ -57,6 +59,13 @@ export const useRiskCase = (id: string | undefined) =>
     queryKey: queryKeys.riskCase(id ?? ''),
     queryFn: () => getRiskCase(id as string),
     enabled: !!id,
+  });
+
+export const useImpactChain = (caseId: string | undefined) =>
+  useQuery({
+    queryKey: queryKeys.impactChain(caseId ?? ''),
+    queryFn: () => getImpactChain(caseId as string),
+    enabled: !!caseId,
   });
 
 export const useSimulateDisruption = () => {

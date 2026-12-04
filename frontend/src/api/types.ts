@@ -383,3 +383,32 @@ export interface AgentSummary {
   status: AgentStatus;
   status_reason?: string | null;
 }
+
+// ---- Impact chain (FR-03, R-23). PROPOSED: API_CONTRACT_CHANGES.md section A ----
+export type ImpactLevel = 'EVENT' | 'SUPPLIER' | 'PURCHASE_ORDER' | 'ITEM' | 'LOCATION' | 'CUSTOMER_ORDER';
+export type ImpactNodeStatus = 'SHORTAGE' | 'AT_RISK' | 'OK' | 'UNKNOWN';
+
+export interface ImpactChainLevel {
+  level: ImpactLevel;
+  available: boolean;
+  unavailable_reason: string | null;
+}
+
+export interface ImpactChainNode {
+  id: string;
+  level: ImpactLevel;
+  label: string;
+  parent_ids: string[];
+  /** null = unknown data, never 0. */
+  exposure: Money | null;
+  status: ImpactNodeStatus;
+  meta: { due_date?: string; estimated_delay_days?: number; inventory_coverage_days?: number | null };
+}
+
+export interface ImpactChain {
+  case_id: string;
+  generated_at: string;
+  total_exposure: Money;
+  levels: ImpactChainLevel[];
+  nodes: ImpactChainNode[];
+}

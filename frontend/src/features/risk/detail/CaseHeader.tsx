@@ -91,11 +91,11 @@ export function CaseHeader({ detail }: { detail: RiskCaseDetail }) {
                 <Money value={detail.exposure} />
               </dd>
             </div>
-            <div className="col-span-2 text-xs text-muted">
-              Created <time dateTime={detail.created_at}>{formatDateTime(detail.created_at)}</time>
-              {' · '}Updated <time dateTime={detail.updated_at}>{formatDateTime(detail.updated_at)}</time>
-            </div>
           </dl>
+          <p className="text-xs text-muted">
+            Created <time dateTime={detail.created_at}>{formatDateTime(detail.created_at)}</time>
+            {' · '}Updated <time dateTime={detail.updated_at}>{formatDateTime(detail.updated_at)}</time>
+          </p>
         </div>
         <HeroStepper status={detail.status} />
       </div>
