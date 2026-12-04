@@ -13,11 +13,34 @@ export function topOpenCases(cases: RiskCaseListItem[], n = 3): RiskCaseListItem
     .slice(0, n);
 }
 
-/** Percent change first -> last of a trend, or undefined when not computable. */
-export function trendDelta(t: TrendPoint[] | undefined): { pct: number; up: boolean } | undefined {
-  if (!t || t.length < 2 || t[0].value === 0) return undefined;
-  const pct = ((t[t.length - 1].value - t[0].value) / Math.abs(t[0].value)) * 100;
-  return { pct: Math.abs(Math.round(pct)), up: pct >= 0 };
+export interface TrendChange {
+  up: boolean;
+  /** 'pct' = relative change; 'abs' = base too small, show the absolute change instead. */
+  kind: 'pct' | 'abs';
+  /** Magnitude: percent for 'pct', absolute units for 'abs'. */
+  amount: number;
+}
+
+/** Base below which a percentage change is misleading (1 -> 4 is not "+300%"). */
+export const MIN_DELTA_BASE = 5;
+
+/**
+ * Change first -> last of a trend. Relative when the starting value is big enough,
+ * absolute when it is tiny, undefined when not computable or unchanged on a tiny base.
+ */
+export function trendDelta(t: TrendPoint[] | undefined, minBase = MIN_DELTA_BASE): TrendChange | undefined {
+  if (!t || t.length < 2) return undefined;
+  const first = t[0].value;
+  const diff = t[t.length - 1].value - first;
+  if (Math.abs(first) < minBase) {
+    return diff === 0 ? undefined : { kind: 'abs', up: diff > 0, amount: Math.abs(Math.round(diff)) };
+  }
+  return { kind: 'pct', up: diff >= 0, amount: Math.abs(Math.round((diff / Math.abs(first)) * 100)) };
+}
+
+/** Chip text for a delta: "12%" or "+3" / "-2". */
+export function deltaLabel(d: TrendChange): string {
+  return d.kind === 'pct' ? `${d.amount}%` : `${d.up ? '+' : '-'}${d.amount}`;
 }
 
 export function greeting(d = new Date()): string {

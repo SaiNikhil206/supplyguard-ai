@@ -33,12 +33,12 @@ export function CaseTable({ items, fresh, now }: Props) {
               <TR
                 key={c.id}
                 className={cn(
-                  'h-16 animate-in fade-in-0 duration-300',
+                  'relative h-16 animate-in fade-in-0 duration-300',
                   isNew && 'slide-in-from-left-4 bg-primary/10 ring-2 ring-inset ring-primary',
                 )}
               >
                 <TD className="whitespace-nowrap">
-                  <Link to={`/risk/${c.id}`} className="font-mono font-medium text-primary hover:underline rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                  <Link to={`/risk/${c.id}`} className="rounded-sm font-mono font-medium text-primary after:absolute after:inset-0 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                     {c.id}
                   </Link>
                   {isNew && (
