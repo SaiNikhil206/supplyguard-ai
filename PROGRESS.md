@@ -6,7 +6,7 @@
 
 | Member | Done | In progress | Review | Blocked | Pending | Overdue | % | Next |
 |---|---|---|---|---|---|---|---|---|
-| Roop | 18 | 0 | 4 | 0 | 2 | 0 | 75% | R-24 |
+| Roop | 19 | 0 | 4 | 0 | 2 | 0 | 76% | R-24 |
 | Nikhil | 11 | 0 | 0 | 0 | 3 | 0 | 79% | N-08 |
 | Uday | 1 | 0 | 8 | 0 | 3 | 6 | 8% | U-10 |
 | Shared | 0 | 1 | 0 | 0 | 5 | 1 | 0% | S-01 |
@@ -59,6 +59,7 @@
 | R-18 | ERP connection indicator and synced-to-ERP status | Roop | S4-S5 (15-26 Dec) | review | 4/5 | - |
 | R-23 | Impact chain view on case detail | Roop | S4 (8-14 Dec) | review | 4/5 | - |
 | R-26 | December enhancement plan (BRD V2 review package) | Roop | S4 (3-6 Dec) | review | 4/5 | - |
+| R-27 | WCAG 2.2 AA upgrade and UI review fixes | Roop | S4 (4-9 Dec) | done | 6/6 | c824aa1 |
 | N-13 | AI governance + approval tests | Nikhil | S5 (21-24 Dec) | done | 2/2 | 2cfa029 |
 | N-14 | End-to-end integration tests | Nikhil | S5 (22-26 Dec) | todo | 0/2 | - |
 | R-10 | UX polish + demo mode | Roop | S5 (21-26 Dec) | done | 1/1 | `roop/R-10-polish` (in collaboration; click-through 2026-11-27 in mock/demo mode: login admin + manager, all 9 screens, simulate -> new case 265 ms, approve -> execution Succeeded -> Recovered, what-if 536 ms; 0 console errors, 0 alert banners) |
@@ -102,6 +103,17 @@
 
 | Date | Commit | Member | Task | Status | Subject |
 |---|---|---|---|---|---|
+| 2026-12-04 | 432db0c | roop | R-27 | done | merge: R-27 WCAG 2.2 AA upgrade and UI review fixes (auto-merge) |
+| 2026-12-04 | 0d5290c | roop | R-27 | done | docs(tasks): R-27 done in c824aa1 |
+| 2026-12-04 | c824aa1 | roop | R-27 | done | docs(tasks): R-27 done, acceptance evidence |
+| 2026-12-04 | f911550 | roop | R-27 | in-progress | test(erp): widen pending-sync window so loaded runs still see it |
+| 2026-12-04 | 73da0a8 | roop | R-28 | in-progress | feat(lifecycle): R-28 stage requests with approval on MSW mocks |
+| 2026-12-04 | d66f8f8 | roop | R-28 | in-progress | feat(frontend): R-28 supplier risk score panel and risk weights tab on mocks |
+| 2026-12-04 | 4fbdb02 | roop | R-28 | in-progress | feat(frontend): R-28 recon - verification badge and reconciliation page on mocks |
+| 2026-12-04 | 6806d03 | roop | R-28 | in-progress | docs(tasks): add R-28 V2 frontend on mocks |
+| 2026-12-04 | 376b096 | roop | R-27 | in-progress | feat(frontend): R-27 pages - auto-select, risk cards, KPI deltas, sticky action bar |
+| 2026-12-04 | 29756c8 | roop | R-27 | in-progress | feat(a11y): WCAG 2.2 AA delta, table region, demo hint flag |
+| 2026-12-04 | d8dbf5b | roop | R-27 | in-progress | docs(tasks): add R-27 WCAG 2.2 and UI review fixes |
 | 2026-12-04 | e33e9ae | roop | R-23 | review | merge: R-23 Impact chain view on case detail (auto-merge) |
 | 2026-12-04 | a216b1d | roop | R-23 | review | docs(tasks): R-23 to review, sign-off of section A open |
 | 2026-12-04 | 23e1d97 | roop | R-23 | in-progress | fix(frontend): single tab stop in impact tree, scroll-margin test (R-23) |
@@ -111,14 +123,3 @@
 | 2026-12-04 | 7afff28 | roop | R-23 | in-progress | feat(portal): impact chain read API (GET /risk-cases/{id}/impact-chain) |
 | 2026-12-04 | e470786 | roop | R-23 | in-progress | feat(frontend): impact chain card on risk case detail (R-23) |
 | 2026-12-04 | 9056d3e | roop | R-23 | in-progress | docs(tasks): R-23 in progress, plan table |
-| 2026-12-04 | 0ffe55c | roop | R-20 | done | merge: R-20 Calm color pass + keyboard accessibility (auto-merge) |
-| 2026-12-04 | ba70cbd | roop | R-20 | done | docs(tasks): R-20 done in 0fbd8b2 |
-| 2026-12-04 | 0fbd8b2 | roop | R-20 | done | docs(tasks): R-20 done, acceptance evidence |
-| 2026-12-04 | a89cdac | roop | R-26 | review | merge: R-26 December enhancement plan (BRD V2 review package) (auto-merge) |
-| 2026-12-04 | 9da2814 | roop | R-26 | review | docs(plan): December enhancement plan and BRD V2 review package |
-| 2026-12-03 | 79e4e5a | roop | R-22 | in-progress | docs(tasks): add U-13 and U-14 to UDAY.md from the S-06 split |
-| 2026-12-03 | f530ee3 | roop | R-22 | in-progress | docs(tasks): add N-15 and N-16 to NIKHIL.md from the S-06 split |
-| 2026-12-03 | 6949b98 | roop | R-22 | in-progress | docs(tasks): align N-16 paste block with CONTRACTS section 13 |
-| 2026-12-03 | 28e64df | roop | R-22 | in-progress | docs(contracts): R-22 path rules match the orchestrator code |
-| 2026-12-03 | 46d8144 | roop | R-22 | in-progress | docs(tasks): align U-14 paste block with CONTRACTS section 14 |
-| 2026-12-03 | a50b348 | roop | R-22 | in-progress | docs(tasks): R-21 erp-status deliverables per CONTRACTS section 14 |
