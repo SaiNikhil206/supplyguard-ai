@@ -176,3 +176,31 @@ def test_query_count_bounded(client_a, tenant_a, django_assert_max_num_queries):
     client_a.get(url(small.id))  # warm caches (auth, tenant)
     with django_assert_max_num_queries(8):
         assert client_a.get(url(big.id)).status_code == 200
+
+
+def test_event_and_supplier_roll_up_descendants(client_a, tenant_a):
+    case = _case(tenant_a, "999.00")  # case total differs from node sum (300.00)
+    lv = by_level(client_a.get(url(case.id)).json())
+    for name in ("EVENT", "SUPPLIER"):
+        node = lv[name]["nodes"][0]
+        assert node["exposure"] == {"amount": "300.00", "currency": "USD"}
+        assert node["status"] == "SHORTAGE" and node["missing"] == []
+
+
+def test_rollup_null_when_descendant_missing(client_a, tenant_a):
+    case = _case(tenant_a)
+    make_affected(
+        tenant_a, case, po_id="PO-3", item_id="I-3", currency="EUR", exposure_amount=Decimal("9.00")
+    )
+    lv = by_level(client_a.get(url(case.id)).json())
+    for name in ("EVENT", "SUPPLIER"):
+        node = lv[name]["nodes"][0]
+        assert node["exposure"] is None and node["missing"]
+
+
+def test_rollup_unknown_without_pos(client_a, tenant_a):
+    case = make_case(tenant_a)
+    lv = by_level(client_a.get(url(case.id)).json())
+    for name in ("EVENT", "SUPPLIER"):
+        node = lv[name]["nodes"][0]
+        assert node["status"] == "UNKNOWN" and node["exposure"] is None and node["missing"]

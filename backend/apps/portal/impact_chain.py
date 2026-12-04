@@ -66,46 +66,8 @@ def build_impact_chain(case):
     cur = case.currency
     rows = list(case.affected_pos.all())
     event, supplier = case.event, case.supplier
+    sup_ids = [event.event_id] if supplier is None else [supplier.erp_id]
     total = money(case.exposure_amount, cur)
-
-    levels = [
-        _level(
-            "EVENT",
-            [
-                _node(
-                    event.event_id,
-                    "EVENT",
-                    case.title or event.event_type,
-                    [],
-                    total,
-                    "AT_RISK",
-                    meta={"event_type": event.event_type, "severity": event.severity},
-                )
-            ],
-        )
-    ]
-
-    if supplier is None:
-        levels.append(_level("SUPPLIER", [], False, "case has no matched supplier"))
-        sup_ids = [event.event_id]
-    else:
-        sup_ids = [supplier.erp_id]
-        levels.append(
-            _level(
-                "SUPPLIER",
-                [
-                    _node(
-                        supplier.erp_id,
-                        "SUPPLIER",
-                        supplier.name,
-                        [event.event_id],
-                        total,
-                        "AT_RISK",
-                        meta={"country": supplier.country or None},
-                    )
-                ],
-            )
-        )
 
     by_po, by_item = {}, {}
     for r in rows:
@@ -131,6 +93,53 @@ def build_impact_chain(case):
         parents = sorted({r.po_id for r in rs})
         item_nodes.append(
             _node(item_id, "ITEM", name or item_id, parents, exp, status, missing, meta)
+        )
+
+    # EVENT / SUPPLIER roll up their descendants (the PO level): worst status, summed exposure.
+    desc_status = _worst([n["status"] for n in po_nodes])
+    if po_nodes and all(n["exposure"] is not None for n in po_nodes):
+        desc_exp = money(sum((Decimal(n["exposure"]["amount"]) for n in po_nodes), ZERO), cur)
+        desc_missing = []
+    else:
+        desc_exp = None
+        desc_missing = ["exposure (descendant data missing)"]
+
+    levels = [
+        _level(
+            "EVENT",
+            [
+                _node(
+                    event.event_id,
+                    "EVENT",
+                    case.title or event.event_type,
+                    [],
+                    desc_exp,
+                    desc_status,
+                    desc_missing,
+                    {"event_type": event.event_type, "severity": event.severity},
+                )
+            ],
+        )
+    ]
+    if supplier is None:
+        levels.append(_level("SUPPLIER", [], False, "case has no matched supplier"))
+    else:
+        levels.append(
+            _level(
+                "SUPPLIER",
+                [
+                    _node(
+                        supplier.erp_id,
+                        "SUPPLIER",
+                        supplier.name,
+                        [event.event_id],
+                        desc_exp,
+                        desc_status,
+                        desc_missing,
+                        {"country": supplier.country or None},
+                    )
+                ],
+            )
         )
 
     reason = None if rows else "no affected purchase orders on this case"

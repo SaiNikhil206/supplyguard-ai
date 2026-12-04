@@ -1,6 +1,6 @@
 {
-  "case_id": "RC-000004",
-  "generated_at": "2026-12-04T06:56:20.825631Z",
+  "case_id": "RC-000005",
+  "generated_at": "2026-12-04T07:17:21.754629Z",
   "total_exposure": {
     "amount": "3358568.50",
     "currency": "INR"
@@ -23,16 +23,16 @@
       "unavailable_reason": null,
       "nodes": [
         {
-          "id": "EVT-CAP5-SUP-1002",
+          "id": "EVT-CAP6-SUP-1002",
           "level": "EVENT",
           "label": "Orion Forgings Pvt Ltd: FACTORY_OUTAGE affects 2 open PO(s)",
-          "link_id": "EVT-CAP5-SUP-1002",
+          "link_id": "EVT-CAP6-SUP-1002",
           "parent_ids": [],
           "exposure": {
             "amount": "3358568.50",
             "currency": "INR"
           },
-          "status": "AT_RISK",
+          "status": "SHORTAGE",
           "missing": [],
           "meta": {
             "event_type": "FACTORY_OUTAGE",
@@ -52,13 +52,13 @@
           "label": "Orion Forgings Pvt Ltd",
           "link_id": "SUP-1002",
           "parent_ids": [
-            "EVT-CAP5-SUP-1002"
+            "EVT-CAP6-SUP-1002"
           ],
           "exposure": {
             "amount": "3358568.50",
             "currency": "INR"
           },
-          "status": "AT_RISK",
+          "status": "SHORTAGE",
           "missing": [],
           "meta": {
             "country": "IN"
