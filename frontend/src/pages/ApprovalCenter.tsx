@@ -1,4 +1,5 @@
-import { useSearchParams } from "react-router-dom";
+import { useEffect } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { Clock, MousePointerClick, ShieldCheck, Wallet } from "lucide-react";
 import { useApprovalQueue } from "@/api/approvals";
 import { ApiError } from "@/api/client";
@@ -20,6 +21,14 @@ export default function ApprovalCenter() {
   const [params, setParams] = useSearchParams();
   const selectedId = params.get("case");
   const { pending, decided, isLoading, error, refetch } = useApprovalQueue();
+
+  // Open with the first waiting case selected; the selection lives in the URL.
+  const firstPending = pending[0]?.id;
+  useEffect(() => {
+    if (!isLoading && !error && !selectedId && firstPending) {
+      setParams({ case: firstPending }, { replace: true });
+    }
+  }, [isLoading, error, selectedId, firstPending, setParams]);
 
   const select = (id: string) => setParams({ case: id }, { replace: true });
   const canDecide = hasRole("PROCUREMENT_MANAGER");
@@ -127,8 +136,18 @@ export default function ApprovalCenter() {
                     <MousePointerClick aria-hidden="true" className="h-6 w-6" />
                   </span>
                   <p className="text-sm text-muted">
-                    Select a case to review its recommendation.
+                    {pending.length === 0
+                      ? "Nothing is waiting for your decision."
+                      : "Select a case to review its recommendation."}
                   </p>
+                  {pending.length === 0 && (
+                    <Link
+                      to="/risk"
+                      className="rounded-sm text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      Review open risk cases
+                    </Link>
+                  )}
                 </div>
               )}
             </div>

@@ -174,6 +174,25 @@ export function WhatIfForm({
             {days}
           </span>
         </label>
+        {/* WCAG 2.5.7: non-drag alternative to the slider */}
+        <div className="flex items-center gap-2 text-sm">
+          <label htmlFor={`${sliderId}-num`} className="text-muted">
+            Duration in days
+          </label>
+          <input
+            id={`${sliderId}-num`}
+            type="number"
+            min={1}
+            max={30}
+            step={1}
+            value={values.duration_days}
+            onChange={(e) => {
+              const n = Math.round(Number(e.target.value));
+              if (Number.isFinite(n) && n >= 1 && n <= 30) set({ duration_days: n });
+            }}
+            className="h-8 w-20 rounded-md border border-input bg-card px-2 tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          />
+        </div>
         <input
           id={sliderId}
           type="range"

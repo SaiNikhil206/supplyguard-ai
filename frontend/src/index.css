@@ -108,6 +108,9 @@
 
   html {
     font-feature-settings: 'cv11';
+    /* WCAG 2.4.11 Focus Not Obscured: the sticky header (h-16 = 4rem) must never cover a focused element. */
+    scroll-padding-top: 5rem;
+    scroll-padding-bottom: 5rem; /* sticky save bar */
   }
 
   body {
