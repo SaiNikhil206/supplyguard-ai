@@ -6,6 +6,7 @@ import type { SupplierDetail as SupplierDetailData } from '@/api/types';
 import { GradientRing, StatCard } from '@/components/patterns';
 import { Badge, Button, EmptyState, ErrorState, Money, SeverityBadge, Skeleton } from '@/components/ui';
 import { DisruptionHistory } from '@/features/suppliers/detail/DisruptionHistory';
+import { RiskScorePanel } from '@/features/suppliers/riskScore/RiskScorePanel';
 import { RiskGauge } from '@/features/suppliers/detail/RiskGauge';
 import { SupplierMonogram } from '@/features/suppliers/list/parts';
 import { flagFor } from '@/features/suppliers/list/risk';
@@ -144,6 +145,7 @@ export default function SupplierDetail() {
         <StatCard label="Open PO value" value={<Money value={k.open_po_value} />} icon={<Wallet />} tone="violet" />
         <StatCard label="Disruptions (12 months)" value={k.disruptions_last_12m} icon={<Activity />} tone="amber" />
       </div>
+      <RiskScorePanel supplierId={s.id} />
       <DisruptionHistory items={s.disruption_history} />
     </section>
   );
