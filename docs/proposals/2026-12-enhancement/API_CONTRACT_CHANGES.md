@@ -74,9 +74,12 @@ Response:
 | `levels[].level` | enum | as above |
 | `levels[].available` | bool | `CUSTOMER_ORDER` is `false` at baseline (no source data) |
 | `levels[].unavailable_reason` | string or null | stated, never invented |
-| `nodes[]` | array | `id`, `level`, `label`, `parent_ids[]`, `exposure` (money or null), `status` (`SHORTAGE`/`AT_RISK`/`OK`/`UNKNOWN`), `meta` (object: `due_date`, `estimated_delay_days`, `inventory_coverage_days` where known) |
+| `levels[].nodes[]` | array | nodes live inside their level (as built in R-23): `id`, `level`, `label`, `parent_ids[]`, `link_id` (ERP id or case/supplier id to open, or null), `exposure` (money or null), `status` (`SHORTAGE`/`AT_RISK`/`OK`/`UNKNOWN`; EVENT and SUPPLIER take the worst child status), `missing[]` (names of inputs that are absent), `meta` (object: `due_date`, `estimated_delay_days`, `inventory_coverage_days` where known) |
+| `exposure_check` | object | `matches` (bool), `node_sum` (money or null), `gap` (money or null): whether the PO-level sum equals `total_exposure`, and the difference if not |
 
-Rule: a node's exposure is the sum of its descendants' `AffectedPO.exposure_amount`; the sum of the PO level equals `total_exposure`. Nodes with unknown data carry `exposure: null`, not 0.
+Rule: a node's exposure is the sum of its descendants' `AffectedPO.exposure_amount`. The PO-level sum should equal `total_exposure`; when it does not (missing or mixed-currency rows), `exposure_check.matches` is false and the gap is returned and shown, never hidden. Nodes with unknown data carry `exposure: null` and a `missing[]` entry, not 0. Permission key in code: `risk-cases.read` (hyphenated, existing).
+
+Change log (4 Dec, R-23 build): `nodes` moved under `levels[]`; added `link_id`, `missing[]`, `exposure_check`; EVENT/SUPPLIER status derived from children. Still PROPOSED - needs Nikhil + Uday sign-off.
 
 ### B. `GET /suppliers/{id}/risk-score` (FR-04/06, N-17) [`suppliers.read`]
 
