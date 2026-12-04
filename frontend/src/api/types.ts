@@ -94,6 +94,10 @@ export interface Supplier {
   risk_level: RiskLevel;
   /** No such column on Supplier: only present if the API computes one. UI falls back to risk_level. */
   risk_score?: number | null; // 0-100
+  /** FR-04/05/06 additive fields (API_CONTRACT_CHANGES.md E, PROPOSED). null band = score hidden or never computed. */
+  risk_band?: RiskLevel | null;
+  risk_rising?: boolean;
+  single_source?: boolean;
   open_po_count: number; // annotation: OPEN purchase orders
   on_time_delivery_pct: number; // 0-100
 }
@@ -126,6 +130,8 @@ export interface SupplierDetail extends Supplier {
 export interface SupplierFilters {
   status?: SupplierStatus;
   risk_level?: RiskLevel;
+  risk_rising?: boolean;
+  single_source?: boolean;
   search?: string;
   page?: number;
   page_size?: number;

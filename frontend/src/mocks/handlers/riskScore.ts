@@ -43,11 +43,13 @@ const REQUIRED: Record<FactorKey, string[]> = {
   QUALITY: ['quality_pass_pct', 'defect_ppm'],
 };
 
+/** Never computed (spec B: 200 with score null, factors [], all five keys missing). */
+const NEVER_COMPUTED = new Set(['SUP-1012']);
+
 /** Inputs this supplier has no data for. SUP-1007 is the low-coverage demo supplier. */
 const MISSING: Record<string, string[]> = {
   'SUP-1007': ['quality_pass_pct', 'defect_ppm', 'single_source_items', 'total_items', 'port_dependency_pct'],
   'SUP-1011': ['quality_pass_pct'],
-  'SUP-1012': ['defect_ppm', 'avg_delay_days'],
 };
 
 const COUNTRY_RISK: Record<string, number> = { IN: 35, CN: 55, DE: 12, TW: 60, VN: 45, NG: 72, JP: 15, MX: 40, BD: 58 };
@@ -103,6 +105,23 @@ function factorValue(key: FactorKey, i: Record<string, number>, has: (n: string)
 }
 
 export function buildRiskScore(id: string, atShift = 0): SupplierRiskScore {
+  if (NEVER_COMPUTED.has(id)) {
+    return {
+      supplier_id: id,
+      score: null,
+      band: null,
+      computed_at: null,
+      factors: [],
+      missing_factors: [...FACTOR_KEYS],
+      evidence_coverage_pct: 0,
+      missing_inputs: [],
+      formula_version: `rs-${formulaN}`,
+      insufficient_evidence: false,
+      delta_30d: null,
+      rising: false,
+      single_source_items: [],
+    };
+  }
   const inputs = rawInputs(id);
   const missing = new Set(MISSING[id] ?? []);
   const has = (n: string) => !missing.has(n);
@@ -141,7 +160,7 @@ export function buildRiskScore(id: string, atShift = 0): SupplierRiskScore {
   return {
     supplier_id: id,
     score: hidden ? null : scoreNum,
-    band: hidden ? s.risk_level : bandFor(scoreNum),
+    band: hidden ? null : bandFor(scoreNum),
     computed_at: COMPUTED_AT,
     factors,
     missing_factors: factors.filter((f) => f.value === null).map((f) => f.key),
@@ -162,7 +181,22 @@ export function buildRiskScore(id: string, atShift = 0): SupplierRiskScore {
 }
 
 /** 12 weekly rows, newest first. Older rows drift deterministically; insufficient-evidence suppliers have null scores. */
+/** FR-04/05/06 additive supplier fields (section E). */
+export function riskFields(id: string) {
+  const r = buildRiskScore(id);
+  return {
+    risk_score: r.score,
+    risk_band: r.band,
+    risk_rising: r.rising,
+    single_source: r.single_source_items.some((i) => i.alternate_count === 0),
+  };
+}
+
+const dateBound = (raw: string | null): number | null =>
+  raw ? Date.parse(/^\d{4}-\d{2}-\d{2}$/.test(raw) ? `${raw}T00:00:00Z` : raw) : null;
+
 function buildHistory(id: string): RiskScoreRow[] {
+  if (NEVER_COMPUTED.has(id)) return [];
   return Array.from({ length: 12 }, (_, n) => {
     const shift = n === 0 ? 0 : -Math.round(n * 1.2) + ((hash(id + n) % 5) - 2);
     const row = buildRiskScore(id, shift);
@@ -179,6 +213,7 @@ interface Ctx {
   request: Request;
   params: Record<string, string | readonly string[] | undefined>;
   user: MockUser;
+  url: URL;
 }
 interface Deps {
   /** The shared Bearer-token wrapper from handlers.ts (passed in to avoid a circular import). */
@@ -210,8 +245,29 @@ export function createRiskScoreHandlers({ protectedRoute, errorResponse }: Deps)
       protectedRoute((ctx) => {
         const id = knownId(ctx);
         if (!id) return errorResponse(404, 'NOT_FOUND', 'Supplier not found.', ctx.request);
-        const rows = buildHistory(id);
-        return HttpResponse.json({ count: rows.length, next: null, previous: null, results: rows });
+        const fromRaw = ctx.url.searchParams.get('from');
+        const toRaw = ctx.url.searchParams.get('to');
+        const from = dateBound(fromRaw);
+        const to = dateBound(toRaw);
+        const details: Record<string, string[]> = {};
+        if (from !== null && Number.isNaN(from)) details.from = ['Enter a valid date.'];
+        if (to !== null && Number.isNaN(to)) details.to = ['Enter a valid date.'];
+        if (!details.from && !details.to && from !== null && to !== null && from > to) details.from = ['"from" must not be after "to".'];
+        if (Object.keys(details).length) return errorResponse(400, 'VALIDATION_ERROR', 'Invalid date range.', ctx.request, details);
+        // `from` inclusive, `to` exclusive (same convention as the other list mocks); newest first.
+        const rows = buildHistory(id).filter((r) => {
+          const t = Date.parse(r.computed_at);
+          return (from === null || t >= from) && (to === null || t < to);
+        });
+        const page = Math.max(1, Number(ctx.url.searchParams.get('page')) || 1);
+        const size = Math.min(100, Math.max(1, Number(ctx.url.searchParams.get('page_size')) || 25));
+        const slice = rows.slice((page - 1) * size, page * size);
+        return HttpResponse.json({
+          count: rows.length,
+          next: page * size < rows.length ? `${ctx.url.origin}${ctx.url.pathname}?page=${page + 1}` : null,
+          previous: page > 1 ? `${ctx.url.origin}${ctx.url.pathname}?page=${page - 1}` : null,
+          results: slice,
+        });
       }),
     ),
     http.get(

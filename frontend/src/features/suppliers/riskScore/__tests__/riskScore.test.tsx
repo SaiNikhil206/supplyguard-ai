@@ -7,7 +7,9 @@ import { ApiError } from '@/api/client';
 import { resetRiskScoreMock } from '@/mocks/handlers/riskScore';
 import { RiskWeightsForm } from '@/features/admin/settings/RiskWeightsForm';
 import { RiskScorePanel } from '../RiskScorePanel';
-import { getRiskScore, getRiskWeights, putRiskWeights, validateWeights, FACTOR_KEYS } from '../api';
+import { apiFetch } from '@/api/client';
+import type { Paginated, Supplier } from '@/api/types';
+import { getRiskScore, getRiskScoreHistory, getRiskWeights, putRiskWeights, validateWeights, FACTOR_KEYS } from '../api';
 
 beforeEach(() => resetRiskScoreMock());
 
@@ -134,5 +136,66 @@ describe('MSW contract', () => {
     expect(a).toEqual(b);
     expect(a.factors.map((f) => f.key)).toEqual([...FACTOR_KEYS]);
     expect(a.factors.reduce((s, f) => s + f.weight, 0)).toBe(100);
+  });
+});
+
+describe('spec B/C/E mock fidelity', () => {
+  beforeEach(async () => {
+    await loginAs('admin');
+  });
+
+  it('history honours from/to and rejects invalid dates with 400', async () => {
+    const all = await getRiskScoreHistory('SUP-1008');
+    expect(all.count).toBe(12);
+    const part = await getRiskScoreHistory('SUP-1008', { from: '2026-11-01', to: '2026-12-01' });
+    expect(part.count).toBeGreaterThan(0);
+    expect(part.count).toBeLessThan(12);
+    expect(part.results.every((r) => r.computed_at >= '2026-11-01' && r.computed_at < '2026-12-01')).toBe(true);
+    const bad = await getRiskScoreHistory('SUP-1008', { from: 'nope' }).catch((x: unknown) => x);
+    expect((bad as ApiError).status).toBe(400);
+    expect((bad as ApiError).code).toBe('VALIDATION_ERROR');
+    const swapped = await getRiskScoreHistory('SUP-1008', { from: '2026-12-01', to: '2026-11-01' }).catch((x: unknown) => x);
+    expect((swapped as ApiError).status).toBe(400);
+  });
+
+  it('never-computed supplier: 200, null score, no factors, all five missing, empty history', async () => {
+    const r = await getRiskScore('SUP-1012');
+    expect(r.score).toBeNull();
+    expect(r.band).toBeNull();
+    expect(r.factors).toEqual([]);
+    expect(r.missing_factors).toHaveLength(5);
+    expect((await getRiskScoreHistory('SUP-1012')).count).toBe(0);
+  });
+
+  it('hidden score has a null band, not the supplier risk level', async () => {
+    const r = await getRiskScore('SUP-1007');
+    expect(r.insufficient_evidence).toBe(true);
+    expect(r.score).toBeNull();
+    expect(r.band).toBeNull();
+  });
+
+  it('supplier list and detail carry the section E fields, with filters', async () => {
+    const list = await apiFetch<Paginated<Supplier>>('/suppliers');
+    for (const s of list.results) {
+      expect(s).toHaveProperty('risk_score');
+      expect(s).toHaveProperty('risk_band');
+      expect(typeof s.risk_rising).toBe('boolean');
+      expect(typeof s.single_source).toBe('boolean');
+    }
+    const single = await apiFetch<Paginated<Supplier>>('/suppliers?single_source=true');
+    expect(single.count).toBeGreaterThan(0);
+    expect(single.results.every((s) => s.single_source)).toBe(true);
+    const rising = await apiFetch<Paginated<Supplier>>('/suppliers?risk_rising=true');
+    expect(rising.results.every((s) => s.risk_rising)).toBe(true);
+    const bad = await apiFetch('/suppliers?single_source=maybe').catch((x: unknown) => x);
+    expect((bad as ApiError).status).toBe(400);
+    const detail = await apiFetch<Supplier>('/suppliers/SUP-1008');
+    expect(detail.single_source).toBe(true);
+  });
+
+  it('panel shows "Not yet scored" for a never-computed supplier', async () => {
+    renderWithProviders({ routes: panelRoutes('SUP-1012') });
+    expect(await screen.findByTestId('not-yet-scored')).toHaveTextContent('Not yet scored');
+    expect(screen.queryByTestId('risk-score-value')).toBeNull();
   });
 });
