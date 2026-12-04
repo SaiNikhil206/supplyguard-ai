@@ -127,7 +127,7 @@ function OffboardingCard({ o, canEdit }: { o: Offboarding; canEdit: boolean }) {
       <ul className="space-y-1.5">
         {o.checklist.map((c) => (
           <li key={c.key}>
-            <label className="flex items-center gap-2 text-sm text-foreground">
+            <label className="flex min-h-6 items-center gap-2 text-sm text-foreground">
               <input
                 type="checkbox"
                 className="h-4 w-4 accent-[hsl(var(--primary))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"

@@ -53,7 +53,7 @@ export const SheetContent = forwardRef<ElementRef<typeof SheetPrimitive.Content>
         <SheetPrimitive.Content ref={ref} className={cn(sheetVariants({ side }), className)} {...props}>
           {children}
           {!hideClose && (
-            <SheetPrimitive.Close className="absolute right-4 top-4 rounded-sm text-muted transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <SheetPrimitive.Close className="absolute right-3 top-3 inline-flex h-8 w-8 items-center justify-center rounded-md text-muted transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               <X className="h-4 w-4" aria-hidden="true" />
               <span className="sr-only">Close</span>
             </SheetPrimitive.Close>
