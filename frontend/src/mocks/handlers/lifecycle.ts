@@ -279,7 +279,24 @@ export const lifecycleHandlers: HttpHandler[] = [
 
   http.get(`${API}/lifecycle/stage-requests`, ({ request }) => {
     const status = new URL(request.url).searchParams.get('status');
-    return HttpResponse.json({ results: stageRequests.filter((r) => !status || r.status === status) });
+    const items = stageRequests.filter((r) => !status || r.status === status);
+    // DRF PageNumberPagination: default size 25, page_size honoured up to 100, 404 past the end.
+    const url = new URL(request.url);
+    const page = Math.max(1, Number(url.searchParams.get('page')) || 1);
+    const size = Math.min(100, Math.max(1, Number(url.searchParams.get('page_size')) || 25));
+    const start = (page - 1) * size;
+    if (page > 1 && start >= items.length) return err(404, 'NOT_FOUND', 'Invalid page.', request);
+    const link = (n: number) => {
+      const u = new URL(request.url);
+      u.searchParams.set('page', String(n));
+      return u.toString();
+    };
+    return HttpResponse.json({
+      count: items.length,
+      next: start + size < items.length ? link(page + 1) : null,
+      previous: page > 1 ? link(page - 1) : null,
+      results: items.slice(start, start + size),
+    });
   }),
   http.post(`${API}/lifecycle/suppliers/:id/stage-requests`, async ({ params, request }) => {
     const role = roleOf(request);
