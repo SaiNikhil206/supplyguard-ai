@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import type { Supplier } from '@/api/types';
 import { Badge, SeverityBadge, TBody, TD, TH, THead, TR, Table } from '@/components/ui';
@@ -24,7 +24,6 @@ function OnTime({ pct }: { pct: number }) {
 }
 
 export function SupplierTable({ suppliers, loading }: { suppliers?: Supplier[]; loading?: boolean }) {
-  const navigate = useNavigate();
   return (
     <Table aria-label="Suppliers" aria-busy={loading || undefined}>
       <THead className="sticky top-0 z-10 bg-card/95 backdrop-blur">
@@ -104,14 +103,9 @@ export function SupplierTable({ suppliers, loading }: { suppliers?: Supplier[]; 
                     <OnTime pct={s.on_time_delivery_pct} />
                   </TD>
                   <TD className="text-right">
-                    <button
-                      type="button"
-                      aria-label={`Open ${s.name}`}
-                      onClick={() => navigate(`/suppliers/${s.id}`)}
-                      className="rounded-lg p-1.5 text-muted opacity-0 transition hover:bg-primary/10 hover:text-primary focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary group-hover:opacity-100"
-                    >
+                    <span aria-hidden="true" className="inline-flex h-8 w-8 items-center justify-center text-muted opacity-0 transition group-hover:opacity-100">
                       <ChevronRight aria-hidden="true" className="h-4 w-4" />
-                    </button>
+                    </span>
                   </TD>
                 </TR>
               ))}

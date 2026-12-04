@@ -8,7 +8,13 @@ export function parseApiMock(value: string | undefined, fallback: boolean): bool
   return fallback;
 }
 
+/** VITE_DEMO_HINT: only the literal "true" shows the demo-user hint on the login page. */
+export function parseDemoHint(value: string | undefined): boolean {
+  return value === 'true';
+}
+
 export const config = {
   apiBaseUrl: import.meta.env.VITE_API_BASE_URL ?? '/api/v1',
   apiMock: parseApiMock(import.meta.env.VITE_API_MOCK, import.meta.env.DEV),
+  demoHint: parseDemoHint(import.meta.env.VITE_DEMO_HINT),
 };
