@@ -4,6 +4,7 @@ import { http } from 'msw';
 import { server } from '@/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { loginAs } from '@/test/loginAs';
+import { config } from '@/config';
 import { getAccessToken, setTokens } from '@/api/tokens';
 
 async function signIn(username: string, password: string) {
@@ -70,8 +71,19 @@ describe('auth flow', () => {
     expect(router.state.location.pathname).toBe('/login');
   });
 
-  it('shows the demo-user hint in mock mode', async () => {
+  it('hides the demo-user hint by default (even in mock mode)', async () => {
     renderWithProviders({ path: '/login' });
-    expect(await screen.findByTestId('demo-hint')).toHaveTextContent('manager');
+    expect(await screen.findByRole('button', { name: /Sign in/ })).toBeInTheDocument();
+    expect(screen.queryByTestId('demo-hint')).not.toBeInTheDocument();
+  });
+
+  it('shows the demo-user hint only when VITE_DEMO_HINT=true', async () => {
+    config.demoHint = true;
+    try {
+      renderWithProviders({ path: '/login' });
+      expect(await screen.findByTestId('demo-hint')).toHaveTextContent('manager');
+    } finally {
+      config.demoHint = false;
+    }
   });
 });

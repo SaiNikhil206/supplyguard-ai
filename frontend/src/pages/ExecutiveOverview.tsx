@@ -26,7 +26,7 @@ import { LatestCasesFeed, PendingApprovalList } from '@/features/overview/CaseLi
 import { KpiCard } from '@/features/overview/KpiCard';
 import { CasesTrendChart, ExposureTrendChart } from '@/features/overview/TrendCharts';
 import { Widget } from '@/features/overview/Widget';
-import { greeting, hasTrend, trendDelta } from '@/features/overview/format';
+import { deltaLabel, greeting, hasTrend, trendDelta } from '@/features/overview/format';
 import {
   groupSuppliers,
   isOpenCase,
@@ -40,12 +40,12 @@ import {
 } from '@/lib/overviewStats';
 
 const KPI_LABELS = [
-  'Suppliers',
-  'Open POs',
-  'Active shipments',
   'Exposure',
   'Open risk cases',
   'Recovered value',
+  'Suppliers',
+  'Open POs',
+  'Active shipments',
 ] as const;
 
 const KPI_GRID = 'grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6';
@@ -64,6 +64,12 @@ function LivePulse({ updatedAt }: { updatedAt: number }) {
     </span>
   );
 }
+
+const toChip = (d: NonNullable<ReturnType<typeof trendDelta>>) => ({
+  value: deltaLabel(d),
+  direction: d.up ? ('up' as const) : ('down' as const),
+  tone: d.up ? ('bad' as const) : ('good' as const),
+});
 
 const viewAll = (to: string, label: string) => (
   <Link to={to} className="text-xs font-medium text-primary hover:underline rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
@@ -136,37 +142,24 @@ export default function ExecutiveOverview() {
               KPI_LABELS.map((l) => <KpiCard key={l} label={l} value={null} icon={null} tone="violet" loading />)
             ) : (
               <>
-                <KpiCard label="Suppliers" value={data.suppliers} icon={<Building2 />} tone="violet" hint="In your network" />
-                <KpiCard label="Open POs" value={data.open_pos} icon={<Boxes />} tone="sky" hint="Awaiting delivery" />
-                <KpiCard label="Active shipments" value={data.active_shipments} icon={<Truck />} tone="indigo" hint="In transit" />
                 <KpiCard
                   label="Exposure"
                   value={<Money value={data.exposure} />}
                   icon={<AlertTriangle />}
                   tone="rose"
+                  to="/risk"
                   trend={data.exposure_trend}
-                  delta={
-                    expDelta
-                      ? { value: `${expDelta.pct}%`, direction: expDelta.up ? 'up' : 'down', tone: expDelta.up ? 'bad' : 'good' }
-                      : undefined
-                  }
-                  hint={expDelta ? 'vs. period start' : undefined}
+                  delta={expDelta ? toChip(expDelta) : undefined}
+                  hint={expDelta ? 'vs. period start' : 'View risk cases'}
                 />
                 <KpiCard
                   label="Open risk cases"
-                  value={
-                    <Link to="/risk" className="text-primary hover:underline rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                      {data.open_cases}
-                    </Link>
-                  }
+                  value={data.open_cases}
                   icon={<Activity />}
                   tone="amber"
+                  to="/risk"
                   trend={data.cases_trend}
-                  delta={
-                    caseDelta
-                      ? { value: `${caseDelta.pct}%`, direction: caseDelta.up ? 'up' : 'down', tone: caseDelta.up ? 'bad' : 'good' }
-                      : undefined
-                  }
+                  delta={caseDelta ? toChip(caseDelta) : undefined}
                   hint={caseDelta ? 'vs. period start' : 'View risk cases'}
                 />
                 <KpiCard
@@ -174,8 +167,12 @@ export default function ExecutiveOverview() {
                   value={<Money value={data.recovered_value} />}
                   icon={<ShieldCheck />}
                   tone="emerald"
-                  hint={rate != null ? `${rate}% recovery rate` : undefined}
+                  to="/risk?status=RECOVERED"
+                  hint={rate != null ? `${rate}% recovery rate` : 'View recovered cases'}
                 />
+                <KpiCard label="Suppliers" value={data.suppliers} icon={<Building2 />} tone="violet" to="/suppliers" hint="In your network" />
+                <KpiCard label="Open POs" value={data.open_pos} icon={<Boxes />} tone="sky" hint="Awaiting delivery" />
+                <KpiCard label="Active shipments" value={data.active_shipments} icon={<Truck />} tone="indigo" hint="In transit" />
               </>
             )}
           </section>

@@ -1,9 +1,35 @@
-import type { HTMLAttributes, ReactNode, TdHTMLAttributes, ThHTMLAttributes } from 'react';
+import { useEffect, useRef, useState, type HTMLAttributes, type ReactNode, type TdHTMLAttributes, type ThHTMLAttributes } from 'react';
 import { cn } from '@/lib/utils';
 
+/**
+ * Horizontally scrollable table. Only when the content actually overflows does the scroll region
+ * become a keyboard-reachable `role="region"` (tabIndex 0, labelled) so keyboard users can scroll it
+ * (WCAG 2.1.1) without adding a useless tab stop when everything fits.
+ */
 export function Table({ className, ...rest }: HTMLAttributes<HTMLTableElement>) {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [overflows, setOverflows] = useState(false);
+
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const check = () => setOverflows(el.scrollWidth > el.clientWidth + 1);
+    check();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    const table = el.firstElementChild;
+    if (table) ro.observe(table);
+    return () => ro.disconnect();
+  }, []);
+
+  const label = rest['aria-label'];
   return (
-    <div className="w-full overflow-x-auto">
+    <div
+      ref={wrapRef}
+      className={cn('w-full overflow-x-auto', overflows && 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring')}
+      {...(overflows ? { role: 'region', tabIndex: 0, 'aria-label': label ? `${label} (scrollable)` : 'Scrollable table' } : {})}
+    >
       <table className={cn('w-full caption-bottom border-collapse text-left text-sm text-foreground', className)} {...rest} />
     </div>
   );

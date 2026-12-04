@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import { ArrowDown, ArrowUp } from 'lucide-react';
 import type { TrendPoint } from '@/api/types';
 import { CountUp, type StatDelta } from '@/components/patterns';
@@ -35,18 +36,31 @@ export interface KpiCardProps {
   /** Only passed when the API has a series for this metric. */
   trend?: TrendPoint[];
   loading?: boolean;
+  /** Makes the whole tile a link to the list behind the number. */
+  to?: string;
 }
 
 /** KPI tile: tinted icon, big number, delta chip and (where a series exists) a sparkline. */
-export function KpiCard({ label, value, icon, tone, delta, hint, trend, loading }: KpiCardProps) {
+export function KpiCard({ label, value, icon, tone, delta, hint, trend, loading, to }: KpiCardProps) {
   const t = TONE[tone];
   return (
     <div
       aria-busy={loading || undefined}
-      className="flex flex-col rounded-2xl border border-border/60 bg-card/80 p-5 shadow-sm backdrop-blur transition hover:shadow-md"
+      className="relative flex flex-col rounded-2xl border border-border/60 bg-card/80 p-5 shadow-sm backdrop-blur transition hover:shadow-md"
     >
       <div className="flex items-start justify-between gap-3">
-        <div className="text-xs font-medium uppercase tracking-wide text-muted">{label}</div>
+        <div className="text-xs font-medium uppercase tracking-wide text-muted">
+          {to ? (
+            <Link
+              to={to}
+              className="rounded-sm after:absolute after:inset-0 after:rounded-2xl hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {label}
+            </Link>
+          ) : (
+            label
+          )}
+        </div>
         <div aria-hidden="true" className={cn('flex h-9 w-9 items-center justify-center rounded-xl [&_svg]:h-4 [&_svg]:w-4', t.tile)}>
           {icon}
         </div>
@@ -80,7 +94,7 @@ export function KpiCard({ label, value, icon, tone, delta, hint, trend, loading 
             )}
             {hint && <span className="text-xs text-muted">{hint}</span>}
           </div>
-          {trend && trend.length > 1 && (
+          {trend && trend.length > 2 && (
             <div className="mt-2">
               <Sparkline data={trend} color={t.stroke} />
             </div>

@@ -6,6 +6,7 @@ import { AffectedPosTable } from '@/features/risk/detail/AffectedPosTable';
 import { AnalysisSlot } from '@/features/risk/detail/AnalysisSlot';
 import { ApprovalsExecutions } from '@/features/risk/detail/ApprovalsExecutions';
 import { CaseDetailSkeleton } from '@/features/risk/detail/CaseDetailSkeleton';
+import { CaseActionBar } from '@/features/risk/detail/CaseActionBar';
 import { CaseHeader } from '@/features/risk/detail/CaseHeader';
 import { ImpactChainCard } from '@/features/risk/detail/ImpactChainCard';
 import { EventCard } from '@/features/risk/detail/EventCard';
@@ -94,6 +95,7 @@ export default function RiskCaseDetail() {
           <ApprovalsExecutions approvals={d.approvals} executions={d.executions} />
         </div>
       </div>
+      <CaseActionBar detail={d} />
     </div>
   );
 }
