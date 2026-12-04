@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/api/client';
+import { qs } from '@/api/endpoints';
 import type { Paginated, RiskLevel } from '@/api/types';
 
 /**
@@ -42,8 +43,10 @@ export interface SingleSourceItem {
 export interface SupplierRiskScore {
   supplier_id: string;
   score: number | null;
-  band: RiskLevel;
-  computed_at: string;
+  /** null when the score is hidden (insufficient evidence) or the supplier was never computed. */
+  band: RiskLevel | null;
+  /** null when never computed. */
+  computed_at: string | null;
   factors: RiskFactor[];
   missing_factors: FactorKey[];
   evidence_coverage_pct: number;
@@ -58,7 +61,7 @@ export interface SupplierRiskScore {
 export interface RiskScoreRow {
   computed_at: string;
   score: number | null;
-  band: RiskLevel;
+  band: RiskLevel | null;
   factors: RiskFactor[];
 }
 
@@ -80,8 +83,8 @@ export const riskKeys = {
 export const getRiskScore = (id: string) =>
   apiFetch<SupplierRiskScore>(`/suppliers/${encodeURIComponent(id)}/risk-score`);
 
-export const getRiskScoreHistory = (id: string) =>
-  apiFetch<Paginated<RiskScoreRow>>(`/suppliers/${encodeURIComponent(id)}/risk-score/history`);
+export const getRiskScoreHistory = (id: string, range: { from?: string; to?: string } = {}) =>
+  apiFetch<Paginated<RiskScoreRow>>(`/suppliers/${encodeURIComponent(id)}/risk-score/history${qs(range)}`);
 
 export const getRiskWeights = () => apiFetch<RiskWeights>('/admin/risk-weights');
 

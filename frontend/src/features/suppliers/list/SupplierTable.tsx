@@ -96,6 +96,20 @@ export function SupplierTable({ suppliers, loading }: { suppliers?: Supplier[]; 
                     <div className="flex flex-col gap-1.5">
                       <SeverityBadge severity={s.risk_level} className="w-fit" />
                       {s.risk_score != null && <RiskBar score={s.risk_score} level={s.risk_level} className="w-24" />}
+                      {(s.risk_rising || s.single_source) && (
+                        <div className="flex flex-wrap gap-1">
+                          {s.risk_rising && (
+                            <Badge tone="neutral" size="sm">
+                              Risk rising
+                            </Badge>
+                          )}
+                          {s.single_source && (
+                            <Badge tone="neutral" size="sm">
+                              Single source
+                            </Badge>
+                          )}
+                        </div>
+                      )}
                     </div>
                   </TD>
                   <TD className="text-right tabular-nums">{s.open_po_count}</TD>

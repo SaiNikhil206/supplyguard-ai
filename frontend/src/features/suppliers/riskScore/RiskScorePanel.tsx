@@ -63,6 +63,18 @@ function InsufficientEvidence({ r }: { r: SupplierRiskScore }) {
   );
 }
 
+function NotYetScored() {
+  return (
+    <div data-testid="not-yet-scored" className="space-y-1 rounded-xl border border-border bg-surface-2 p-4">
+      <p className="flex items-center gap-2 text-base font-semibold">
+        <Info className="h-4 w-4 text-muted" aria-hidden="true" />
+        Not yet scored
+      </p>
+      <p className="text-sm text-muted">No score has been computed for this supplier yet. It appears here after the next scoring run.</p>
+    </div>
+  );
+}
+
 function Skeletons() {
   return (
     <div role="status" aria-busy="true" className="space-y-3">
@@ -84,6 +96,8 @@ export function RiskScorePanel({ supplierId }: { supplierId: string }) {
   else if (q.isError || !r) {
     const v = describeError(q.error, 'You do not have access to risk scores.');
     body = <ErrorState title={v.title} message={v.message} correlationId={v.correlationId} onRetry={v.retryable ? () => q.refetch() : undefined} />;
+  } else if (r.factors.length === 0) {
+    body = <NotYetScored />;
   } else {
     const singleSource = r.single_source_items.filter((i) => i.alternate_count === 0);
     body = (
@@ -100,7 +114,7 @@ export function RiskScorePanel({ supplierId }: { supplierId: string }) {
               </span>
               <div className="space-y-1">
                 <span className="block text-xs text-muted">out of 100</span>
-                <SeverityBadge severity={r.band} />
+                {r.band && <SeverityBadge severity={r.band} />}
               </div>
             </div>
           )}
