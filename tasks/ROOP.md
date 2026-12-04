@@ -357,6 +357,6 @@
   - [x] Overview deltas hidden or labelled when the base is too small; KPIs link to their lists - `format.ts` trendDelta (MIN_DELTA_BASE=5) unit tests; `KpiCard.tsx` `to` links
   - [x] Login demo hint only when `VITE_DEMO_HINT=true`; error states share one pattern with Retry; MSW 500 tests on Overview, Risk, Suppliers - `config.ts` parseDemoHint; `ErrorState` with onRetry; MSW 500 tests in ExecutiveOverview/OverviewWidgets/RiskInbox/SupplierIntelligence tests
   - [x] Lint, typecheck, full tests, build green; axe clean on main pages - combined branch 403/403 after the erp sync timing-flake fix (f911550); lint, typecheck, build PASS; reviewer-lite APPROVE (4 Dec)
-- **Done in:** -
+- **Done in:** c824aa1
 - **Notes:** From BRD V2 (approved 4 Dec). Plan: piece | runs as | model / effort | branch -- a11y + components (WCAG 2.2 delta, Table.tsx, SupplierTable links, login hint, error/retry standard) | nested session | sonnet / medium | `roop/R-27-ui-fixes-wcag22--a11y` ; pages (approvals/recommendations auto-select, risk mobile cards + row links, overview KPIs, case detail stepper + sticky bar) | nested session | sonnet / medium | `roop/R-27-ui-fixes-wcag22--pages` ; run suites | test-runner | haiku / low ; review | reviewer-lite | sonnet / medium. Deferred to R-24 (cut candidate): nav count badges (#6), risk default sort (#8); item #2 waits on U-11 retry.
 
