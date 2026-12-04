@@ -305,3 +305,8 @@ Template:
 - Blockers: Docker off; CONTRACTS v0.5 needs Roop + Nikhil ack; tell Nikhil about SG_HTTP_Django.
 - Models used: advisor sonnet (session ran Sonnet 5.5); nested sessions x3 (trigger, verifyapi, specfix); subagents reviewer (Opus) x3, test-runner x4
 - Addendum 2026-12-03: final test run on 26a69ed passed: execution/role files 103 passed; full backend suite (excl test_agents) 1313 passed, 0 failed, 6 skipped (Postgres row locks), SQLite only. Mock ERP started locally on 127.0.0.1:8081 for Nikhil's N-08 test.
+
+## 2026-12-04 - roop - December enhancement plan (R-26)
+- Review-only research and BRD V2 package in `docs/proposals/2026-12-enhancement/` (20 docs, screenshots, research notes). Baseline `collaboration` 325a7f3.
+- Key finding: ERP execution is stubbed at baseline. Verdict: feasible with cuts (about 246 of 486 h).
+- Roop approved V2 on 4 Dec. Added R-23, R-24, R-25, R-26 to ROOP.md. Cross-team items wait for Nikhil and Uday.
