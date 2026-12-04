@@ -295,3 +295,8 @@ Template:
 ## 2026-12-01 (late) - roop - R-19 Vercel setup
 - `frontend/vercel.json` (SPA rewrite, cache + security headers, Node 22), README "Deploy on Vercel" (demo vs live mode, checklist for Uday). Done; reviewer-lite APPROVE.
 - Local `collaboration` upstream moved from oldrepo (nexbit-labs) to origin.
+
+## 2026-12-04 - roop - December enhancement plan (R-26)
+- Review-only research and BRD V2 package in `docs/proposals/2026-12-enhancement/` (20 docs, screenshots, research notes). Baseline `collaboration` 325a7f3.
+- Key finding: ERP execution is stubbed at baseline. Verdict: feasible with cuts (about 246 of 486 h).
+- Roop approved V2 on 4 Dec. Added R-23, R-24, R-25, R-26 to ROOP.md. Cross-team items wait for Nikhil and Uday.
