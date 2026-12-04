@@ -106,7 +106,15 @@ export function ImpactTree({ chain, describedBy }: { chain: ImpactChain; describ
       case 'End':
         focusRow(visible[visible.length - 1].key);
         break;
-      case 'Enter':
+      case 'Enter': {
+        const link = e.currentTarget.querySelector<HTMLAnchorElement>(':scope > .row a');
+        if (link) {
+          link.click();
+          break;
+        }
+        if (hasKids) toggle(row.key, !isOpen);
+        break;
+      }
       case ' ':
         if (hasKids) toggle(row.key, !isOpen);
         break;
@@ -157,7 +165,7 @@ export function ImpactTree({ chain, describedBy }: { chain: ImpactChain; describ
                 n.level === 'SUPPLIER' ? (
                   <Link
                     to={`/suppliers/${n.link_id ?? n.id}`}
-                    tabIndex={active ? 0 : -1}
+                    tabIndex={-1} // single tab stop: Enter on the treeitem follows this link
                     onClick={(e) => e.stopPropagation()}
                     className="inline-flex min-h-6 items-center rounded-sm text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
