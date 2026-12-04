@@ -23,6 +23,8 @@ import { aiUsageHandlers } from './handlers/aiUsage';
 import { lifecycleHandlers } from './handlers/lifecycle';
 import { erpStatusHandlers } from './handlers/erpStatus';
 import { impactChainHandlers } from './handlers/impactChain';
+import { createRiskScoreHandlers, riskFields } from './handlers/riskScore';
+import { createReconciliationHandlers } from './handlers/reconciliation';
 
 export const ACCESS_TTL_SECONDS = 15 * 60;
 export const REFRESH_TTL_SECONDS = 7 * 24 * 3600;
@@ -209,13 +211,21 @@ export const handlers: HttpHandler[] = [
       const bad = badFilter(request, [
         ['status', status, SUPPLIER_STATUSES],
         ['risk_level', risk, LEVELS],
+        ['risk_rising', url.searchParams.get('risk_rising'), ['true', 'false']],
+        ['single_source', url.searchParams.get('single_source'), ['true', 'false']],
       ]);
       if (bad) return bad;
       const search = url.searchParams.get('search')?.toLowerCase();
-      const filtered = suppliers.filter(
+      const rising = url.searchParams.get('risk_rising');
+      const single = url.searchParams.get('single_source');
+      const filtered = suppliers
+        .map((s) => ({ ...s, ...riskFields(s.id) })) // R-28: section E additive fields
+        .filter(
         (s) =>
           (!status || s.status === status) &&
           (!risk || s.risk_level === risk) &&
+          (!rising || String(s.risk_rising) === rising) &&
+          (!single || String(s.single_source) === single) &&
           (!search || s.name.toLowerCase().includes(search) || s.id.toLowerCase().includes(search)),
       );
       return paginated(filtered, url, request);
@@ -227,7 +237,7 @@ export const handlers: HttpHandler[] = [
     protectedRoute(({ params, request }) => {
       const detail = supplierDetail(String(params.id));
       if (!detail) return errorResponse(404, 'NOT_FOUND', `Supplier ${params.id} not found.`, request);
-      return HttpResponse.json(detail);
+      return HttpResponse.json({ ...detail, ...riskFields(detail.id) });
     }),
   ),
 
@@ -311,4 +321,6 @@ export const handlers: HttpHandler[] = [
   ...lifecycleHandlers,
   ...erpStatusHandlers,
   ...impactChainHandlers,
+  ...createRiskScoreHandlers({ protectedRoute, errorResponse }), // R-28: supplier risk score + /admin/risk-weights
+  ...createReconciliationHandlers({ protectedRoute, errorResponse }), // R-28: FR-21 reconciliation report
 ];
