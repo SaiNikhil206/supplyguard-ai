@@ -7,6 +7,7 @@ import { AnalysisSlot } from '@/features/risk/detail/AnalysisSlot';
 import { ApprovalsExecutions } from '@/features/risk/detail/ApprovalsExecutions';
 import { CaseDetailSkeleton } from '@/features/risk/detail/CaseDetailSkeleton';
 import { CaseHeader } from '@/features/risk/detail/CaseHeader';
+import { ImpactChainCard } from '@/features/risk/detail/ImpactChainCard';
 import { EventCard } from '@/features/risk/detail/EventCard';
 import { RecommendationsSummary } from '@/features/risk/detail/RecommendationsSummary';
 import { StatusTimeline } from '@/features/risk/detail/StatusTimeline';
@@ -72,6 +73,7 @@ export default function RiskCaseDetail() {
       </div>
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="min-w-0 space-y-6 lg:col-span-2">
+          <ImpactChainCard caseId={d.id} />
           <AnalysisSlot caseId={d.id} status={d.status} analysis={d.analysis} />
           <AffectedPosTable pos={d.affected_pos} />
           {d.data_quality_flags && d.data_quality_flags.length > 0 && (
