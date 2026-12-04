@@ -12,10 +12,10 @@ import { loginAs } from '@/test/loginAs';
 const URL = '*/api/v1/risk-cases/:id/impact-chain';
 
 async function openCard() {
-  renderWithProviders({ path: '/risk/RC-000045' });
+  const { router } = renderWithProviders({ path: '/risk/RC-000045' });
   const region = await screen.findByRole('region', { name: 'Impact chain' });
   const tree = await within(region).findByRole('tree', { name: 'Impact chain' });
-  return { region, tree };
+  return { region, tree, router };
 }
 
 describe('Impact chain card (R-23)', () => {
@@ -87,6 +87,28 @@ describe('Impact chain card (R-23)', () => {
       .getAllByRole('treeitem')
       .filter((el) => el.getAttribute('tabindex') === '0');
     expect(stops).toHaveLength(1);
+    // the supplier link is not a second tab stop, even when its row is the active one
+    const supplier = within(tree).getByRole('treeitem', { name: /Orion|Pune Forge/ });
+    supplier.focus();
+    const tabbable = tree.querySelectorAll('[tabindex="0"], a:not([tabindex="-1"])');
+    expect(tabbable).toHaveLength(1);
+    expect(within(supplier).getByRole('link', { name: /Orion|Pune Forge/ })).toHaveAttribute('tabindex', '-1');
+  });
+
+  it('Enter on the supplier row follows its link', async () => {
+    const user = userEvent.setup();
+    const { tree, router } = await openCard();
+    const supplier = within(tree).getByRole('treeitem', { name: /Pune Forge/ });
+    supplier.focus();
+    await user.keyboard('{Enter}');
+    await waitFor(() => expect(router.state.location.pathname).toBe('/suppliers/SUP-1008'));
+  });
+
+  it('treeitems carry scroll-margin so the sticky header cannot hide a focused row', async () => {
+    // jsdom has no layout, so assert the class (scroll-mt-20 = 5rem > 4rem sticky header). Rendered scroll behaviour is a
+    // manual check under WCAG 2.4.11 Focus Not Obscured (Minimum).
+    const { tree } = await openCard();
+    for (const item of within(tree).getAllByRole('treeitem')) expect(item.className).toMatch(/scroll-mt-/);
   });
 
   it('shows a gap note when PO nodes do not sum to the case exposure', async () => {
