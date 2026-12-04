@@ -6,7 +6,7 @@
 
 | Member | Done | In progress | Review | Blocked | Pending | Overdue | % | Next |
 |---|---|---|---|---|---|---|---|---|
-| Roop | 19 | 0 | 4 | 0 | 2 | 0 | 76% | R-24 |
+| Roop | 19 | 0 | 5 | 0 | 2 | 0 | 73% | R-24 |
 | Nikhil | 11 | 0 | 0 | 0 | 3 | 0 | 79% | N-08 |
 | Uday | 1 | 0 | 8 | 0 | 3 | 6 | 8% | U-10 |
 | Shared | 0 | 1 | 0 | 0 | 5 | 1 | 0% | S-01 |
@@ -60,6 +60,7 @@
 | R-23 | Impact chain view on case detail | Roop | S4 (8-14 Dec) | review | 4/5 | - |
 | R-26 | December enhancement plan (BRD V2 review package) | Roop | S4 (3-6 Dec) | review | 4/5 | - |
 | R-27 | WCAG 2.2 AA upgrade and UI review fixes | Roop | S4 (4-9 Dec) | done | 6/6 | c824aa1 |
+| R-28 | Frontend for BRD V2 backend features on mocks | Roop | S4 (4-10 Dec) | review | 4/4 | - |
 | N-13 | AI governance + approval tests | Nikhil | S5 (21-24 Dec) | done | 2/2 | 2cfa029 |
 | N-14 | End-to-end integration tests | Nikhil | S5 (22-26 Dec) | todo | 0/2 | - |
 | R-10 | UX polish + demo mode | Roop | S5 (21-26 Dec) | done | 1/1 | `roop/R-10-polish` (in collaboration; click-through 2026-11-27 in mock/demo mode: login admin + manager, all 9 screens, simulate -> new case 265 ms, approve -> execution Succeeded -> Recovered, what-if 536 ms; 0 console errors, 0 alert banners) |
@@ -103,6 +104,11 @@
 
 | Date | Commit | Member | Task | Status | Subject |
 |---|---|---|---|---|---|
+| 2026-12-04 | a1e9035 | roop | R-28 | review | merge: R-28 Frontend for BRD V2 backend features on mocks (auto-merge) |
+| 2026-12-04 | 4ae730d | roop | R-28 | review | docs(tasks): R-28 to review, spec sign-off open |
+| 2026-12-04 | 72b18d3 | roop | R-28 | in-progress | fix(frontend): R-28 recon mocks follow contract L - server filter/paging, 409, 401 |
+| 2026-12-04 | e990b45 | roop | R-28 | in-progress | fix(frontend): R-28 risk mocks follow spec B, C, E exactly |
+| 2026-12-04 | 4200ee8 | roop | R-28 | in-progress | fix(lifecycle): paginate GET /lifecycle/stage-requests (section J) |
 | 2026-12-04 | 432db0c | roop | R-27 | done | merge: R-27 WCAG 2.2 AA upgrade and UI review fixes (auto-merge) |
 | 2026-12-04 | 0d5290c | roop | R-27 | done | docs(tasks): R-27 done in c824aa1 |
 | 2026-12-04 | c824aa1 | roop | R-27 | done | docs(tasks): R-27 done, acceptance evidence |
@@ -118,8 +124,3 @@
 | 2026-12-04 | a216b1d | roop | R-23 | review | docs(tasks): R-23 to review, sign-off of section A open |
 | 2026-12-04 | 23e1d97 | roop | R-23 | in-progress | fix(frontend): single tab stop in impact tree, scroll-margin test (R-23) |
 | 2026-12-04 | 2780a71 | roop | R-23 | in-progress | fix(portal): impact chain EVENT/SUPPLIER roll up descendants |
-| 2026-12-04 | 068abf5 | roop | R-23 | in-progress | docs(R-23): impact chain evidence, test names, spec synced to build |
-| 2026-12-04 | 03690f3 | roop | R-23 | in-progress | fix(frontend): align impact chain types and mock with real API shape (R-23) |
-| 2026-12-04 | 7afff28 | roop | R-23 | in-progress | feat(portal): impact chain read API (GET /risk-cases/{id}/impact-chain) |
-| 2026-12-04 | e470786 | roop | R-23 | in-progress | feat(frontend): impact chain card on risk case detail (R-23) |
-| 2026-12-04 | 9056d3e | roop | R-23 | in-progress | docs(tasks): R-23 in progress, plan table |
