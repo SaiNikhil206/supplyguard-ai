@@ -5,7 +5,7 @@ import { Card, CardBody, CardHeader, CardTitle, ErrorState } from '@/components/
 import { Skeleton } from '@/components/ui/Spinner';
 import { formatMoney } from '@/components/ui/Money';
 import { ImpactTree } from './ImpactTree';
-import { asMoney, checkExposure, summaryText } from './impactChainModel';
+import { allNodes, asMoney, checkExposure, summaryText } from './impactChainModel';
 
 export function ImpactChainCard({ caseId }: { caseId: string }) {
   const q = useImpactChain(caseId);
@@ -34,7 +34,7 @@ export function ImpactChainCard({ caseId }: { caseId: string }) {
     );
   } else {
     const chain = q.data;
-    const hasPos = chain.nodes.some((n) => n.level === 'PURCHASE_ORDER');
+    const hasPos = allNodes(chain).some((n) => n.level === 'PURCHASE_ORDER');
     const check = checkExposure(chain);
     body = !hasPos ? (
       <p className="text-sm text-muted">No affected purchase orders, so there is no impact chain to show yet.</p>
