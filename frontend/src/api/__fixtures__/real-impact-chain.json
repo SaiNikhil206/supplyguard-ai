@@ -1,0 +1,257 @@
+{
+  "case_id": "RC-000004",
+  "generated_at": "2026-12-04T06:56:20.825631Z",
+  "total_exposure": {
+    "amount": "3358568.50",
+    "currency": "INR"
+  },
+  "exposure_check": {
+    "matches": true,
+    "node_sum": {
+      "amount": "3358568.50",
+      "currency": "INR"
+    },
+    "gap": {
+      "amount": "0.00",
+      "currency": "INR"
+    }
+  },
+  "levels": [
+    {
+      "level": "EVENT",
+      "available": true,
+      "unavailable_reason": null,
+      "nodes": [
+        {
+          "id": "EVT-CAP5-SUP-1002",
+          "level": "EVENT",
+          "label": "Orion Forgings Pvt Ltd: FACTORY_OUTAGE affects 2 open PO(s)",
+          "link_id": "EVT-CAP5-SUP-1002",
+          "parent_ids": [],
+          "exposure": {
+            "amount": "3358568.50",
+            "currency": "INR"
+          },
+          "status": "AT_RISK",
+          "missing": [],
+          "meta": {
+            "event_type": "FACTORY_OUTAGE",
+            "severity": "HIGH"
+          }
+        }
+      ]
+    },
+    {
+      "level": "SUPPLIER",
+      "available": true,
+      "unavailable_reason": null,
+      "nodes": [
+        {
+          "id": "SUP-1002",
+          "level": "SUPPLIER",
+          "label": "Orion Forgings Pvt Ltd",
+          "link_id": "SUP-1002",
+          "parent_ids": [
+            "EVT-CAP5-SUP-1002"
+          ],
+          "exposure": {
+            "amount": "3358568.50",
+            "currency": "INR"
+          },
+          "status": "AT_RISK",
+          "missing": [],
+          "meta": {
+            "country": "IN"
+          }
+        }
+      ]
+    },
+    {
+      "level": "PURCHASE_ORDER",
+      "available": true,
+      "unavailable_reason": null,
+      "nodes": [
+        {
+          "id": "PO-1167",
+          "level": "PURCHASE_ORDER",
+          "label": "PO-1167",
+          "link_id": "PO-1167",
+          "parent_ids": [
+            "SUP-1002"
+          ],
+          "exposure": {
+            "amount": "2475182.50",
+            "currency": "INR"
+          },
+          "status": "SHORTAGE",
+          "missing": [],
+          "meta": {
+            "due_date": "2026-11-14",
+            "estimated_delay_days": "35.00",
+            "inventory_coverage_days": "8.81"
+          }
+        },
+        {
+          "id": "PO-1274",
+          "level": "PURCHASE_ORDER",
+          "label": "PO-1274",
+          "link_id": "PO-1274",
+          "parent_ids": [
+            "SUP-1002"
+          ],
+          "exposure": {
+            "amount": "883386.00",
+            "currency": "INR"
+          },
+          "status": "SHORTAGE",
+          "missing": [],
+          "meta": {
+            "due_date": "2026-12-09",
+            "estimated_delay_days": "10.00",
+            "inventory_coverage_days": "8.81"
+          }
+        }
+      ]
+    },
+    {
+      "level": "ITEM",
+      "available": true,
+      "unavailable_reason": null,
+      "nodes": [
+        {
+          "id": "ITM-506",
+          "level": "ITEM",
+          "label": "Coupling 506",
+          "link_id": "ITM-506",
+          "parent_ids": [
+            "PO-1167"
+          ],
+          "exposure": {
+            "amount": "1305318.50",
+            "currency": "INR"
+          },
+          "status": "SHORTAGE",
+          "missing": [],
+          "meta": {
+            "due_date": "2026-11-14",
+            "estimated_delay_days": "35.00",
+            "inventory_coverage_days": "12.07",
+            "affected_qty": 4450
+          }
+        },
+        {
+          "id": "ITM-509",
+          "level": "ITEM",
+          "label": "Bracket 509",
+          "link_id": "ITM-509",
+          "parent_ids": [
+            "PO-1167",
+            "PO-1274"
+          ],
+          "exposure": {
+            "amount": "1075070.00",
+            "currency": "INR"
+          },
+          "status": "SHORTAGE",
+          "missing": [],
+          "meta": {
+            "due_date": "2026-11-16",
+            "estimated_delay_days": "33.00",
+            "inventory_coverage_days": "8.81",
+            "affected_qty": 2450
+          }
+        },
+        {
+          "id": "ITM-551",
+          "level": "ITEM",
+          "label": "Bracket 551",
+          "link_id": "ITM-551",
+          "parent_ids": [
+            "PO-1167"
+          ],
+          "exposure": {
+            "amount": "978180.00",
+            "currency": "INR"
+          },
+          "status": "AT_RISK",
+          "missing": [],
+          "meta": {
+            "due_date": "2026-11-14",
+            "estimated_delay_days": "35.00",
+            "inventory_coverage_days": "33.38",
+            "affected_qty": 4200
+          }
+        }
+      ]
+    },
+    {
+      "level": "LOCATION",
+      "available": true,
+      "unavailable_reason": null,
+      "nodes": [
+        {
+          "id": "DC-CHENNAI",
+          "level": "LOCATION",
+          "label": "DC-CHENNAI",
+          "link_id": "DC-CHENNAI",
+          "parent_ids": [
+            "ITM-506"
+          ],
+          "exposure": null,
+          "status": "OK",
+          "missing": [
+            "exposure (not apportioned by location)"
+          ],
+          "meta": {
+            "available_qty": 857,
+            "inventory_coverage_days": "12.07"
+          }
+        },
+        {
+          "id": "DC-DELHI",
+          "level": "LOCATION",
+          "label": "DC-DELHI",
+          "link_id": "DC-DELHI",
+          "parent_ids": [
+            "ITM-506",
+            "ITM-509"
+          ],
+          "exposure": null,
+          "status": "OK",
+          "missing": [
+            "exposure (not apportioned by location)"
+          ],
+          "meta": {
+            "available_qty": 21894,
+            "inventory_coverage_days": "30.97"
+          }
+        },
+        {
+          "id": "DC-PUNE",
+          "level": "LOCATION",
+          "label": "DC-PUNE",
+          "link_id": "DC-PUNE",
+          "parent_ids": [
+            "ITM-509",
+            "ITM-551"
+          ],
+          "exposure": null,
+          "status": "OK",
+          "missing": [
+            "exposure (not apportioned by location)"
+          ],
+          "meta": {
+            "available_qty": 7468,
+            "inventory_coverage_days": "33.38"
+          }
+        }
+      ]
+    },
+    {
+      "level": "CUSTOMER_ORDER",
+      "available": false,
+      "unavailable_reason": "no customer-order data in the ERP model",
+      "nodes": []
+    }
+  ]
+}
