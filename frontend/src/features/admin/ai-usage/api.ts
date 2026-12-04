@@ -15,12 +15,12 @@ export const CAPABILITY_LABEL: Record<CapabilityId, string> = {
   evidence_check: 'Evidence Check',
 };
 
-/** One chart colour per capability (indigo, violet, cyan, amber). */
+/** One chart colour per capability: a single indigo family in shades (plus neutral slate), never a rainbow. */
 export const CAPABILITY_COLOR: Record<CapabilityId, string> = {
-  risk_analyst: '#6366f1',
-  recovery_planner: '#8b5cf6',
-  whatif_simulator: '#06b6d4',
-  evidence_check: '#f59e0b',
+  risk_analyst: '#4f46e5',
+  recovery_planner: '#818cf8',
+  whatif_simulator: '#a5b4fc',
+  evidence_check: '#94a3b8',
 };
 
 /** GET /api/v1/admin/ai-usage?from=YYYY-MM-DD&to=YYYY-MM-DD (inclusive, max 366 days). 1 credit = 1,000 tokens. */

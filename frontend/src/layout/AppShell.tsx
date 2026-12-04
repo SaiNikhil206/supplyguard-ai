@@ -9,6 +9,7 @@ import { SidebarNav } from './SidebarNav';
 import { Breadcrumbs } from './Breadcrumbs';
 import { UserMenu } from './UserMenu';
 import { ErpStatusPill } from './ErpStatusPill';
+import { RouteAnnouncer } from './RouteAnnouncer';
 
 const COLLAPSE_KEY = 'sg.sidebar.collapsed';
 
@@ -57,10 +58,17 @@ export function AppShell() {
     <div className="flex min-h-screen bg-background text-foreground">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[60] focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-foreground"
+        onClick={(e) => {
+          // Move focus explicitly: a hash jump alone does not always focus the target (and a SPA router may ignore it).
+          e.preventDefault();
+          document.getElementById('main')?.focus();
+        }}
+        className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[60] focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       >
         Skip to main content
       </a>
+
+      <RouteAnnouncer />
 
       {/* Desktop sidebar */}
       <aside

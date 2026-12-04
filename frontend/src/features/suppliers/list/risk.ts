@@ -8,18 +8,19 @@ export const LEVEL_BAR: Record<RiskLevel, string> = {
 };
 
 export const LEVEL_SOFT: Record<RiskLevel, string> = {
-  LOW: 'bg-emerald-500/10 text-emerald-600 ring-emerald-500/20 dark:text-emerald-400',
-  MEDIUM: 'bg-amber-500/10 text-amber-600 ring-amber-500/20 dark:text-amber-400',
-  HIGH: 'bg-orange-500/10 text-orange-600 ring-orange-500/20 dark:text-orange-400',
-  CRITICAL: 'bg-rose-500/10 text-rose-600 ring-rose-500/20 dark:text-rose-400',
+  LOW: 'bg-emerald-500/10 text-emerald-700 ring-emerald-500/20 dark:text-emerald-300',
+  MEDIUM: 'bg-amber-500/10 text-amber-800 ring-amber-500/20 dark:text-amber-300',
+  HIGH: 'bg-orange-500/10 text-orange-700 ring-orange-500/20 dark:text-orange-300',
+  CRITICAL: 'bg-rose-500/10 text-rose-700 ring-rose-500/20 dark:text-rose-300',
 };
 
+// v3.1: avatars use one brand ramp (no per-supplier rainbow).
 const GRADS = [
   'from-primary to-primary',
-  'from-sky-500 to-primary',
-  'from-emerald-500 to-teal-500',
-  'from-primary to-pink-500',
-  'from-amber-500 to-orange-500',
+  'from-primary to-brand-2',
+  'from-slate-600 to-slate-500',
+  'from-indigo-600 to-indigo-400',
+  'from-slate-500 to-slate-400',
 ];
 
 export function initials(name: string): string {

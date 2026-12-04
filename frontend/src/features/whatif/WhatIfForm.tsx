@@ -186,7 +186,7 @@ export function WhatIfForm({
           style={{
             background: `linear-gradient(to right, hsl(var(--primary)) ${pct}%, hsl(var(--border)) ${pct}%)`,
           }}
-          className="h-2 w-full cursor-pointer appearance-none rounded-full accent-primary"
+          className="h-2 w-full cursor-pointer appearance-none rounded-full accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         />
         <div
           aria-hidden="true"

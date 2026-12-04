@@ -19,19 +19,19 @@ import { ActorCell, CopyId, EntityCell, StateChange } from "./AuditTable";
 const STAGE_META: Record<Stage, { icon: typeof Radio; tint: string }> = {
   Event: {
     icon: Radio,
-    tint: "bg-sky-500/10 text-sky-600 ring-sky-500/30 dark:text-sky-400",
+    tint: "bg-slate-500/10 text-slate-700 ring-slate-500/30 dark:text-slate-300",
   },
   Analysis: {
     icon: ScanSearch,
-    tint: "bg-violet-500/10 text-violet-600 ring-violet-500/30 dark:text-violet-400",
+    tint: "bg-slate-500/10 text-slate-700 ring-slate-500/30 dark:text-slate-300",
   },
   Approval: {
     icon: UserCheck,
-    tint: "bg-amber-500/10 text-amber-600 ring-amber-500/30 dark:text-amber-400",
+    tint: "bg-slate-500/10 text-slate-700 ring-slate-500/30 dark:text-slate-300",
   },
   Execution: {
     icon: Zap,
-    tint: "bg-emerald-500/10 text-emerald-600 ring-emerald-500/30 dark:text-emerald-400",
+    tint: "bg-slate-500/10 text-slate-700 ring-slate-500/30 dark:text-slate-300",
   },
 };
 
@@ -104,8 +104,8 @@ function Stages({ events }: { events: AuditEvent[] }) {
           className={cn(
             "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ring-1",
             missing === 0
-              ? "bg-emerald-500/10 text-emerald-600 ring-emerald-500/20 dark:text-emerald-400"
-              : "bg-amber-500/10 text-amber-600 ring-amber-500/20 dark:text-amber-400",
+              ? "bg-emerald-500/10 text-emerald-700 ring-emerald-500/20 dark:text-emerald-300"
+              : "bg-amber-500/10 text-amber-800 ring-amber-500/20 dark:text-amber-300",
           )}
         >
           {missing === 0 ? (
@@ -163,7 +163,7 @@ function Stages({ events }: { events: AuditEvent[] }) {
                   )}
                 </div>
                 {g.events.length === 0 ? (
-                  <p className="flex items-center gap-2 rounded-xl border border-dashed border-amber-500/50 bg-amber-500/5 px-3 py-2 text-sm text-amber-700 dark:text-amber-400">
+                  <p className="flex items-center gap-2 rounded-xl border border-dashed border-amber-500/50 bg-amber-500/5 px-3 py-2 text-sm text-amber-700 dark:text-amber-300">
                     Missing stage: no {g.stage} events recorded for this
                     correlation id.
                   </p>
@@ -179,7 +179,7 @@ function Stages({ events }: { events: AuditEvent[] }) {
                           <span className="font-mono text-xs text-muted">
                             {formatTime(e.at)}
                           </span>
-                          <span className="flex items-center gap-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                          <span className="flex items-center gap-1 text-xs font-medium text-emerald-700 dark:text-emerald-300">
                             <Check className="h-3 w-3" aria-hidden="true" />
                           </span>
                         </div>

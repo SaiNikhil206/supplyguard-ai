@@ -5,7 +5,7 @@ import { Badge, EvidenceTag, SeverityBadge, StatusBadge, type BadgeTone } from '
 describe('Badge variants', () => {
   it.each<[BadgeTone, string]>([
     ['neutral', 'bg-slate-100'],
-    ['primary', 'bg-violet-50'],
+    ['primary', 'bg-indigo-50'],
     ['success', 'bg-emerald-50'],
     ['warning', 'bg-amber-50'],
     ['danger', 'bg-rose-50'],

@@ -259,6 +259,20 @@
 - **Done in:** cfa147b
 - **Notes:** Added 2026-12-01 at Roop's request (nothing is hosted; U-12 backend hosting is Uday's). Plan: piece | runs as | model / effort | branch -- vercel config + docs + prod-build check | nested session | sonnet / medium | `roop/R-19-vercel-frontend--config`.
 
+### R-20: Calm color pass + keyboard accessibility
+- **Status:** done
+- **Sprint:** S5 (1-7 Dec) | **Est:** 1d | **Depends:** R-14
+- **Branch:** `roop/R-20-calm-a11y`
+- **Model hint:** sonnet / medium
+- **Deliverables:** neutral UI chrome (sidebar icons, KPI tile icons, cards, tabs) with one brand accent; color reserved for meaning (severity, status, ERP state, deltas, blocked/failed); charts single-hue except severity/status charts; full keyboard use: skip-to-content link, visible focus rings everywhere, logical tab order, Escape closes dialogs/menus, arrow keys in tabs/menus, keyboard-operable lifecycle board/checklist and capability controls, no keyboard traps; WCAG 2.1 AA contrast.
+- **Acceptance:**
+  - [x] Non-semantic decoration uses neutral tones; color appears only where the user must notice something (severity, status, alerts) - `nav.ts` per-item tones removed, `SidebarNav` neutral tiles with one indigo accent, semantic severity/status tokens in `index.css`; reviewer-lite APPROVE (3 Dec); preview checked
+  - [x] Every interactive element is reachable and operable by keyboard with a visible focus ring; skip link works - skip link to `<main id="main">` in `AppShell.tsx`, `RouteAnnouncer.tsx`; tests "tab order starts: skip link -> nav -> header controls -> main", "skip link moves focus to main"; no positive tabIndex (asserted)
+  - [x] Dialogs trap focus and return it on close; Escape closes dialogs and menus - Radix Dialog/Sheet; tests "dialog traps focus, closes on Escape and returns focus to its trigger", "user menu opens with Enter and closes with Escape"
+  - [x] Vitest keyboard tests (tab order on shell, skip link, dialog focus) and an axe check on main pages; build, lint, tests green - `src/test/a11y.test.tsx` (vitest-axe on Overview, Risk, Lifecycle, AI Usage), token contrast test; test-runner 3 Dec: lint, typecheck, 362/362, build PASS; colors session after contrast fix 374/374
+- **Done in:** 0fbd8b2
+- **Notes:** Roop 2026-12-01: "many colors might distract users; show color only where they need to see concerns; add keyboard accessibility." Keep v3 layout and light sidebar; not the flat v2 (rejected as too basic). Plan: piece | runs as | model / effort | branch -- calm colors (tokens, components/ui, SidebarNav/nav icons, KPI tiles, chart palettes) | nested session | sonnet / medium | `roop/R-20-calm-a11y--colors` ; keyboard a11y (AppShell skip link, focus mgmt, widgets, tests) | nested session | sonnet / medium | `roop/R-20-calm-a11y--keyboard` ; run suites | test-runner | haiku / low ; review | reviewer-lite | sonnet / medium. Follow-up (BRD V2, approved 4 Dec): WCAG 2.2 AA delta (NFR-05: 24 px targets, focus not obscured, dragging alternative, consistent help, redundant entry, accessible authentication), about 4 h, tracked under R-26 notes / UI_UX_IMPROVEMENT_PLAN.md.
+
 ### R-23: Impact chain view on case detail
 - **Status:** todo
 - **Sprint:** S4 (8-14 Dec) | **Est:** 3d | **Depends:** R-22, N-04 (done)
