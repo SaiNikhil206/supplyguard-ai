@@ -66,7 +66,22 @@ describe('stage requests (mock API)', () => {
     const types = (e.details.documents as { type: string }[]).map((d) => d.type);
     expect(types).toEqual(expect.arrayContaining(['ISO_9001', 'INSURANCE']));
     expect(await stageOf(BAD)).toBe('ONBOARDING');
-    expect((await listStageRequests('PENDING')).results).toHaveLength(1);
+    expect((await listStageRequests({ status: 'PENDING' })).results).toHaveLength(1);
+  });
+
+  it('paginates stage requests with the standard envelope', async () => {
+    await loginAs('manager');
+    await createStageRequest({ supplier_id: CLEAN, to_stage: 'QUALIFICATION', reason: 'a' });
+    await createStageRequest({ supplier_id: CLEAN_QUALIFIED, to_stage: 'ACTIVE', reason: 'b' });
+    const p1 = await listStageRequests({ page_size: 1 });
+    expect(p1).toMatchObject({ count: 2, previous: null });
+    expect(p1.next).toContain('page=2');
+    expect(p1.results).toHaveLength(1);
+    const p2 = await listStageRequests({ page: 2, page_size: 1 });
+    expect(p2.next).toBeNull();
+    expect(p2.previous).toContain('page=1');
+    await expect(listStageRequests({ page: 3, page_size: 1 })).rejects.toMatchObject({ status: 404 });
+    expect((await listStageRequests({ status: 'APPROVED' })).count).toBe(0);
   });
 
   it('audits the request and the decision', async () => {

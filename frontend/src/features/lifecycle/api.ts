@@ -7,11 +7,12 @@
  *   POST  /lifecycle/offboardings                    -> Offboarding (201); ADMIN / PROCUREMENT_MANAGER only
  *   PATCH /lifecycle/offboardings/:id/checklist      -> Offboarding; body { key, done }; same roles
  *   POST  /lifecycle/suppliers/:id/stage-requests    -> StageRequest (201); body { to_stage, reason }; ADMIN / PROCUREMENT_MANAGER
- *   GET   /lifecycle/stage-requests?status=          -> { results: StageRequest[] }
+ *   GET   /lifecycle/stage-requests?status=&page=&page_size= -> Paginated<StageRequest> (count/next/previous/results)
  *   POST  /lifecycle/stage-requests/:id/approve|reject -> StageRequest; body { comment }; 422 BUSINESS_RULE lists failing documents
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/api/client';
+import type { Paginated } from '@/api/types';
 import type {
   ChecklistKey,
   LifecycleSupplier,
@@ -46,8 +47,14 @@ export const setChecklistItem = (id: string, key: ChecklistKey, done: boolean) =
     body: JSON.stringify({ key, done }),
   });
 
-export const listStageRequests = (status?: StageRequestStatus) =>
-  apiFetch<List<StageRequest>>(`/lifecycle/stage-requests${status ? `?status=${status}` : ''}`);
+export const listStageRequests = (opts: { status?: StageRequestStatus; page?: number; page_size?: number } = {}) => {
+  const q = new URLSearchParams();
+  if (opts.status) q.set('status', opts.status);
+  if (opts.page) q.set('page', String(opts.page));
+  if (opts.page_size) q.set('page_size', String(opts.page_size));
+  const qs = q.toString();
+  return apiFetch<Paginated<StageRequest>>(`/lifecycle/stage-requests${qs ? `?${qs}` : ''}`);
+};
 export const createStageRequest = (input: CreateStageRequestInput) =>
   apiFetch<StageRequest>(`/lifecycle/suppliers/${encodeURIComponent(input.supplier_id)}/stage-requests`, {
     method: 'POST',
@@ -101,7 +108,7 @@ export function useSetChecklistItem() {
 }
 
 export const useStageRequests = () =>
-  useQuery({ queryKey: lifecycleKeys.stageRequests, queryFn: () => listStageRequests(), select: (d) => d.results });
+  useQuery({ queryKey: lifecycleKeys.stageRequests, queryFn: () => listStageRequests({ page_size: 100 }), select: (d) => d.results });
 
 export function useCreateStageRequest() {
   const qc = useQueryClient();
