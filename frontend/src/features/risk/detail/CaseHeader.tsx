@@ -14,7 +14,25 @@ function HeroStepper({ status }: { status: RiskCaseDetail['status'] }) {
   const steps = stepperSteps(status);
   const current = steps.indexOf(status);
   return (
-    <ol aria-hidden="true" className="flex w-full items-start">
+    <>
+    <div aria-hidden="true" data-testid="compact-stepper" className="space-y-1.5 sm:hidden">
+      <p className="text-xs text-muted">
+        Step {current + 1} of {steps.length}
+        <span className="font-semibold text-foreground"> · {STATE_LABELS[status]}</span>
+      </p>
+      <div className="flex gap-1">
+        {steps.map((s, i) => (
+          <span
+            key={s}
+            className={clsx(
+              'h-1.5 flex-1 rounded-full',
+              i < current ? 'bg-success' : i === current ? (isDanger(s) ? 'bg-danger' : 'bg-primary') : 'bg-border',
+            )}
+          />
+        ))}
+      </div>
+    </div>
+    <ol aria-hidden="true" className="hidden w-full items-start sm:flex">
       {steps.map((s, i) => {
         const done = i < current;
         const isCurrent = i === current;
@@ -49,6 +67,7 @@ function HeroStepper({ status }: { status: RiskCaseDetail['status'] }) {
         );
       })}
     </ol>
+    </>
   );
 }
 
