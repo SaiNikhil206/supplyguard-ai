@@ -1,15 +1,14 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Info, Play } from 'lucide-react';
 import { ApiError } from '@/api/client';
 import { PageHeader } from '@/components/patterns';
-import { Alert, AlertDescription, AlertTitle, Badge, Button, EmptyState, ErrorState, Select, Skeleton, Table, TBody, TD, TH, THead, TR, type BadgeTone } from '@/components/ui';
+import { Alert, AlertDescription, AlertTitle, Badge, Button, EmptyState, ErrorState, Input, Select, Skeleton, Table, TBody, TD, TH, THead, TR, type BadgeTone } from '@/components/ui';
 import { formatDateTime } from '@/features/risk/detail/format';
 import {
-  countByKind,
   DRIFT_KINDS,
   DRIFT_LABEL,
-  filterDrift,
+  RECONCILIATION_PAGE_SIZE,
   useReconciliation,
   useRunReconciliation,
   type DriftKind,
@@ -23,14 +22,21 @@ const fmt = (v: Record<string, string | number> | null) =>
 
 /** Reconciliation report (FR-21, R-28). ADMIN / PROCUREMENT_MANAGER only. Read-only: a fix needs a new approved change on the case. */
 export function ReconciliationPage() {
-  const q = useReconciliation();
-  const run = useRunReconciliation();
   const [kind, setKind] = useState<DriftKind | ''>('');
   const [status, setStatus] = useState<DriftStatus | ''>('');
-
-  const items = q.data?.items;
-  const counts = useMemo(() => countByKind(items ?? []), [items]);
-  const rows = useMemo(() => filterDrift(items ?? [], kind, status), [items, kind, status]);
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
+  const [page, setPage] = useState(1);
+  const q = useReconciliation({ kind, status, from, to, page });
+  const run = useRunReconciliation();
+  const rows = q.data?.results ?? [];
+  const counts = q.data?.run.drift_by_kind;
+  const running = q.data?.run.status === 'RUNNING';
+  const pages = Math.max(1, Math.ceil((q.data?.count ?? 0) / RECONCILIATION_PAGE_SIZE));
+  const onFilter = (fn: () => void) => {
+    fn();
+    setPage(1);
+  };
 
   const forbidden = q.error instanceof ApiError && q.error.status === 403;
 
@@ -42,7 +48,7 @@ export function ReconciliationPage() {
         description="ERP write-backs compared with the approved changes, to catch drift."
         actions={
           !forbidden && (
-            <Button size="sm" variant="secondary" loading={run.isPending} onClick={() => run.mutate()}>
+            <Button size="sm" variant="secondary" loading={run.isPending || running} disabled={running} onClick={() => run.mutate()}>
               <Play aria-hidden="true" className="h-4 w-4" />
               Run reconciliation now
             </Button>
@@ -70,7 +76,7 @@ export function ReconciliationPage() {
             <div className="rounded-xl border border-border/70 bg-card p-4">
               <p className="text-xs text-muted">Last run</p>
               <p className="text-sm font-semibold" data-testid="last-run">
-                {q.data.run.finished_at ? formatDateTime(q.data.run.finished_at) : 'Running'}
+                {q.data.run.finished_at ? formatDateTime(q.data.run.finished_at) : 'Running now'}
               </p>
               <p className="text-xs text-muted">
                 {q.data.run.trigger === 'ON_DEMAND' ? 'On demand' : 'Scheduled'} · {q.data.run.checked_count} executions checked
@@ -79,7 +85,7 @@ export function ReconciliationPage() {
             {DRIFT_KINDS.map((k) => (
               <div key={k} className="rounded-xl border border-border/70 bg-card p-4">
                 <p className="text-xs text-muted">{DRIFT_LABEL[k]}</p>
-                <p className="text-2xl font-semibold" data-testid={`count-${k}`}>{counts[k]}</p>
+                <p className="text-2xl font-semibold" data-testid={`count-${k}`}>{counts?.[k] ?? 0}</p>
                 <p className="text-xs text-muted">open drift items</p>
               </div>
             ))}
@@ -89,17 +95,25 @@ export function ReconciliationPage() {
             No automatic correction - open the case to request a new approved change.
           </p>
           <div className="flex flex-wrap gap-3">
-            <Select aria-label="Drift type" className="w-52" value={kind} onChange={(e) => setKind(e.target.value as DriftKind | '')}>
+            <Select aria-label="Drift type" className="w-52" value={kind} onChange={(e) => onFilter(() => setKind(e.target.value as DriftKind | ''))}>
               <option value="">All types</option>
               {DRIFT_KINDS.map((k) => (
                 <option key={k} value={k}>{DRIFT_LABEL[k]}</option>
               ))}
             </Select>
-            <Select aria-label="Status" className="w-40" value={status} onChange={(e) => setStatus(e.target.value as DriftStatus | '')}>
+            <Select aria-label="Status" className="w-40" value={status} onChange={(e) => onFilter(() => setStatus(e.target.value as DriftStatus | ''))}>
               <option value="">All statuses</option>
               <option value="OPEN">Open</option>
               <option value="RESOLVED">Resolved</option>
             </Select>
+            <label className="flex items-center gap-2 text-sm">
+              From
+              <Input type="date" className="w-40" value={from} max={to || undefined} onChange={(e) => onFilter(() => setFrom(e.target.value))} />
+            </label>
+            <label className="flex items-center gap-2 text-sm">
+              To
+              <Input type="date" className="w-40" value={to} min={from || undefined} onChange={(e) => onFilter(() => setTo(e.target.value))} />
+            </label>
           </div>
           {rows.length === 0 ? (
             <EmptyState title="No drift items match" description="Change the filters or run a new reconciliation." />
@@ -134,6 +148,13 @@ export function ReconciliationPage() {
                 ))}
               </TBody>
             </Table>
+          )}
+          {pages > 1 && (
+            <nav aria-label="Pagination" className="flex items-center gap-3 text-sm">
+              <Button size="sm" variant="secondary" disabled={!q.data?.previous} onClick={() => setPage((p) => p - 1)}>Previous</Button>
+              <span aria-live="polite">Page {page} of {pages}</span>
+              <Button size="sm" variant="secondary" disabled={!q.data?.next} onClick={() => setPage((p) => p + 1)}>Next</Button>
+            </nav>
           )}
         </>
       )}
