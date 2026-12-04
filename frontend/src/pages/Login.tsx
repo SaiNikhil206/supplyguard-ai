@@ -110,6 +110,9 @@ export default function Login() {
               <Field label="Username">
                 <Input
                   autoComplete="username"
+                  name="username"
+                  spellCheck={false}
+                  autoCapitalize="none"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   required
@@ -120,6 +123,7 @@ export default function Login() {
                 <Input
                   type="password"
                   autoComplete="current-password"
+                  name="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
@@ -134,7 +138,7 @@ export default function Login() {
                 Sign in
               </Button>
             </form>
-            {config.apiMock && (
+            {config.demoHint && (
               <div data-testid="demo-hint" className="rounded-md border border-border bg-surface-2 p-3 text-xs text-muted">
                 <p className="font-medium text-foreground">Demo users (password demo123)</p>
                 <ul className="mt-1 space-y-0.5">

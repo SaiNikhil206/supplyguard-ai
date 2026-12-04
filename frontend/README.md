@@ -58,6 +58,26 @@ Built on [shadcn/ui](https://ui.shadcn.com) (the Tailwind v3 line, `shadcn@2.3.0
 - **Toasts**: `import { toast } from '@/components/ui'`, then `toast.success('Saved')`. `<Toaster />` is mounted in `Providers`.
 - **Shell**: `src/layout/` has the grouped, collapsible sidebar (mobile Sheet), breadcrumbs, Ctrl/Cmd+K command palette, theme toggle and user menu.
 
+## Login demo hint (`VITE_DEMO_HINT`)
+
+The login page lists the demo users and shared password only when `VITE_DEMO_HINT=true`. It is **off by default** (dev, tests and production builds), independent of `VITE_API_MOCK`. Set it in `.env` or the Vercel project env for demo/staging builds only; never for a production tenant.
+
+## Accessibility (WCAG 2.2 AA)
+
+NFR-05 targets WCAG 2.2 AA. Automated checks: axe (`src/test/a11y.test.tsx`), token contrast (`src/test/contrast.test.ts`), and `src/test/wcag22.test.tsx` (target-size classes, scroll padding, login autocomplete and paste, table scroll region, What-if number input). The rest is a manual checklist: run it before each milestone, in light and dark theme, at 320 px and 1280 px.
+
+| 2.2 criterion | How it is met | Manual check |
+|---|---|---|
+| 2.5.8 Target size (min) | Buttons >= 32 px (`sm`), icon buttons 40 px, dialog/sheet close 32 px, chips and checkbox rows `min-h-6`, row-chevron links 32 px. Inline text links are exempt. | Zoom to 200 %; tap Pagination, filter chips and close buttons on a phone; no two small controls touch. |
+| 2.4.11 Focus not obscured | `html { scroll-padding-top/bottom: 5rem }` clears the sticky header (4 rem) and sticky save bar. | Tab through a long page (Settings, Risk list); the focused item is never behind the header or save bar. |
+| 2.5.7 Dragging movements | Threshold sliders (Settings) sit next to number inputs; the What-if duration slider has a number input; there is no kanban or drag-and-drop. | Change every slider value with only the keyboard and the number box. |
+| 3.2.6 Consistent help | The app has **no** help/support links or chat widget today. If one is added it must sit in the same place (user menu) on every page. | Compare header and user menu on 3 pages. |
+| 3.3.7 Redundant entry | No form re-asks for data already given; Approve/Reject reuse the selected case; filters live in the URL. | Walk the Approval, What-if and Settings flows; nothing is typed twice. |
+| 3.3.8 Accessible authentication | Login uses `autocomplete="username"` / `current-password`, allows paste, has no CAPTCHA or cognitive test. | Paste a password; fill and submit with a password manager. |
+| 2.1.1 Keyboard (tables) | An overflowing table becomes a labelled, focusable scroll region (`role="region"`). Supplier and case rows are real links. | Narrow the window to 400 px; Tab to the table and scroll it with arrow keys. |
+
+Error states all use `ErrorState` (message, correlation id, Retry); MSW 500 tests cover Overview, Risk and Suppliers.
+
 ## Auth/token notes
 
 - Access token is kept in memory, refresh token in localStorage (hackathon trade-off). Ask the backend to keep refresh lifetime short and refresh-token rotation off, otherwise multiple tabs can log each other out. Post-hackathon: move to an httpOnly cookie.
