@@ -274,7 +274,7 @@
 - **Notes:** Roop 2026-12-01: "many colors might distract users; show color only where they need to see concerns; add keyboard accessibility." Keep v3 layout and light sidebar; not the flat v2 (rejected as too basic). Plan: piece | runs as | model / effort | branch -- calm colors (tokens, components/ui, SidebarNav/nav icons, KPI tiles, chart palettes) | nested session | sonnet / medium | `roop/R-20-calm-a11y--colors` ; keyboard a11y (AppShell skip link, focus mgmt, widgets, tests) | nested session | sonnet / medium | `roop/R-20-calm-a11y--keyboard` ; run suites | test-runner | haiku / low ; review | reviewer-lite | sonnet / medium. Follow-up (BRD V2, approved 4 Dec): WCAG 2.2 AA delta (NFR-05: 24 px targets, focus not obscured, dragging alternative, consistent help, redundant entry, accessible authentication), about 4 h, tracked under R-26 notes / UI_UX_IMPROVEMENT_PLAN.md.
 
 ### R-23: Impact chain view on case detail
-- **Status:** todo
+- **Status:** in-progress
 - **Sprint:** S4 (8-14 Dec) | **Est:** 3d | **Depends:** R-22, N-04 (done)
 - **Branch:** `roop/R-23-impact-chain`
 - **Model hint:** sonnet / medium (UI, serializers, tests); opus / medium only if the chain needs a new model
@@ -289,7 +289,7 @@
   - [ ] Vitest for expand/collapse and keyboard use; axe clean on the page
   - [ ] Screenshot saved at `docs/evidence/impact-chain.png`
 - **Done in:** -
-- **Notes:** Implements FR-03. Plan table to be written at start. Cut-down version: read API plus one component reusing case-detail data.
+- **Notes:** Implements FR-03. Started 2026-12-04 against the draft endpoint (API_CONTRACT_CHANGES.md section A, PROPOSED - pending Nikhil + Uday sign-off). Plan: piece | runs as | model / effort | branch -- portal read API + pytest | nested session | sonnet / medium | `roop/R-23-impact-chain--api` ; chain component + MSW + Vitest/axe | nested session | sonnet / medium | `roop/R-23-impact-chain--ui` ; run suites | test-runner | haiku / low ; review | reviewer-lite | sonnet / medium. Cut-down version: read API plus one component reusing case-detail data.
 
 
 ### R-24: My work inbox, saved views, guided empty states
