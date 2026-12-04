@@ -273,3 +273,74 @@
 - **Done in:** 0fbd8b2
 - **Notes:** Roop 2026-12-01: "many colors might distract users; show color only where they need to see concerns; add keyboard accessibility." Keep v3 layout and light sidebar; not the flat v2 (rejected as too basic). Plan: piece | runs as | model / effort | branch -- calm colors (tokens, components/ui, SidebarNav/nav icons, KPI tiles, chart palettes) | nested session | sonnet / medium | `roop/R-20-calm-a11y--colors` ; keyboard a11y (AppShell skip link, focus mgmt, widgets, tests) | nested session | sonnet / medium | `roop/R-20-calm-a11y--keyboard` ; run suites | test-runner | haiku / low ; review | reviewer-lite | sonnet / medium. Follow-up (BRD V2, approved 4 Dec): WCAG 2.2 AA delta (NFR-05: 24 px targets, focus not obscured, dragging alternative, consistent help, redundant entry, accessible authentication), about 4 h, tracked under R-26 notes / UI_UX_IMPROVEMENT_PLAN.md.
 
+### R-23: Impact chain view on case detail
+- **Status:** todo
+- **Sprint:** S4 (8-14 Dec) | **Est:** 3d | **Depends:** R-22, N-04 (done)
+- **Branch:** `roop/R-23-impact-chain`
+- **Model hint:** sonnet / medium (UI, serializers, tests); opus / medium only if the chain needs a new model
+- **Deliverables:**
+  - `GET /risk-cases/{id}/impact-chain` in `backend/apps/portal/` (tenant-scoped, all 4 user roles), built from `RiskCase.impact` and `AffectedPO`; nodes event > supplier > POs > items > plants/locations > customer orders, each with exposure. Missing data is stated per node, never invented.
+  - Chain component on `pages/RiskCaseDetail.tsx`: keyboard-navigable tree (arrow keys, Enter to expand), text alternative for the exposure figures, MSW handler matching the contract.
+  - Seed check: if customer-order data is absent in the seed, show "not in ERP data" and record the gap in Notes.
+- **Acceptance:**
+  - [ ] Shape matches API_CONTRACT_CHANGES.md as signed in CONTRACTS
+  - [ ] Foreign or unknown case id returns the same 404 (NFR-01); pytest names recorded
+  - [ ] Exposure per node sums to the case exposure, or the gap is shown
+  - [ ] Vitest for expand/collapse and keyboard use; axe clean on the page
+  - [ ] Screenshot saved at `docs/evidence/impact-chain.png`
+- **Done in:** -
+- **Notes:** Implements FR-03. Plan table to be written at start. Cut-down version: read API plus one component reusing case-detail data.
+
+
+### R-24: My work inbox, saved views, guided empty states
+- **Status:** todo
+- **Sprint:** S5 (15-20 Dec) | **Est:** 2.5d | **Depends:** R-22, R-23 (shell), N-16 (documents, for the expiry feed)
+- **Branch:** `roop/R-24-my-work`
+- **Model hint:** sonnet / medium
+- **Deliverables:**
+  - `GET /me/work` in `apps/portal`: cases awaiting the user, approvals (managers), documents expiring within 30 days, alerts. Role-aware; tenant-scoped.
+  - "My work" page and nav entry.
+  - Saved views (filter presets) on Suppliers, Risk and Lifecycle tables. Decision first: browser storage only (no contract) or a server `SavedView`; default is browser storage.
+  - Shared `EmptyState` component with a next action, used on every list page.
+- **Acceptance:**
+  - [ ] Inbox shows only the signed-in user's role-relevant items; a VIEWER sees no approval items
+  - [ ] Expiring-document item appears at 30 days and not at 31
+  - [ ] Saved view can be saved, applied and deleted; survives reload
+  - [ ] Empty states checked on each list page with an empty tenant
+  - [ ] Vitest + axe; screenshots in `docs/evidence/`
+- **Done in:** -
+- **Notes:** Implements FR-10, FR-11, FR-13, light FR-09. First item to cut. FR-12 (command bar) is 2027.
+
+
+### R-25: Supplier 360 page and visual regression baseline
+- **Status:** todo
+- **Sprint:** S5 (15-20 Dec) | **Est:** 14h (FR-22 8 h, NFR-09 6 h) | **Depends:** R-20
+- **Priority:** Should; first Should to drop at the 10 Dec freeze
+- **Branch:** `roop/R-25-supplier-360`
+- **Model hint:** sonnet / medium
+- **Deliverables:**
+  - Supplier 360 page (FR-22): profile, risk score and factors (when FR-04 exists, else a stated gap), open POs and exposure, cases and disruption history, lifecycle stage and documents, scorecard and audit trail. Reuses existing APIs (`portal/views.py:120-141`); sections lacking data say so; tenant-scoped.
+  - Visual regression baseline (NFR-09): Playwright screenshot comparison (dev dependency only, no new UI library) for main screens, light and dark, 1440 px and 375 px.
+- **Acceptance:**
+  - [ ] Page opens from the supplier list; sections without data state it
+  - [ ] Foreign or unknown supplier id returns the same 404 (NFR-01)
+  - [ ] Vitest and axe clean on the page; keyboard reachable
+  - [ ] Baseline screenshots committed; diff run passes locally or in CI
+- **Done in:** -
+- **Notes:** Implements FR-22 and NFR-09. Advisor estimate; Roop confirms by 6 Dec.
+
+### R-26: December enhancement plan (BRD V2 review package)
+- **Status:** review
+- **Sprint:** S4 (3-6 Dec) | **Est:** 1d | **Depends:** -
+- **Branch:** `roop/R-26-enhancement-plan`
+- **Model hint:** opus / medium (advisor), sonnet / medium (research and writing subagents)
+- **Deliverables:** `docs/proposals/2026-12-enhancement/` covering BRD V2 (FR-01..22, NFR-01..10), the V1-to-V2 change log, competitor and 3-way benchmark, gap analysis, HLD/LLD, API and data model changes, UI/UX plan with screenshots, traceability matrix, task proposals, critical path, test plan, risk register, feasibility, demo script v2, Marketplace checklist, TAM/SAM/SOM, 2027 roadmap and executive summary.
+- **Acceptance:**
+  - [x] Every V1 statement verified against `collaboration` 325a7f3 (`_research/06_v1_verification.md`)
+  - [x] Review decisions RD-01..RD-13 applied (`BRD_V1_V2_CHANGELOG.md`, 53 rows)
+  - [x] Cross-document consistency check passed after fixes (reviewer-lite, 4 Dec)
+  - [x] Plan approved by Roop (4 Dec)
+  - [ ] Nikhil and Uday confirm their parts (D1-D12, task blocks, CONTRACTS sign-off)
+- **Done in:** -
+- **Notes:** Approved by Roop on 4 Dec 2026. Cross-team items stay PROPOSED until Nikhil and Uday confirm. Proposed deltas to Roop's own tasks: R-20 WCAG 2.2 AA follow-up (NFR-05), R-21 adds the reconciliation report UI (FR-21), R-19 adds the kiosk judge user doc (NFR-10). Key finding: ERP execution is stubbed at baseline (`StubExecutionTrigger`), so U-10 heads the critical path.
+
