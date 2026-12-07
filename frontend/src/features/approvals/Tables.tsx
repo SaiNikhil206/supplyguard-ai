@@ -87,7 +87,7 @@ export function HistoryTable({
   onSelect: (id: string) => void;
 }) {
   return (
-    <Table aria-label="Decision history">
+    <Table aria-label="Decision history" density="compact" zebra>
       <THead>
         <tr>
           <TH>Case</TH>
@@ -123,7 +123,7 @@ export function HistoryTable({
                 </Badge>
               </TD>
               <TD>{a.decided_by}</TD>
-              <TD className="max-w-xs truncate" title={a.comments}>
+              <TD truncate maxWidth="22rem" title={a.comments}>
                 {a.comments || '-'}
               </TD>
               <TD className="whitespace-nowrap text-xs">{formatTime(a.decided_at)}</TD>

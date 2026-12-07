@@ -4,11 +4,11 @@ import { Clock, MousePointerClick, ShieldCheck, Wallet } from "lucide-react";
 import { useApprovalQueue } from "@/api/approvals";
 import { ApiError } from "@/api/client";
 import { useAuth } from "@/auth/AuthProvider";
-import { ErrorState, Skeleton, toast } from "@/components/ui";
+import { ErrorState, PageHeader, Skeleton, toast } from "@/components/ui";
 import { CasePanel } from "@/features/approvals/CasePanel";
 import { waitingTime } from "@/features/approvals/format";
 import { HistoryTable, QueueTable } from "@/features/approvals/Tables";
-import { PageHeader, StatCard } from "@/features/risk/ui";
+import { StatCard } from "@/features/risk/ui";
 
 const panel =
   "rounded-2xl border border-border/60 bg-card/80 shadow-sm backdrop-blur";
@@ -45,6 +45,18 @@ export default function ApprovalCenter() {
         eyebrow="Human in the loop"
         title="Approval Center"
         description="Review AI recommendations, decide, and watch the approved change execute."
+        meta={
+          !isLoading && !error ? (
+            <>
+              <p>
+                <strong>{pending.length}</strong> waiting
+              </p>
+              <p>
+                <strong>{decided.length}</strong> decided
+              </p>
+            </>
+          ) : undefined
+        }
       >
         {!isLoading && !error && (
           <div className="grid gap-4 sm:grid-cols-3">

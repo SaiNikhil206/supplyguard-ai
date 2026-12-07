@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { ApiError } from "@/api/client";
 import type { TenantSettings } from "@/api/admin/settings";
-import { Field, Input, toast } from "@/components/ui";
+import { Field, FormSection, Input, toast } from "@/components/ui";
 import { SaveBar } from "../ui/SaveBar";
 import { RiskBands } from "./RiskBands";
 import { fieldErrors, useSaveSettings } from "./hooks";
@@ -87,14 +87,12 @@ export function ThresholdsForm({ settings }: { settings: TenantSettings }) {
       aria-label="Risk thresholds"
       className="space-y-6"
     >
-      <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
+      <div className="divide-y divide-border">
+        <FormSection
+          title="Score thresholds"
+          description="A case scoring above a threshold moves into that band."
+        >
         <div className="space-y-5 rounded-2xl border border-border/60 bg-card/80 p-5 shadow-sm">
-          <div>
-            <h2 className="text-base font-semibold">Score thresholds</h2>
-            <p className="text-sm text-muted">
-              A case scoring above a threshold moves into that band.
-            </p>
-          </div>
           <div className="space-y-2">
             <Field
               label="Critical score (above)"
@@ -141,13 +139,19 @@ export function ThresholdsForm({ settings }: { settings: TenantSettings }) {
             />
           </Field>
         </div>
-        <div className="self-start rounded-2xl border border-border/60 bg-card/80 p-5 shadow-sm">
-          <RiskBands
-            medium={num(form.medium)}
-            high={num(form.high)}
-            critical={num(form.critical)}
-          />
-        </div>
+        </FormSection>
+        <FormSection
+          title="Band preview"
+          description="How the thresholds split scores into Low, Medium, High and Critical."
+        >
+          <div className="rounded-2xl border border-border/60 bg-card/80 p-5 shadow-sm">
+            <RiskBands
+              medium={num(form.medium)}
+              high={num(form.high)}
+              critical={num(form.critical)}
+            />
+          </div>
+        </FormSection>
       </div>
       {formError && (
         <p role="alert" className="text-sm font-medium text-danger">

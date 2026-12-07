@@ -169,7 +169,7 @@ export function AuditTable({
 }) {
   return (
     <div className="[&_td]:px-3 [&_th]:px-3">
-      <Table aria-label="Audit events">
+      <Table aria-label="Audit events" density="compact" stickyHeader maxHeight="70vh">
         <THead>
           <TR>
             <TH>Time</TH>
