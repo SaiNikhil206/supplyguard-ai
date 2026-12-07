@@ -377,3 +377,73 @@
 - **Done in:** -
 - **Notes:** Roop 4 Dec: "frontend with mock for now is enough". Real APIs come later from N-17, N-16, U-10/U-11 once R-22 and the proposal sections are signed. Plan: piece | runs as | model / effort | branch -- risk score + weights | nested session | sonnet / medium | `roop/R-28-v2-frontend-mocks--risk` ; lifecycle qualify/activate | nested session | sonnet / medium | `roop/R-28-v2-frontend-mocks--lifecycle` ; verification badge + reconciliation page | nested session | sonnet / medium | `roop/R-28-v2-frontend-mocks--recon` ; run suites | test-runner | haiku / low ; review | reviewer-lite | sonnet / medium. Status review (4 Dec): built and green on mocks; done once the PROPOSED sections B, C, E, J, K, L, N are signed by Nikhil and Uday and the real endpoints (N-17, N-16, U-10/U-11) replace the mocks. Extra field kept beyond spec L: drift item `status` OPEN/RESOLVED (added to the proposal).
 
+### R-32: Guided product tour and in-page help
+- **Status:** in-progress
+- **Sprint:** S4 (8-10 Dec) | **Est:** 1d | **Depends:** R-29, R-30, R-31
+- **Branch:** `roop/R-32-guided-tour`
+- **Model hint:** sonnet / medium
+- **Deliverables:** 3D animated guide bot (procedural three.js + @react-three/fiber, lazy-loaded only when the tour opens, still SVG bot for reduced motion / no WebGL) that reads each step aloud with the Web Speech API (Play/Pause, Replay, Mute, Auto-play, captions always shown, auto-advance on utterance end, prefs remembered, "Start guided tour" click starts speech); first-login guided tour (6-8 steps: Overview, simulate disruption, case + impact chain + AI evidence, approve, verification badge, Reconciliation, AI Usage budget, Lifecycle) built with existing Radix components, no new library; skippable, restartable from user menu (Help > Restart tour), keyboard operable, remembered per user; a "?" page-help popover in the same place on every page (one line purpose + key action); optional demo banner behind `VITE_DEMO_BANNER`.
+- **Acceptance:**
+  - [ ] Tour starts once on first login, can be skipped, resumed and restarted; state persisted per user
+  - [ ] Each step highlights its target, works with hash routing, and handles a missing target without breaking
+  - [ ] Keyboard: Next/Back/Escape, focus trapped in the step and returned after; WCAG 2.2 AA (consistent help 3.2.6, focus not obscured)
+  - [ ] Page help on every main page in the same position; tests + axe; lint, typecheck, build green; checked at 1366/1440/1920/2560/375
+- **Done in:** -
+- **Notes:** Roop 8 Dec approved. Branch based on the combined R-29 + R-30 + R-31 preview (ea93930), so it merges after them. Roop approved three + @react-three/fiber on 8 Dec (bot + voice scope added). Plan: piece | runs as | model / effort | branch -- tour + help | nested session | sonnet / medium | `roop/R-32-guided-tour--tour`.
+
+### R-33: Advanced sidebar (test version, behind a toggle)
+- **Status:** review
+- **Sprint:** S4 (8-10 Dec) | **Est:** 1d | **Depends:** R-32
+- **Branch:** `roop/R-33-sidebar-v2-test`
+- **Model hint:** sonnet / medium
+- **Deliverables:** new `SidebarNavV2` as an experimental test version, switchable at runtime (user menu "Try new sidebar" toggle, remembered per user; default off) and by `VITE_SIDEBAR_V2=true`: depth styling (frosted panel, layered shadow, hover lift, animated active pill), collapsible groups, "Find a page" filter, count badges, pinned favourites, collapsed rail with tooltips and group fly-outs, bottom user card with quick links and EasyStepIn branding; reduced-motion safe; WCAG 2.2 AA.
+- **Acceptance:**
+  - [ ] Toggle switches between current and V2 sidebar instantly without reload; choice persisted
+  - [ ] V2: groups collapse, filter finds pages, pins persist, badges show mock counts, rail fly-outs work by keyboard
+  - [ ] Existing sidebar tests unchanged and green; new V2 tests + axe; checked at 1366/1440/1920/2560/375
+- **Done in:** -
+- **Notes:** Roop 8 Dec: "make it test version" (asked for a 3D / advanced sidebar; advanced depth styling chosen over a literal 3D object for usability). Plan: piece | runs as | model / effort | branch -- sidebar V2 | nested session | sonnet / medium | `--v2`. Built 7 Dec on `--v2`: all 559 tests, lint, typecheck, build green. Toggle: user menu or VITE_SIDEBAR_V2=true. Visual check only at ~800/1440/375 drawer; 1366/1920/2560 not checked.
+
+### R-29: EasyStepIn branding ("SupplyGuard AI by EasyStepIn")
+- **Status:** in-progress
+- **Sprint:** S4 (7-9 Dec) | **Est:** 1d | **Depends:** R-27
+- **Branch:** `roop/R-29-easystepin-branding`
+- **Model hint:** sonnet / medium
+- **Deliverables:** EasyStepIn official logo (downloaded from easystepin.com with Roop's approval, 7 Dec) in sidebar header, login and favicon; product name stays "SupplyGuard AI" with "by EasyStepIn"; palette moves to EasyStepIn blue #0F52BA (primary) with lime #ACDC04 as a sparing accent, keeping the calm v3.1 rule (colour only for meaning); font Outfit; DESIGN_DIRECTION.md updated.
+- **Acceptance:**
+  - [ ] Logo shows in the expanded sidebar, the login page and the browser tab; a square "esi" emblem is used when the sidebar is collapsed
+  - [ ] "SupplyGuard AI by EasyStepIn" on login and sidebar; footer or about line credits EasyStepIn
+  - [ ] Primary blue and lime tokens in light and dark mode pass WCAG 2.2 AA contrast (token contrast test updated)
+  - [ ] Outfit font loaded; no layout breaks at 1440 px and 375 px; lint, typecheck, tests, build green; axe clean
+- **Done in:** -
+- **Notes:** Brand source: easystepin.com (primary rgb 15,82,186 = #0F52BA; accent rgb 172,220,4 = #ACDC04; font Outfit). Logo file `easystepin-01-blue-1-1-1.png` (5396x2263) is the registered EasyStepIn logo; it is resized for the web. Plan: piece | runs as | model / effort | branch -- branding | nested session | sonnet / medium | `roop/R-29-easystepin-branding--brand` ; tests | test-runner | haiku / low ; review | reviewer-lite | sonnet / medium.
+
+### R-31: Hash routing for the whole app
+- **Status:** in-progress
+- **Sprint:** S4 (7-8 Dec) | **Est:** 0.5d | **Depends:** R-19
+- **Branch:** `roop/R-31-hash-routing`
+- **Model hint:** sonnet / medium
+- **Deliverables:** switch the SPA from browser history routing to hash routing (`/#/risk/RC-000045`) for every route: router config, all internal links and redirects (including the R-14 `/agents/*` legacy redirects and query strings like `?case=`), auth redirect after login, 404 page, deep links and refresh. Old path URLs (`/risk?case=...`) still land on the right hash route. Static-hosting friendly (Vercel rewrite no longer required for deep links; keep `vercel.json` valid).
+- **Acceptance:**
+  - [ ] Every route works as `/#/...` including refresh and back/forward; query strings preserved
+  - [ ] Legacy path URLs and `/agents/*` redirect to the matching hash route with query string
+  - [ ] No raw `<a href="/...">` internal links remain (lint rule or test guards it)
+  - [ ] Login redirect returns to the requested hash route; tests updated; lint, typecheck, tests, build green
+- **Done in:** -
+- **Notes:** Roop 7 Dec: "make it # routing, entire application". Plan: piece | runs as | model / effort | branch -- hash routing | nested session | sonnet / medium | `roop/R-31-hash-routing--router` ; tests | test-runner | haiku / low ; review | reviewer-lite | sonnet / medium. R-29/R-30 sessions told to use Link only.
+
+### R-30: Enterprise polish - no card gaps, richer pages, big-screen layouts
+- **Status:** in-progress
+- **Sprint:** S4 (7-10 Dec) | **Est:** 2.5d | **Depends:** R-28 (R-29 merges alongside)
+- **Branch:** `roop/R-30-enterprise-polish`
+- **Model hint:** sonnet / medium (uses frontend-design, ui-ux-pro-max, design:design-critique skills)
+- **Deliverables:** fix the card gaps found on 7 Dec (Overview, case detail, AI Usage, Lifecycle, Supplier detail, Integration Center, What-if: stretched cards with empty space, orphan cards in a last grid row); richer enterprise page design (page headers with context and actions, consistent card anatomy, dense professional tables, meaningful empty states); layouts verified at 100% zoom at 1366, 1440, 1920 and 2560 px wide plus 375 px.
+- **Acceptance:**
+  - [ ] No card has more than 24 px of unintended empty space and no grid leaves an orphan card at 1366, 1440, 1920 or 2560 px (Vitest layout checks where possible; advisor visual check)
+  - [ ] Every page has a consistent header (title, context line, primary action) and consistent card anatomy
+  - [ ] Tables are dense and readable (sticky header, aligned numbers, row hover, truncation with tooltip)
+  - [ ] Large screens use the space well (no over-stretched lines; grids add columns instead of stretching)
+  - [ ] Lint, typecheck, tests, build green; axe clean; WCAG 2.2 AA kept
+- **Done in:** -
+- **Notes:** Roop 7 Dec: "some pages have gaps in cards; login and a few pages very basic; make it a rich enterprise-level application; test at 100% window size and on big screens". Login and branding are in R-29. Plan: piece | runs as | model / effort | branch -- Overview, Supplier detail, Case detail | nested session | sonnet / medium | `--insight` ; AI Usage, Lifecycle, Integration, What-if, Reconciliation | nested session | sonnet / medium | `--admin` ; Risk list, Suppliers list, Approvals, Recommendations, Audit, Settings, Profile + shared PageHeader | nested session | sonnet / medium | `--lists` ; tests | test-runner | haiku / low ; design review | design:design-critique + reviewer-lite.
+

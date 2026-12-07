@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Info, Play } from 'lucide-react';
+import { Info, Play, SearchX, ShieldAlert } from 'lucide-react';
 import { ApiError } from '@/api/client';
-import { PageHeader } from '@/components/patterns';
-import { Alert, AlertDescription, AlertTitle, Badge, Button, EmptyState, ErrorState, Input, Select, Skeleton, Table, TBody, TD, TH, THead, TR, type BadgeTone } from '@/components/ui';
+import { PageHeader, Alert, AlertDescription, AlertTitle, Badge, Button, EmptyState, ErrorState, Input, Select, Skeleton, Table, TBody, TD, TH, THead, TR, type BadgeTone } from '@/components/ui';
 import { formatDateTime } from '@/features/risk/detail/format';
 import {
   DRIFT_KINDS,
@@ -46,6 +45,7 @@ export function ReconciliationPage() {
         eyebrow="Governance"
         title="Reconciliation"
         description="ERP write-backs compared with the approved changes, to catch drift."
+        meta={q.data ? <span>Last run: <strong>{q.data.run.finished_at ? formatDateTime(q.data.run.finished_at) : 'running now'}</strong></span> : undefined}
         actions={
           !forbidden && (
             <Button size="sm" variant="secondary" loading={run.isPending || running} disabled={running} onClick={() => run.mutate()}>
@@ -56,9 +56,8 @@ export function ReconciliationPage() {
         }
       />
       {forbidden ? (
-        <div role="alert" className="rounded-xl border border-border/70 bg-card p-6 text-center">
-          <h2 className="text-lg font-semibold">You do not have access</h2>
-          <p className="text-sm text-muted">Only admins and procurement managers can view reconciliation.</p>
+        <div role="alert" className="rounded-xl border border-border/70 bg-card">
+          <EmptyState icon={<ShieldAlert />} title="You do not have access" description="Only admins and procurement managers can view reconciliation." />
         </div>
       ) : q.isPending ? (
         <Skeleton className="h-64 w-full" />
@@ -72,8 +71,8 @@ export function ReconciliationPage() {
               <AlertDescription>{run.error instanceof ApiError ? run.error.message : 'Could not start a run.'}</AlertDescription>
             </Alert>
           )}
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="Last run summary" role="group">
-            <div className="rounded-xl border border-border/70 bg-card p-4">
+          <div className="grid grid-cols-3 gap-4 lg:grid-cols-4" data-testid="recon-summary" aria-label="Last run summary" role="group">
+            <div className="col-span-3 rounded-xl border border-border/70 bg-card p-4 lg:col-span-1">
               <p className="text-xs text-muted">Last run</p>
               <p className="text-sm font-semibold" data-testid="last-run">
                 {q.data.run.finished_at ? formatDateTime(q.data.run.finished_at) : 'Running now'}
@@ -116,9 +115,9 @@ export function ReconciliationPage() {
             </label>
           </div>
           {rows.length === 0 ? (
-            <EmptyState title="No drift items match" description="Change the filters or run a new reconciliation." />
+            <EmptyState icon={<SearchX />} title="No drift items match" description="Change the filters or run a new reconciliation." />
           ) : (
-            <Table aria-label="Drift items">
+            <Table density="compact" stickyHeader maxHeight="32rem" aria-label="Drift items">
               <THead>
                 <TR>
                   <TH>PO</TH>

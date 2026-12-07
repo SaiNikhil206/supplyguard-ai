@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState, type MouseEvent } from 'react';
-import { Clock, Search, User } from 'lucide-react';
+import { Clock, Search, User, Workflow } from 'lucide-react';
 import { useAuth } from '@/auth/AuthProvider';
 import { Badge, Button, EmptyState, ErrorState, Input, Select, Skeleton, type BadgeTone } from '@/components/ui';
 import { useLifecycleSuppliers, useStageRequests } from './api';
@@ -38,7 +38,7 @@ export function PipelineTab() {
 
   if (q.isPending) return <Skeleton className="h-64 w-full" />;
   if (q.isError) return <ErrorState message="Could not load the supplier pipeline." onRetry={() => void q.refetch()} />;
-  if (q.data.length === 0) return <EmptyState title="No suppliers in the pipeline yet" description="Suppliers appear here as soon as they are added." />;
+  if (q.data.length === 0) return <EmptyState icon={<Workflow />} title="No suppliers in the pipeline yet" description="Suppliers appear here as soon as they are added." />;
 
   return (
     <div className="space-y-4">
@@ -58,7 +58,7 @@ export function PipelineTab() {
       </div>
       <div className="flex gap-4 overflow-x-auto pb-2">
         {STAGES.map((stage) => (
-          <section key={stage} aria-label={`${STAGE_LABEL[stage]} stage`} className="w-64 shrink-0 rounded-2xl border border-border/60 bg-surface-2/60 p-3">
+          <section key={stage} aria-label={`${STAGE_LABEL[stage]} stage`} className="w-64 shrink-0 rounded-2xl 2xl:w-auto 2xl:min-w-64 2xl:flex-1 border border-border/60 bg-surface-2/60 p-3">
             <header className="mb-3 flex items-center justify-between">
               <h3 className="text-sm font-semibold text-foreground">{STAGE_LABEL[stage]}</h3>
               <Badge tone={STAGE_TONE[stage]} data-testid={`count-${stage}`}>

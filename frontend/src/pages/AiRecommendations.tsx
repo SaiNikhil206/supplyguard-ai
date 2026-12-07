@@ -1,8 +1,8 @@
 import { useSearchParams } from 'react-router-dom';
+import { PageHeader } from '@/components/ui';
 import { CasePicker } from '@/features/recommendations/CasePicker';
 import { CaseSwitcher } from '@/features/recommendations/CaseSwitcher';
 import { CaseRecommendations } from '@/features/recommendations/CaseRecommendations';
-import { PageHeader } from '@/features/risk/ui';
 
 export default function AiRecommendations() {
   const [params] = useSearchParams();

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { navItems } from './nav';
 
-const APP = 'SupplyGuard AI';
+const APP = 'SupplyGuard AI by EasyStepIn';
 
 /** Page title for a path: longest matching nav item, else a generic name. */
 function titleForPath(pathname: string): string {
@@ -32,7 +32,8 @@ export function RouteAnnouncer() {
       return;
     }
     setMessage(`${title} page`);
-    document.getElementById('main')?.focus({ preventScroll: true });
+    // Leave focus alone while a guided-tour card is open (it manages its own focus).
+    if (!document.querySelector('[data-tour-popover]')) document.getElementById('main')?.focus({ preventScroll: true });
   }, [pathname]);
 
   return (

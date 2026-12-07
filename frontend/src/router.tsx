@@ -1,4 +1,4 @@
-import { createBrowserRouter, type RouteObject } from 'react-router-dom';
+import { createHashRouter, type RouteObject } from 'react-router-dom';
 import { AppShell } from '@/layout/AppShell';
 import ExecutiveOverview from '@/pages/ExecutiveOverview';
 import SupplierIntelligence from '@/pages/SupplierIntelligence';
@@ -88,4 +88,4 @@ export const routes: RouteObject[] = [
   },
 ];
 
-export const createAppRouter = () => createBrowserRouter(routes);
+export const createAppRouter = () => createHashRouter(routes);

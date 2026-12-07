@@ -9,9 +9,9 @@ export function PipelineBars({ data }: { data: CountDatum<RiskCaseState>[] }) {
   const summary = `Risk cases by status: ${data.map((d) => `${d.label} ${d.value}`).join(', ')}.`;
   const height = Math.max(220, data.length * 34 + 16);
   return (
-    <>
+    <div className="flex flex-1 flex-col">
       <p className="sr-only">{summary}</p>
-      <div role="img" aria-label="Bar chart of risk cases by status" className="w-full" style={{ height }}>
+      <div role="img" aria-label="Bar chart of risk cases by status" className="w-full flex-1" style={{ minHeight: height }}>
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} layout="vertical" margin={{ top: 0, right: 28, left: 0, bottom: 0 }}>
             <XAxis type="number" hide allowDecimals={false} />
@@ -34,6 +34,6 @@ export function PipelineBars({ data }: { data: CountDatum<RiskCaseState>[] }) {
           </BarChart>
         </ResponsiveContainer>
       </div>
-    </>
+    </div>
   );
 }

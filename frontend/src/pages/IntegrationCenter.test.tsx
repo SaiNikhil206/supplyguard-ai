@@ -90,4 +90,17 @@ describe('IntegrationCenter (real wire shape)', () => {
     expect(await screen.findByText('You do not have access')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument();
   });
+
+  it('lays systems out as one status grid (ERP + connections) with no orphan: every cell fills its row', async () => {
+    renderWithProviders({ path: '/integrations' });
+    const grid = await screen.findByTestId('status-grid');
+    const cells = within(grid).getAllByTestId('status-cell');
+    expect(cells).toHaveLength(2); // ERP + 1 Boomi connection
+    // 2 cards: half each from md up, full width on mobile; never a lone narrow card.
+    for (const c of cells) {
+      expect(c.className).toContain('col-[span_60]');
+      expect(c.className).toContain('md:col-[span_30]');
+    }
+    expect(within(grid).getByTestId('erp-card')).toBeInTheDocument();
+  });
 });

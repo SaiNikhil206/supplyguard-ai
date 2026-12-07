@@ -35,7 +35,7 @@ export function ApprovalsExecutions({ approvals, executions }: { approvals: Appr
           )}
         </CardBody>
       </Card>
-      <Card className="overflow-hidden rounded-2xl border-border/60 bg-card/80 backdrop-blur" role="region" aria-labelledby="executions-heading">
+      <Card data-tour="executions" className="overflow-hidden rounded-2xl border-border/60 bg-card/80 backdrop-blur" role="region" aria-labelledby="executions-heading">
         <CardHeader>
           <CardTitle id="executions-heading">Executions</CardTitle>
         </CardHeader>
