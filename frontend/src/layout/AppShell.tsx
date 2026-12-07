@@ -10,6 +10,7 @@ import { Breadcrumbs } from './Breadcrumbs';
 import { UserMenu } from './UserMenu';
 import { ErpStatusPill } from './ErpStatusPill';
 import { RouteAnnouncer } from './RouteAnnouncer';
+import { DemoBanner, PageHelp, TourProvider } from '@/features/tour';
 
 const COLLAPSE_KEY = 'sg.sidebar.collapsed';
 
@@ -57,6 +58,7 @@ export function AppShell() {
     });
 
   return (
+    <TourProvider>
     <div className="flex min-h-screen bg-background text-foreground">
       <a
         href="#main"
@@ -119,6 +121,7 @@ export function AppShell() {
       </Sheet>
 
       <div className="flex min-w-0 flex-1 flex-col">
+        <DemoBanner />
         <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-card/85 px-4 backdrop-blur supports-[backdrop-filter]:bg-card/70">
           <Button
             variant="ghost"
@@ -142,6 +145,7 @@ export function AppShell() {
             >
               {theme === 'dark' ? <Sun aria-hidden="true" className="h-4 w-4" /> : <Moon aria-hidden="true" className="h-4 w-4" />}
             </Button>
+            <PageHelp />
             <UserMenu />
           </div>
         </header>
@@ -155,5 +159,6 @@ export function AppShell() {
         </footer>
       </div>
     </div>
+    </TourProvider>
   );
 }

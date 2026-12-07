@@ -142,7 +142,7 @@ export default function ExecutiveOverview() {
         </Card>
       ) : (
         <>
-          <section aria-label="Key metrics" className={KPI_GRID}>
+          <section aria-label="Key metrics" data-tour="overview-kpis" className={KPI_GRID}>
             {isPending || !data ? (
               KPI_LABELS.map((l) => <KpiCard key={l} label={l} value={null} icon={null} tone="violet" loading />)
             ) : (

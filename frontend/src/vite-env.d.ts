@@ -3,6 +3,8 @@
 interface ImportMetaEnv {
   readonly VITE_API_BASE_URL?: string;
   readonly VITE_API_MOCK?: string;
+  readonly VITE_DEMO_BANNER?: string;
+  readonly VITE_TOUR_AUTOSTART?: string;
 }
 interface ImportMeta {
   readonly env: ImportMetaEnv;

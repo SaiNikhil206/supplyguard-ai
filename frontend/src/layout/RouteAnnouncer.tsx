@@ -32,7 +32,8 @@ export function RouteAnnouncer() {
       return;
     }
     setMessage(`${title} page`);
-    document.getElementById('main')?.focus({ preventScroll: true });
+    // Leave focus alone while a guided-tour card is open (it manages its own focus).
+    if (!document.querySelector('[data-tour-popover]')) document.getElementById('main')?.focus({ preventScroll: true });
   }, [pathname]);
 
   return (

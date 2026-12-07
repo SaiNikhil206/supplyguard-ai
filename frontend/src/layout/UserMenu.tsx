@@ -1,4 +1,4 @@
-import { LogOut, Moon, Settings, Sun, UserRound } from 'lucide-react';
+import { CircleHelp, LogOut, Moon, Settings, Sun, UserRound } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import {
   DropdownMenu,
@@ -12,11 +12,13 @@ import { UserBadge } from './UserBadge';
 import { roleLabel } from './roleLabel';
 import { useAuth } from '@/auth/AuthProvider';
 import { useTheme } from '@/theme/ThemeProvider';
+import { useTour } from '@/features/tour/context';
 
 export function UserMenu() {
   const { me, signOut, hasRole } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
+  const { start } = useTour();
   const role = me ? roleLabel(me.role) : undefined;
   return (
     <DropdownMenu>
@@ -46,6 +48,12 @@ export function UserMenu() {
         <DropdownMenuItem onSelect={toggleTheme}>
           {theme === 'dark' ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
           {theme === 'dark' ? 'Light theme' : 'Dark theme'}
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuLabel className="text-xs font-semibold text-muted">Help</DropdownMenuLabel>
+        <DropdownMenuItem onSelect={() => window.setTimeout(start, 0)}>
+          <CircleHelp aria-hidden="true" />
+          Restart tour
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem destructive onSelect={signOut}>

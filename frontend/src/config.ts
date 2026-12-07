@@ -13,9 +13,15 @@ export function parseDemoHint(value: string | undefined): boolean {
   return value === 'true';
 }
 
+/** VITE_DEMO_BANNER: only the literal "true" shows the sample-data banner with a tour link. */
+export function parseDemoBanner(value: string | undefined): boolean {
+  return value === 'true';
+}
+
 export const config = {
   apiBaseUrl: import.meta.env.VITE_API_BASE_URL ?? '/api/v1',
   apiMock: parseApiMock(import.meta.env.VITE_API_MOCK, import.meta.env.DEV),
   version: typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '0.0.0',
   demoHint: parseDemoHint(import.meta.env.VITE_DEMO_HINT),
+  demoBanner: parseDemoBanner(import.meta.env.VITE_DEMO_BANNER),
 };

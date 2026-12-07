@@ -19,7 +19,7 @@ export interface PageHeaderProps {
 /** Shared page header: eyebrow, title, context line, meta row, actions slot. */
 export function PageHeader({ eyebrow, title, description, actions, meta, children, className }: PageHeaderProps) {
   return (
-    <header className={cn('space-y-4 border-b border-border/70 pb-5', className)}>
+    <header data-tour="page-header" className={cn('space-y-4 border-b border-border/70 pb-5', className)}>
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
         <div className="min-w-0 max-w-3xl">
           {eyebrow && <p className="text-xs font-semibold tracking-wide text-primary">{eyebrow}</p>}
