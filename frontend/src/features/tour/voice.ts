@@ -31,10 +31,39 @@ export function writeVoicePrefs(p: VoicePrefs): void {
 export const speechSupported = () =>
   typeof window !== 'undefined' && 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance !== 'undefined';
 
+/** Higher is better: neural / "natural" online voices sound human, classic desktop voices sound robotic. */
+function scoreVoice(v: SpeechSynthesisVoice): number {
+  const n = v.name.toLowerCase();
+  let score = 0;
+  if (/natural|neural/.test(n)) score += 100; // Edge: "Microsoft Aria Online (Natural)", "Jenny", "Guy"
+  if (/google (us|uk) english/.test(n)) score += 60;
+  if (/samantha|ava|allison|serena|daniel|karen|moira|aria|jenny|libby|sonia/.test(n)) score += 40; // macOS / iOS / Windows favourites
+  if (/premium|enhanced/.test(n)) score += 30;
+  if (/en-us|en-gb|en_us|en_gb/.test(v.lang.toLowerCase().replace('_', '-'))) score += 10;
+  if (!v.localService) score += 5; // online voices are usually neural
+  if (/espeak|compact|zira|david|mark/.test(n)) score -= 40; // the classic robotic ones
+  return score;
+}
+
 function pickVoice(): SpeechSynthesisVoice | undefined {
   const voices = window.speechSynthesis.getVoices?.() ?? [];
   const en = voices.filter((v) => v.lang?.toLowerCase().startsWith('en'));
-  return en.find((v) => v.localService && /natural|google|samantha|aria|jenny/i.test(v.name)) ?? en.find((v) => v.default) ?? en[0];
+  return [...en].sort((a, b) => scoreVoice(b) - scoreVoice(a))[0];
+}
+
+/** Browsers load voices asynchronously: wait briefly for them so the best voice is picked on the first step. */
+function voicesReady(): Promise<void> {
+  const synth = window.speechSynthesis;
+  if ((synth.getVoices?.() ?? []).length > 0 || typeof synth.addEventListener !== 'function') return Promise.resolve();
+  return new Promise((resolve) => {
+    const done = () => {
+      synth.removeEventListener('voiceschanged', done);
+      window.clearTimeout(t);
+      resolve();
+    };
+    const t = window.setTimeout(done, 600);
+    synth.addEventListener('voiceschanged', done);
+  });
 }
 
 interface Options {
@@ -62,22 +91,30 @@ export function useNarration({ text, enabled, muted, onEnd }: Options) {
     let current = true;
     const synth = window.speechSynthesis;
     synth.cancel();
-    const u = new window.SpeechSynthesisUtterance(text);
-    u.lang = 'en-US';
-    u.rate = 0.98;
-    const voice = pickVoice();
-    if (voice) u.voice = voice;
-    u.onstart = () => current && setSpeaking(true);
-    u.onend = () => {
+    void voicesReady().then(() => {
       if (!current) return;
-      setSpeaking(false);
-      setPaused(false);
-      onEndRef.current();
-    };
-    u.onerror = () => {
-      if (current) setSpeaking(false);
-    };
-    synth.speak(u);
+      const u = new window.SpeechSynthesisUtterance(text);
+      u.lang = 'en-US';
+      // A natural pace and pitch; slower or lower sounds more synthetic on most voices.
+      u.rate = 1;
+      u.pitch = 1.05;
+      const voice = pickVoice();
+      if (voice) {
+        u.voice = voice;
+        u.lang = voice.lang;
+      }
+      u.onstart = () => current && setSpeaking(true);
+      u.onend = () => {
+        if (!current) return;
+        setSpeaking(false);
+        setPaused(false);
+        onEndRef.current();
+      };
+      u.onerror = () => {
+        if (current) setSpeaking(false);
+      };
+      synth.speak(u);
+    });
     return () => {
       current = false;
       synth.cancel();
