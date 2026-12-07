@@ -21,8 +21,8 @@ export function CaseTable({ items, fresh, now }: Props) {
             <TH className="hidden xl:table-cell">Event</TH>
             <TH>Severity</TH>
             <TH>Status</TH>
-            <TH className="whitespace-nowrap text-right">POs</TH>
-            <TH className="text-right">Exposure</TH>
+            <TH numeric>POs</TH>
+            <TH numeric>Exposure</TH>
             <TH>Created</TH>
           </tr>
         </THead>
@@ -47,7 +47,7 @@ export function CaseTable({ items, fresh, now }: Props) {
                     </span>
                   )}
                 </TD>
-                <TD className="font-medium">{c.supplier_name ?? c.supplier_id}</TD>
+                <TD truncate maxWidth="18rem" className="font-medium">{c.supplier_name ?? c.supplier_id}</TD>
                 <TD className="hidden whitespace-nowrap xl:table-cell">{eventTypeLabel(c.event_type)}</TD>
                 <TD className="whitespace-nowrap">
                   <SeverityBadge severity={c.severity} />
@@ -55,8 +55,8 @@ export function CaseTable({ items, fresh, now }: Props) {
                 <TD className="whitespace-nowrap">
                   <StatusBadge status={c.status} />
                 </TD>
-                <TD className="text-right tabular-nums">{c.affected_po_count}</TD>
-                <TD className="whitespace-nowrap text-right font-medium tabular-nums">
+                <TD numeric>{c.affected_po_count}</TD>
+                <TD numeric className="whitespace-nowrap font-medium">
                   <Money value={c.exposure} />
                 </TD>
                 <TD className="whitespace-nowrap text-muted">
