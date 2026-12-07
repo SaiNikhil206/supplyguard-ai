@@ -377,3 +377,18 @@
 - **Done in:** -
 - **Notes:** Roop 4 Dec: "frontend with mock for now is enough". Real APIs come later from N-17, N-16, U-10/U-11 once R-22 and the proposal sections are signed. Plan: piece | runs as | model / effort | branch -- risk score + weights | nested session | sonnet / medium | `roop/R-28-v2-frontend-mocks--risk` ; lifecycle qualify/activate | nested session | sonnet / medium | `roop/R-28-v2-frontend-mocks--lifecycle` ; verification badge + reconciliation page | nested session | sonnet / medium | `roop/R-28-v2-frontend-mocks--recon` ; run suites | test-runner | haiku / low ; review | reviewer-lite | sonnet / medium. Status review (4 Dec): built and green on mocks; done once the PROPOSED sections B, C, E, J, K, L, N are signed by Nikhil and Uday and the real endpoints (N-17, N-16, U-10/U-11) replace the mocks. Extra field kept beyond spec L: drift item `status` OPEN/RESOLVED (added to the proposal).
 
+### R-30: Enterprise polish - no card gaps, richer pages, big-screen layouts
+- **Status:** in-progress
+- **Sprint:** S4 (7-10 Dec) | **Est:** 2.5d | **Depends:** R-28 (R-29 merges alongside)
+- **Branch:** `roop/R-30-enterprise-polish`
+- **Model hint:** sonnet / medium (uses frontend-design, ui-ux-pro-max, design:design-critique skills)
+- **Deliverables:** fix the card gaps found on 7 Dec (Overview, case detail, AI Usage, Lifecycle, Supplier detail, Integration Center, What-if: stretched cards with empty space, orphan cards in a last grid row); richer enterprise page design (page headers with context and actions, consistent card anatomy, dense professional tables, meaningful empty states); layouts verified at 100% zoom at 1366, 1440, 1920 and 2560 px wide plus 375 px.
+- **Acceptance:**
+  - [ ] No card has more than 24 px of unintended empty space and no grid leaves an orphan card at 1366, 1440, 1920 or 2560 px (Vitest layout checks where possible; advisor visual check)
+  - [ ] Every page has a consistent header (title, context line, primary action) and consistent card anatomy
+  - [ ] Tables are dense and readable (sticky header, aligned numbers, row hover, truncation with tooltip)
+  - [ ] Large screens use the space well (no over-stretched lines; grids add columns instead of stretching)
+  - [ ] Lint, typecheck, tests, build green; axe clean; WCAG 2.2 AA kept
+- **Done in:** -
+- **Notes:** Roop 7 Dec: "some pages have gaps in cards; login and a few pages very basic; make it a rich enterprise-level application; test at 100% window size and on big screens". Login and branding are in R-29. Plan: piece | runs as | model / effort | branch -- Overview, Supplier detail, Case detail | nested session | sonnet / medium | `--insight` ; AI Usage, Lifecycle, Integration, What-if, Reconciliation | nested session | sonnet / medium | `--admin` ; Risk list, Suppliers list, Approvals, Recommendations, Audit, Settings, Profile + shared PageHeader | nested session | sonnet / medium | `--lists` ; tests | test-runner | haiku / low ; design review | design:design-critique + reviewer-lite.
+
