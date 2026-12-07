@@ -85,7 +85,9 @@ Error states all use `ErrorState` (message, correlation id, Retry); MSW 500 test
 
 ## Deploy on Vercel
 
-Config lives in `vercel.json` (Vite framework, `npm ci` / `npm run build` / `dist`, SPA rewrite so deep links like `/risk/RC-000001` work, immutable cache for `/assets/*`, no-cache for `index.html` and `mockServiceWorker.js`, basic security headers). Node 22 is pinned through `engines` in `package.json` (and `.nvmrc`). Vercel free (Hobby) tier is enough. Nothing here creates an account or deploys; do the steps below yourself.
+**Routing:** the app uses hash routing (`https://<host>/#/risk/RC-000001`). Deep links and refresh work on any static host without a rewrite, so the `vercel.json` rewrite is no longer required (kept as a harmless fallback). Old path URLs (`/risk?case=RC-000045`, `/agents/...`) are rewritten to `/#/risk?case=RC-000045` in `main.tsx` before the router mounts, but only if the host still serves `index.html` for them (the kept rewrite does). Internal links must use `<Link>`/`navigate`; `src/test/noRawHref.test.ts` fails on raw `href="/..."`.
+
+Config lives in `vercel.json` (Vite framework, `npm ci` / `npm run build` / `dist`, a catch-all SPA rewrite kept as a harmless fallback (the app uses **hash routing**, see below), immutable cache for `/assets/*`, no-cache for `index.html` and `mockServiceWorker.js`, basic security headers). Node 22 is pinned through `engines` in `package.json` (and `.nvmrc`). Vercel free (Hobby) tier is enough. Nothing here creates an account or deploys; do the steps below yourself.
 
 Two modes, chosen only by env vars (set them in Vercel, then redeploy - `VITE_*` values are baked in at build time):
 
