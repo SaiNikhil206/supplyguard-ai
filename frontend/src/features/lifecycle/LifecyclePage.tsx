@@ -2,8 +2,7 @@ import { useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { FileWarning, LogOut, ShieldCheck, Star, UserPlus } from 'lucide-react';
 import { useAuth } from '@/auth/AuthProvider';
-import { PageHeader } from '@/components/patterns';
-import { KpiTile, Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui';
+import { KpiTile, PageHeader, Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui';
 import { useDocuments, useLifecycleSuppliers, useOffboardings } from './api';
 import { DocumentsTab } from './DocumentsTab';
 import { OffboardingTab } from './OffboardingTab';
@@ -42,7 +41,11 @@ export function LifecyclePage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow="Governance" title="Supplier Lifecycle" description="Onboard, qualify, monitor and offboard suppliers in one place." />
+      <PageHeader
+        eyebrow="Governance"
+        title="Supplier Lifecycle" description="Onboard, qualify, monitor and offboard suppliers in one place."
+        meta={!loading && suppliers.data ? <span><strong>{suppliers.data.length}</strong> suppliers tracked</span> : undefined}
+      />
 
       <section aria-label="Lifecycle summary" data-testid="lifecycle-kpis" className={GRID_FILL}>
         {kpiTiles.map((t, i) => (

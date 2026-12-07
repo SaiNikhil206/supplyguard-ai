@@ -4,11 +4,10 @@ import { ApiError } from "@/api/client";
 import { useSuppliers } from "@/api/queries";
 import { useWhatIf, type WhatIfRequest } from "@/api/whatif";
 import { useAuth } from "@/auth/AuthProvider";
-import { Badge, ErrorState, Skeleton } from "@/components/ui";
+import { Badge, Card, CardBody, CardDescription, CardHeader, CardTitle, EmptyState, ErrorState, PageHeader, Skeleton } from "@/components/ui";
 import { WhatIfForm } from "@/features/whatif/WhatIfForm";
 import { WhatIfResults } from "@/features/whatif/WhatIfResults";
 import type { Preset } from "@/features/whatif/labels";
-import { PageHeader } from "@/features/admin/ui/PageHeader";
 
 const INITIAL: WhatIfRequest = {
   supplier_id: "",
@@ -95,11 +94,14 @@ export default function WhatIfSimulator() {
         }
       />
       <div className="grid gap-6 lg:grid-cols-[24rem_1fr] 2xl:grid-cols-[28rem_1fr]">
-        <div className="self-start rounded-2xl bg-border p-px lg:sticky lg:top-4">
-          <div className="rounded-2xl bg-card p-5">
-            <h2 className="mb-4 text-sm font-semibold tracking-tight">
-              Scenario
-            </h2>
+        <Card className="self-start rounded-2xl lg:sticky lg:top-4">
+          <CardHeader className="items-start">
+            <div className="space-y-1">
+              <CardTitle>Scenario</CardTitle>
+              <CardDescription className="text-xs">Choose a supplier, an event and how long it lasts.</CardDescription>
+            </div>
+          </CardHeader>
+          <CardBody>
             <WhatIfForm
               suppliers={list}
               suppliersLoading={suppliers.isLoading}
@@ -110,8 +112,8 @@ export default function WhatIfSimulator() {
               running={mutation.isPending}
               canRun={canRun}
             />
-          </div>
-        </div>
+          </CardBody>
+        </Card>
         <div aria-live="polite" className="flex min-w-0 flex-col">
           {mutation.isPending && (
             <div
@@ -139,17 +141,15 @@ export default function WhatIfSimulator() {
             <WhatIfResults result={mutation.data} />
           )}
           {mutation.isIdle && (
-            <div data-testid="whatif-idle" className="flex min-h-[28rem] flex-1 flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border bg-card/40 px-6 py-16 text-center">
+            <Card data-testid="whatif-idle" className="flex min-h-[28rem] flex-1 flex-col items-center justify-center rounded-2xl border-dashed bg-card/40">
               <IdleIllustration />
-              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-primary">
-                <FlaskConical className="h-4 w-4" aria-hidden="true" />
-              </div>
-              <h2 className="text-lg font-semibold">No simulation yet</h2>
-              <p className="max-w-sm text-sm text-muted">
-                Pick a supplier, event and duration, then run the simulation, or
-                start from a quick scenario.
-              </p>
-            </div>
+              <EmptyState
+                compact
+                icon={<FlaskConical />}
+                title="No simulation yet"
+                description="Pick a supplier, event and duration, then run the simulation, or start from a quick scenario."
+              />
+            </Card>
           )}
         </div>
       </div>

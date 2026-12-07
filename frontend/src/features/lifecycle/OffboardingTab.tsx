@@ -168,7 +168,7 @@ export function OffboardingTab() {
         )}
       </div>
       {q.data.length === 0 ? (
-        <EmptyState title="No offboardings" description="Nobody is being offboarded right now." />
+        <EmptyState icon={<LogOut />} title="No offboardings" description="Nobody is being offboarded right now." />
       ) : (
         <ul className={GRID_FILL}>
           {q.data.map((o, i) => (
