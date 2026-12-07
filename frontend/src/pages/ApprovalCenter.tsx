@@ -1,10 +1,10 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Clock, MousePointerClick, ShieldCheck, Wallet } from "lucide-react";
+import { Clock, MousePointerClick, Search, ShieldCheck, Wallet } from "lucide-react";
 import { useApprovalQueue } from "@/api/approvals";
 import { ApiError } from "@/api/client";
 import { useAuth } from "@/auth/AuthProvider";
-import { ErrorState, PageHeader, Skeleton, toast } from "@/components/ui";
+import { ErrorState, Input, PageHeader, Skeleton, toast } from "@/components/ui";
 import { CasePanel } from "@/features/approvals/CasePanel";
 import { waitingTime } from "@/features/approvals/format";
 import { HistoryTable, QueueTable } from "@/features/approvals/Tables";
@@ -32,6 +32,13 @@ export default function ApprovalCenter() {
 
   const select = (id: string) => setParams({ case: id }, { replace: true });
   const canDecide = hasRole("PROCUREMENT_MANAGER");
+  const [query, setQuery] = useState("");
+  const needle = query.trim().toLowerCase();
+  const visible = needle
+    ? pending.filter((c) =>
+        `${c.id} ${c.supplier_name ?? c.supplier_id}`.toLowerCase().includes(needle),
+      )
+    : pending;
 
   const oldest = pending.length
     ? pending.reduce((a, b) => (a.updated_at < b.updated_at ? a : b))
@@ -59,7 +66,7 @@ export default function ApprovalCenter() {
         }
       >
         {!isLoading && !error && (
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-3 xl:grid-cols-[repeat(3,minmax(0,17rem))]">
             <StatCard
               icon={ShieldCheck}
               label="Waiting for approval"
@@ -93,7 +100,7 @@ export default function ApprovalCenter() {
         <div
           role="status"
           aria-label="Loading approvals"
-          className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
+          className="grid gap-6 lg:grid-cols-[minmax(20rem,24rem)_minmax(0,1fr)]"
         >
           <div className="space-y-3">
             <Skeleton className="h-32 rounded-2xl" />
@@ -119,19 +126,38 @@ export default function ApprovalCenter() {
         </div>
       ) : (
         <div className="space-y-6">
-          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-            <div className="space-y-6">
-              <div className="space-y-3">
+          <div className="grid items-start gap-6 lg:grid-cols-[minmax(20rem,24rem)_minmax(0,1fr)]">
+            <aside
+              aria-label="Approval queue"
+              className={`${panel} flex flex-col overflow-hidden lg:sticky lg:top-4 lg:max-h-[calc(100vh-7rem)]`}
+            >
+              <div className="space-y-3 border-b border-border/60 p-4">
                 <h2 className="text-sm font-semibold">
                   Waiting for approval ({pending.length})
                 </h2>
-                <QueueTable
-                  items={pending}
-                  selectedId={selectedId}
-                  onSelect={select}
-                />
+                <div className="relative">
+                  <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+                  <Input
+                    type="search"
+                    aria-label="Search queue"
+                    placeholder="Search case or supplier"
+                    className="pl-9"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                  />
+                </div>
               </div>
-            </div>
+              <div className="min-h-0 flex-1 overflow-y-auto p-3">
+                <QueueTable items={visible} selectedId={selectedId} onSelect={select} />
+              </div>
+              <p className="border-t border-border/60 px-4 py-2.5 text-center text-xs text-muted">
+                {pending.length === 0
+                  ? "Queue is empty"
+                  : visible.length === 0
+                    ? "No cases match your search"
+                    : "No more items"}
+              </p>
+            </aside>
             <div className="lg:sticky lg:top-4">
               {selectedId ? (
                 <CasePanel
