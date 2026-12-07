@@ -8,9 +8,9 @@ import { CATEGORY_COLORS, axisTick, hsl } from './palette';
 export function ExposureBars({ data }: { data: SupplierExposure[] }) {
   const summary = `Top suppliers by exposure: ${data.map((d) => `${d.name} ${compactInr(d.exposure)}`).join(', ')}.`;
   return (
-    <>
+    <div className="flex flex-1 flex-col">
       <p className="sr-only">{summary}</p>
-      <div role="img" aria-label="Bar chart of top suppliers by exposure" className="h-56 w-full">
+      <div role="img" aria-label="Bar chart of top suppliers by exposure" className="min-h-56 w-full flex-1">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} layout="vertical" margin={{ top: 0, right: 8, left: 0, bottom: 0 }}>
             <XAxis type="number" tickFormatter={compactInr} tick={axisTick} axisLine={false} tickLine={false} />
@@ -36,6 +36,6 @@ export function ExposureBars({ data }: { data: SupplierExposure[] }) {
           </BarChart>
         </ResponsiveContainer>
       </div>
-    </>
+    </div>
   );
 }

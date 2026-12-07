@@ -22,3 +22,5 @@ export * from './Sheet';
 export * from './Tabs';
 export * from './Toaster';
 export * from './Tooltip';
+export * from './PageHeader';
+export * from './FormSection';

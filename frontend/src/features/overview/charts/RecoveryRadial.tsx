@@ -6,9 +6,9 @@ import { hsl } from './palette';
 export function RecoveryRadial({ pct, recovered, exposed }: { pct: number; recovered: number; exposed: number }) {
   const summary = `Recovery rate ${pct}%: ${compactInr(recovered)} recovered against ${compactInr(exposed)} still exposed.`;
   return (
-    <div>
+    <div className="flex flex-1 flex-col">
       <p className="sr-only">{summary}</p>
-      <div role="img" aria-label="Radial gauge of recovery rate" className="relative h-44 w-full">
+      <div role="img" aria-label="Radial gauge of recovery rate" className="relative min-h-44 w-full flex-1">
         <ResponsiveContainer width="100%" height="100%">
           <RadialBarChart
             data={[{ name: 'Recovery', value: pct }]}

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { FileText } from 'lucide-react';
 import { Badge, EmptyState, ErrorState, Select, Skeleton, Table, TBody, TD, TH, THead, TR, type BadgeTone } from '@/components/ui';
 import { useDocuments } from './api';
 import { DOC_LABEL, sortDocumentsByUrgency } from './logic';
@@ -18,7 +19,7 @@ export function DocumentsTab() {
 
   if (q.isPending) return <Skeleton className="h-64 w-full" />;
   if (q.isError) return <ErrorState message="Could not load documents." onRetry={() => void q.refetch()} />;
-  if (q.data.length === 0) return <EmptyState title="No documents on file" description="Qualification and compliance documents will be listed here." />;
+  if (q.data.length === 0) return <EmptyState icon={<FileText />} title="No documents on file" description="Qualification and compliance documents will be listed here." />;
 
   return (
     <div className="space-y-4">
@@ -30,8 +31,8 @@ export function DocumentsTab() {
           </option>
         ))}
       </Select>
-      <div className="overflow-x-auto rounded-2xl border border-border/60 bg-card">
-        <Table>
+      <div className="rounded-2xl border border-border/60 bg-card">
+        <Table density="compact" stickyHeader maxHeight="32rem" aria-label="Supplier documents">
           <THead>
             <TR>
               <TH>Supplier</TH>

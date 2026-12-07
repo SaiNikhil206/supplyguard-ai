@@ -56,7 +56,7 @@ describe('keyboard accessibility (R-20)', () => {
     await user.click(within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name: 'Suppliers' }));
     await waitFor(() => expect(screen.getByRole('main')).toHaveFocus());
     expect(screen.getByTestId('route-announcer')).toHaveTextContent('Suppliers page');
-    expect(document.title).toBe('Suppliers - SupplyGuard AI');
+    expect(document.title).toBe('Suppliers - SupplyGuard AI by EasyStepIn');
   });
 
   it('active nav item has aria-current=page', async () => {

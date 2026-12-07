@@ -85,7 +85,9 @@ Error states all use `ErrorState` (message, correlation id, Retry); MSW 500 test
 
 ## Deploy on Vercel
 
-Config lives in `vercel.json` (Vite framework, `npm ci` / `npm run build` / `dist`, SPA rewrite so deep links like `/risk/RC-000001` work, immutable cache for `/assets/*`, no-cache for `index.html` and `mockServiceWorker.js`, basic security headers). Node 22 is pinned through `engines` in `package.json` (and `.nvmrc`). Vercel free (Hobby) tier is enough. Nothing here creates an account or deploys; do the steps below yourself.
+**Routing:** the app uses hash routing (`https://<host>/#/risk/RC-000001`). Deep links and refresh work on any static host without a rewrite, so the `vercel.json` rewrite is no longer required (kept as a harmless fallback). Old path URLs (`/risk?case=RC-000045`, `/agents/...`) are rewritten to `/#/risk?case=RC-000045` in `main.tsx` before the router mounts, but only if the host still serves `index.html` for them (the kept rewrite does). Internal links must use `<Link>`/`navigate`; `src/test/noRawHref.test.ts` fails on raw `href="/..."`.
+
+Config lives in `vercel.json` (Vite framework, `npm ci` / `npm run build` / `dist`, a catch-all SPA rewrite kept as a harmless fallback (the app uses **hash routing**, see below), immutable cache for `/assets/*`, no-cache for `index.html` and `mockServiceWorker.js`, basic security headers). Node 22 is pinned through `engines` in `package.json` (and `.nvmrc`). Vercel free (Hobby) tier is enough. Nothing here creates an account or deploys; do the steps below yourself.
 
 Two modes, chosen only by env vars (set them in Vercel, then redeploy - `VITE_*` values are baked in at build time):
 
@@ -138,3 +140,18 @@ Free-tier backends (Render/Koyeb) may sleep when idle: the **first request can t
 - [ ] Refresh token lifetime short, rotation off (see Auth/token notes above).
 - [ ] Seed data loaded (`load_seed --demo-users`) and a health endpoint available for warm-up.
 - [ ] Send Roop the final backend URL so they set `VITE_API_BASE_URL` (or the rewrite destination).
+
+## Shared page and table components (R-30)
+
+All live in `src/components/ui` and are exported from `@/components/ui`. New props are optional, so existing callers are unchanged.
+
+- **`PageHeader`**: `eyebrow`, `title`, `description` (context line), `meta` (row of counts or a last-updated time, under the description), `actions` (right slot), `children` (stat tiles or tabs inside the header block).
+- **`Table`** (with `THead`, `TBody`, `TR`, `TH`, `TD`):
+  - `density="comfortable" | "compact"`
+  - `stickyHeader` plus `maxHeight` (default `70vh`) pins the header while the body scrolls
+  - `zebra` tints alternate rows
+  - `TH` and `TD` take `numeric` for right-aligned tabular figures
+  - `TD` takes `truncate` with `maxWidth` (default `24rem`); string children become the `title` tooltip
+- **`Card`** slots: `CardHeader`, `CardBody`, `CardFooter`; `CardHeading` stacks a title and description inside the header.
+- **`EmptyState`**: `icon`, `title`, `description`, `action` (primary), `secondaryAction`, `compact`.
+- **`FormSection`**: settings layout with title and description on the left, fields on the right (stacks below `lg`).

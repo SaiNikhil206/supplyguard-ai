@@ -163,7 +163,7 @@ export function AnalysisPanel({ analysis, status }: AnalysisPanelProps) {
         <p className="text-sm text-fg">{a.summary}</p>
       </div>
 
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="grid items-start gap-3 md:grid-cols-2 2xl:grid-cols-3">
         <Group title="Facts" count={a.facts.length}>
           {a.facts.length === 0 ? (
             none
@@ -197,7 +197,7 @@ export function AnalysisPanel({ analysis, status }: AnalysisPanelProps) {
           )}
         </Group>
 
-        <Group title="Assumptions" count={a.assumptions.length} className="border-dotted">
+        <Group title="Assumptions" count={a.assumptions.length} className="border-dotted md:col-span-2 2xl:col-span-1">
           {a.assumptions.length === 0 ? (
             none
           ) : (
@@ -212,7 +212,7 @@ export function AnalysisPanel({ analysis, status }: AnalysisPanelProps) {
           )}
         </Group>
 
-        <Group title="Missing data" count={a.missing_data.length} className="border-2 border-danger/40 bg-danger/5 md:col-span-2">
+        <Group title="Missing data" count={a.missing_data.length} className="border-2 border-danger/40 bg-danger/5 md:col-span-2 2xl:col-span-3">
           {a.missing_data.length === 0 ? (
             <p className="text-sm text-muted">No data gaps reported</p>
           ) : (

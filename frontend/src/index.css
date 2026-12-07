@@ -4,7 +4,7 @@
 
 /*
  * Design tokens (shadcn convention): space-separated HSL triples, consumed as hsl(var(--x) / <alpha>).
- * Design system v3.1 (calm): ONE indigo brand accent, cool-slate neutral chrome; colour is reserved for meaning (severity/status/deltas). All text/background pairs are >= 4.5:1.
+ * Design system v3.2 (EasyStepIn brand, calm): ONE brand accent = EasyStepIn blue #0F52BA (217 85% 39%); lime #ACDC04 is a sparing highlight only on dark/blue surfaces, never text on white, cool-slate neutral chrome; colour is reserved for meaning (severity/status/deltas). All text/background pairs are >= 4.5:1.
  * Legacy semantic tokens (success/warning/danger/info/sev-*) are kept and re-tuned per theme.
  */
 @layer base {
@@ -15,26 +15,29 @@
     --card-foreground: 255 35% 12%;
     --popover: 0 0% 100%;
     --popover-foreground: 255 35% 12%;
-    --primary: 244 70% 52%;
+    --primary: 217 85% 39%;
     --primary-foreground: 0 0% 100%;
     --secondary: 225 20% 94%;
     --secondary-foreground: 255 30% 22%;
     --surface-2: 225 22% 95.5%;
     --muted-text: 225 10% 38%;
-    --accent: 244 80% 96.5%;
-    --accent-foreground: 244 60% 38%;
+    --accent: 217 85% 96%;
+    --accent-foreground: 217 80% 28%;
     --destructive: 0 72% 42%;
     --destructive-foreground: 0 0% 100%;
     --border: 225 16% 90%;
     --input: 225 10% 54%;
-    --ring: 244 70% 52%;
+    --ring: 217 85% 39%;
     --radius: 0.875rem;
     --shadow: 255 55% 22%;
 
     /* v3.1: second gradient stop stays in the same indigo/violet family; no warm/pink accent */
-    --brand-2: 256 70% 56%;
-    --brand-3: 256 70% 56%;
-    --warm: 244 70% 52%;
+    --brand-2: 224 78% 46%;
+    --brand-3: 224 78% 46%;
+    --warm: 217 85% 39%;
+    /* EasyStepIn lime #ACDC04: highlights on dark/blue surfaces only (>= 3:1 there); fails as text on white */
+    --lime: 73 96% 44%;
+    --primary-hover: 217 85% 33%;
     --warm-foreground: 24 95% 14%;
 
     --success: 142 76% 24%;
@@ -63,24 +66,26 @@
     --card-foreground: 250 30% 95%;
     --popover: 228 22% 12.5%;
     --popover-foreground: 250 30% 95%;
-    --primary: 244 90% 79%;
-    --primary-foreground: 252 50% 10%;
+    --primary: 217 92% 70%;
+    --primary-foreground: 222 55% 9%;
     --secondary: 228 16% 17%;
     --secondary-foreground: 250 25% 90%;
     --surface-2: 228 18% 14.5%;
     --muted-text: 225 12% 72%;
-    --accent: 244 38% 22%;
-    --accent-foreground: 244 90% 89%;
+    --accent: 217 45% 21%;
+    --accent-foreground: 217 90% 88%;
     --destructive: 0 84% 70%;
     --destructive-foreground: 252 50% 10%;
     --border: 228 14% 21%;
     --input: 228 12% 47%;
-    --ring: 244 90% 79%;
+    --ring: 217 92% 70%;
     --shadow: 250 60% 2%;
 
-    --brand-2: 256 90% 78%;
-    --brand-3: 256 90% 78%;
-    --warm: 244 90% 79%;
+    --brand-2: 217 92% 78%;
+    --brand-3: 217 92% 78%;
+    --warm: 217 92% 70%;
+    --lime: 73 96% 50%;
+    --primary-hover: 217 92% 77%;
     --warm-foreground: 24 95% 12%;
 
     --success: 142 70% 56%;

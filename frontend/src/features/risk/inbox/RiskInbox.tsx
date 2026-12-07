@@ -7,8 +7,7 @@ import { useRiskCases } from '@/api/queries';
 import { useClampPage } from '@/api/useClampPage';
 import type { RiskCaseState, Severity } from '@/api/types';
 import { useAuth } from '@/auth/AuthProvider';
-import { Button, EmptyState, ErrorState, Skeleton, toast } from '@/components/ui';
-import { PageHeader } from '../ui';
+import { Button, EmptyState, ErrorState, PageHeader, Skeleton, toast } from '@/components/ui';
 import { CaseFilters } from './CaseFilters';
 import { SEVERITIES, STATES } from './filterOptions';
 import { CaseCardList } from './CaseCardList';
@@ -146,7 +145,8 @@ export function RiskInbox() {
       <PageHeader
         eyebrow="Risk operations"
         title="Risk Command Center"
-        description={
+        description="Every disruption case across your suppliers, newest first, with exposure and status."
+        meta={
           <span data-testid="live-indicator" className="inline-flex items-center gap-2 text-sm">
             {isError && data ? (
               'Update failed - retrying'

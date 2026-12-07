@@ -11,7 +11,7 @@ interface Props {
 /** Eyebrow + large title + description, actions on the right (DESIGN_DIRECTION page header recipe). */
 export function PageHeader({ eyebrow, title, description, actions, children }: Props) {
   return (
-    <header className="animate-in fade-in-0 slide-in-from-bottom-2 space-y-5 duration-300">
+    <header data-tour="page-header" className="animate-in fade-in-0 slide-in-from-bottom-2 space-y-5 duration-300">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <p className="text-xs font-semibold uppercase tracking-wider text-primary">{eyebrow}</p>
