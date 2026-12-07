@@ -138,15 +138,27 @@ export default function SupplierDetail() {
     <section className="space-y-6">
       <Breadcrumb name={s.name} />
       <Hero s={s} />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-        <StatCard label="On-time delivery" value={`${k.on_time_delivery_pct}%`} icon={<Clock />} tone="emerald" />
-        <StatCard label="Quality pass" value={k.quality_pass_pct == null ? 'Not available' : `${k.quality_pass_pct}%`} icon={<ShieldCheck />} tone="primary" />
-        <StatCard label="Avg lead time" value={k.avg_lead_time_days == null ? 'Not available' : `${k.avg_lead_time_days} days`} icon={<Timer />} tone="sky" />
-        <StatCard label="Open PO value" value={<Money value={k.open_po_value} />} icon={<Wallet />} tone="violet" />
-        <StatCard label="Disruptions (12 months)" value={k.disruptions_last_12m} icon={<Activity />} tone="amber" />
+      <section aria-label="Supplier performance" className="space-y-3">
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 border-b border-border/50 pb-2">
+          <h2 className="text-base font-semibold tracking-tight">Performance</h2>
+          <p className="text-sm text-muted">Delivery, quality and open commitments over the last 12 months.</p>
+        </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5 [&>*:last-child]:sm:max-lg:col-span-2">
+          <StatCard label="On-time delivery" value={`${k.on_time_delivery_pct}%`} icon={<Clock />} tone="emerald" />
+          <StatCard label="Quality pass" value={k.quality_pass_pct == null ? 'Not available' : `${k.quality_pass_pct}%`} icon={<ShieldCheck />} tone="primary" />
+          <StatCard label="Avg lead time" value={k.avg_lead_time_days == null ? 'Not available' : `${k.avg_lead_time_days} days`} icon={<Timer />} tone="sky" />
+          <StatCard label="Open PO value" value={<Money value={k.open_po_value} />} icon={<Wallet />} tone="violet" />
+          <StatCard label="Disruptions (12 months)" value={k.disruptions_last_12m} icon={<Activity />} tone="amber" />
+        </div>
+      </section>
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-3">
+        <div className="min-w-0 xl:col-span-2">
+          <RiskScorePanel supplierId={s.id} />
+        </div>
+        <div className="min-w-0 xl:sticky xl:top-4">
+          <DisruptionHistory items={s.disruption_history} />
+        </div>
       </div>
-      <RiskScorePanel supplierId={s.id} />
-      <DisruptionHistory items={s.disruption_history} />
     </section>
   );
 }

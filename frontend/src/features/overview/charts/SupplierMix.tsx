@@ -11,7 +11,7 @@ export function RiskLevelStack({ data }: { data: CountDatum<RiskLevel>[] }) {
   const total = data.reduce((n, d) => n + d.value, 0);
   const summary = `Suppliers by risk level: ${data.map((d) => `${d.value} ${d.label.toLowerCase()}`).join(', ')}; ${total} in total.`;
   return (
-    <div>
+    <div className="flex flex-1 flex-col">
       <p className="sr-only">{summary}</p>
       <div
         role="img"
@@ -28,12 +28,18 @@ export function RiskLevelStack({ data }: { data: CountDatum<RiskLevel>[] }) {
             />
           ))}
       </div>
-      <ul aria-hidden="true" className="mt-4 space-y-2 text-sm">
+      <ul aria-hidden="true" className="mt-5 flex flex-1 flex-col justify-around divide-y divide-border/50 text-sm">
         {data.map((d) => (
-          <li key={d.key} className="flex items-center gap-2">
-            <span className="h-2.5 w-2.5 rounded-full" style={{ background: SEVERITY_COLOR[d.key] }} />
-            <span className="text-muted">{d.label}</span>
-            <span className="ml-auto font-semibold tabular-nums">{d.value}</span>
+          <li key={d.key} className="flex items-center gap-3 py-2">
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: SEVERITY_COLOR[d.key] }} />
+            <span className="w-16 text-muted">{d.label}</span>
+            <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-2">
+              <span
+                className="block h-full rounded-full"
+                style={{ width: `${total > 0 ? (d.value / total) * 100 : 0}%`, background: SEVERITY_COLOR[d.key] }}
+              />
+            </span>
+            <span className="w-8 text-right font-semibold tabular-nums">{d.value}</span>
             <span className="w-10 text-right text-xs tabular-nums text-muted">
               {total > 0 ? Math.round((d.value / total) * 100) : 0}%
             </span>
@@ -59,8 +65,8 @@ export function SupplierMixChart({
   const noun = field === 'category' ? 'category' : 'country';
   const summary = `Suppliers by ${noun}: ${data.map((d) => `${d.label} ${d.value}`).join(', ')}.`;
   return (
-    <div>
-      <div role="group" aria-label="Group suppliers by" className="mb-3 inline-flex rounded-full bg-surface-2 p-0.5 text-xs">
+    <div className="flex flex-1 flex-col">
+      <div role="group" aria-label="Group suppliers by" className="mb-3 inline-flex self-start rounded-full bg-surface-2 p-0.5 text-xs">
         {(['category', 'country'] as const).map((f) => (
           <button
             key={f}
@@ -77,7 +83,7 @@ export function SupplierMixChart({
         ))}
       </div>
       <p className="sr-only">{summary}</p>
-      <div role="img" aria-label={`Bar chart of suppliers by ${noun}`} className="h-48 w-full">
+      <div role="img" aria-label={`Bar chart of suppliers by ${noun}`} className="min-h-56 w-full flex-1">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} layout="vertical" margin={{ top: 0, right: 8, left: 0, bottom: 0 }}>
             <XAxis type="number" hide allowDecimals={false} />

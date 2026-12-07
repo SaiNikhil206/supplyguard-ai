@@ -72,8 +72,8 @@ export default function RiskCaseDetail() {
         {crumb}
         <CaseHeader detail={d} />
       </div>
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="min-w-0 space-y-6 lg:col-span-2">
+      <div className="grid gap-6 lg:grid-cols-3 2xl:grid-cols-[minmax(0,1fr)_26rem]">
+        <div className="min-w-0 space-y-6 lg:col-span-2 2xl:col-span-1">
           <ImpactChainCard caseId={d.id} />
           <AnalysisSlot caseId={d.id} status={d.status} analysis={d.analysis} />
           <AffectedPosTable pos={d.affected_pos} />
