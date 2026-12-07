@@ -6,6 +6,9 @@ import { BRAND_NAME, LogoMark, Wordmark } from '@/components/Logo';
 import { cn } from '@/lib/utils';
 import { useTheme } from '@/theme/ThemeProvider';
 import { SidebarNav } from './SidebarNav';
+import { SidebarNavV2 } from './SidebarNavV2';
+import { SidebarUserCard } from './sidebarV2/SidebarUserCard';
+import { useSidebarV2 } from './sidebarV2/prefs';
 import { Breadcrumbs } from './Breadcrumbs';
 import { UserMenu } from './UserMenu';
 import { ErpStatusPill } from './ErpStatusPill';
@@ -46,6 +49,7 @@ export function AppShell() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(readCollapsed);
   const { theme, toggleTheme } = useTheme();
+  const [v2] = useSidebarV2();
 
   const toggleCollapsed = () =>
     setCollapsed((c) => {
@@ -78,16 +82,21 @@ export function AppShell() {
       <aside
         aria-label="Sidebar"
         data-collapsed={collapsed}
+        data-sidebar-version={v2 ? 'v2' : 'v1'}
         className={cn(
-          'sticky top-0 hidden h-screen shrink-0 flex-col border-r border-sidebar-border bg-sidebar bg-sidebar-gradient text-sidebar-fg transition-[width] duration-200 md:flex',
-          collapsed ? 'w-[4.5rem]' : 'w-64',
+          'sticky top-0 hidden h-screen shrink-0 flex-col border-r border-sidebar-border text-sidebar-fg transition-[width] duration-200 motion-reduce:transition-none md:flex',
+          v2
+            ? 'bg-sidebar/85 shadow-[1px_0_0_hsl(var(--sidebar-border)),6px_0_16px_-8px_rgba(15,23,42,0.10),20px_0_40px_-20px_rgba(15,23,42,0.14)] backdrop-blur-xl supports-[not(backdrop-filter)]:bg-sidebar'
+            : 'bg-sidebar bg-sidebar-gradient',
+          collapsed ? 'w-[4.5rem]' : v2 ? 'w-72' : 'w-64',
         )}
       >
         <Brand collapsed={collapsed} />
         <div className="flex-1 overflow-y-auto overflow-x-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          <SidebarNav collapsed={collapsed} />
+          {v2 ? <SidebarNavV2 collapsed={collapsed} /> : <SidebarNav collapsed={collapsed} />}
         </div>
-        <div className="border-t border-sidebar-border p-3">
+        <div className="flex flex-col gap-2 border-t border-sidebar-border p-3">
+          {v2 && <SidebarUserCard collapsed={collapsed} />}
           <Button
             variant="ghost"
             size="sm"
@@ -109,14 +118,26 @@ export function AppShell() {
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
         <SheetContent
           side="left"
-          className="w-72 gap-0 border-sidebar-border bg-sidebar bg-sidebar-gradient p-0 text-sidebar-fg [&>button]:text-sidebar-fg"
+          className={cn(
+            'w-72 gap-0 border-sidebar-border p-0 text-sidebar-fg [&>button]:text-sidebar-fg',
+            v2 ? 'bg-sidebar/90 backdrop-blur-xl' : 'bg-sidebar bg-sidebar-gradient',
+          )}
         >
           <SheetTitle className="sr-only">Navigation</SheetTitle>
           <SheetDescription className="sr-only">Main navigation menu</SheetDescription>
           <Brand />
           <div className="flex-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            <SidebarNav label="Mobile" onNavigate={() => setMobileOpen(false)} />
+            {v2 ? (
+              <SidebarNavV2 label="Mobile" onNavigate={() => setMobileOpen(false)} />
+            ) : (
+              <SidebarNav label="Mobile" onNavigate={() => setMobileOpen(false)} />
+            )}
           </div>
+          {v2 && (
+            <div className="border-t border-sidebar-border p-3">
+              <SidebarUserCard />
+            </div>
+          )}
         </SheetContent>
       </Sheet>
 
