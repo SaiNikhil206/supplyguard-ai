@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState, type MouseEvent } from 'react';
-import { Clock, Search, User } from 'lucide-react';
+import { Clock, Search, User, Workflow } from 'lucide-react';
 import { useAuth } from '@/auth/AuthProvider';
 import { Badge, Button, EmptyState, ErrorState, Input, Select, Skeleton, type BadgeTone } from '@/components/ui';
 import { useLifecycleSuppliers, useStageRequests } from './api';
@@ -38,7 +38,7 @@ export function PipelineTab() {
 
   if (q.isPending) return <Skeleton className="h-64 w-full" />;
   if (q.isError) return <ErrorState message="Could not load the supplier pipeline." onRetry={() => void q.refetch()} />;
-  if (q.data.length === 0) return <EmptyState title="No suppliers in the pipeline yet" description="Suppliers appear here as soon as they are added." />;
+  if (q.data.length === 0) return <EmptyState icon={<Workflow />} title="No suppliers in the pipeline yet" description="Suppliers appear here as soon as they are added." />;
 
   return (
     <div className="space-y-4">

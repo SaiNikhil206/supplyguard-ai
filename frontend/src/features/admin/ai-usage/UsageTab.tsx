@@ -201,7 +201,7 @@ export function UsageTab({ range, onRange, onPreset }: { range: RangeState; onRa
     <div className="space-y-6">
       {picker}
       {d && d.totals.runs === 0 ? (
-        <EmptyState title="No AI usage in this period" description="Pick a longer range, or run an analysis to see usage here." />
+        <EmptyState icon={<Activity />} title="No AI usage in this period" description="Pick a longer range, or run an analysis to see usage here." />
       ) : (
         <>
           <section aria-label="Usage summary" data-testid="usage-kpis" className={GRID_FILL}>
@@ -225,18 +225,18 @@ export function UsageTab({ range, onRange, onPreset }: { range: RangeState; onRa
           </div>
 
           <ChartCard title="Capability detail" description="Runs, tokens, latency and cost for the selected period">
-            <div className="overflow-x-auto">
-              <Table>
+            <div>
+              <Table density="compact" stickyHeader maxHeight="28rem" aria-label="Capability detail">
                 <THead>
                   <TR>
                     <TH>Capability</TH>
                     <TH>State</TH>
-                    <TH className="text-right">Runs</TH>
-                    <TH className="text-right">Tokens in</TH>
-                    <TH className="text-right">Tokens out</TH>
-                    <TH className="text-right">Avg latency</TH>
-                    <TH className="text-right">Cost</TH>
-                    <TH className="text-right">Blocked runs</TH>
+                    <TH numeric>Runs</TH>
+                    <TH numeric>Tokens in</TH>
+                    <TH numeric>Tokens out</TH>
+                    <TH numeric>Avg latency</TH>
+                    <TH numeric>Cost</TH>
+                    <TH numeric>Blocked runs</TH>
                   </TR>
                 </THead>
                 <TBody>
@@ -256,12 +256,12 @@ export function UsageTab({ range, onRange, onPreset }: { range: RangeState; onRa
                           </span>
                         </TD>
                         <TD>{states?.[c.capability] ? <CapabilityStateBadge state={states[c.capability].state} /> : <span className="text-muted">-</span>}</TD>
-                        <TD className="text-right tabular-nums">{fmtInt(c.runs)}</TD>
-                        <TD className="text-right tabular-nums">{fmtInt(c.tokens_in)}</TD>
-                        <TD className="text-right tabular-nums">{fmtInt(c.tokens_out)}</TD>
-                        <TD className="text-right tabular-nums">{fmtLatency(c.avg_latency_ms)}</TD>
-                        <TD className="text-right tabular-nums">{fmtInr(c.cost_inr)}</TD>
-                        <TD className="text-right tabular-nums">{fmtInt(c.blocked_runs)}</TD>
+                        <TD numeric>{fmtInt(c.runs)}</TD>
+                        <TD numeric>{fmtInt(c.tokens_in)}</TD>
+                        <TD numeric>{fmtInt(c.tokens_out)}</TD>
+                        <TD numeric>{fmtLatency(c.avg_latency_ms)}</TD>
+                        <TD numeric>{fmtInr(c.cost_inr)}</TD>
+                        <TD numeric>{fmtInt(c.blocked_runs)}</TD>
                       </TR>
                     ))
                   )}

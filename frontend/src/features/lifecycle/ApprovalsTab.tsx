@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, CheckCheck } from 'lucide-react';
 import { ApiError } from '@/api/client';
 import { useAuth } from '@/auth/AuthProvider';
 import {
@@ -117,7 +117,7 @@ export function ApprovalsTab() {
   if (q.isError) return <ErrorState message="Could not load stage requests." onRetry={() => void q.refetch()} />;
 
   const pending = q.data.filter((r) => r.status === 'PENDING');
-  if (pending.length === 0) return <EmptyState title="No pending approvals" description="Stage requests waiting for a decision appear here." />;
+  if (pending.length === 0) return <EmptyState icon={<CheckCheck />} title="No pending approvals" description="Stage requests waiting for a decision appear here." />;
 
   return (
     <div className="space-y-4">

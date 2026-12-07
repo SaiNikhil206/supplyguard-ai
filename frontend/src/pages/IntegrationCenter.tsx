@@ -5,12 +5,12 @@ import {
   integrationsQueryKey,
   useIntegrationStatus,
 } from "@/api/admin/integrations";
-import { Button, ErrorState, Skeleton } from "@/components/ui";
+import { Button, ErrorState, PageHeader, Skeleton } from "@/components/ui";
 import { ConnectionCard } from "@/features/admin/integrations/ConnectionCard";
 import { ErpCard } from "@/features/admin/integrations/ErpCard";
 import { HealthHero } from "@/features/admin/integrations/HealthHero";
+import { relativeTime } from "@/features/admin/integrations/relativeTime";
 import { describeError } from "@/features/admin/ui/errors";
-import { PageHeader } from "@/features/admin/ui/PageHeader";
 import { GRID_FILL, fillSpan } from "@/features/admin/ui/gridFill";
 
 // Status grid columns: 1 -> 2 -> 3 -> 4. fillSpan spreads the last row so no card is orphaned.
@@ -57,6 +57,7 @@ export default function IntegrationCenter() {
         eyebrow="Platform"
         title="Integration Center"
         description="Live status of the Boomi services and systems SupplyGuard depends on."
+        meta={data ? <span>Checked <strong>{data.checked_at ? relativeTime(data.checked_at) : "never"}</strong></span> : undefined}
         actions={
           <Button
             variant="secondary"
