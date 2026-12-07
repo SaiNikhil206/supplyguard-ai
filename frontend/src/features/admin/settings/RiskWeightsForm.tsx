@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { ApiError } from "@/api/client";
 import { useAuth } from "@/auth/AuthProvider";
-import { ErrorState, Field, Input, Skeleton, toast, Button } from "@/components/ui";
+import { ErrorState, Field, FormSection, Input, Skeleton, toast, Button } from "@/components/ui";
 import {
   FACTOR_KEYS,
   FACTOR_LABEL,
@@ -55,14 +55,11 @@ function Editor({ data, canEdit }: { data: RiskWeights; canEdit: boolean }) {
           Read-only. Only admins can change risk weights.
         </p>
       )}
+      <FormSection
+        title="Supplier risk score weights"
+        description={`Five factors, each 0 to 100, adding up to exactly 100. Saving stamps a new formula version on later scores. Past scores are not rewritten. Current version: ${data.formula_version ?? "rs-1"}.`}
+      >
       <div className="space-y-5 rounded-2xl border border-border/60 bg-card/80 p-5 shadow-sm">
-        <div>
-          <h2 className="text-base font-semibold">Supplier risk score weights</h2>
-          <p className="text-sm text-muted">
-            Five factors, each 0 to 100, adding up to exactly 100. Saving stamps a new formula version on later scores.
-            Past scores are not rewritten. Current version: {data.formula_version ?? "rs-1"}.
-          </p>
-        </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {FACTOR_KEYS.map((k) => (
             <Field key={k} label={`${FACTOR_LABEL[k]} weight (%)`} error={err(k)}>
@@ -106,6 +103,7 @@ function Editor({ data, canEdit }: { data: RiskWeights; canEdit: boolean }) {
           </Field>
         </div>
       </div>
+      </FormSection>
       {canEdit && (
         <div className="flex items-center gap-3">
           <Button type="submit" disabled={!dirty || !v.ok || save.isPending}>

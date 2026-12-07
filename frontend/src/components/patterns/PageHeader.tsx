@@ -14,7 +14,7 @@ export interface PageHeaderProps {
 /** Shared page header recipe: eyebrow, large title, one-line description, actions on the right. */
 export function PageHeader({ eyebrow, title, description, actions, meta, className }: PageHeaderProps) {
   return (
-    <header
+    <header data-tour="page-header"
       className={cn(
         'flex flex-wrap items-end justify-between gap-4 duration-200 animate-in fade-in slide-in-from-bottom-1',
         className,

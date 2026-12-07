@@ -12,12 +12,16 @@ import {
 import type { EventType, Supplier } from "@/api/types";
 import type { WhatIfRequest } from "@/api/whatif";
 import { Button, Field, Input, Select } from "@/components/ui";
+import { GRID_FILL, fillSpan } from "@/features/admin/ui/gridFill";
 import { cn } from "@/lib/utils";
 import {
   EVENT_LABELS,
   PRESETS,
   type Preset,
 } from "./labels";
+
+// 5 event types: 2 -> 3 columns; fillSpan spreads the short last row (no orphan tile).
+const EVENT_COLS = { base: 2, sm: 3 } as const;
 
 const EVENT_ICONS: Record<EventType, typeof Factory> = {
   FACTORY_OUTAGE: Factory,
@@ -135,8 +139,8 @@ export function WhatIfForm({
 
       <div role="radiogroup" aria-label="Event type" className="space-y-2">
         <p className="text-sm font-medium">Event type</p>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {(Object.keys(EVENT_LABELS) as EventType[]).map((t) => {
+        <div data-testid="event-type-grid" className={GRID_FILL}>
+          {(Object.keys(EVENT_LABELS) as EventType[]).map((t, i, all) => {
             const Icon = EVENT_ICONS[t];
             const on = values.event_type === t;
             return (
@@ -147,7 +151,8 @@ export function WhatIfForm({
                 aria-checked={on}
                 onClick={() => set({ event_type: t })}
                 className={cn(
-                  "flex flex-col items-center gap-1.5 rounded-xl border p-3 text-center text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  fillSpan(i, all.length, EVENT_COLS),
+                  "flex flex-col items-center justify-center gap-1.5 rounded-xl border p-3 text-center text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   on
                     ? "border-primary bg-primary/10 text-primary shadow-sm"
                     : "border-border/60 bg-card text-muted hover:border-primary/40 hover:text-foreground",

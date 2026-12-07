@@ -62,7 +62,7 @@ export function ImpactChainCard({ caseId }: { caseId: string }) {
   }
 
   return (
-    <Card role="region" aria-labelledby={headingId} className="rounded-2xl border-border/60">
+    <Card data-tour="impact-chain" role="region" aria-labelledby={headingId} className="rounded-2xl border-border/60">
       <CardHeader>
         <CardTitle id={headingId}>Impact chain</CardTitle>
         {q.isSuccess && <span className="text-xs text-muted">Event to customer orders</span>}

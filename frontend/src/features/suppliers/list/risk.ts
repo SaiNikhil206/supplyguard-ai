@@ -19,7 +19,7 @@ const GRADS = [
   'from-primary to-primary',
   'from-primary to-brand-2',
   'from-slate-600 to-slate-500',
-  'from-indigo-600 to-indigo-400',
+  'from-blue-700 to-blue-500',
   'from-slate-500 to-slate-400',
 ];
 

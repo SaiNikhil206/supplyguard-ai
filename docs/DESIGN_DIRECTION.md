@@ -51,3 +51,29 @@ Roop's feedback: too many colours distract. v3.1 keeps the v3 layout, spacing, l
 **Charts.** Trends (exposure, tokens, cost) use the accent with a light area fill, optionally paired with neutral slate. Multi-series stacks (tokens by capability, supplier exposure, categories) use one indigo family in shades plus slate (`CATEGORY_COLORS`, `CAPABILITY_COLOR`). Only severity/status charts use semantic colours: severity donut and mix, risk levels, status pipeline (in-flight steps climb an indigo ramp; only outcomes use green/amber/red). No rainbow; legends always show labels.
 
 **Contrast (WCAG AA).** Semantic chip text on tint: light `-700`/`-800` (amber `-800`) on `-50`/`/10`, dark `-300` on translucent `/10`; never `-500/-600` text on white. Accent `--primary` is about 8.5:1 on white and about 9:1 on the dark card.
+
+## v3.2 EasyStepIn brand (R-29)
+The product stays **SupplyGuard AI**, shown as **"SupplyGuard AI by EasyStepIn"**. The calm v3.1 rules (neutral chrome, colour only for meaning, severity colours unchanged) still apply; only the single brand accent and the font change. Values were measured on easystepin.com.
+
+**Colours**
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--primary` / `--ring` | `#0F52BA` (217 85% 39%) | 217 92% 70% | primary button, links, active nav, focus ring |
+| `--primary-hover` | 217 85% 33% | 217 92% 77% | primary button hover |
+| `--accent` / `--accent-foreground` | 217 85% 96% / 217 80% 28% | 217 45% 21% / 217 90% 88% | active nav tint, selected rows |
+| `--lime` | `#ACDC04` (73 96% 44%) | 73 96% 50% | tiny brand highlight only |
+
+Lime is a sparing accent: a small bar or dot on dark or blue surfaces (login panel). It fails as text or as an icon on white (about 1.4:1), so never use it for text, borders or fills on light surfaces. Severity and status colours are unchanged. Charts use one blue family (`#0F52BA`, `#5b8ade`, `#8fb0e8`) plus slate. Contrast numbers are enforced by `src/test/contrast.test.ts`.
+
+**Font:** Outfit (Google Fonts, 400-800) is the sans font; JetBrains Mono stays for numbers.
+
+**Logo usage**
+- Assets are in `frontend/public/brand/` (see its README): full logo, `esi` emblem, favicon, apple-touch-icon.
+- Expanded sidebar: emblem + "SupplyGuard AI" + "by EasyStepIn". Collapsed: emblem only with `aria-label` "SupplyGuard AI by EasyStepIn". Login: full logo + name. Footer: "Built by EasyStepIn".
+- Logo and emblem always sit on a white chip, so the dark figure and wordmark stay legible in dark mode and on the dark login panel.
+- Give logo images meaningful `alt` ("EasyStepIn logo"); the emblem next to text is decorative (`alt=""`).
+
+**Do not**
+- Recolour, stretch, crop, rotate, add effects or shadows to the logo; do not put it on a coloured or busy background.
+- Use lime as text on white, or as a second general accent; no rainbow charts.
+- Invent a new product logo; the old shield mark is retired.

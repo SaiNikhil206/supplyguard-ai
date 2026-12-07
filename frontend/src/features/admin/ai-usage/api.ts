@@ -15,11 +15,11 @@ export const CAPABILITY_LABEL: Record<CapabilityId, string> = {
   evidence_check: 'Evidence Check',
 };
 
-/** One chart colour per capability: a single indigo family in shades (plus neutral slate), never a rainbow. */
+/** One chart colour per capability: a single blue family in shades (plus neutral slate), never a rainbow. */
 export const CAPABILITY_COLOR: Record<CapabilityId, string> = {
-  risk_analyst: '#4f46e5',
-  recovery_planner: '#818cf8',
-  whatif_simulator: '#a5b4fc',
+  risk_analyst: '#0F52BA',
+  recovery_planner: '#5b8ade',
+  whatif_simulator: '#8fb0e8',
   evidence_check: '#94a3b8',
 };
 

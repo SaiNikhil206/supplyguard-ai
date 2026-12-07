@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { PageHeader } from '@/components/patterns';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui';
+import { PageHeader, Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui';
 import { BillingTab } from './BillingTab';
 import { CapabilityStatusStrip } from './CapabilityState';
 import { presetRange, type RangePreset } from './format';
@@ -28,6 +27,7 @@ export function AiUsagePage() {
         eyebrow="Admin"
         title="AI Usage & Billing"
         description="Credits, cost and limits for AI capabilities across your tenant."
+        meta={<span>Credits: <strong>1 credit = 1,000 tokens</strong></span>}
       />
       <CapabilityStatusStrip />
       <Tabs
