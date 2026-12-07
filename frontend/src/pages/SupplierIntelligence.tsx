@@ -89,7 +89,7 @@ export default function SupplierIntelligence() {
           data && (
             <>
               <p aria-live="polite">
-                <strong>{data.count}</strong> {data.count === 1 ? 'supplier' : 'suppliers'}
+                <strong>{`${data.count} ${data.count === 1 ? 'supplier' : 'suppliers'}`}</strong>
                 {hasFilters ? ' match your filters' : ' in your base'}
               </p>
               {counts && (
