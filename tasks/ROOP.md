@@ -377,3 +377,17 @@
 - **Done in:** -
 - **Notes:** Roop 4 Dec: "frontend with mock for now is enough". Real APIs come later from N-17, N-16, U-10/U-11 once R-22 and the proposal sections are signed. Plan: piece | runs as | model / effort | branch -- risk score + weights | nested session | sonnet / medium | `roop/R-28-v2-frontend-mocks--risk` ; lifecycle qualify/activate | nested session | sonnet / medium | `roop/R-28-v2-frontend-mocks--lifecycle` ; verification badge + reconciliation page | nested session | sonnet / medium | `roop/R-28-v2-frontend-mocks--recon` ; run suites | test-runner | haiku / low ; review | reviewer-lite | sonnet / medium. Status review (4 Dec): built and green on mocks; done once the PROPOSED sections B, C, E, J, K, L, N are signed by Nikhil and Uday and the real endpoints (N-17, N-16, U-10/U-11) replace the mocks. Extra field kept beyond spec L: drift item `status` OPEN/RESOLVED (added to the proposal).
 
+### R-29: EasyStepIn branding ("SupplyGuard AI by EasyStepIn")
+- **Status:** in-progress
+- **Sprint:** S4 (7-9 Dec) | **Est:** 1d | **Depends:** R-27
+- **Branch:** `roop/R-29-easystepin-branding`
+- **Model hint:** sonnet / medium
+- **Deliverables:** EasyStepIn official logo (downloaded from easystepin.com with Roop's approval, 7 Dec) in sidebar header, login and favicon; product name stays "SupplyGuard AI" with "by EasyStepIn"; palette moves to EasyStepIn blue #0F52BA (primary) with lime #ACDC04 as a sparing accent, keeping the calm v3.1 rule (colour only for meaning); font Outfit; DESIGN_DIRECTION.md updated.
+- **Acceptance:**
+  - [ ] Logo shows in the expanded sidebar, the login page and the browser tab; a square "esi" emblem is used when the sidebar is collapsed
+  - [ ] "SupplyGuard AI by EasyStepIn" on login and sidebar; footer or about line credits EasyStepIn
+  - [ ] Primary blue and lime tokens in light and dark mode pass WCAG 2.2 AA contrast (token contrast test updated)
+  - [ ] Outfit font loaded; no layout breaks at 1440 px and 375 px; lint, typecheck, tests, build green; axe clean
+- **Done in:** -
+- **Notes:** Brand source: easystepin.com (primary rgb 15,82,186 = #0F52BA; accent rgb 172,220,4 = #ACDC04; font Outfit). Logo file `easystepin-01-blue-1-1-1.png` (5396x2263) is the registered EasyStepIn logo; it is resized for the web. Plan: piece | runs as | model / effort | branch -- branding | nested session | sonnet / medium | `roop/R-29-easystepin-branding--brand` ; tests | test-runner | haiku / low ; review | reviewer-lite | sonnet / medium.
+
