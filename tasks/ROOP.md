@@ -392,7 +392,7 @@
 - **Notes:** Roop 8 Dec approved. Branch based on the combined R-29 + R-30 + R-31 preview (ea93930), so it merges after them. Roop approved three + @react-three/fiber on 8 Dec (bot + voice scope added). Plan: piece | runs as | model / effort | branch -- tour + help | nested session | sonnet / medium | `roop/R-32-guided-tour--tour`.
 
 ### R-33: Advanced sidebar (test version, behind a toggle)
-- **Status:** in-progress
+- **Status:** review
 - **Sprint:** S4 (8-10 Dec) | **Est:** 1d | **Depends:** R-32
 - **Branch:** `roop/R-33-sidebar-v2-test`
 - **Model hint:** sonnet / medium
@@ -402,7 +402,7 @@
   - [ ] V2: groups collapse, filter finds pages, pins persist, badges show mock counts, rail fly-outs work by keyboard
   - [ ] Existing sidebar tests unchanged and green; new V2 tests + axe; checked at 1366/1440/1920/2560/375
 - **Done in:** -
-- **Notes:** Roop 8 Dec: "make it test version" (asked for a 3D / advanced sidebar; advanced depth styling chosen over a literal 3D object for usability). Plan: piece | runs as | model / effort | branch -- sidebar V2 | nested session | sonnet / medium | `--v2`.
+- **Notes:** Roop 8 Dec: "make it test version" (asked for a 3D / advanced sidebar; advanced depth styling chosen over a literal 3D object for usability). Plan: piece | runs as | model / effort | branch -- sidebar V2 | nested session | sonnet / medium | `--v2`. Built 7 Dec on `--v2`: all 559 tests, lint, typecheck, build green. Toggle: user menu or VITE_SIDEBAR_V2=true. Visual check only at ~800/1440/375 drawer; 1366/1920/2560 not checked.
 
 ### R-29: EasyStepIn branding ("SupplyGuard AI by EasyStepIn")
 - **Status:** in-progress
