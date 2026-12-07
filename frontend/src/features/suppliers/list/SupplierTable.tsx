@@ -86,7 +86,7 @@ export function SupplierTable({ suppliers, loading }: { suppliers?: Supplier[]; 
                       {s.country}
                     </span>
                   </TD>
-                  <TD className="text-muted">{s.category}</TD>
+                  <TD truncate maxWidth="14rem" className="text-muted">{s.category}</TD>
                   <TD>
                     <Badge tone={SUPPLIER_STATUS[s.status]?.tone ?? 'neutral'}>
                       {SUPPLIER_STATUS[s.status]?.label ?? s.status}
@@ -112,7 +112,7 @@ export function SupplierTable({ suppliers, loading }: { suppliers?: Supplier[]; 
                       )}
                     </div>
                   </TD>
-                  <TD className="text-right tabular-nums">{s.open_po_count}</TD>
+                  <TD numeric>{s.open_po_count}</TD>
                   <TD className="text-right">
                     <OnTime pct={s.on_time_delivery_pct} />
                   </TD>

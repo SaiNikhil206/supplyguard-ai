@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Scale, ShieldAlert, SlidersHorizontal, Users } from "lucide-react";
 import {
   ErrorState,
+  PageHeader,
   Skeleton,
   Tabs,
   TabsContent,
@@ -14,7 +15,6 @@ import { RiskWeightsForm } from "@/features/admin/settings/RiskWeightsForm";
 import { PolicyForm } from "@/features/admin/settings/PolicyForm";
 import { describeError } from "@/features/admin/ui/errors";
 import { UsersPanel } from "@/features/admin/settings/UsersPanel";
-import { PageHeader } from "@/features/admin/ui/PageHeader";
 
 const TABS = [
   { id: "thresholds", label: "Risk thresholds", icon: SlidersHorizontal },

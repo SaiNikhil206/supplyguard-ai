@@ -405,3 +405,18 @@
 - **Done in:** -
 - **Notes:** Roop 7 Dec: "make it # routing, entire application". Plan: piece | runs as | model / effort | branch -- hash routing | nested session | sonnet / medium | `roop/R-31-hash-routing--router` ; tests | test-runner | haiku / low ; review | reviewer-lite | sonnet / medium. R-29/R-30 sessions told to use Link only.
 
+### R-30: Enterprise polish - no card gaps, richer pages, big-screen layouts
+- **Status:** in-progress
+- **Sprint:** S4 (7-10 Dec) | **Est:** 2.5d | **Depends:** R-28 (R-29 merges alongside)
+- **Branch:** `roop/R-30-enterprise-polish`
+- **Model hint:** sonnet / medium (uses frontend-design, ui-ux-pro-max, design:design-critique skills)
+- **Deliverables:** fix the card gaps found on 7 Dec (Overview, case detail, AI Usage, Lifecycle, Supplier detail, Integration Center, What-if: stretched cards with empty space, orphan cards in a last grid row); richer enterprise page design (page headers with context and actions, consistent card anatomy, dense professional tables, meaningful empty states); layouts verified at 100% zoom at 1366, 1440, 1920 and 2560 px wide plus 375 px.
+- **Acceptance:**
+  - [ ] No card has more than 24 px of unintended empty space and no grid leaves an orphan card at 1366, 1440, 1920 or 2560 px (Vitest layout checks where possible; advisor visual check)
+  - [ ] Every page has a consistent header (title, context line, primary action) and consistent card anatomy
+  - [ ] Tables are dense and readable (sticky header, aligned numbers, row hover, truncation with tooltip)
+  - [ ] Large screens use the space well (no over-stretched lines; grids add columns instead of stretching)
+  - [ ] Lint, typecheck, tests, build green; axe clean; WCAG 2.2 AA kept
+- **Done in:** -
+- **Notes:** Roop 7 Dec: "some pages have gaps in cards; login and a few pages very basic; make it a rich enterprise-level application; test at 100% window size and on big screens". Login and branding are in R-29. Plan: piece | runs as | model / effort | branch -- Overview, Supplier detail, Case detail | nested session | sonnet / medium | `--insight` ; AI Usage, Lifecycle, Integration, What-if, Reconciliation | nested session | sonnet / medium | `--admin` ; Risk list, Suppliers list, Approvals, Recommendations, Audit, Settings, Profile + shared PageHeader | nested session | sonnet / medium | `--lists` ; tests | test-runner | haiku / low ; design review | design:design-critique + reviewer-lite.
+

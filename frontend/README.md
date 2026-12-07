@@ -140,3 +140,18 @@ Free-tier backends (Render/Koyeb) may sleep when idle: the **first request can t
 - [ ] Refresh token lifetime short, rotation off (see Auth/token notes above).
 - [ ] Seed data loaded (`load_seed --demo-users`) and a health endpoint available for warm-up.
 - [ ] Send Roop the final backend URL so they set `VITE_API_BASE_URL` (or the rewrite destination).
+
+## Shared page and table components (R-30)
+
+All live in `src/components/ui` and are exported from `@/components/ui`. New props are optional, so existing callers are unchanged.
+
+- **`PageHeader`**: `eyebrow`, `title`, `description` (context line), `meta` (row of counts or a last-updated time, under the description), `actions` (right slot), `children` (stat tiles or tabs inside the header block).
+- **`Table`** (with `THead`, `TBody`, `TR`, `TH`, `TD`):
+  - `density="comfortable" | "compact"`
+  - `stickyHeader` plus `maxHeight` (default `70vh`) pins the header while the body scrolls
+  - `zebra` tints alternate rows
+  - `TH` and `TD` take `numeric` for right-aligned tabular figures
+  - `TD` takes `truncate` with `maxWidth` (default `24rem`); string children become the `title` tooltip
+- **`Card`** slots: `CardHeader`, `CardBody`, `CardFooter`; `CardHeading` stacks a title and description inside the header.
+- **`EmptyState`**: `icon`, `title`, `description`, `action` (primary), `secondaryAction`, `compact`.
+- **`FormSection`**: settings layout with title and description on the left, fields on the right (stacks below `lg`).

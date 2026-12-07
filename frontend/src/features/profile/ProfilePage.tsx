@@ -1,8 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useMutation } from '@tanstack/react-query';
-import { Bell, Palette, UserRound } from 'lucide-react';
-import { PageHeader } from '@/components/patterns';
-import { Button, Card, CardBody, CardDescription, CardHeader, CardTitle, Field, Input, Select, Avatar, AvatarFallback } from '@/components/ui';
+import { Button, Card, CardBody, Field, FormSection, Input, PageHeader, Select, Avatar, AvatarFallback } from '@/components/ui';
 import { toast } from '@/components/ui/Toaster';
 import { useAuth } from '@/auth/AuthProvider';
 import { ApiError } from '@/api/client';
@@ -64,7 +62,7 @@ export function ProfilePage() {
   if (!me || !user) return null;
 
   return (
-    <section className="mx-auto max-w-3xl space-y-6">
+    <section className="mx-auto max-w-4xl space-y-6">
       <PageHeader eyebrow="Account" title="Profile" description="Your details, notifications and appearance." />
 
       <div className="flex items-center gap-4 rounded-2xl border border-border bg-card p-5 shadow-soft">
@@ -81,13 +79,9 @@ export function ProfilePage() {
         </div>
       </div>
 
-      <form onSubmit={onSubmit} noValidate className="space-y-6" aria-label="Profile form">
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <UserRound aria-hidden="true" className="h-4 w-4 text-primary" /> Personal details
-            </CardTitle>
-          </CardHeader>
+      <form onSubmit={onSubmit} noValidate className="divide-y divide-border" aria-label="Profile form">
+        <FormSection title="Personal details" description="Shown to teammates on approvals and audit entries.">
+          <Card>
           <CardBody className="grid gap-4 sm:grid-cols-2">
             <Field label="Display name" error={errors.name}>
               <Input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
@@ -102,14 +96,11 @@ export function ProfilePage() {
               <Input value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} autoComplete="organization-title" placeholder="Procurement lead" />
             </Field>
           </CardBody>
-        </Card>
+          </Card>
+        </FormSection>
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Bell aria-hidden="true" className="h-4 w-4 text-muted" /> Notifications
-            </CardTitle>
-          </CardHeader>
+        <FormSection title="Notifications" description="Choose which events send you an alert.">
+          <Card>
           <CardBody className="space-y-3">
             {PREF_LABELS.map(({ key, label, hint }) => (
               <label key={key} className="flex cursor-pointer items-start gap-3 rounded-xl p-2 hover:bg-surface-2">
@@ -126,15 +117,11 @@ export function ProfilePage() {
               </label>
             ))}
           </CardBody>
-        </Card>
+          </Card>
+        </FormSection>
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Palette aria-hidden="true" className="h-4 w-4 text-muted" /> Appearance
-            </CardTitle>
-            <CardDescription>Applies immediately and is remembered on this device.</CardDescription>
-          </CardHeader>
+        <FormSection title="Appearance" description="Applies immediately and is remembered on this device.">
+          <Card>
           <CardBody className="max-w-xs">
             <Field label="Theme">
               <Select value={theme} onChange={(e) => setTheme(e.target.value as Theme)}>
@@ -143,9 +130,10 @@ export function ProfilePage() {
               </Select>
             </Field>
           </CardBody>
-        </Card>
+          </Card>
+        </FormSection>
 
-        <div className="flex justify-end">
+        <div className="flex justify-end pt-6">
           <Button type="submit" disabled={save.isPending}>
             {save.isPending ? 'Saving...' : 'Save changes'}
           </Button>

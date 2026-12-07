@@ -6,8 +6,7 @@ import { listSuppliers } from '@/api/endpoints';
 import { useClampPage } from '@/api/useClampPage';
 import { queryKeys } from '@/api/queries';
 import { ApiError } from '@/api/client';
-import { PageHeader } from '@/components/patterns';
-import { Button, Card, EmptyState, ErrorState, Input, Select } from '@/components/ui';
+import { Button, Card, EmptyState, ErrorState, Input, PageHeader, Select } from '@/components/ui';
 import { cn } from '@/lib/utils';
 import { SupplierTable } from '@/features/suppliers/list/SupplierTable';
 import { SummaryChips } from '@/features/suppliers/list/SummaryChips';
@@ -86,11 +85,19 @@ export default function SupplierIntelligence() {
         eyebrow="Suppliers"
         title="Supplier Intelligence"
         description="Risk, reliability and disruption exposure across your supplier base."
-        actions={
+        meta={
           data && (
-            <p className="rounded-full bg-primary/10 px-3 py-1 text-sm font-medium text-primary" aria-live="polite">
-              {data.count} {data.count === 1 ? 'supplier' : 'suppliers'}
-            </p>
+            <>
+              <p aria-live="polite">
+                <strong>{data.count}</strong> {data.count === 1 ? 'supplier' : 'suppliers'}
+                {hasFilters ? ' match your filters' : ' in your base'}
+              </p>
+              {counts && (
+                <p>
+                  <strong>{counts.HIGH + counts.CRITICAL}</strong> high or critical risk
+                </p>
+              )}
+            </>
           )
         }
       />
