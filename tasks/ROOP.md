@@ -377,3 +377,17 @@
 - **Done in:** -
 - **Notes:** Roop 4 Dec: "frontend with mock for now is enough". Real APIs come later from N-17, N-16, U-10/U-11 once R-22 and the proposal sections are signed. Plan: piece | runs as | model / effort | branch -- risk score + weights | nested session | sonnet / medium | `roop/R-28-v2-frontend-mocks--risk` ; lifecycle qualify/activate | nested session | sonnet / medium | `roop/R-28-v2-frontend-mocks--lifecycle` ; verification badge + reconciliation page | nested session | sonnet / medium | `roop/R-28-v2-frontend-mocks--recon` ; run suites | test-runner | haiku / low ; review | reviewer-lite | sonnet / medium. Status review (4 Dec): built and green on mocks; done once the PROPOSED sections B, C, E, J, K, L, N are signed by Nikhil and Uday and the real endpoints (N-17, N-16, U-10/U-11) replace the mocks. Extra field kept beyond spec L: drift item `status` OPEN/RESOLVED (added to the proposal).
 
+### R-31: Hash routing for the whole app
+- **Status:** in-progress
+- **Sprint:** S4 (7-8 Dec) | **Est:** 0.5d | **Depends:** R-19
+- **Branch:** `roop/R-31-hash-routing`
+- **Model hint:** sonnet / medium
+- **Deliverables:** switch the SPA from browser history routing to hash routing (`/#/risk/RC-000045`) for every route: router config, all internal links and redirects (including the R-14 `/agents/*` legacy redirects and query strings like `?case=`), auth redirect after login, 404 page, deep links and refresh. Old path URLs (`/risk?case=...`) still land on the right hash route. Static-hosting friendly (Vercel rewrite no longer required for deep links; keep `vercel.json` valid).
+- **Acceptance:**
+  - [ ] Every route works as `/#/...` including refresh and back/forward; query strings preserved
+  - [ ] Legacy path URLs and `/agents/*` redirect to the matching hash route with query string
+  - [ ] No raw `<a href="/...">` internal links remain (lint rule or test guards it)
+  - [ ] Login redirect returns to the requested hash route; tests updated; lint, typecheck, tests, build green
+- **Done in:** -
+- **Notes:** Roop 7 Dec: "make it # routing, entire application". Plan: piece | runs as | model / effort | branch -- hash routing | nested session | sonnet / medium | `roop/R-31-hash-routing--router` ; tests | test-runner | haiku / low ; review | reviewer-lite | sonnet / medium. R-29/R-30 sessions told to use Link only.
+
