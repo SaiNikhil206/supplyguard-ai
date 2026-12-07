@@ -117,7 +117,7 @@ export default function GuideBot3D(props: GuideBotProps) {
     <Canvas
       frameloop="demand"
       dpr={[1, 1.5]}
-      camera={{ position: [0, 0.1, 4.6], fov: 34 }}
+      camera={{ position: [0, 0.25, 5.6], fov: 36 }}
       gl={{ alpha: true, antialias: true, powerPreference: 'low-power' }}
       aria-hidden="true"
     >
