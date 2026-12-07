@@ -84,7 +84,7 @@ export function AppShell() {
         )}
       >
         <Brand collapsed={collapsed} />
-        <div className="flex-1 overflow-y-auto overflow-x-hidden">
+        <div className="flex-1 overflow-y-auto overflow-x-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <SidebarNav collapsed={collapsed} />
         </div>
         <div className="border-t border-sidebar-border p-3">
@@ -114,7 +114,7 @@ export function AppShell() {
           <SheetTitle className="sr-only">Navigation</SheetTitle>
           <SheetDescription className="sr-only">Main navigation menu</SheetDescription>
           <Brand />
-          <div className="flex-1 overflow-y-auto">
+          <div className="flex-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <SidebarNav label="Mobile" onNavigate={() => setMobileOpen(false)} />
           </div>
         </SheetContent>
