@@ -166,10 +166,10 @@ export function WhatIfResults({ result }: { result: WhatIfResult }) {
               <TR>
                 <TH>PO</TH>
                 <TH>Item</TH>
-                <TH>Qty</TH>
-                <TH>Exposure</TH>
+                <TH className="text-right">Qty</TH>
+                <TH className="text-right">Exposure</TH>
                 <TH>Due</TH>
-                <TH>Days late (est.)</TH>
+                <TH className="text-right">Days late (est.)</TH>
                 <TH>Stock cover</TH>
               </TR>
             </THead>
@@ -183,12 +183,12 @@ export function WhatIfResults({ result }: { result: WhatIfResult }) {
                 <TR key={`${p.po_id}-${p.item_id}`}>
                   <TD className="font-mono text-xs">{p.po_id}</TD>
                   <TD className="font-mono text-xs">{p.item_id}</TD>
-                  <TD>{p.affected_qty}</TD>
-                  <TD>
+                  <TD className="text-right tabular-nums">{p.affected_qty}</TD>
+                  <TD className="text-right tabular-nums">
                     <Money value={p.exposure_amount} />
                   </TD>
                   <TD>{p.due_date}</TD>
-                  <TD>
+                  <TD className="text-right">
                     <Badge
                       tone={p.estimated_delay_days > 7 ? "danger" : "warning"}
                     >

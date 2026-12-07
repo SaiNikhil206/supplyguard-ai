@@ -72,8 +72,8 @@ export function ReconciliationPage() {
               <AlertDescription>{run.error instanceof ApiError ? run.error.message : 'Could not start a run.'}</AlertDescription>
             </Alert>
           )}
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="Last run summary" role="group">
-            <div className="rounded-xl border border-border/70 bg-card p-4">
+          <div className="grid grid-cols-3 gap-4 lg:grid-cols-4" data-testid="recon-summary" aria-label="Last run summary" role="group">
+            <div className="col-span-3 rounded-xl border border-border/70 bg-card p-4 lg:col-span-1">
               <p className="text-xs text-muted">Last run</p>
               <p className="text-sm font-semibold" data-testid="last-run">
                 {q.data.run.finished_at ? formatDateTime(q.data.run.finished_at) : 'Running now'}

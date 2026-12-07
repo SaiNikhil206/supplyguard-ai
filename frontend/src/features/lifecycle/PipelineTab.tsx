@@ -58,7 +58,7 @@ export function PipelineTab() {
       </div>
       <div className="flex gap-4 overflow-x-auto pb-2">
         {STAGES.map((stage) => (
-          <section key={stage} aria-label={`${STAGE_LABEL[stage]} stage`} className="w-64 shrink-0 rounded-2xl border border-border/60 bg-surface-2/60 p-3">
+          <section key={stage} aria-label={`${STAGE_LABEL[stage]} stage`} className="w-64 shrink-0 rounded-2xl 2xl:w-auto 2xl:min-w-64 2xl:flex-1 border border-border/60 bg-surface-2/60 p-3">
             <header className="mb-3 flex items-center justify-between">
               <h3 className="text-sm font-semibold text-foreground">{STAGE_LABEL[stage]}</h3>
               <Badge tone={STAGE_TONE[stage]} data-testid={`count-${stage}`}>

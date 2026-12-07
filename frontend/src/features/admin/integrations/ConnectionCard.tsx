@@ -47,7 +47,7 @@ export function ConnectionCard({ connection: c }: { connection: Connection }) {
   return (
     <div
       data-testid={`connection-${c.id}`}
-      className="rounded-2xl border border-border/60 bg-card/80 p-5 shadow-sm backdrop-blur transition hover:shadow-md"
+      className="h-full w-full rounded-2xl border border-border/60 bg-card/80 p-5 shadow-sm backdrop-blur transition hover:shadow-md"
     >
       <div className="flex flex-col gap-4">
         <div className="flex items-start justify-between gap-3">
