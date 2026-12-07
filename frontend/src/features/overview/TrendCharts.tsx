@@ -20,9 +20,9 @@ function summarize(data: TrendPoint[], label: string, fmt: (n: number) => string
 export function ExposureTrendChart({ data }: { data: TrendPoint[] }) {
   const gid = `exp${useId().replace(/:/g, '')}`;
   return (
-    <>
+    <div className="flex flex-1 flex-col">
       <p className="sr-only">{summarize(data, 'Exposure', compactInr)}</p>
-      <div role="img" aria-label="Area chart of exposure over time" className="h-72 w-full">
+      <div role="img" aria-label="Area chart of exposure over time" className="min-h-72 w-full flex-1">
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
             <defs>
@@ -42,15 +42,15 @@ export function ExposureTrendChart({ data }: { data: TrendPoint[] }) {
           </AreaChart>
         </ResponsiveContainer>
       </div>
-    </>
+    </div>
   );
 }
 
 export function CasesTrendChart({ data }: { data: TrendPoint[] }) {
   return (
-    <>
+    <div className="flex flex-1 flex-col">
       <p className="sr-only">{summarize(data, 'Open risk cases', String)}</p>
-      <div role="img" aria-label="Bar chart of open risk cases over time" className="h-72 w-full">
+      <div role="img" aria-label="Bar chart of open risk cases over time" className="min-h-72 w-full flex-1">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
             <CartesianGrid stroke={hsl('border')} strokeOpacity={0.5} vertical={false} />
@@ -64,6 +64,6 @@ export function CasesTrendChart({ data }: { data: TrendPoint[] }) {
           </BarChart>
         </ResponsiveContainer>
       </div>
-    </>
+    </div>
   );
 }

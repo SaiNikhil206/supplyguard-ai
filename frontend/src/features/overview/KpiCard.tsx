@@ -1,11 +1,9 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowDown, ArrowUp } from 'lucide-react';
-import type { TrendPoint } from '@/api/types';
 import { CountUp, type StatDelta } from '@/components/patterns';
 import { Skeleton } from '@/components/ui/Spinner';
 import { cn } from '@/lib/utils';
-import { Sparkline } from './charts/Sparkline';
 
 export type KpiTone = 'violet' | 'sky' | 'indigo' | 'rose' | 'amber' | 'emerald';
 
@@ -33,20 +31,18 @@ export interface KpiCardProps {
   tone: KpiTone;
   delta?: StatDelta;
   hint?: string;
-  /** Only passed when the API has a series for this metric. */
-  trend?: TrendPoint[];
   loading?: boolean;
   /** Makes the whole tile a link to the list behind the number. */
   to?: string;
 }
 
 /** KPI tile: tinted icon, big number, delta chip and (where a series exists) a sparkline. */
-export function KpiCard({ label, value, icon, tone, delta, hint, trend, loading, to }: KpiCardProps) {
+export function KpiCard({ label, value, icon, tone, delta, hint, loading, to }: KpiCardProps) {
   const t = TONE[tone];
   return (
     <div
       aria-busy={loading || undefined}
-      className="relative flex flex-col rounded-2xl border border-border/60 bg-card/80 p-5 shadow-sm backdrop-blur transition hover:shadow-md"
+      className="relative flex h-full flex-col rounded-2xl border border-border/60 bg-card/80 p-4 shadow-sm backdrop-blur transition hover:shadow-md"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="text-xs font-medium uppercase tracking-wide text-muted">
@@ -68,11 +64,10 @@ export function KpiCard({ label, value, icon, tone, delta, hint, trend, loading,
       {loading ? (
         <div data-testid="kpi-skeleton" className="mt-3 space-y-2">
           <Skeleton className="h-8 w-24" />
-          <Skeleton className="h-10 w-full" />
         </div>
       ) : (
         <>
-          <div className="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-foreground">
+          <div className="mt-2 truncate text-2xl font-semibold tabular-nums tracking-tight text-foreground">
             {typeof value === 'number' ? <CountUp value={value} /> : value}
           </div>
           <div className="mt-2 flex min-h-[1.5rem] flex-wrap items-center gap-2">
@@ -94,11 +89,6 @@ export function KpiCard({ label, value, icon, tone, delta, hint, trend, loading,
             )}
             {hint && <span className="text-xs text-muted">{hint}</span>}
           </div>
-          {trend && trend.length > 2 && (
-            <div className="mt-2">
-              <Sparkline data={trend} color={t.stroke} />
-            </div>
-          )}
         </>
       )}
     </div>
