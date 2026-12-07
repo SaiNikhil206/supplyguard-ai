@@ -377,6 +377,20 @@
 - **Done in:** -
 - **Notes:** Roop 4 Dec: "frontend with mock for now is enough". Real APIs come later from N-17, N-16, U-10/U-11 once R-22 and the proposal sections are signed. Plan: piece | runs as | model / effort | branch -- risk score + weights | nested session | sonnet / medium | `roop/R-28-v2-frontend-mocks--risk` ; lifecycle qualify/activate | nested session | sonnet / medium | `roop/R-28-v2-frontend-mocks--lifecycle` ; verification badge + reconciliation page | nested session | sonnet / medium | `roop/R-28-v2-frontend-mocks--recon` ; run suites | test-runner | haiku / low ; review | reviewer-lite | sonnet / medium. Status review (4 Dec): built and green on mocks; done once the PROPOSED sections B, C, E, J, K, L, N are signed by Nikhil and Uday and the real endpoints (N-17, N-16, U-10/U-11) replace the mocks. Extra field kept beyond spec L: drift item `status` OPEN/RESOLVED (added to the proposal).
 
+### R-32: Guided product tour and in-page help
+- **Status:** in-progress
+- **Sprint:** S4 (8-10 Dec) | **Est:** 1d | **Depends:** R-29, R-30, R-31
+- **Branch:** `roop/R-32-guided-tour`
+- **Model hint:** sonnet / medium
+- **Deliverables:** first-login guided tour (6-8 steps: Overview, simulate disruption, case + impact chain + AI evidence, approve, verification badge, Reconciliation, AI Usage budget, Lifecycle) built with existing Radix components, no new library; skippable, restartable from user menu (Help > Restart tour), keyboard operable, remembered per user; a "?" page-help popover in the same place on every page (one line purpose + key action); optional demo banner behind `VITE_DEMO_BANNER`.
+- **Acceptance:**
+  - [ ] Tour starts once on first login, can be skipped, resumed and restarted; state persisted per user
+  - [ ] Each step highlights its target, works with hash routing, and handles a missing target without breaking
+  - [ ] Keyboard: Next/Back/Escape, focus trapped in the step and returned after; WCAG 2.2 AA (consistent help 3.2.6, focus not obscured)
+  - [ ] Page help on every main page in the same position; tests + axe; lint, typecheck, build green; checked at 1366/1440/1920/2560/375
+- **Done in:** -
+- **Notes:** Roop 8 Dec approved. Branch based on the combined R-29 + R-30 + R-31 preview (ea93930), so it merges after them. Plan: piece | runs as | model / effort | branch -- tour + help | nested session | sonnet / medium | `roop/R-32-guided-tour--tour`.
+
 ### R-29: EasyStepIn branding ("SupplyGuard AI by EasyStepIn")
 - **Status:** in-progress
 - **Sprint:** S4 (7-9 Dec) | **Est:** 1d | **Depends:** R-27
