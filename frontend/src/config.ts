@@ -16,5 +16,6 @@ export function parseDemoHint(value: string | undefined): boolean {
 export const config = {
   apiBaseUrl: import.meta.env.VITE_API_BASE_URL ?? '/api/v1',
   apiMock: parseApiMock(import.meta.env.VITE_API_MOCK, import.meta.env.DEV),
+  version: typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '0.0.0',
   demoHint: parseDemoHint(import.meta.env.VITE_DEMO_HINT),
 };

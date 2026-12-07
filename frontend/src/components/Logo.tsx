@@ -1,40 +1,32 @@
 import { cn } from '@/lib/utils';
 
-/** SupplyGuard mark: a shield outline whose centre is a connected supply node. */
-export function LogoMark({ className }: { className?: string }) {
+export const BRAND_NAME = 'SupplyGuard AI by EasyStepIn';
+
+/**
+ * EasyStepIn emblem (ring of figures with "esi"). Sits on a white chip so the dark figure and colours
+ * stay legible on dark surfaces. Decorative by default: the text next to it carries the name.
+ */
+export function LogoMark({ className, alt = '' }: { className?: string; alt?: string }) {
   return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 32 32"
-      fill="none"
-      className={cn('h-8 w-8 shrink-0', className)}
-    >
-      <defs>
-        <linearGradient id="sg-logo-grad" x1="4" y1="2" x2="28" y2="30" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#4f46e5" />
-          <stop offset="1" stopColor="#7c3aed" />
-        </linearGradient>
-      </defs>
-      <path
-        d="M16 2.5 4.5 7v8.2c0 7 4.7 12.6 11.5 14.3 6.8-1.7 11.5-7.3 11.5-14.3V7L16 2.5Z"
-        fill="url(#sg-logo-grad)"
-      />
-      <g stroke="#fff" strokeWidth="1.8" strokeLinecap="round">
-        <path d="M16 10.5v4M16 14.5l-4.5 4M16 14.5l4.5 4" />
-      </g>
-      <g fill="#fff">
-        <circle cx="16" cy="9.5" r="2.2" />
-        <circle cx="11" cy="19.3" r="2.2" />
-        <circle cx="21" cy="19.3" r="2.2" />
-      </g>
-    </svg>
+    <span className={cn('inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white p-0.5 ring-1 ring-black/5', className)}>
+      <img src="/brand/easystepin-emblem.png" alt={alt} width={256} height={256} className="h-full w-full object-contain" />
+    </span>
   );
 }
 
-/** Sidebar wordmark: themed name, gradient "AI". */
+/** Full EasyStepIn logo (emblem + wordmark) on a white chip. Meaningful alt text. */
+export function EasyStepInLogo({ className }: { className?: string }) {
+  return (
+    <span className={cn('inline-flex rounded-lg bg-white px-3 py-2', className)}>
+      <img src="/brand/easystepin-logo.png" alt="EasyStepIn logo" width={600} height={252} className="h-10 w-auto" />
+    </span>
+  );
+}
+
+/** Product name; "by EasyStepIn" line sits under it in the sidebar. */
 export function Wordmark({ className }: { className?: string }) {
   return (
-    <span className={cn('text-base font-extrabold leading-tight tracking-tight text-foreground', className)}>
+    <span className={cn('text-base font-bold leading-tight tracking-tight text-foreground', className)}>
       SupplyGuard
       <span className="ml-1 font-bold text-primary">AI</span>
     </span>

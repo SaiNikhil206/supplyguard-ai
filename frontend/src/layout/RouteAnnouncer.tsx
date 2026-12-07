@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { navItems } from './nav';
 
-const APP = 'SupplyGuard AI';
+const APP = 'SupplyGuard AI by EasyStepIn';
 
 /** Page title for a path: longest matching nav item, else a generic name. */
 function titleForPath(pathname: string): string {

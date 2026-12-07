@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import { Menu, Moon, PanelLeftClose, PanelLeftOpen, Sun } from 'lucide-react';
 import { Button, Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui';
-import { LogoMark, Wordmark } from '@/components/Logo';
+import { BRAND_NAME, LogoMark, Wordmark } from '@/components/Logo';
 import { cn } from '@/lib/utils';
 import { useTheme } from '@/theme/ThemeProvider';
 import { SidebarNav } from './SidebarNav';
@@ -26,15 +26,17 @@ function readCollapsed(): boolean {
 
 function Brand({ collapsed = false }: { collapsed?: boolean }) {
   return (
-    <div className={cn('flex h-16 items-center gap-2.5 px-5', collapsed && 'justify-center px-0')}>
-      <LogoMark className="drop-shadow-[0_4px_10px_rgba(168,85,247,0.35)]" />
+    <div
+      className={cn('flex h-16 items-center gap-2.5 px-5', collapsed && 'justify-center px-0')}
+      {...(collapsed ? { role: 'img', 'aria-label': BRAND_NAME } : {})}
+    >
+      <LogoMark />
       {!collapsed && (
         <div className="min-w-0">
           <Wordmark className="block" />
-          <p className="whitespace-nowrap text-[11px] leading-tight text-sidebar-muted">Supply chain intelligence</p>
+          <p className="whitespace-nowrap text-[11px] leading-tight text-sidebar-muted">by EasyStepIn</p>
         </div>
       )}
-      {collapsed && <Wordmark className="sr-only" />}
     </div>
   );
 }
@@ -91,7 +93,7 @@ export function AppShell() {
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             aria-pressed={collapsed}
             className={cn(
-              'w-full justify-start rounded-xl text-sidebar-fg hover:bg-violet-50 hover:text-foreground dark:hover:bg-white/10',
+              'w-full justify-start rounded-xl text-sidebar-fg hover:bg-accent hover:text-foreground dark:hover:bg-white/10',
               collapsed && 'justify-center px-0',
             )}
           >
@@ -144,8 +146,13 @@ export function AppShell() {
           </div>
         </header>
         <main id="main" tabIndex={-1} className="flex-1 p-4 focus:outline-none sm:p-6 lg:p-8">
-          <Outlet />
+          <div className="mx-auto w-full max-w-[1600px]">
+            <Outlet />
+          </div>
         </main>
+        <footer className="border-t border-border px-4 py-3 text-xs text-muted sm:px-6 lg:px-8">
+          Built by EasyStepIn · © {new Date().getFullYear()} EasyStepIn
+        </footer>
       </div>
     </div>
   );

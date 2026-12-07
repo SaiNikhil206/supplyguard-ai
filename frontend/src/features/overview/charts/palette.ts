@@ -8,13 +8,13 @@ export const SEVERITY_COLOR: Record<Severity | RiskLevel, string> = {
   LOW: '#10b981',
 };
 
-/** Status pipeline: in-flight steps climb one indigo ramp; only outcomes use semantic colour (green recovered, amber executing, red failed); closed/rejected are slate. */
+/** Status pipeline: in-flight steps climb one blue ramp; only outcomes use semantic colour (green recovered, amber executing, red failed); closed/rejected are slate. */
 export const STATE_COLOR: Record<RiskCaseState, string> = {
   RECEIVED: '#94a3b8',
-  ANALYZING: '#a5b4fc',
-  RECOMMENDATION_READY: '#818cf8',
-  PENDING_APPROVAL: '#6366f1',
-  APPROVED: '#4f46e5',
+  ANALYZING: '#8fb0e8',
+  RECOMMENDATION_READY: '#5b8ade',
+  PENDING_APPROVAL: '#3a6fcf',
+  APPROVED: '#0F52BA',
   EXECUTING: '#f59e0b',
   RECOVERED: '#10b981',
   EXECUTION_FAILED: '#e11d48',
@@ -25,5 +25,5 @@ export const STATE_COLOR: Record<RiskCaseState, string> = {
 export const hsl = (name: string) => `hsl(var(--${name}))`;
 export const axisTick = { fill: hsl('muted-text'), fontSize: 12 };
 export const PRIMARY = 'hsl(var(--primary))';
-/** Non-semantic multi-series: ONE indigo family in shades, then slate. Never a rainbow. */
-export const CATEGORY_COLORS = ['#4f46e5', '#818cf8', '#a5b4fc', '#94a3b8', '#64748b', '#cbd5e1'];
+/** Non-semantic multi-series: ONE blue family in shades, then slate. Never a rainbow. */
+export const CATEGORY_COLORS = ['#0F52BA', '#5b8ade', '#8fb0e8', '#94a3b8', '#64748b', '#cbd5e1'];
