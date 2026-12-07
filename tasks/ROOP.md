@@ -391,3 +391,17 @@
 - **Done in:** -
 - **Notes:** Brand source: easystepin.com (primary rgb 15,82,186 = #0F52BA; accent rgb 172,220,4 = #ACDC04; font Outfit). Logo file `easystepin-01-blue-1-1-1.png` (5396x2263) is the registered EasyStepIn logo; it is resized for the web. Plan: piece | runs as | model / effort | branch -- branding | nested session | sonnet / medium | `roop/R-29-easystepin-branding--brand` ; tests | test-runner | haiku / low ; review | reviewer-lite | sonnet / medium.
 
+### R-31: Hash routing for the whole app
+- **Status:** in-progress
+- **Sprint:** S4 (7-8 Dec) | **Est:** 0.5d | **Depends:** R-19
+- **Branch:** `roop/R-31-hash-routing`
+- **Model hint:** sonnet / medium
+- **Deliverables:** switch the SPA from browser history routing to hash routing (`/#/risk/RC-000045`) for every route: router config, all internal links and redirects (including the R-14 `/agents/*` legacy redirects and query strings like `?case=`), auth redirect after login, 404 page, deep links and refresh. Old path URLs (`/risk?case=...`) still land on the right hash route. Static-hosting friendly (Vercel rewrite no longer required for deep links; keep `vercel.json` valid).
+- **Acceptance:**
+  - [ ] Every route works as `/#/...` including refresh and back/forward; query strings preserved
+  - [ ] Legacy path URLs and `/agents/*` redirect to the matching hash route with query string
+  - [ ] No raw `<a href="/...">` internal links remain (lint rule or test guards it)
+  - [ ] Login redirect returns to the requested hash route; tests updated; lint, typecheck, tests, build green
+- **Done in:** -
+- **Notes:** Roop 7 Dec: "make it # routing, entire application". Plan: piece | runs as | model / effort | branch -- hash routing | nested session | sonnet / medium | `roop/R-31-hash-routing--router` ; tests | test-runner | haiku / low ; review | reviewer-lite | sonnet / medium. R-29/R-30 sessions told to use Link only.
+
