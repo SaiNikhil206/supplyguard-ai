@@ -7,6 +7,7 @@ import { TourContext, tourAutoStartEnabled } from './context';
 import { readTourState, writeTourState } from './storage';
 import { stepsForRole, type TourStep } from './steps';
 import { TourOverlay } from './TourOverlay';
+import { TourIntro } from './TourIntro';
 
 const OVERVIEW_TARGET = '[data-tour="overview-kpis"]';
 
@@ -22,6 +23,8 @@ export function TourProvider({ children }: { children: ReactNode }) {
 
   const [active, setActive] = useState(false);
   const [index, setIndex] = useState(0);
+  // Auto-start shows an intro card first: speech needs a user click before it may play.
+  const [intro, setIntro] = useState(false);
   // undefined = not resolved yet, '' = no case available.
   const [caseId, setCaseId] = useState<string | undefined>(undefined);
   const trigger = useRef<HTMLElement | null>(null);
@@ -64,7 +67,8 @@ export function TourProvider({ children }: { children: ReactNode }) {
     if (active && userId) writeTourState(userId, { status: 'active', step: index });
   }, [active, index, userId]);
 
-  const begin = useCallback((from: number) => {
+  const begin = useCallback((from: number, withIntro = false) => {
+    setIntro(withIntro);
     trigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     setIndex(from);
     setActive(true);
@@ -87,7 +91,7 @@ export function TourProvider({ children }: { children: ReactNode }) {
       if (document.querySelector(OVERVIEW_TARGET) || tries > 30) {
         window.clearInterval(timer);
         autoChecked.current = userId;
-        begin(saved ? Math.min(saved.step, steps.length - 1) : 0);
+        begin(saved ? Math.min(saved.step, steps.length - 1) : 0, true);
       }
     }, 100);
     return () => window.clearInterval(timer);
@@ -106,7 +110,10 @@ export function TourProvider({ children }: { children: ReactNode }) {
   return (
     <TourContext.Provider value={value}>
       {children}
-      {active && step && route !== null && (
+      {active && intro && (
+        <TourIntro onStart={() => setIntro(false)} onSkip={() => close('skipped')} returnFocusTo={trigger} />
+      )}
+      {active && !intro && step && route !== null && (
         <TourOverlay
           step={step}
           index={index}

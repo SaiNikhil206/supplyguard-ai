@@ -1,7 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
+import { Pause, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react';
 import { Button } from '@/components/ui';
 import type { TourStep } from './steps';
+import { BotDock } from './BotDock';
+import { DOCK_SIZE } from './botSize';
+import { AUTO_ADVANCE_MS, readVoicePrefs, useNarration, writeVoicePrefs, type VoicePrefs } from './voice';
 
 interface Props {
   step: TourStep;
@@ -48,6 +52,29 @@ export function TourOverlay({ step, index, total, onBack, onNext, onSkip, onFini
   const [cardH, setCardH] = useState(220);
   const last = index === total - 1;
   const first = index === 0;
+  const [prefs, setPrefs] = useState<VoicePrefs>(readVoicePrefs);
+  const advanceTimer = useRef(0);
+  const advanceRef = useRef(() => {});
+  const updatePrefs = (next: VoicePrefs) => {
+    setPrefs(next);
+    writeVoicePrefs(next);
+  };
+
+  const narration = useNarration({
+    text: `${step.title}. ${step.body}${step.hint ? ` ${step.hint}` : ''}`,
+    enabled: true,
+    muted: prefs.muted,
+    onEnd: () => {
+      // Narration finished: with Auto-play on, move to the next step after a short pause.
+      if (!prefs.autoPlay || last) return;
+      window.clearTimeout(advanceTimer.current);
+      advanceTimer.current = window.setTimeout(() => advanceRef.current(), AUTO_ADVANCE_MS);
+    },
+  });
+  useEffect(() => {
+    advanceRef.current = onNext;
+  });
+  useEffect(() => () => window.clearTimeout(advanceTimer.current), [step]);
 
   // Find the target (it may mount after navigation or data load); fall back to a centred card.
   useEffect(() => {
@@ -126,6 +153,18 @@ export function TourOverlay({ step, index, total, onBack, onNext, onSkip, onFini
 
   const label = `Step ${index + 1} of ${total}`;
 
+  // Park the bot in the bottom corner that is not under the target or the card.
+  const hits = (left: number) => {
+    const dock = { l: left, r: left + DOCK_SIZE, t: vh - DOCK_SIZE - 16, b: vh - 16 };
+    const overlaps = (x: number, y: number, rw: number, rh: number) => x < dock.r && x + rw > dock.l && y < dock.b && y + rh > dock.t;
+    return (box ? overlaps(box.left - PAD, box.top - PAD, box.width + PAD * 2, box.height + PAD * 2) : false) ||
+      overlaps(Number(style.left), Number(style.top), Number(style.width), cardH);
+  };
+  const side: 'left' | 'right' = hits(vw - DOCK_SIZE - 16) && !hits(16) ? 'left' : 'right';
+  const targetX = box ? box.left + box.width / 2 : null;
+  const dockX = side === 'right' ? vw - DOCK_SIZE / 2 - 16 : DOCK_SIZE / 2 + 16;
+  const look = targetX === null ? 0 : Math.max(-1, Math.min(1, (targetX - dockX) / (vw / 2)));
+
   return (
     <>
       {box && (
@@ -136,6 +175,7 @@ export function TourOverlay({ step, index, total, onBack, onNext, onSkip, onFini
           style={{ top: box.top - PAD, left: box.left - PAD, width: box.width + PAD * 2, height: box.height + PAD * 2 }}
         />
       )}
+      <BotDock side={side} look={look} speaking={narration.speaking} />
       {!box && resolved && <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[49] bg-slate-900/55" />}
       <DialogPrimitive.Root open onOpenChange={(open) => !open && onSkip()}>
         <DialogPrimitive.Portal>
@@ -144,6 +184,7 @@ export function TourOverlay({ step, index, total, onBack, onNext, onSkip, onFini
             data-tour-popover=""
             data-centered={box ? 'false' : 'true'}
             style={style}
+            aria-describedby={undefined}
             onKeyDown={onKeyDown}
             onCloseAutoFocus={(e) => {
               const t = returnFocusTo.current;
@@ -156,10 +197,33 @@ export function TourOverlay({ step, index, total, onBack, onNext, onSkip, onFini
           >
             <p className="text-xs font-semibold tracking-wide text-primary">{label}</p>
             <DialogPrimitive.Title className="text-base font-semibold leading-tight">{step.title}</DialogPrimitive.Title>
-            <DialogPrimitive.Description className="text-sm text-muted">
+            <p data-testid="tour-caption" role="status" aria-live="polite" className="text-sm text-muted">
               {step.body}
               {step.hint && <span className="mt-1 block font-medium text-foreground">Try it: {step.hint}</span>}
-            </DialogPrimitive.Description>
+            </p>
+            <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Narration controls">
+              {narration.supported && !prefs.muted && (
+                <>
+                  <Button variant="ghost" size="sm" onClick={narration.togglePause} aria-label={narration.paused ? 'Play narration' : 'Pause narration'}>
+                    {narration.paused ? <Play aria-hidden="true" className="h-4 w-4" /> : <Pause aria-hidden="true" className="h-4 w-4" />}
+                  </Button>
+                  <Button variant="ghost" size="sm" onClick={narration.replay} aria-label="Replay step">
+                    <RotateCcw aria-hidden="true" className="h-4 w-4" />
+                  </Button>
+                </>
+              )}
+              {narration.supported && (
+                <Button variant="ghost" size="sm" aria-pressed={prefs.muted} onClick={() => updatePrefs({ ...prefs, muted: !prefs.muted })} aria-label="Mute">
+                  {prefs.muted ? <VolumeX aria-hidden="true" className="h-4 w-4" /> : <Volume2 aria-hidden="true" className="h-4 w-4" />}
+                </Button>
+              )}
+              {narration.supported && (
+                <Button variant="ghost" size="sm" aria-pressed={prefs.autoPlay} onClick={() => updatePrefs({ ...prefs, autoPlay: !prefs.autoPlay })}>
+                  Auto-play {prefs.autoPlay ? 'on' : 'off'}
+                </Button>
+              )}
+              {!narration.supported && <span className="text-xs text-muted">Voice is not available in this browser; captions only.</span>}
+            </div>
             <p role="status" aria-live="polite" className="sr-only">
               {label}: {step.title}
             </p>

@@ -12,6 +12,11 @@ import { navItems } from '@/layout/nav';
 const popover = () => document.querySelector('[data-tour-popover]') as HTMLElement | null;
 const stepLabel = (n: number, t: number) => screen.findByText(`Step ${n} of ${t}`);
 
+async function startAuto() {
+  await userEvent.click(await screen.findByRole('button', { name: 'Start guided tour' }));
+  return screen.findByRole('dialog', { name: 'Overview KPIs' });
+}
+
 async function openApp(user: string, path = '/') {
   await loginAs(user);
   return renderWithProviders({ path });
@@ -66,7 +71,7 @@ describe('guided tour', () => {
   it('starts automatically on first login once the Overview has loaded, and not again after skip', async () => {
     const user = userEvent.setup();
     await openApp('admin');
-    expect(await screen.findByRole('dialog', { name: 'Overview KPIs' })).toBeInTheDocument();
+    expect(await startAuto()).toBeInTheDocument();
     expect(await stepLabel(1, TOUR_STEPS.length)).toBeInTheDocument();
     expect(screen.getByTestId('tour-spotlight')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Skip' }));
@@ -85,19 +90,20 @@ describe('guided tour', () => {
   it('persists the current step and resumes it', async () => {
     const user = userEvent.setup();
     const first = await openApp('admin');
-    await screen.findByRole('dialog', { name: 'Overview KPIs' });
+    await startAuto();
     await user.click(screen.getByRole('button', { name: 'Next' }));
     await stepLabel(2, TOUR_STEPS.length);
     expect(readTourState('USR-1')).toEqual({ status: 'active', step: 1 });
     first.unmount();
     await openApp('admin');
+    await userEvent.click(await screen.findByRole('button', { name: 'Start guided tour' }));
     expect(await stepLabel(2, TOUR_STEPS.length)).toBeInTheDocument();
   });
 
   it('navigates between routes and falls back to a centred card when the target is missing', async () => {
     const user = userEvent.setup();
     const { router } = await openApp('manager');
-    await screen.findByRole('dialog', { name: 'Overview KPIs' });
+    await startAuto();
     // Manager: no simulate step, so step 2 is the impact chain on a case page.
     await user.click(screen.getByRole('button', { name: 'Next' }));
     await screen.findByRole('dialog', { name: 'Impact chain' });
@@ -109,7 +115,7 @@ describe('guided tour', () => {
   it('shows a step centred when its target is not on the page', async () => {
     writeTourState('USR-3', { status: 'active', step: 0 });
     const { router } = await openApp('viewer');
-    await screen.findByRole('dialog', { name: 'Overview KPIs' });
+    await startAuto();
     document.querySelector('[data-tour="overview-kpis"]')?.removeAttribute('data-tour');
     const user = userEvent.setup();
     // Move to the closing card: no target at all -> centred.
@@ -128,7 +134,7 @@ describe('guided tour', () => {
   it('supports keyboard: arrows move, Enter advances, Escape skips, focus stays inside', async () => {
     const user = userEvent.setup();
     await openApp('admin');
-    const card = await screen.findByRole('dialog', { name: 'Overview KPIs' });
+    const card = await startAuto();
     expect(card.contains(document.activeElement)).toBe(true);
     await user.keyboard('{ArrowRight}');
     await stepLabel(2, TOUR_STEPS.length);
@@ -146,8 +152,8 @@ describe('guided tour', () => {
 
   it('announces every step in a polite live region and has no axe violations', async () => {
     await openApp('admin');
-    const card = await screen.findByRole('dialog', { name: 'Overview KPIs' });
-    const live = within(card).getByRole('status');
+    const card = await startAuto();
+    const live = within(card).getAllByRole('status').find((n) => n.className.includes('sr-only')) as HTMLElement;
     expect(live).toHaveAttribute('aria-live', 'polite');
     expect(live).toHaveTextContent('Step 1 of');
     expect((await axe(card, { rules: { 'color-contrast': { enabled: false } } })).violations).toEqual([]);

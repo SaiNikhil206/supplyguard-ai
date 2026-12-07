@@ -382,14 +382,14 @@
 - **Sprint:** S4 (8-10 Dec) | **Est:** 1d | **Depends:** R-29, R-30, R-31
 - **Branch:** `roop/R-32-guided-tour`
 - **Model hint:** sonnet / medium
-- **Deliverables:** first-login guided tour (6-8 steps: Overview, simulate disruption, case + impact chain + AI evidence, approve, verification badge, Reconciliation, AI Usage budget, Lifecycle) built with existing Radix components, no new library; skippable, restartable from user menu (Help > Restart tour), keyboard operable, remembered per user; a "?" page-help popover in the same place on every page (one line purpose + key action); optional demo banner behind `VITE_DEMO_BANNER`.
+- **Deliverables:** 3D animated guide bot (procedural three.js + @react-three/fiber, lazy-loaded only when the tour opens, still SVG bot for reduced motion / no WebGL) that reads each step aloud with the Web Speech API (Play/Pause, Replay, Mute, Auto-play, captions always shown, auto-advance on utterance end, prefs remembered, "Start guided tour" click starts speech); first-login guided tour (6-8 steps: Overview, simulate disruption, case + impact chain + AI evidence, approve, verification badge, Reconciliation, AI Usage budget, Lifecycle) built with existing Radix components, no new library; skippable, restartable from user menu (Help > Restart tour), keyboard operable, remembered per user; a "?" page-help popover in the same place on every page (one line purpose + key action); optional demo banner behind `VITE_DEMO_BANNER`.
 - **Acceptance:**
   - [ ] Tour starts once on first login, can be skipped, resumed and restarted; state persisted per user
   - [ ] Each step highlights its target, works with hash routing, and handles a missing target without breaking
   - [ ] Keyboard: Next/Back/Escape, focus trapped in the step and returned after; WCAG 2.2 AA (consistent help 3.2.6, focus not obscured)
   - [ ] Page help on every main page in the same position; tests + axe; lint, typecheck, build green; checked at 1366/1440/1920/2560/375
 - **Done in:** -
-- **Notes:** Roop 8 Dec approved. Branch based on the combined R-29 + R-30 + R-31 preview (ea93930), so it merges after them. Plan: piece | runs as | model / effort | branch -- tour + help | nested session | sonnet / medium | `roop/R-32-guided-tour--tour`.
+- **Notes:** Roop 8 Dec approved. Branch based on the combined R-29 + R-30 + R-31 preview (ea93930), so it merges after them. Roop approved three + @react-three/fiber on 8 Dec (bot + voice scope added). Plan: piece | runs as | model / effort | branch -- tour + help | nested session | sonnet / medium | `roop/R-32-guided-tour--tour`.
 
 ### R-29: EasyStepIn branding ("SupplyGuard AI by EasyStepIn")
 - **Status:** in-progress
