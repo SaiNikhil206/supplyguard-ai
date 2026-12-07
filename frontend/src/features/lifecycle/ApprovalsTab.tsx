@@ -22,6 +22,8 @@ import {
   toast,
 } from '@/components/ui';
 import { DocumentCheckList } from './DocumentCheckList';
+import { GRID_FILL, fillSpan } from '@/features/admin/ui/gridFill';
+import { LIST_COLS } from './layout';
 import { useDecideStageRequest, useDocuments, useStageRequests } from './api';
 import { canRequestStage, DOC_LABEL, documentCheck, failingDocuments, STAGE_LABEL } from './logic';
 import type { DocumentStatus, DocumentType, StageRequest } from './types';
@@ -119,13 +121,13 @@ export function ApprovalsTab() {
 
   return (
     <div className="space-y-4">
-      <ul className="grid gap-4 lg:grid-cols-2" aria-label="Pending stage requests">
-        {pending.map((r) => {
+      <ul className={GRID_FILL} aria-label="Pending stage requests">
+        {pending.map((r, idx) => {
           const items = documentCheck(docs.data ?? [], r.supplier_id);
           const failing = failingDocuments(items).length;
           const own = r.requested_by === me?.user.id;
           return (
-            <li key={r.id} data-testid="stage-request" className="space-y-3 rounded-2xl border border-border/60 bg-card p-4 shadow-soft">
+            <li key={r.id} data-testid="stage-request" className={`${fillSpan(idx, pending.length, LIST_COLS)} space-y-3 rounded-2xl border border-border/60 bg-card p-4 shadow-soft`}>
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <h3 className="text-sm font-semibold text-foreground">{r.supplier_name}</h3>

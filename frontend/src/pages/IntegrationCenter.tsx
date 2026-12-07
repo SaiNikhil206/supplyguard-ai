@@ -11,6 +11,10 @@ import { ErpCard } from "@/features/admin/integrations/ErpCard";
 import { HealthHero } from "@/features/admin/integrations/HealthHero";
 import { describeError } from "@/features/admin/ui/errors";
 import { PageHeader } from "@/features/admin/ui/PageHeader";
+import { GRID_FILL, fillSpan } from "@/features/admin/ui/gridFill";
+
+// Status grid columns: 1 -> 2 -> 3 -> 4. fillSpan spreads the last row so no card is orphaned.
+const STATUS_COLS = { base: 1, md: 2, xl: 3, "2xl": 4 } as const;
 
 function EventCounts({ counts }: { counts: IntegrationStatus["events_24h"] }) {
   const items: [string, number, string][] = [
@@ -21,8 +25,13 @@ function EventCounts({ counts }: { counts: IntegrationStatus["events_24h"] }) {
   ];
   return (
     <section aria-label="Events in the last 24 hours" className="space-y-2">
-      <h2 className="text-sm font-semibold">Events, last 24 hours</h2>
-      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div>
+        <h2 className="text-sm font-semibold">Events, last 24 hours</h2>
+        <p className="text-xs text-muted">
+          Disruption events received from Boomi and what happened to them.
+        </p>
+      </div>
+      <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {items.map(([label, n, id]) => (
           <div key={id} data-testid={id} className="rounded-2xl border border-border bg-card p-4">
             <dt className="text-xs uppercase tracking-wide text-muted">{label}</dt>
@@ -65,19 +74,21 @@ export default function IntegrationCenter() {
         }
       />
 
-      <ErpCard />
-
       {q.isPending && (
         <div role="status" aria-busy="true" className="space-y-6">
           <span className="sr-only">Loading integration status</span>
           <Skeleton className="h-44 w-full rounded-2xl" />
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <div className={GRID_FILL}>
             {Array.from({ length: 6 }, (_, i) => (
-              <Skeleton key={i} className="h-44 w-full rounded-2xl" />
+              <div key={i} className={fillSpan(i, 6, STATUS_COLS)}>
+                <Skeleton className="h-44 w-full rounded-2xl" />
+              </div>
             ))}
           </div>
         </div>
       )}
+
+      {q.isError && <ErpCard />}
 
       {q.isError && (
         <ErrorState
@@ -89,7 +100,9 @@ export default function IntegrationCenter() {
       )}
 
       {data && data.connections.length === 0 && (
-        <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border bg-card/40 px-6 py-16 text-center">
+        <>
+          <ErpCard />
+          <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border bg-card/40 px-6 py-16 text-center">
           <span className="flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 text-primary">
             <Plug className="h-6 w-6" aria-hidden="true" />
           </span>
@@ -98,6 +111,7 @@ export default function IntegrationCenter() {
             Connections appear here once the tenant integrations are set up.
           </p>
         </div>
+        </>
       )}
 
       {data && data.connections.length > 0 && (
@@ -106,11 +120,34 @@ export default function IntegrationCenter() {
             connections={data.connections}
             checkedAt={data.checked_at}
           />
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {data.connections.map((c) => (
-              <ConnectionCard key={c.id} connection={c} />
-            ))}
-          </div>
+          <section aria-labelledby="systems-heading" className="space-y-3">
+            <div>
+              <h2 id="systems-heading" className="text-sm font-semibold">
+                Systems and services
+              </h2>
+              <p className="text-xs text-muted">
+                {data.connections.length + 1} monitored: the ERP plus Boomi
+                connections, each with status, latency and last success.
+              </p>
+            </div>
+            <div data-testid="status-grid" className={GRID_FILL}>
+              <div
+                data-testid="status-cell"
+                className={`${fillSpan(0, data.connections.length + 1, STATUS_COLS)} flex`}
+              >
+                <ErpCard className="w-full" />
+              </div>
+              {data.connections.map((c, i) => (
+                <div
+                  key={c.id}
+                  data-testid="status-cell"
+                  className={`${fillSpan(i + 1, data.connections.length + 1, STATUS_COLS)} flex`}
+                >
+                  <ConnectionCard connection={c} />
+                </div>
+              ))}
+            </div>
+          </section>
           <EventCounts counts={data.events_24h} />
           <p className="text-xs text-muted">
             The backend reports Boomi connectivity and event counts only; other

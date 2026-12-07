@@ -94,7 +94,7 @@ export default function WhatIfSimulator() {
           </Badge>
         }
       />
-      <div className="grid gap-6 lg:grid-cols-[24rem_1fr]">
+      <div className="grid gap-6 lg:grid-cols-[24rem_1fr] 2xl:grid-cols-[28rem_1fr]">
         <div className="self-start rounded-2xl bg-border p-px lg:sticky lg:top-4">
           <div className="rounded-2xl bg-card p-5">
             <h2 className="mb-4 text-sm font-semibold tracking-tight">
@@ -112,7 +112,7 @@ export default function WhatIfSimulator() {
             />
           </div>
         </div>
-        <div aria-live="polite">
+        <div aria-live="polite" className="flex min-w-0 flex-col">
           {mutation.isPending && (
             <div
               data-testid="whatif-skeleton"
@@ -139,7 +139,7 @@ export default function WhatIfSimulator() {
             <WhatIfResults result={mutation.data} />
           )}
           {mutation.isIdle && (
-            <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border bg-card/40 px-6 py-16 text-center">
+            <div data-testid="whatif-idle" className="flex min-h-[28rem] flex-1 flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border bg-card/40 px-6 py-16 text-center">
               <IdleIllustration />
               <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-primary">
                 <FlaskConical className="h-4 w-4" aria-hidden="true" />

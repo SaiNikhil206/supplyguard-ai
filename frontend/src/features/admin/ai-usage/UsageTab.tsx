@@ -1,8 +1,9 @@
-import { useId } from 'react';
+import { useId, type ReactNode } from 'react';
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Activity, Coins, Gauge, IndianRupee, Zap } from 'lucide-react';
 import { ChartCard, ChartTooltip } from '@/components/patterns';
 import { EmptyState, Field, Input, KpiTile, Skeleton, Table, TBody, TD, TH, THead, TR } from '@/components/ui';
+import { GRID_FILL, fillSpan } from '@/features/admin/ui/gridFill';
 import { AdminError } from '@/features/admin/ui/AdminError';
 import { compactInr, shortDate } from '@/lib/format';
 import { CAPABILITIES, CAPABILITY_COLOR, CAPABILITY_LABEL, type AiLimits, type AiUsageResponse } from './api';
@@ -13,6 +14,9 @@ import { effectiveCap } from './limits';
 
 const hsl = (name: string) => `hsl(var(--${name}))`;
 const axisTick = { fill: hsl('muted-text'), fontSize: 12 };
+
+// 5 KPI tiles: 2 -> 3 -> 5 columns, short last row is spread (see gridFill).
+const KPI_COLS = { base: 1, sm: 2, lg: 3, '2xl': 5 } as const;
 
 export interface RangeState {
   preset: RangePreset;
@@ -70,7 +74,7 @@ export function TokensChart({ data }: { data: AiUsageResponse['days'] }) {
       <p className="sr-only">
         Daily tokens by capability from {data[0] ? shortDate(data[0].date) : 'n/a'} to {data.length ? shortDate(data[data.length - 1].date) : 'n/a'}.
       </p>
-      <div role="img" aria-label="Stacked area chart of daily tokens by capability" className="h-72 w-full">
+      <div role="img" aria-label="Stacked area chart of daily tokens by capability" className="h-72 w-full 2xl:h-80">
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={rows} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
             <defs>
@@ -112,7 +116,7 @@ function CostChart({ data }: { data: AiUsageResponse['by_capability'] }) {
       <p className="sr-only">
         Cost by capability: {data.map((c) => `${c.label} ${fmtInr(c.cost_inr)}`).join('; ')}.
       </p>
-      <div role="img" aria-label="Bar chart of cost by capability" className="h-72 w-full">
+      <div role="img" aria-label="Bar chart of cost by capability" className="h-72 w-full 2xl:h-80">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
             <CartesianGrid stroke={hsl('border')} strokeOpacity={0.5} vertical={false} />
@@ -138,7 +142,7 @@ function RunsChart({ data }: { data: AiUsageResponse['by_capability'] }) {
       <p className="sr-only">
         Runs by capability: {data.map((c) => `${c.label} ${fmtInt(c.runs - c.blocked_runs)} successful, ${fmtInt(c.blocked_runs)} blocked`).join('; ')}.
       </p>
-      <div role="img" aria-label="Stacked bar chart of runs per capability, successful and blocked" className="h-72 w-full">
+      <div role="img" aria-label="Stacked bar chart of runs per capability, successful and blocked" className="h-72 w-full 2xl:h-80">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={rows} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
             <CartesianGrid stroke={hsl('border')} strokeOpacity={0.5} vertical={false} />
@@ -185,6 +189,14 @@ export function UsageTab({ range, onRange, onPreset }: { range: RangeState; onRa
   const loading = usage.isLoading || !d;
   const pctOfCap = d && limits.data ? (d.month_to_date.tokens / monthlyCapTotal(limits.data)) * 100 : null;
 
+  const kpis: { label: string; value: string; icon: ReactNode; hint?: string; loading?: boolean }[] = [
+    { label: 'Credits used', icon: <Coins />, value: d ? fmtInt(d.totals.credits_used) : '', hint: '1 credit = 1,000 tokens' },
+    { label: 'Tokens', icon: <Zap />, value: d ? fmtCompact(d.totals.tokens) : '', hint: d ? `${fmtInt(d.totals.tokens)} in total` : undefined },
+    { label: 'AI runs', icon: <Activity />, value: d ? fmtInt(d.totals.runs) : '', hint: d ? `${fmtInt(d.totals.blocked_runs)} blocked` : undefined },
+    { label: 'Cost this period', icon: <IndianRupee />, value: d ? fmtInr(d.totals.cost_inr) : '', hint: 'INR, selected period' },
+    { label: 'Monthly cap used', icon: <Gauge />, value: pctOfCap === null ? '—' : fmtPct(pctOfCap), hint: 'Month to date, all capabilities', loading: loading || limits.isLoading },
+  ];
+
   return (
     <div className="space-y-6">
       {picker}
@@ -192,28 +204,22 @@ export function UsageTab({ range, onRange, onPreset }: { range: RangeState; onRa
         <EmptyState title="No AI usage in this period" description="Pick a longer range, or run an analysis to see usage here." />
       ) : (
         <>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
-            <KpiTile label="Credits used" loading={loading} icon={<Coins />} value={d ? fmtInt(d.totals.credits_used) : ''} hint="1 credit = 1,000 tokens" />
-            <KpiTile label="Tokens" loading={loading} icon={<Zap />} value={d ? fmtCompact(d.totals.tokens) : ''} hint={d ? `${fmtInt(d.totals.tokens)} in total` : undefined} />
-            <KpiTile label="AI runs" loading={loading} icon={<Activity />} value={d ? fmtInt(d.totals.runs) : ''} hint={d ? `${fmtInt(d.totals.blocked_runs)} blocked` : undefined} />
-            <KpiTile label="Cost this period" loading={loading} icon={<IndianRupee />} value={d ? fmtInr(d.totals.cost_inr) : ''} />
-            <KpiTile
-              label="Monthly cap used"
-              loading={loading || limits.isLoading}
-              icon={<Gauge />}
-              value={pctOfCap === null ? '—' : fmtPct(pctOfCap)}
-              hint="Month to date, all capabilities"
-            />
-          </div>
+          <section aria-label="Usage summary" data-testid="usage-kpis" className={GRID_FILL}>
+            {kpis.map((k, i) => (
+              <div key={k.label} className={`${fillSpan(i, kpis.length, KPI_COLS)} flex`}>
+                <KpiTile className="w-full" label={k.label} loading={k.loading ?? loading} icon={k.icon} value={k.value} hint={k.hint} />
+              </div>
+            ))}
+          </section>
 
-          <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
-            <ChartCard title="Daily tokens by capability" description="Stacked per day" className="xl:col-span-3">
+          <div data-testid="usage-charts" className="grid grid-cols-1 gap-4 xl:grid-cols-3 2xl:grid-cols-12">
+            <ChartCard title="Daily tokens by capability" description="Stacked per day" className="xl:col-span-3 2xl:col-span-12">
               {loading ? <div data-testid="chart-skeleton"><Skeleton className="h-72 w-full rounded-xl" /></div> : <TokensChart data={d.days} />}
             </ChartCard>
-            <ChartCard title="Cost by capability" description="Selected period, INR" className="xl:col-span-1">
+            <ChartCard title="Cost by capability" description="Selected period, INR" className="xl:col-span-1 2xl:col-span-5">
               {loading ? <div data-testid="chart-skeleton"><Skeleton className="h-72 w-full rounded-xl" /></div> : <CostChart data={d.by_capability} />}
             </ChartCard>
-            <ChartCard title="Runs by capability" description="Successful vs blocked" className="xl:col-span-2">
+            <ChartCard title="Runs by capability" description="Successful vs blocked" className="xl:col-span-2 2xl:col-span-7">
               {loading ? <div data-testid="chart-skeleton"><Skeleton className="h-72 w-full rounded-xl" /></div> : <RunsChart data={d.by_capability} />}
             </ChartCard>
           </div>
