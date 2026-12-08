@@ -35,8 +35,13 @@ async function bootstrap() {
   rewriteLegacyPathUrl(); // old path URLs -> /#/... before the router reads the location
   if (config.apiMock) {
     const { worker } = await import('@/mocks/browser');
-    await worker.start({ onUnhandledRequest: 'bypass', quiet: true });
-    await waitForWorkerControl();
+    try {
+      await worker.start({ onUnhandledRequest: 'bypass', quiet: true });
+      await waitForWorkerControl();
+    } catch (error) {
+      // e.g. a browser that blocks service workers: still render, API calls then hit the real backend/proxy.
+      console.warn('[mock] service worker unavailable, continuing without API mocks', error);
+    }
   }
 
   ReactDOM.createRoot(document.getElementById('root')!).render(
