@@ -7,8 +7,9 @@ export const INCOMPLETE_CORRELATION_ID = 'b2d4e6f8-1111-4a2b-8c3d-aaaaaaaaaaaa';
 const PAGE_SIZE = 25; // DRF PageNumberPagination, fixed
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-type Row = Omit<AuditEventWire, 'id'>;
-const row = (
+export type AuditRow = Omit<AuditEventWire, 'id'>;
+type Row = AuditRow;
+export const auditRow = (
   timestamp: string,
   actor: string,
   action: string,
@@ -18,23 +19,35 @@ const row = (
   data: Record<string, unknown> = {},
 ): Row => ({ timestamp, actor, action, entity_type, entity_id, correlation_id, data });
 
+const row = auditRow;
+
 const c45 = RC45_CORRELATION_ID;
-/** Event -> analysis -> approval -> execution, with the real action names the backend writes. */
+/** RC-000045 is PENDING_APPROVAL (created 2 Dec 10:15Z): event -> analysis -> waiting. No approval or execution yet. */
 const chain45: Row[] = [
-  row('2026-11-18T09:00:05Z', 'SYSTEM', 'event.received', 'DisruptionEvent', 'EVT-000045', c45, { reason: 'Fire at Pune Forge & Motors Line 2' }),
-  row('2026-11-18T09:00:09Z', 'SYSTEM', 'risk_case.created', 'RiskCase', 'RC-000045', c45, { affected_po_count: 3 }),
-  row('2026-11-18T09:00:31Z', 'SYSTEM', 'analysis.recorded', 'RiskCase', 'RC-000045', c45, { risk_score: 92 }),
-  row('2026-11-18T09:00:34Z', 'SYSTEM', 'risk_case.status_changed', 'RiskCase', 'RC-000045', c45, { from: 'ANALYZING', to: 'PENDING_APPROVAL' }),
-  row('2026-11-18T10:12:40Z', 'USR-2', 'recommendation.decided', 'Recommendation', 'REC-000045-A', c45, { decision: 'APPROVED', comments: 'go ahead' }),
-  row('2026-11-18T10:12:42Z', 'USR-2', 'risk_case.status_changed', 'RiskCase', 'RC-000045', c45, { from: 'PENDING_APPROVAL', to: 'APPROVED' }),
-  row('2026-11-18T10:13:05Z', 'SYSTEM', 'execution.dispatch_stubbed', 'Execution', 'EXE-000045', c45, { po: 'PO-1001' }),
+  row('2026-12-02T10:15:00Z', 'SYSTEM', 'event.received', 'DisruptionEvent', 'EVT-000123', c45, { reason: 'Line 2 fire at Pune Forge & Motors' }),
+  row('2026-12-02T10:15:02Z', 'SYSTEM', 'risk_case.created', 'RiskCase', 'RC-000045', c45, { affected_po_count: 3 }),
+  row('2026-12-02T10:16:05Z', 'SYSTEM', 'analysis.recorded', 'RiskCase', 'RC-000045', c45, { risk_score: 92 }),
+  row('2026-12-02T10:16:41Z', 'SYSTEM', 'risk_case.status_changed', 'RiskCase', 'RC-000045', c45, { from: 'RECOMMENDATION_READY', to: 'PENDING_APPROVAL' }),
 ];
 
-// Chain without approval/execution: exercises the "missing stage" note.
+/** RC-000043 is RECOVERED (created 28 Nov 08:05Z): the full event -> analysis -> approval -> execution trace. */
+export const COMPLETE_CORRELATION_ID = '3a9d7c10-5b2e-4f68-8e14-7c0d2b9a6f43';
+const c43 = COMPLETE_CORRELATION_ID;
+const chain43: Row[] = [
+  row('2026-11-28T08:05:00Z', 'SYSTEM', 'event.received', 'DisruptionEvent', 'EVT-000043', c43, { reason: 'Road blockade stops Lagos Logistics trucks' }),
+  row('2026-11-28T08:05:03Z', 'SYSTEM', 'risk_case.created', 'RiskCase', 'RC-000043', c43, { affected_po_count: 4 }),
+  row('2026-11-28T08:06:10Z', 'SYSTEM', 'analysis.recorded', 'RiskCase', 'RC-000043', c43, { risk_score: 88 }),
+  row('2026-11-28T08:06:40Z', 'SYSTEM', 'risk_case.status_changed', 'RiskCase', 'RC-000043', c43, { from: 'RECOMMENDATION_READY', to: 'PENDING_APPROVAL' }),
+  row('2026-11-28T08:58:40Z', 'USR-2', 'recommendation.decided', 'Recommendation', 'REC-000071', c43, { decision: 'APPROVED', comments: 'go ahead' }),
+  row('2026-11-28T08:58:42Z', 'USR-2', 'risk_case.status_changed', 'RiskCase', 'RC-000043', c43, { from: 'PENDING_APPROVAL', to: 'APPROVED' }),
+  row('2026-11-28T09:00:05Z', 'SYSTEM', 'execution.dispatch_stubbed', 'Execution', 'EXE-000043', c43, { po: 'PO-1001' }),
+];
+
+// RC-000044 is still ANALYZING (created 1 Dec 16:40Z): exercises the "missing stage" note.
 const cInc = INCOMPLETE_CORRELATION_ID;
 const chainIncomplete: Row[] = [
-  row('2026-11-17T14:00:00Z', 'SYSTEM', 'event.received', 'DisruptionEvent', 'EVT-000044', cInc, { reason: 'Port strike notice' }),
-  row('2026-11-17T14:00:20Z', 'SYSTEM', 'analysis.recorded', 'RiskCase', 'RC-000044', cInc, { risk_score: 61 }),
+  row('2026-12-01T16:40:00Z', 'SYSTEM', 'event.received', 'DisruptionEvent', 'EVT-000044', cInc, { reason: 'Port congestion delays Taipei Semiconductor shipment' }),
+  row('2026-12-01T16:40:20Z', 'SYSTEM', 'risk_case.status_changed', 'RiskCase', 'RC-000044', cInc, { from: 'RECEIVED', to: 'ANALYZING' }),
 ];
 
 const kinds: [string, string, string, string, Record<string, unknown>][] = [
@@ -56,9 +69,23 @@ for (let i = 0; i < 20; i++) {
 }
 
 /** Newest first, numeric ids, like the real endpoint. */
-export const auditEvents: AuditEventWire[] = [...chain45, ...chainIncomplete, ...noise]
-  .sort((a, b) => b.timestamp.localeCompare(a.timestamp))
-  .map((r, i) => ({ id: 1000 - i, ...r }));
+export const auditEvents: AuditEventWire[] = sortNewestFirst([...chain45, ...chain43, ...chainIncomplete, ...noise]);
+
+function sortNewestFirst(rows: Row[]): AuditEventWire[] {
+  return rows.sort((a, b) => b.timestamp.localeCompare(a.timestamp)).map((r, i) => ({ id: 1000 - i, ...r }));
+}
+
+let extraId = 2000;
+/** Mock hook: a simulated case writes its own audit rows (kept newest first, ids keep growing). */
+export function recordAuditEvents(rows: Row[]): void {
+  for (const r of rows) auditEvents.unshift({ id: extraId++, ...r });
+}
+const baseAuditCount = auditEvents.length;
+/** Test reset: drop rows recorded by simulated cases. */
+export function resetAuditMock(): void {
+  auditEvents.splice(0, auditEvents.length - baseAuditCount);
+  extraId = 2000;
+}
 
 function errBody(status: number, code: string, message: string, details: Record<string, unknown> = {}) {
   return HttpResponse.json({ error: { code, message, details, correlation_id: 'mock' } }, { status });

@@ -13,6 +13,8 @@ import type {
   SupplierDetail,
 } from '@/api/types';
 import type { SimulateScenarioOption } from './scenarios';
+import { scenarioOutcome } from './scenarioData';
+import { auditRow, recordAuditEvents, resetAuditMock, type AuditRow } from './admin/audit';
 
 export const TENANT = { id: 'TEN-ACME', name: 'Acme Manufacturing' };
 export const DEMO_PASSWORD = 'demo123';
@@ -334,39 +336,45 @@ const simTimers = new Set<ReturnType<typeof setTimeout>>();
 let nextCaseNumber = 46;
 
 export const ANALYZING_DELAY_MS = 1500;
+/** RECEIVED -> ANALYZING at 1.5 s, -> RECOMMENDATION_READY at 3 s, -> PENDING_APPROVAL at 4 s (scenario 4 stops at RECOMMENDATION_READY). */
+export const RECOMMENDATION_DELAY_MS = 3000;
+export const PENDING_APPROVAL_DELAY_MS = 4000;
 
-/** Adds a RECEIVED case (newest first) for the scenario and moves it to ANALYZING shortly after. */
+/** Adds a RECEIVED case (newest first) for the scenario and walks it through the lifecycle in about 4 s. */
 export function addSimulatedCase(scenario: SimulateScenarioOption): { caseId: string; eventId: string } {
   const n = nextCaseNumber++;
   const id = `RC-${String(n).padStart(6, '0')}`;
   const eventId = `EVT-${String(900000 + n)}`;
+  const correlationId = crypto.randomUUID(); // one per case: an audit trace never mixes two cases
   const now = new Date().toISOString();
-  const supplier = suppliers.find((s) => s.id === scenario.supplier_id) ?? suppliers[0];
+  const outcome = scenarioOutcome(scenario, n, eventId);
+  const known = suppliers.find((s) => s.id === scenario.supplier_id);
   const item: RiskCaseListItem = {
     id,
     status: 'RECEIVED',
     severity: scenario.severity,
-    supplier_id: supplier.id,
-    supplier_name: supplier.name,
+    supplier_id: scenario.supplier_id,
+    supplier_name: known?.name ?? outcome.supplier_name,
     event_type: scenario.event_type,
     title: `${scenario.label}`,
     risk_score: 0,
-    affected_po_count: scenario.affected_po_count,
+    affected_po_count: 0,
     exposure: inr(scenario.exposure),
     created_at: now,
     updated_at: now,
   };
   riskCaseList.unshift(item);
-  const detail: RiskCaseDetail = {
+  simulatedDetails.set(id, {
     ...item,
     event: {
       ...event45,
       event_id: eventId,
-      supplier_id: supplier.id,
+      supplier_id: item.supplier_id,
       event_type: scenario.event_type,
       severity: scenario.severity,
       event_time: now,
       description: item.title,
+      correlation_id: correlationId,
     },
     affected_pos: [],
     analysis: null,
@@ -375,24 +383,65 @@ export function addSimulatedCase(scenario: SimulateScenarioOption): { caseId: st
     approvals: [],
     executions: [],
     timeline: [{ at: now, actor: 'SYSTEM', action: 'event.received', detail: '' }],
-  };
-  simulatedDetails.set(id, detail);
-  const timer = setTimeout(() => {
-    simTimers.delete(timer);
-    const at = new Date().toISOString();
-    item.status = 'ANALYZING';
-    item.updated_at = at;
-    const current = simulatedDetails.get(id);
-    if (current) {
-      simulatedDetails.set(id, {
+  });
+  recordAuditEvents([auditRow(now, 'SYSTEM', 'event.received', 'DisruptionEvent', eventId, correlationId, { reason: scenario.label })]);
+
+  /** Moves the case to `to` after `delayMs`, applying `patch` to the detail and mirroring it on the list row. */
+  const advance = (delayMs: number, to: RiskCaseState, patch: Partial<RiskCaseDetail>, audit: AuditRow[]) => {
+    const timer = setTimeout(() => {
+      simTimers.delete(timer);
+      const current = simulatedDetails.get(id);
+      if (!current) return;
+      const at = new Date().toISOString();
+      const next: RiskCaseDetail = {
         ...current,
-        status: 'ANALYZING',
+        ...patch,
+        status: to,
         updated_at: at,
-        timeline: [...current.timeline, { at, actor: 'SYSTEM', action: 'risk_case.status_changed', detail: 'RECEIVED -> ANALYZING' }],
-      });
-    }
-  }, ANALYZING_DELAY_MS);
-  simTimers.add(timer);
+        timeline: [
+          ...current.timeline,
+          ...(to === 'ANALYZING' ? [{ at, actor: 'SYSTEM', action: 'risk_case.created', detail: '' }] : []),
+          { at, actor: 'SYSTEM', action: 'risk_case.status_changed', detail: `${current.status} -> ${to}` },
+        ],
+      };
+      simulatedDetails.set(id, next);
+      item.status = to;
+      item.updated_at = at;
+      item.risk_score = next.risk_score;
+      item.affected_po_count = next.affected_po_count;
+      recordAuditEvents(audit.map((r) => ({ ...r, timestamp: at })));
+    }, delayMs);
+    simTimers.add(timer);
+  };
+  const ts = ''; // audit rows get their real timestamp when the step fires
+  const change = (from: RiskCaseState, to: RiskCaseState) =>
+    auditRow(ts, 'SYSTEM', 'risk_case.status_changed', 'RiskCase', id, correlationId, { from, to });
+
+  advance(ANALYZING_DELAY_MS, 'ANALYZING', {}, [
+    auditRow(ts, 'SYSTEM', 'risk_case.created', 'RiskCase', id, correlationId, { affected_po_count: outcome.affected_pos.length }),
+    change('RECEIVED', 'ANALYZING'),
+  ]);
+  advance(
+    RECOMMENDATION_DELAY_MS,
+    'RECOMMENDATION_READY',
+    {
+      risk_score: outcome.analysis.risk_score,
+      affected_po_count: outcome.affected_pos.length,
+      data_quality_flags: outcome.data_quality_flags,
+      affected_pos: outcome.affected_pos,
+      analysis: { ...outcome.analysis, risk_case_id: id },
+      recommendations: outcome.recommendations,
+      no_viable_option_reason: outcome.no_viable_option_reason,
+    },
+    [
+      auditRow(ts, 'SYSTEM', 'analysis.recorded', 'RiskCase', id, correlationId, { risk_score: outcome.analysis.risk_score }),
+      change('ANALYZING', 'RECOMMENDATION_READY'),
+    ],
+  );
+  // No approvable option (scenario 4): the case stays at RECOMMENDATION_READY with the reason shown, never PENDING_APPROVAL.
+  if (outcome.recommendations.length > 0) {
+    advance(PENDING_APPROVAL_DELAY_MS, 'PENDING_APPROVAL', {}, [change('RECOMMENDATION_READY', 'PENDING_APPROVAL')]);
+  }
   return { caseId: id, eventId };
 }
 
@@ -401,6 +450,7 @@ export function resetMockState(): void {
   simTimers.forEach(clearTimeout);
   simTimers.clear();
   simulatedDetails.clear();
+  resetAuditMock();
   riskCaseList.splice(0, riskCaseList.length, ...initialCases.map((c) => ({ ...c })));
   nextCaseNumber = 46;
 }

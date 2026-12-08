@@ -1,6 +1,8 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Plug, RefreshCw } from "lucide-react";
 import {
+  type Connection,
+  type ConnectionStatus,
   type IntegrationStatus,
   integrationsQueryKey,
   useIntegrationStatus,
@@ -12,6 +14,13 @@ import { HealthHero } from "@/features/admin/integrations/HealthHero";
 import { relativeTime } from "@/features/admin/integrations/relativeTime";
 import { describeError } from "@/features/admin/ui/errors";
 import { GRID_FILL, fillSpan } from "@/features/admin/ui/gridFill";
+import { type ErpConnectionStatus, useErpStatus } from "@/features/erp/api";
+
+const ERP_TO_CONNECTION: Record<ErpConnectionStatus, ConnectionStatus> = {
+  connected: "UP",
+  degraded: "DEGRADED",
+  down: "DOWN",
+};
 
 // Status grid columns: 1 -> 2 -> 3 -> 4. fillSpan spreads the last row so no card is orphaned.
 const STATUS_COLS = { base: 1, md: 2, xl: 3, "2xl": 4 } as const;
@@ -47,6 +56,27 @@ export default function IntegrationCenter() {
   const q = useIntegrationStatus();
   const qc = useQueryClient();
   const data = q.data;
+  const erp = useErpStatus();
+  // The header counts what the grid shows: the ERP card plus the Boomi connections.
+  const heroConnections: Connection[] = data
+    ? [
+        ...(erp.data
+          ? [
+              {
+                id: "CON-ERP",
+                name: erp.data.display_name,
+                kind: "MOCK_ERP",
+                status: ERP_TO_CONNECTION[erp.data.status],
+                latency_ms: erp.data.latency_ms,
+                last_success_at: erp.data.last_sync_at,
+                last_error: null,
+                fallback_note: null,
+              } satisfies Connection,
+            ]
+          : []),
+        ...data.connections,
+      ]
+    : [];
   const err = q.isError
     ? describeError(q.error, "Only tenant admins can view integration status.")
     : null;
@@ -118,7 +148,7 @@ export default function IntegrationCenter() {
       {data && data.connections.length > 0 && (
         <>
           <HealthHero
-            connections={data.connections}
+            connections={heroConnections}
             checkedAt={data.checked_at}
           />
           <section aria-labelledby="systems-heading" className="space-y-3">

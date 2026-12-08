@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/mocks/server';
-import { INCOMPLETE_CORRELATION_ID, RC45_CORRELATION_ID } from '@/mocks/admin/audit';
+import { auditEvents, COMPLETE_CORRELATION_ID, INCOMPLETE_CORRELATION_ID, RC45_CORRELATION_ID } from '@/mocks/admin/audit';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { loginAs } from '@/test/loginAs';
 
@@ -34,7 +34,7 @@ describe('Audit Center', () => {
   it('AC-07: correlation search shows four stages in order', async () => {
     const { router } = renderWithProviders({ path: '/audit' });
     await screen.findByRole('table', { name: 'Audit events' });
-    await userEvent.type(screen.getByLabelText('Correlation ID'), RC45_CORRELATION_ID);
+    await userEvent.type(screen.getByLabelText('Correlation ID'), COMPLETE_CORRELATION_ID);
     await userEvent.click(screen.getByRole('button', { name: 'Search' }));
     await waitFor(() => expect(router.state.location.search).toContain('view=trace'));
     const stages = await screen.findAllByTestId('trace-stage');
@@ -44,6 +44,21 @@ describe('Audit Center', () => {
     expect(actions[0]).toContain('event.received');
     expect(actions[actions.length - 1]).toContain('execution.dispatch_stubbed');
     expect(actions.findIndex((t) => t.includes('recommendation.decided'))).toBeLessThan(actions.findIndex((t) => t.includes('execution.dispatch_stubbed')));
+  });
+
+  it('RC-000045 trace matches the case: created 2 Dec, ends at PENDING_APPROVAL, no approval row', async () => {
+    renderWithProviders({ path: `/audit?correlation_id=${RC45_CORRELATION_ID}&view=trace` });
+    const events = await screen.findAllByTestId('trace-event');
+    const text = events.map((e) => e.textContent ?? '').join(' ');
+    expect(text).toContain('event.received');
+    expect(text).not.toContain('recommendation.decided');
+    expect(text).not.toContain('execution.');
+    expect(text).not.toContain('"APPROVED"');
+    const rows = auditEvents.filter((e) => e.correlation_id === RC45_CORRELATION_ID);
+    expect(rows.length).toBeGreaterThan(0);
+    rows.forEach((r) => expect(r.timestamp.startsWith('2026-12-02')).toBe(true));
+    expect(rows[0].data).toMatchObject({ to: 'PENDING_APPROVAL' });
+    expect(screen.getByText(/Missing stage: no Approval events/)).toBeInTheDocument();
   });
 
   it('notes a missing stage', async () => {

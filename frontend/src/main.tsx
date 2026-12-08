@@ -7,11 +7,36 @@ import { createAppRouter } from '@/router';
 import { rewriteLegacyPathUrl } from '@/routes/hashBootstrap';
 import './index.css';
 
+/**
+ * On a brand-new tab the service worker is registered and active but does not control the page yet, so the first
+ * API call would fall through to the dev proxy (502 "Bad Gateway"). Wait for control before rendering; if it never
+ * arrives, reload once (sessionStorage guard) because a reload is always controlled.
+ */
+async function waitForWorkerControl(timeoutMs = 2000): Promise<void> {
+  const sw = navigator.serviceWorker;
+  if (!sw || sw.controller) return;
+  await new Promise<void>((resolve) => {
+    const done = () => {
+      clearTimeout(timer);
+      sw.removeEventListener('controllerchange', done);
+      resolve();
+    };
+    const timer = setTimeout(done, timeoutMs);
+    sw.addEventListener('controllerchange', done);
+  });
+  if (!sw.controller && sessionStorage.getItem('sg-mock-reloaded') !== '1') {
+    sessionStorage.setItem('sg-mock-reloaded', '1');
+    location.reload();
+    await new Promise<never>(() => {}); // never render the half-working page
+  }
+}
+
 async function bootstrap() {
   rewriteLegacyPathUrl(); // old path URLs -> /#/... before the router reads the location
   if (config.apiMock) {
     const { worker } = await import('@/mocks/browser');
-    await worker.start({ onUnhandledRequest: 'bypass' });
+    await worker.start({ onUnhandledRequest: 'bypass', quiet: true });
+    await waitForWorkerControl();
   }
 
   ReactDOM.createRoot(document.getElementById('root')!).render(
