@@ -112,8 +112,11 @@
 
 | Date | Commit | Member | Task | Status | Subject |
 |---|---|---|---|---|---|
-| 2026-12-14 | 85a3760 | nikhil | N-15 | review | ci(backend): install mock-erp deps so in-process mock-erp tests can import fastapi |
+| 2026-12-14 | 1871d44 | nikhil | N-17 | review | fix(backend): N-17 lock only the request row on Postgres |
+| 2026-12-14 | cff1f08 | nikhil | N-17 | review | merge: N-17 Supplier Lifecycle backend + agent (S-06 g) (auto-merge) |
+| 2026-12-14 | b59b296 | nikhil | N-17 | review | merge: origin/collaboration into nikhil/N-17-lifecycle |
 | 2026-12-14 | 9f63986 | nikhil | N-15 | review | merge: N-15 ERP retry route, erp-status and single ERP adapter (auto-merge) |
+| 2026-12-14 | 85a3760 | nikhil | N-15 | review | ci(backend): install mock-erp deps so in-process mock-erp tests can import fastapi |
 | 2026-12-14 | 7a3fb87 | nikhil | N-16 | review | merge: N-16 AI governance backend (S-06 c/d/e: agent registry, usage and cost, budget stop) (auto-merge) |
 | 2026-12-14 | 248be0f | nikhil | N-16 | review | Merge origin/collaboration into nikhil/N-16-ai-governance |
 | 2026-12-14 | 6ae71dc | nikhil | N-16 | review | feat(intelligence): AI governance backend - agent registry, usage, limits, budget stop (N-16) |
@@ -129,6 +132,3 @@
 | 2026-12-07 | 75226ca | roop | R-32 | in-progress | feat(frontend): R-32 pick the most natural-sounding English voice |
 | 2026-12-07 | 57ecbec | roop | R-32 | in-progress | fix(frontend): R-32 frame the guide bot so the antenna is not clipped |
 | 2026-12-07 | 37d4792 | roop | R-32 | in-progress | feat(frontend): R-32 3D guide bot with voice narration |
-| 2026-12-07 | 711bf2f | roop | R-32 | in-progress | chore(frontend): add three + @react-three/fiber for tour guide bot |
-| 2026-12-07 | f1fbb59 | roop | R-32 | in-progress | feat(frontend): R-32 guided product tour, page help and demo banner |
-| 2026-12-07 | 9e2029a | roop | R-30 | in-progress | fix(suppliers): keep '<n> suppliers' as one text node in PageHeader meta |
