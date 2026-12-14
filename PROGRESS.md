@@ -111,10 +111,12 @@
 
 | Date | Commit | Member | Task | Status | Subject |
 |---|---|---|---|---|---|
+| 2026-12-14 | 248be0f | nikhil | N-16 | review | Merge origin/collaboration into nikhil/N-16-ai-governance |
+| 2026-12-14 | 7a3fb87 | nikhil | N-16 | review | merge: N-16 AI governance backend (S-06 c/d/e: agent registry, usage and cost, budget stop) (auto-merge) |
 | 2026-12-14 | 6ae71dc | nikhil | N-16 | review | feat(intelligence): AI governance backend - agent registry, usage, limits, budget stop (N-16) |
 | 2026-12-14 | 0ae4f8e | nikhil | N-17 | review | feat(backend): N-17 supplier lifecycle app, endpoints and lifecycle agent |
-| 2026-12-14 | 55887cc | nikhil | N-15 | review | feat(backend): N-15 ERP retry route, erp-status and single ERP adapter |
 | 2026-12-14 | 5981b89 | nikhil | N-15 | review | merge: N-15 ERP retry route, erp-status and single ERP adapter (auto-merge) |
+| 2026-12-14 | 55887cc | nikhil | N-15 | review | feat(backend): N-15 ERP retry route, erp-status and single ERP adapter |
 | 2026-12-08 | b7436b8 | roop | R-30 | in-progress | fix(frontend): render even when the MSW service worker cannot start |
 | 2026-12-08 | 52e249f | roop | R-30 | in-progress | fix(frontend): demo-mode consistency fixes (audit, integrations, AI usage, simulate, MSW start) |
 | 2026-12-07 | f21aab5 | roop | R-33 | review | docs(tasks): R-33 sidebar V2 to review |
@@ -129,5 +131,3 @@
 | 2026-12-07 | 9e2029a | roop | R-30 | in-progress | fix(suppliers): keep '<n> suppliers' as one text node in PageHeader meta |
 | 2026-12-07 | 350c135 | roop | R-32 | in-progress | docs(tasks): add R-32 guided tour |
 | 2026-12-07 | c3126b1 | roop | R-30 | review | feat(frontend): R-30 admin enterprise polish - shared PageHeader, Card anatomy, dense tables, empty states |
-| 2026-12-07 | f815efa | roop | R-30 | in-progress | feat(overview): enterprise layout for overview, case and supplier detail |
-| 2026-12-07 | a7e76e5 | roop | R-31 | in-progress | feat(frontend): switch app to hash routing with legacy path bootstrap |
