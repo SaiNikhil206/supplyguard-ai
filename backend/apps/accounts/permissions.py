@@ -55,7 +55,7 @@ ROLE_MATRIX: dict[str, Rule] = {
     "risk-cases.read": _rule({"GET": _READERS}),
     "what-if": _rule({"POST": (ADMIN, PROCUREMENT_MANAGER, OPS_MANAGER)}),
     "recommendations.decision": _rule({"POST": (PROCUREMENT_MANAGER,)}),
-    "executions.retry": _rule({"POST": (PROCUREMENT_MANAGER,)}, routed=False),
+    "executions.retry": _rule({"POST": (PROCUREMENT_MANAGER,)}),  # routed by N-15 (was U-11)
     "events.create": _rule({"POST": (SYSTEM, ADMIN)}),
     "demo.simulate": _rule({"POST": (ADMIN,)}),
     "internal.risk-cases": _rule({"POST": (SYSTEM,)}),
@@ -65,6 +65,12 @@ ROLE_MATRIX: dict[str, Rule] = {
     "lifecycle.read": _rule({"GET": _READERS}),
     "lifecycle.write": _rule({"POST": (ADMIN, PROCUREMENT_MANAGER)}),
     "lifecycle.checklist": _rule({"PATCH": (ADMIN, PROCUREMENT_MANAGER)}),
+    # --- N-16: agent registry (any role) and AI governance (ADMIN only, writes included) ---
+    "agents.read": _rule({"GET": _READERS}),
+    "ai-governance.read": _rule({"GET": (ADMIN,)}),
+    "ai-limits.write": _rule({"PUT": (ADMIN,)}),
+    "ai-capabilities.write": _rule({"POST": (ADMIN,)}),
+    "erp.status.read": _rule({"GET": (ADMIN,)}),  # routed by N-15 (was U-14 / R-21)
 }
 
 

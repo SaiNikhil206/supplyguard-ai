@@ -20,9 +20,9 @@ from tests.factories import (
 
 pytestmark = pytest.mark.django_db
 
-# The core spec set. Other apps' tenant-owned models (e.g. apps.lifecycle) test their own guards.
+# apps.lifecycle tests its own same-tenant guards (apps/lifecycle/tests).
 TENANT_OWNED = [
-    m for m in apps.get_models() if issubclass(m, TenantOwned) and m._meta.app_label == "core"
+    m for m in apps.get_models() if issubclass(m, TenantOwned) and m._meta.app_label != "lifecycle"
 ]
 
 
@@ -45,7 +45,7 @@ def test_the_tenant_owned_set_is_what_the_spec_lists():
     assert {m.__name__ for m in TENANT_OWNED} == {
         "Supplier", "PurchaseOrder", "PurchaseOrderLine", "Inventory", "Shipment",
         "DisruptionEvent", "RiskCase", "AgentRun", "AffectedPO", "Recommendation",
-        "Approval", "Execution",
+        "Approval", "Execution", "AiLimits", "AiCapabilityState",
     }
 
 

@@ -92,15 +92,30 @@ EXPECTED = {
     "lifecycle.read": {"GET": _ALL4},
     "lifecycle.write": {"POST": {"ADMIN", "PROCUREMENT_MANAGER"}},
     "lifecycle.checklist": {"PATCH": {"ADMIN", "PROCUREMENT_MANAGER"}},
+    "agents.read": {"GET": _ALL4},
+    "ai-governance.read": {"GET": {"ADMIN"}},
+    "ai-limits.write": {"PUT": {"ADMIN"}},
+    "ai-capabilities.write": {"POST": {"ADMIN"}},
+    "erp.status.read": {"GET": {"ADMIN"}},
 }
 # keys that have a real endpoint today; add when routed
 EXPECTED_ROUTED = {
     "me.read", "settings.read", "settings.write", "users.read", "users.write", "audit.read",
-    "events.create", "demo.simulate", "integrations.status",
+    "events.create", "demo.simulate", "integrations.status", "erp.status.read",
+    "executions.retry",
     "internal.risk-cases", "internal.execution-result",
     "recommendations.decision", "what-if", "internal.analysis",
     "suppliers.read", "dashboard.read", "risk-cases.read",
     "lifecycle.read", "lifecycle.write", "lifecycle.checklist",
+    "agents.read", "ai-governance.read", "ai-limits.write", "ai-capabilities.write",
+}
+
+_LIMITS_BODY = {
+    "defaults": {
+        "daily_token_cap": 400000, "monthly_token_cap": 6000000, "monthly_cost_cap_inr": 40000,
+        "alert_threshold_pct": 80, "stop_threshold_pct": 100, "enforcement": "hard_stop",
+    },
+    "overrides": {},
 }
 
 # permission_key -> (path, body factory or None). One entry per ROUTED matrix row.
@@ -114,10 +129,16 @@ ROUTES = {
     "events.create": (API + "events/disruptions", _event_body),
     "demo.simulate": (API + "demo/simulate-disruption", lambda: {"scenario": "demo"}),
     "integrations.status": (API + "integrations/status", None),
+    "erp.status.read": (API + "integrations/erp-status", None),
+    "executions.retry": (API + "executions/EXE-NONE/retry", None),
     "internal.risk-cases": (API + "internal/risk-cases", _risk_case_body),
     "suppliers.read": (API + "suppliers", None),
     "dashboard.read": (API + "dashboard/summary", None),
     "risk-cases.read": (API + "risk-cases", None),
+    "agents.read": (API + "agents", None),
+    "ai-governance.read": (API + "admin/ai-capabilities", None),
+    "ai-limits.write": (API + "admin/ai-limits", lambda: _LIMITS_BODY),
+    "ai-capabilities.write": (API + "admin/ai-capabilities/evidence_check/pause", lambda: {}),
     # callable path: a fresh PENDING execution per request
     "internal.execution-result": (_execution_path, _execution_body),
     # An id that does not exist: wrong roles get 403 before the lookup, the allowed role reaches
@@ -150,6 +171,7 @@ EXTRA_OK = {
     "internal.analysis": {404},
     "lifecycle.write": {404},
     "lifecycle.checklist": {404},
+    "executions.retry": {404},
 }
 
 

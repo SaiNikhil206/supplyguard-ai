@@ -225,4 +225,28 @@
   - [x] Lifecycle agent suggests next stage / flags gaps offline, never moves a stage
   - [x] Backend tests and ruff green
 - **Done in:** -
-- **Notes:** New keys `lifecycle.read` / `lifecycle.write` / `lifecycle.checklist` in `ROLE_MATRIX` (writes: ADMIN, PROCUREMENT_MANAGER). Demo data: `manage.py seed_lifecycle` after `load_seed` (stages mirror the MSW mock). `LIFECYCLE_TODAY` pins "today". Test sweeps in `tests/test_models_tenancy.py` now cover only `core` models. Extra endpoint `GET /lifecycle/suppliers/{id}/agent-suggestion`. Cost variance is 0.0 (no price history in the ERP read model).
+- **Notes:** New keys `lifecycle.read` / `lifecycle.write` / `lifecycle.checklist` in `ROLE_MATRIX` (writes: ADMIN, PROCUREMENT_MANAGER). Demo data: `manage.py seed_lifecycle` after `load_seed` (stages mirror the MSW mock). `LIFECYCLE_TODAY` pins "today". Test sweeps in `tests/test_models_tenancy.py` skip the `lifecycle` app (it tests its own guards). Extra endpoint `GET /lifecycle/suppliers/{id}/agent-suggestion`. Cost variance is 0.0 (no price history in the ERP read model).
+
+### N-16: AI governance backend (S-06 c/d/e: agent registry, usage and cost, budget stop)
+- **Status:** review
+- **Sprint:** S5 | **Est:** 2d | **Depends:** N-09, N-07
+- **Branch:** `nikhil/N-16-ai-governance`
+- **Model hint:** sonnet / medium
+- **Deliverables:** real endpoints replacing the MSW mocks `mocks/handlers/aiUsage.ts` and `GET /agents`: `GET /agents`, `GET /admin/ai-usage`, `GET`/`PUT /admin/ai-limits`, `GET /admin/ai-capabilities`, `POST /admin/ai-capabilities/{key}/pause` and `/resume`, `GET /admin/billing`. Tokens, cost, latency and model on `AgentRun` (core migration 0004), recorded by the mock, claude and boomi backends (the `none` stub records 0). `AiCapabilityState` and `AiLimits` per tenant (intelligence migration 0001). Budget check before every agent call in the orchestrator: a reached hard-stop limit sets the capability to `blocked`, the analysis is skipped (audit `analysis.refused`, case stays ANALYZING) until an ADMIN approves with `/resume` (audit `ai.capability.approved`; that limit is exempt to the end of its day or month; refused cases restart after commit).
+- **Acceptance:**
+  - [x] S-06 c: agent registry status ACTIVE / PAUSED / BLOCKED from capability state
+  - [x] S-06 d: token and cost fields on `AgentRun`, totals per day, capability and tenant
+  - [x] S-06 e: budget limit blocks the agent until an admin approves; refusal audited
+  - [x] ADMIN only for `/admin/ai-*` and `/admin/billing` (the page is ADMIN only); `/agents` readable by every role; tenant from the credential; tests in `backend/tests/test_ai_governance.py` and the role matrix
+- **Done in:** -
+- **Notes:** Covers Uday's share of S-06 d/e at Nikhil's request. Billing is an estimate derived from usage (plan from `Tenant.settings.billing` or the Growth default, `invoices: []`, no payments, FR-20 is 2027). Cost uses INR rates per 1,000 tokens (settings `AI_RATE_INR_PER_1K_IN` / `_OUT`, default 0.9 / 3.6); the mock backend records a 4-characters-per-token estimate, Boomi uses the reply's `usage` when present, else the same estimate. Only the Risk Analyst and Recovery Planner are metered; What-if Simulator and Evidence Check are listed (state, limits) but run no agent yet. A failed budget check is logged and does not stop the analysis. Not done: `RiskCase.analysis_refused_capability` and the 409 on the N-08 analysis callback for a non-active capability (HLD 3.4 steps 3 and 6).
+
+### N-15: ERP retry route, erp-status and single ERP adapter
+- **Status:** review
+- **Branch:** `nikhil/N-15-erp-retry-whatif`
+- **Deliverables:** `POST /api/v1/executions/{id}/retry` (PROCUREMENT_MANAGER; 409 unless FAILED and retryable; same Execution id = same ERP `Idempotency-Key`); `GET /api/v1/integrations/erp-status` (`erp.status.read`, ADMIN, frontend `ErpStatus` shape); S-06 item b: all ERP access now in `backend/apps/integrations/erp.py` (`fetch_snapshot`, `erp_health`), `whatif.py` has no httpx and re-exports the adapter names.
+- **Acceptance:**
+  - [x] Frontend works with `VITE_API_MOCK=false` for both routes (shapes match the mocks and zod types)
+  - [x] what-if and erp-status share one adapter (a Boomi switch is a change in `erp.py` only)
+  - [x] Tests: `backend/tests/test_n15_retry_erp_status.py`, role matrix extended; full backend suite green, ruff clean
+- **Notes:** Scope taken over at Nikhil's request: the retry route was U-11 (Uday) and erp-status was U-14 / R-21 scope. erp-status is ADMIN-only to match the frontend route guard and `integrations.status`; it reports `down` with HTTP 200 when the ERP is unreachable (never 5xx, never leaks key/URL). `executions.retry` matrix row is now routed.

@@ -16,7 +16,7 @@ from apps.accounts.permissions import NO_TENANT_MESSAGE
 from apps.core.models import DisruptionEvent
 from apps.core.models.sequences import IdSequence, next_id
 
-from . import boomi
+from . import boomi, erp
 from .callback_serializers import (
     ExecutionResultRequestSerializer,
     ExecutionResultResponseSerializer,
@@ -26,6 +26,7 @@ from .callback_serializers import (
 from .executions import apply_execution_result
 from .risk_cases import create_risk_case_from_snapshot
 from .serializers import (
+    ErpStatusSerializer,
     EventAcceptedSerializer,
     IntegrationStatusSerializer,
     SimulateRequestSerializer,
@@ -153,6 +154,18 @@ class SimulateDisruptionView(APIView):
                 "sent": sent,
             }
         )
+
+
+class ErpStatusView(APIView):
+    """ERP health for the Integrations screen (N-15, was U-14 / R-21). Goes through the ERP
+    adapter; the answer never contains the ERP key, URL or a raw exception text."""
+
+    permission_key = "erp.status.read"
+
+    @extend_schema(summary="ERP connection health", responses={200: ErpStatusSerializer})
+    def get(self, request):
+        _tenant(request)
+        return Response(ErpStatusSerializer(erp.erp_health()).data)
 
 
 class IntegrationStatusView(APIView):
