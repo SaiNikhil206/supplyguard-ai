@@ -149,6 +149,19 @@ def make_execution(tenant, approval=None, **kw):
     )
 
 
+def make_ai_limits(tenant, **kw):
+    from apps.intelligence.models import AiLimits
+
+    return AiLimits.objects.create(tenant=tenant, **kw)
+
+
+def make_ai_capability_state(tenant, **kw):
+    from apps.intelligence.models import AiCapabilityState
+
+    kw.setdefault("capability", "risk_analyst")
+    return AiCapabilityState.objects.create(tenant=tenant, **kw)
+
+
 # Builder per tenant-owned model (tests assert this covers every TenantOwned subclass).
 BUILDERS = {
     "Supplier": make_supplier,
@@ -163,5 +176,7 @@ BUILDERS = {
     "Recommendation": make_rec,
     "Approval": make_approval,
     "Execution": make_execution,
+    "AiLimits": make_ai_limits,
+    "AiCapabilityState": make_ai_capability_state,
 }
 BUILDERS_BY_TARGET = {**BUILDERS, "User": make_user}

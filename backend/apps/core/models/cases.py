@@ -184,6 +184,14 @@ class AgentRun(TenantOwned):
     raw = models.JSONField(default=dict, blank=True)
     valid = models.BooleanField(default=False)
     validation_errors = models.JSONField(default=list, blank=True)
+    # N-16 (S-06 d): usage of the call, written with the row (it is append-only). 0 = not
+    # recorded (stub / unknown); cost is in `currency` (INR), derived from the tokens.
+    tokens_in = models.PositiveIntegerField(default=0)
+    tokens_out = models.PositiveIntegerField(default=0)
+    cost = models.DecimalField(max_digits=12, decimal_places=4, default=0)
+    currency = models.CharField(max_length=3, default="INR")
+    latency_ms = models.PositiveIntegerField(default=0)
+    model = models.CharField(max_length=80, blank=True, default="")
 
     class Meta:
         ordering = ["risk_case", "created_at", "id"]

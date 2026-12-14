@@ -14,11 +14,13 @@ AGENT_BACKEND unset (none) it behaves like the stub: log + audit, no agent outpu
 import logging
 
 from apps.core.models import AgentRun, RiskCase
+from apps.intelligence import governance
 from apps.intelligence.exceptions import AnalysisApplyFailed, AnalysisConflict
+from apps.intelligence.models import CAPABILITY_BY_AGENT
 from apps.intelligence.services import record_analysis
 from apps.intelligence.validation import RECOVERY_PLAN, RISK_ANALYSIS
 
-from . import AgentError, AgentOutputError, run_recovery_planner, run_risk_analyst
+from . import AgentError, AgentOutputError, run_recovery_planner, run_risk_analyst, usage
 from .config import AgentTimeout, backend_name, conf_float, deadline, remaining
 from .payload import AgentInputInvalid
 
@@ -44,7 +46,7 @@ def _backend_label() -> str:
         return "invalid"
 
 
-def _record(case, kind, payload):
+def _record(case, kind, payload, used=None):
     return record_analysis(
         tenant=case.tenant,
         case=case,
@@ -53,11 +55,38 @@ def _record(case, kind, payload):
         actor=SYSTEM,
         correlation_id=case.correlation_id,
         round=case.analysis_round,
+        usage=used,
     )
+
+
+def _budget(case, capability, *, after=False):
+    """Budget check for one capability (N-16). Returns the refusing Decision, or None.
+
+    A failing check never stops the analysis (it is logged), so a governance bug cannot take the
+    agents down; `after=True` only lets a just-reached limit block the NEXT call."""
+    try:
+        decision = governance.check(case.tenant, capability)
+    except Exception:
+        logger.exception("budget check failed for %s", capability)
+        return None
+    return None if decision.allowed or after else decision
 
 
 def _step(case, kind, agent_name, call):
     """Call one agent and record its output. Returns the stored payload, or None to stop."""
+    capability = CAPABILITY_BY_AGENT[agent_name]
+    refused = _budget(case, capability)
+    if refused is not None:
+        _audit(
+            case,
+            "analysis.refused",
+            agent=agent_name,
+            capability=capability,
+            state=refused.state,
+            reason=refused.reason,
+        )
+        return None
+    usage.begin()
     try:
         remaining(1.0)  # raises AgentTimeout when the total budget is already spent
         payload = call()
@@ -84,14 +113,16 @@ def _step(case, kind, agent_name, call):
             error=f"{type(exc).__name__}: {str(exc)[:200]}",
         )
         return None
+    used = usage.finish()
     try:
-        result = _record(case, kind, payload)
+        result = _record(case, kind, payload, used)
     except AnalysisConflict as exc:
         _audit(case, "analysis.skipped", agent=agent_name, reason=type(exc).__name__)
         return None
     except AnalysisApplyFailed as exc:
         _audit(case, "analysis.apply_failed", agent=agent_name, error=str(exc)[:200])
         return None
+    _budget(case, capability, after=True)  # a limit reached by this call blocks the next
     if not result.valid:
         _audit(
             case,

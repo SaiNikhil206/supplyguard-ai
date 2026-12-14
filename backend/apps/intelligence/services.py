@@ -453,7 +453,8 @@ _APPLY_ERRORS = (IntegrityError, DataError, ArithmeticError, ValueError, KeyErro
 
 
 def record_analysis(
-    *, tenant, case: RiskCase, kind: str, payload, actor, correlation_id=None, round=None
+    *, tenant, case: RiskCase, kind: str, payload, actor, correlation_id=None, round=None,
+    usage=None,
 ) -> AnalysisResult:
     """Validate one agent output, store it, and move the case on (N-07, AC-07).
 
@@ -504,6 +505,7 @@ def record_analysis(
             raw=payload,
             valid=result["valid"],
             validation_errors=errors,
+            **(usage.as_fields() if usage is not None else {}),
         )
         final_status, recs = locked.status, []
         if result["valid"]:

@@ -61,6 +61,11 @@ ROLE_MATRIX: dict[str, Rule] = {
     "internal.risk-cases": _rule({"POST": (SYSTEM,)}),
     "internal.execution-result": _rule({"POST": (SYSTEM,)}),
     "integrations.status": _rule({"GET": (ADMIN,)}),
+    # --- N-16: agent registry (any role) and AI governance (ADMIN only, writes included) ---
+    "agents.read": _rule({"GET": _READERS}),
+    "ai-governance.read": _rule({"GET": (ADMIN,)}),
+    "ai-limits.write": _rule({"PUT": (ADMIN,)}),
+    "ai-capabilities.write": _rule({"POST": (ADMIN,)}),
     "erp.status.read": _rule({"GET": (ADMIN,)}),  # routed by N-15 (was U-14 / R-21)
 }
 
