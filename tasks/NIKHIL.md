@@ -212,6 +212,21 @@
 - **Done in:** -
 - **Notes:** -
 
+### N-17: Supplier Lifecycle backend + agent (S-06 g)
+- **Status:** review
+- **Sprint:** post-S5 | **Est:** 1.5d | **Depends:** N-16 spec (API_CONTRACT_CHANGES s13 + J), U-04
+- **Branch:** `nikhil/N-17-lifecycle`
+- **Model hint:** sonnet / medium
+- **Deliverables:** `backend/apps/lifecycle` (models, migrations, seed, `/api/v1/lifecycle/*`, Supplier Lifecycle agent), BRD scope update, tests.
+- **Acceptance:**
+  - [x] Every `frontend/src/mocks/handlers/lifecycle.ts` route has a real endpoint with the same shape
+  - [x] Stage move needs a second approver and valid documents; refusals change nothing; every write audited
+  - [x] Scorecard derived from real POs, shipments and risk cases
+  - [x] Lifecycle agent suggests next stage / flags gaps offline, never moves a stage
+  - [x] Backend tests and ruff green
+- **Done in:** -
+- **Notes:** New keys `lifecycle.read` / `lifecycle.write` / `lifecycle.checklist` in `ROLE_MATRIX` (writes: ADMIN, PROCUREMENT_MANAGER). Demo data: `manage.py seed_lifecycle` after `load_seed` (stages mirror the MSW mock). `LIFECYCLE_TODAY` pins "today". Test sweeps in `tests/test_models_tenancy.py` skip the `lifecycle` app (it tests its own guards). Extra endpoint `GET /lifecycle/suppliers/{id}/agent-suggestion`. Cost variance is 0.0 (no price history in the ERP read model).
+
 ### N-16: AI governance backend (S-06 c/d/e: agent registry, usage and cost, budget stop)
 - **Status:** review
 - **Sprint:** S5 | **Est:** 2d | **Depends:** N-09, N-07

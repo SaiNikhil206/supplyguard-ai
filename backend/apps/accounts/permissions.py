@@ -61,6 +61,10 @@ ROLE_MATRIX: dict[str, Rule] = {
     "internal.risk-cases": _rule({"POST": (SYSTEM,)}),
     "internal.execution-result": _rule({"POST": (SYSTEM,)}),
     "integrations.status": _rule({"GET": (ADMIN,)}),
+    # --- routed by N-17 (supplier lifecycle, FR-09; writes: ADMIN + PROCUREMENT_MANAGER) ---
+    "lifecycle.read": _rule({"GET": _READERS}),
+    "lifecycle.write": _rule({"POST": (ADMIN, PROCUREMENT_MANAGER)}),
+    "lifecycle.checklist": _rule({"PATCH": (ADMIN, PROCUREMENT_MANAGER)}),
     # --- N-16: agent registry (any role) and AI governance (ADMIN only, writes included) ---
     "agents.read": _rule({"GET": _READERS}),
     "ai-governance.read": _rule({"GET": (ADMIN,)}),

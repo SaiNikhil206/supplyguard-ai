@@ -7,7 +7,7 @@
 | Member | Done | In progress | Review | Blocked | Pending | Overdue | % | Next |
 |---|---|---|---|---|---|---|---|---|
 | Roop | 19 | 4 | 6 | 0 | 2 | 0 | 61% | R-32 |
-| Nikhil | 11 | 0 | 2 | 0 | 3 | 1 | 69% | N-08 |
+| Nikhil | 11 | 0 | 3 | 0 | 3 | 1 | 65% | N-08 |
 | Uday | 1 | 0 | 8 | 0 | 3 | 8 | 8% | U-10 |
 | Shared | 0 | 1 | 0 | 0 | 5 | 1 | 0% | S-01 |
 
@@ -16,6 +16,7 @@
 | ID | Task | Owner | Sprint | Status | Checks | Done in |
 |---|---|---|---|---|---|---|
 | N-15 | ERP retry route, erp-status and single ERP adapter | Nikhil |  | review | 3/3 | - |
+| N-17 | Supplier Lifecycle backend + agent (S-06 g) | Nikhil | post-S5 | review | 5/5 | - |
 | S-02 | Sprint-end integration demos | Shared | every sprint (23 Nov, 30 Nov, 7 Dec, 14 Dec, 20 Dec, 26 Dec) | todo | 0/6 | - |
 | N-01 | Agent I/O JSON schemas + fixtures | Nikhil | S0 (19-20 Nov) | done | 2/3 | 4d5b9cd / fba72b3 |
 | N-02 | Synthetic demo dataset | Nikhil | S0 (20-22 Nov) | done | 3/3 | 63cdd3f |
