@@ -112,8 +112,10 @@
 
 | Date | Commit | Member | Task | Status | Subject |
 |---|---|---|---|---|---|
-| 2026-12-14 | 248be0f | nikhil | N-16 | review | Merge origin/collaboration into nikhil/N-16-ai-governance |
+| 2026-12-14 | 85a3760 | nikhil | N-15 | review | ci(backend): install mock-erp deps so in-process mock-erp tests can import fastapi |
+| 2026-12-14 | 9f63986 | nikhil | N-15 | review | merge: N-15 ERP retry route, erp-status and single ERP adapter (auto-merge) |
 | 2026-12-14 | 7a3fb87 | nikhil | N-16 | review | merge: N-16 AI governance backend (S-06 c/d/e: agent registry, usage and cost, budget stop) (auto-merge) |
+| 2026-12-14 | 248be0f | nikhil | N-16 | review | Merge origin/collaboration into nikhil/N-16-ai-governance |
 | 2026-12-14 | 6ae71dc | nikhil | N-16 | review | feat(intelligence): AI governance backend - agent registry, usage, limits, budget stop (N-16) |
 | 2026-12-14 | 0ae4f8e | nikhil | N-17 | review | feat(backend): N-17 supplier lifecycle app, endpoints and lifecycle agent |
 | 2026-12-14 | 5981b89 | nikhil | N-15 | review | merge: N-15 ERP retry route, erp-status and single ERP adapter (auto-merge) |
@@ -130,5 +132,3 @@
 | 2026-12-07 | 711bf2f | roop | R-32 | in-progress | chore(frontend): add three + @react-three/fiber for tour guide bot |
 | 2026-12-07 | f1fbb59 | roop | R-32 | in-progress | feat(frontend): R-32 guided product tour, page help and demo banner |
 | 2026-12-07 | 9e2029a | roop | R-30 | in-progress | fix(suppliers): keep '<n> suppliers' as one text node in PageHeader meta |
-| 2026-12-07 | 350c135 | roop | R-32 | in-progress | docs(tasks): add R-32 guided tour |
-| 2026-12-07 | c3126b1 | roop | R-30 | review | feat(frontend): R-30 admin enterprise polish - shared PageHeader, Card anatomy, dense tables, empty states |
