@@ -89,11 +89,13 @@ EXPECTED = {
     "internal.analysis": {"POST": {"SYSTEM"}},
     "internal.execution-result": {"POST": {"SYSTEM"}},
     "integrations.status": {"GET": {"ADMIN"}},
+    "erp.status.read": {"GET": {"ADMIN"}},
 }
 # keys that have a real endpoint today; add when routed
 EXPECTED_ROUTED = {
     "me.read", "settings.read", "settings.write", "users.read", "users.write", "audit.read",
-    "events.create", "demo.simulate", "integrations.status",
+    "events.create", "demo.simulate", "integrations.status", "erp.status.read",
+    "executions.retry",
     "internal.risk-cases", "internal.execution-result",
     "recommendations.decision", "what-if", "internal.analysis",
     "suppliers.read", "dashboard.read", "risk-cases.read",
@@ -110,6 +112,8 @@ ROUTES = {
     "events.create": (API + "events/disruptions", _event_body),
     "demo.simulate": (API + "demo/simulate-disruption", lambda: {"scenario": "demo"}),
     "integrations.status": (API + "integrations/status", None),
+    "erp.status.read": (API + "integrations/erp-status", None),
+    "executions.retry": (API + "executions/EXE-NONE/retry", None),
     "internal.risk-cases": (API + "internal/risk-cases", _risk_case_body),
     "suppliers.read": (API + "suppliers", None),
     "dashboard.read": (API + "dashboard/summary", None),
@@ -132,7 +136,11 @@ ROUTES = {
     ),
 }
 # allowed role + unknown id
-EXTRA_OK = {"recommendations.decision": {404}, "internal.analysis": {404}}
+EXTRA_OK = {
+    "recommendations.decision": {404},
+    "internal.analysis": {404},
+    "executions.retry": {404},
+}
 
 
 @pytest.fixture(autouse=True)
