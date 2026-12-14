@@ -56,10 +56,13 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-          cache-dependency-path: backend/requirements*.txt
+          cache-dependency-path: |
+            backend/requirements*.txt
+            mock-erp/requirements.txt
       - name: Install dependencies
         if: steps.has.outputs.ok == 'true'
-        run: python -m pip install -r requirements-dev.txt
+        # mock-erp deps: some backend tests run the mock-erp FastAPI app in-process
+        run: python -m pip install -r requirements-dev.txt -r ../mock-erp/requirements.txt
       - name: Ruff lint
         if: steps.has.outputs.ok == 'true'
         run: ruff check .
