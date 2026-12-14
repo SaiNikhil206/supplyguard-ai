@@ -11,6 +11,7 @@ import json
 import re
 from functools import lru_cache
 
+from . import usage
 from .config import repo_path
 
 # Reference answers are only valid for the scenario they were recorded for, so a fixture is chosen
@@ -144,12 +145,12 @@ def _minimal_risk_analysis(case) -> dict:
     }
 
 
-def run_risk_analyst(case, **_) -> dict:
+def _risk_analyst(case) -> dict:
     out = _fixture("risk_analyst", case)
     return _align_risk_analysis(out, case) if out else _minimal_risk_analysis(case)
 
 
-def run_recovery_planner(case, risk_analysis, **_) -> dict:
+def _recovery_planner(case) -> dict:
     out = _fixture("recovery_planner", case)
     if out is None:
         return {
@@ -169,3 +170,22 @@ def run_recovery_planner(case, risk_analysis, **_) -> dict:
     for evt in old - {event_id}:
         out = _replace_in_texts(out, evt, event_id)
     return out
+
+
+def _with_usage(case, result: dict) -> dict:
+    """Record an estimate (4 chars per token) so the mock backend feeds the usage screens."""
+    sent = json.dumps(case.impact, ensure_ascii=False, default=str)
+    usage.record(
+        usage.estimate_tokens(sent),
+        usage.estimate_tokens(json.dumps(result, ensure_ascii=False)),
+        "mock",
+    )
+    return result
+
+
+def run_risk_analyst(case, **_) -> dict:
+    return _with_usage(case, _risk_analyst(case))
+
+
+def run_recovery_planner(case, risk_analysis, **_) -> dict:
+    return _with_usage(case, _recovery_planner(case))

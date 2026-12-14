@@ -7,7 +7,7 @@
 | Member | Done | In progress | Review | Blocked | Pending | Overdue | % | Next |
 |---|---|---|---|---|---|---|---|---|
 | Roop | 19 | 4 | 6 | 0 | 2 | 0 | 61% | R-32 |
-| Nikhil | 11 | 0 | 1 | 0 | 3 | 1 | 73% | N-08 |
+| Nikhil | 11 | 0 | 2 | 0 | 3 | 1 | 69% | N-08 |
 | Uday | 1 | 0 | 8 | 0 | 3 | 8 | 8% | U-10 |
 | Shared | 0 | 1 | 0 | 0 | 5 | 1 | 0% | S-01 |
 
@@ -69,6 +69,7 @@
 | R-33 | Advanced sidebar (test version, behind a toggle) | Roop | S4 (8-10 Dec) | review | 0/3 | - |
 | N-13 | AI governance + approval tests | Nikhil | S5 (21-24 Dec) | done | 2/2 | 2cfa029 |
 | N-14 | End-to-end integration tests | Nikhil | S5 (22-26 Dec) | todo | 0/2 | - |
+| N-16 | AI governance backend (S-06 c/d/e: agent registry, usage and cost, budget stop) | Nikhil | S5 | review | 4/4 | - |
 | R-10 | UX polish + demo mode | Roop | S5 (21-26 Dec) | done | 1/1 | `roop/R-10-polish` (in collaboration; click-through 2026-11-27 in mock/demo mode: login admin + manager, all 9 screens, simulate -> new case 265 ms, approve -> execution Succeeded -> Recovered, what-if 536 ms; 0 console errors, 0 alert banners) |
 | R-12 | Marketplace accelerator package | Roop | S5-S6 (24-30 Dec) | done | 0/1 | collaboration (`boomi/marketplace/`: listing, install guide, config templates, architecture, components list, dry-run checklist) |
 | R-19 | Frontend hosting on Vercel | Roop | S5 (1-7 Dec) | done | 4/4 | cfa147b |
@@ -110,6 +111,8 @@
 
 | Date | Commit | Member | Task | Status | Subject |
 |---|---|---|---|---|---|
+| 2026-12-14 | 6ae71dc | nikhil | N-16 | review | feat(intelligence): AI governance backend - agent registry, usage, limits, budget stop (N-16) |
+| 2026-12-14 | 0ae4f8e | nikhil | N-17 | review | feat(backend): N-17 supplier lifecycle app, endpoints and lifecycle agent |
 | 2026-12-14 | 55887cc | nikhil | N-15 | review | feat(backend): N-15 ERP retry route, erp-status and single ERP adapter |
 | 2026-12-14 | 5981b89 | nikhil | N-15 | review | merge: N-15 ERP retry route, erp-status and single ERP adapter (auto-merge) |
 | 2026-12-08 | b7436b8 | roop | R-30 | in-progress | fix(frontend): render even when the MSW service worker cannot start |
@@ -128,5 +131,3 @@
 | 2026-12-07 | c3126b1 | roop | R-30 | review | feat(frontend): R-30 admin enterprise polish - shared PageHeader, Card anatomy, dense tables, empty states |
 | 2026-12-07 | f815efa | roop | R-30 | in-progress | feat(overview): enterprise layout for overview, case and supplier detail |
 | 2026-12-07 | a7e76e5 | roop | R-31 | in-progress | feat(frontend): switch app to hash routing with legacy path bootstrap |
-| 2026-12-07 | 6656a90 | roop | R-30 | in-progress | feat(frontend): R-30 admin pages - orphan-free card grids |
-| 2026-12-07 | f5bad5c | roop | R-30 | in-progress | feat(approvals,recommendations): true list-detail queue; single-column option cards |
