@@ -89,6 +89,10 @@ EXPECTED = {
     "internal.analysis": {"POST": {"SYSTEM"}},
     "internal.execution-result": {"POST": {"SYSTEM"}},
     "integrations.status": {"GET": {"ADMIN"}},
+    "agents.read": {"GET": _ALL4},
+    "ai-governance.read": {"GET": {"ADMIN"}},
+    "ai-limits.write": {"PUT": {"ADMIN"}},
+    "ai-capabilities.write": {"POST": {"ADMIN"}},
 }
 # keys that have a real endpoint today; add when routed
 EXPECTED_ROUTED = {
@@ -97,6 +101,15 @@ EXPECTED_ROUTED = {
     "internal.risk-cases", "internal.execution-result",
     "recommendations.decision", "what-if", "internal.analysis",
     "suppliers.read", "dashboard.read", "risk-cases.read",
+    "agents.read", "ai-governance.read", "ai-limits.write", "ai-capabilities.write",
+}
+
+_LIMITS_BODY = {
+    "defaults": {
+        "daily_token_cap": 400000, "monthly_token_cap": 6000000, "monthly_cost_cap_inr": 40000,
+        "alert_threshold_pct": 80, "stop_threshold_pct": 100, "enforcement": "hard_stop",
+    },
+    "overrides": {},
 }
 
 # permission_key -> (path, body factory or None). One entry per ROUTED matrix row.
@@ -114,6 +127,10 @@ ROUTES = {
     "suppliers.read": (API + "suppliers", None),
     "dashboard.read": (API + "dashboard/summary", None),
     "risk-cases.read": (API + "risk-cases", None),
+    "agents.read": (API + "agents", None),
+    "ai-governance.read": (API + "admin/ai-capabilities", None),
+    "ai-limits.write": (API + "admin/ai-limits", lambda: _LIMITS_BODY),
+    "ai-capabilities.write": (API + "admin/ai-capabilities/evidence_check/pause", lambda: {}),
     # callable path: a fresh PENDING execution per request
     "internal.execution-result": (_execution_path, _execution_body),
     # An id that does not exist: wrong roles get 403 before the lookup, the allowed role reaches
