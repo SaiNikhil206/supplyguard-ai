@@ -135,7 +135,7 @@ def decide_stage_request(user, request_id: str, decision: str, comment: str) -> 
     refused = None
     with transaction.atomic():
         sr = (
-            StageRequest.objects.select_for_update()
+            StageRequest.objects.select_for_update(of=("self",))
             .select_related("supplier", "requested_by")
             .filter(tenant=tenant, pk=request_id)
             .first()
@@ -262,7 +262,7 @@ def set_checklist_item(user, offboarding_id: str, key: str, done: bool) -> Offbo
     tenant = user.tenant
     with transaction.atomic():
         ob = (
-            Offboarding.objects.select_for_update()
+            Offboarding.objects.select_for_update(of=("self",))
             .select_related("supplier")
             .filter(tenant=tenant, pk=offboarding_id)
             .first()
