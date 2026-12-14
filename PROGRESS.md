@@ -7,7 +7,7 @@
 | Member | Done | In progress | Review | Blocked | Pending | Overdue | % | Next |
 |---|---|---|---|---|---|---|---|---|
 | Roop | 19 | 4 | 6 | 0 | 2 | 0 | 61% | R-32 |
-| Nikhil | 11 | 0 | 3 | 0 | 3 | 1 | 65% | N-08 |
+| Nikhil | 11 | 0 | 4 | 0 | 3 | 1 | 61% | N-08 |
 | Uday | 1 | 0 | 8 | 0 | 3 | 8 | 8% | U-10 |
 | Shared | 0 | 1 | 0 | 0 | 5 | 1 | 0% | S-01 |
 
@@ -17,6 +17,7 @@
 |---|---|---|---|---|---|---|
 | N-15 | ERP retry route, erp-status and single ERP adapter | Nikhil |  | review | 3/3 | - |
 | N-17 | Supplier Lifecycle backend + agent (S-06 g) | Nikhil | post-S5 | review | 5/5 | - |
+| N-18 | Last three MSW-only routes (risk score, reconciliation, PATCH /me) | Nikhil |  | review | 5/5 | - |
 | S-02 | Sprint-end integration demos | Shared | every sprint (23 Nov, 30 Nov, 7 Dec, 14 Dec, 20 Dec, 26 Dec) | todo | 0/6 | - |
 | N-01 | Agent I/O JSON schemas + fixtures | Nikhil | S0 (19-20 Nov) | done | 2/3 | 4d5b9cd / fba72b3 |
 | N-02 | Synthetic demo dataset | Nikhil | S0 (20-22 Nov) | done | 3/3 | 63cdd3f |
@@ -112,8 +113,10 @@
 
 | Date | Commit | Member | Task | Status | Subject |
 |---|---|---|---|---|---|
-| 2026-12-14 | 1871d44 | nikhil | N-17 | review | fix(backend): N-17 lock only the request row on Postgres |
+| 2026-12-14 | 662221c | nikhil | N-18 | review | feat(backend): real risk-score, reconciliation and PATCH /me endpoints (N-18) |
+| 2026-12-14 | b46ddb7 | nikhil | N-18 | review | merge: N-18 Last three MSW-only routes (risk score, reconciliation, PATCH /me) (auto-merge) |
 | 2026-12-14 | cff1f08 | nikhil | N-17 | review | merge: N-17 Supplier Lifecycle backend + agent (S-06 g) (auto-merge) |
+| 2026-12-14 | 1871d44 | nikhil | N-17 | review | fix(backend): N-17 lock only the request row on Postgres |
 | 2026-12-14 | b59b296 | nikhil | N-17 | review | merge: origin/collaboration into nikhil/N-17-lifecycle |
 | 2026-12-14 | 9f63986 | nikhil | N-15 | review | merge: N-15 ERP retry route, erp-status and single ERP adapter (auto-merge) |
 | 2026-12-14 | 85a3760 | nikhil | N-15 | review | ci(backend): install mock-erp deps so in-process mock-erp tests can import fastapi |
@@ -130,5 +133,3 @@
 | 2026-12-07 | e9c4091 | roop | R-33 | in-progress | docs(tasks): add R-33 sidebar v2 test version |
 | 2026-12-07 | 8000d48 | roop | R-32 | in-progress | style(frontend): hide the sidebar scrollbar (still scrolls) |
 | 2026-12-07 | 75226ca | roop | R-32 | in-progress | feat(frontend): R-32 pick the most natural-sounding English voice |
-| 2026-12-07 | 57ecbec | roop | R-32 | in-progress | fix(frontend): R-32 frame the guide bot so the antenna is not clipped |
-| 2026-12-07 | 37d4792 | roop | R-32 | in-progress | feat(frontend): R-32 3D guide bot with voice narration |
