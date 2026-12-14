@@ -134,6 +134,39 @@ def fetch_snapshot(
     }
 
 
+# --------------------------------------------------------------------------- reconciliation reads
+
+
+def new_budget(per_call: float, total: float, clock=time.monotonic) -> _Budget:
+    """A shared time budget for a run of sequential reads (used by reconciliation)."""
+    return _Budget(per_call, total, clock)
+
+
+def fetch_purchase_order(client, po_id: str, tenant_id: str, correlation_id, budget: _Budget):
+    """One PO as the ERP holds it now. Raises `ErpNotFound` when the ERP has no such PO."""
+    return _get(
+        client, f"/erp/purchase-orders/{po_id}", tenant_id, correlation_id, budget
+    )
+
+
+def fetch_purchase_orders_of_supplier(
+    client, supplier_id: str, tenant_id: str, correlation_id, budget: _Budget
+) -> list[dict]:
+    """All POs (any status) of one supplier, for finding the PO a split created."""
+    try:
+        body = _get(
+            client,
+            "/erp/purchase-orders",
+            tenant_id,
+            correlation_id,
+            budget,
+            {"supplier_id": supplier_id},
+        )
+    except ErpNotFound:
+        return []
+    return impact.rows(body)
+
+
 # --------------------------------------------------------------------------- health
 
 

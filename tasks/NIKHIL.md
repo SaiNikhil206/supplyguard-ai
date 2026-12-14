@@ -212,6 +212,19 @@
 - **Done in:** -
 - **Notes:** -
 
+### N-18: Last three MSW-only routes (risk score, reconciliation, PATCH /me)
+- **Status:** review
+- **Branch:** `nikhil/N-18-last-mocks`
+- **Deliverables:** real endpoints for the routes the browser check found only in MSW: `GET /suppliers/{id}/risk-score` and `/risk-score/history` (`apps/intelligence/risk_score.py`, computed on read from risk cases, shipments, POs and the supplier), `GET /executions/reconciliation` and `POST /executions/reconciliation/run` (new app `apps/reconciliation`: `ReconciliationRun`, `DriftItem`, reads the ERP only through `erp.py`), `PATCH /me` (accounts migration 0005: `phone`, `job_title`, `notification_prefs`).
+- **Acceptance:**
+  - [x] Response shapes match the MSW mocks and the zod / TS types exactly
+  - [x] Risk score and history are tenant-scoped (404 for foreign or unknown supplier), deterministic, no LLM
+  - [x] Reconciliation reads through the ERP adapter, ADMIN + PROCUREMENT_MANAGER only, run audited (`reconciliation.run`), 409 while a run is in flight
+  - [x] `PATCH /me` changes only name, email, phone, job title, notifications; role / tenant / username are a 400; audited (`user.profile_updated`)
+  - [x] Tests (`test_n18_*.py`, role matrix rows `me.update`, `executions.reconciliation.read/run`); ruff clean; suite green on SQLite and Postgres
+- **Done in:** -
+- **Notes:** Risk inputs with no data source are reported missing, not invented: `port_dependency_pct`, `defect_ppm`, and (without a risk-case snapshot carrying alternates) the single-source inputs. Weights come from `Tenant.settings.risk_score` when valid (the settings API does not accept that key yet), else 30/20/20/15/15. History = weekly re-computation as of each date (12 weeks), nothing stored. Drift kinds: MISSING (PO or split PO absent), PARTIAL (some approved fields match), CHANGED_AFTER_WRITE (all differ); INVENTORY_TRANSFER cannot be checked via PO reads and is skipped. Before the first run GET returns a zeroed COMPLETED placeholder run. `manage.py run_reconciliation` makes SCHEDULED runs (no scheduler wired). Appearance (theme) stays client-side, not part of `PATCH /me`.
+
 ### N-17: Supplier Lifecycle backend + agent (S-06 g)
 - **Status:** review
 - **Sprint:** post-S5 | **Est:** 1.5d | **Depends:** N-16 spec (API_CONTRACT_CHANGES s13 + J), U-04
