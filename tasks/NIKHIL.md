@@ -225,3 +225,13 @@
   - [x] ADMIN only for `/admin/ai-*` and `/admin/billing` (the page is ADMIN only); `/agents` readable by every role; tenant from the credential; tests in `backend/tests/test_ai_governance.py` and the role matrix
 - **Done in:** -
 - **Notes:** Covers Uday's share of S-06 d/e at Nikhil's request. Billing is an estimate derived from usage (plan from `Tenant.settings.billing` or the Growth default, `invoices: []`, no payments, FR-20 is 2027). Cost uses INR rates per 1,000 tokens (settings `AI_RATE_INR_PER_1K_IN` / `_OUT`, default 0.9 / 3.6); the mock backend records a 4-characters-per-token estimate, Boomi uses the reply's `usage` when present, else the same estimate. Only the Risk Analyst and Recovery Planner are metered; What-if Simulator and Evidence Check are listed (state, limits) but run no agent yet. A failed budget check is logged and does not stop the analysis. Not done: `RiskCase.analysis_refused_capability` and the 409 on the N-08 analysis callback for a non-active capability (HLD 3.4 steps 3 and 6).
+
+### N-15: ERP retry route, erp-status and single ERP adapter
+- **Status:** review
+- **Branch:** `nikhil/N-15-erp-retry-whatif`
+- **Deliverables:** `POST /api/v1/executions/{id}/retry` (PROCUREMENT_MANAGER; 409 unless FAILED and retryable; same Execution id = same ERP `Idempotency-Key`); `GET /api/v1/integrations/erp-status` (`erp.status.read`, ADMIN, frontend `ErpStatus` shape); S-06 item b: all ERP access now in `backend/apps/integrations/erp.py` (`fetch_snapshot`, `erp_health`), `whatif.py` has no httpx and re-exports the adapter names.
+- **Acceptance:**
+  - [x] Frontend works with `VITE_API_MOCK=false` for both routes (shapes match the mocks and zod types)
+  - [x] what-if and erp-status share one adapter (a Boomi switch is a change in `erp.py` only)
+  - [x] Tests: `backend/tests/test_n15_retry_erp_status.py`, role matrix extended; full backend suite green, ruff clean
+- **Notes:** Scope taken over at Nikhil's request: the retry route was U-11 (Uday) and erp-status was U-14 / R-21 scope. erp-status is ADMIN-only to match the frontend route guard and `integrations.status`; it reports `down` with HTTP 200 when the ERP is unreachable (never 5xx, never leaks key/URL). `executions.retry` matrix row is now routed.
