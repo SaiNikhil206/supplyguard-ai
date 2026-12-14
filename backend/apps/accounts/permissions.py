@@ -55,12 +55,13 @@ ROLE_MATRIX: dict[str, Rule] = {
     "risk-cases.read": _rule({"GET": _READERS}),
     "what-if": _rule({"POST": (ADMIN, PROCUREMENT_MANAGER, OPS_MANAGER)}),
     "recommendations.decision": _rule({"POST": (PROCUREMENT_MANAGER,)}),
-    "executions.retry": _rule({"POST": (PROCUREMENT_MANAGER,)}, routed=False),
+    "executions.retry": _rule({"POST": (PROCUREMENT_MANAGER,)}),  # routed by N-15 (was U-11)
     "events.create": _rule({"POST": (SYSTEM, ADMIN)}),
     "demo.simulate": _rule({"POST": (ADMIN,)}),
     "internal.risk-cases": _rule({"POST": (SYSTEM,)}),
     "internal.execution-result": _rule({"POST": (SYSTEM,)}),
     "integrations.status": _rule({"GET": (ADMIN,)}),
+    "erp.status.read": _rule({"GET": (ADMIN,)}),  # routed by N-15 (was U-14 / R-21)
 }
 
 
