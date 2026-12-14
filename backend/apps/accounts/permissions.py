@@ -40,6 +40,7 @@ _READERS = (ADMIN, PROCUREMENT_MANAGER, OPS_MANAGER, VIEWER)
 ROLE_MATRIX: dict[str, Rule] = {
     # --- routed by U-04 (what-if: routed by N-11) ---
     "me.read": _rule({"GET": _READERS}),
+    "me.update": _rule({"PATCH": _READERS}),  # N-18: own profile only
     "settings.read": _rule({"GET": (ADMIN,)}),
     "settings.write": _rule({"PATCH": (ADMIN,)}),
     "users.read": _rule({"GET": (ADMIN,)}),
@@ -71,6 +72,9 @@ ROLE_MATRIX: dict[str, Rule] = {
     "ai-limits.write": _rule({"PUT": (ADMIN,)}),
     "ai-capabilities.write": _rule({"POST": (ADMIN,)}),
     "erp.status.read": _rule({"GET": (ADMIN,)}),  # routed by N-15 (was U-14 / R-21)
+    # --- N-18: reconciliation report (FR-21, contract L): ADMIN + PROCUREMENT_MANAGER ---
+    "executions.reconciliation.read": _rule({"GET": (ADMIN, PROCUREMENT_MANAGER)}),
+    "executions.reconciliation.run": _rule({"POST": (ADMIN, PROCUREMENT_MANAGER)}),
 }
 
 
