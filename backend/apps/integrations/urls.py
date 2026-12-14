@@ -1,6 +1,7 @@
 from django.urls import path
 
 from .views import (
+    ErpStatusView,
     EventIntakeView,
     ExecutionResultView,
     IntegrationStatusView,
@@ -11,6 +12,7 @@ from .views import (
 urlpatterns = [
     path("events/disruptions", EventIntakeView.as_view(), name="events-disruptions"),
     path("demo/simulate-disruption", SimulateDisruptionView.as_view(), name="demo-simulate"),
+    path("integrations/erp-status", ErpStatusView.as_view(), name="integrations-erp-status"),
     path("integrations/status", IntegrationStatusView.as_view(), name="integrations-status"),
     path("internal/risk-cases", RiskCaseCallbackView.as_view(), name="internal-risk-cases"),
     path(

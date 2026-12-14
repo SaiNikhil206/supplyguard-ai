@@ -211,3 +211,13 @@
   - [ ] Event-to-risk latency measured and recorded (target < 10 s)
 - **Done in:** -
 - **Notes:** -
+
+### N-15: ERP retry route, erp-status and single ERP adapter
+- **Status:** review
+- **Branch:** `nikhil/N-15-erp-retry-whatif`
+- **Deliverables:** `POST /api/v1/executions/{id}/retry` (PROCUREMENT_MANAGER; 409 unless FAILED and retryable; same Execution id = same ERP `Idempotency-Key`); `GET /api/v1/integrations/erp-status` (`erp.status.read`, ADMIN, frontend `ErpStatus` shape); S-06 item b: all ERP access now in `backend/apps/integrations/erp.py` (`fetch_snapshot`, `erp_health`), `whatif.py` has no httpx and re-exports the adapter names.
+- **Acceptance:**
+  - [x] Frontend works with `VITE_API_MOCK=false` for both routes (shapes match the mocks and zod types)
+  - [x] what-if and erp-status share one adapter (a Boomi switch is a change in `erp.py` only)
+  - [x] Tests: `backend/tests/test_n15_retry_erp_status.py`, role matrix extended; full backend suite green, ruff clean
+- **Notes:** Scope taken over at Nikhil's request: the retry route was U-11 (Uday) and erp-status was U-14 / R-21 scope. erp-status is ADMIN-only to match the frontend route guard and `integrations.status`; it reports `down` with HTTP 200 when the ERP is unreachable (never 5xx, never leaks key/URL). `executions.retry` matrix row is now routed.
