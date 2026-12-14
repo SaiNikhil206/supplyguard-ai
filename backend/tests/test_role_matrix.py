@@ -89,6 +89,9 @@ EXPECTED = {
     "internal.analysis": {"POST": {"SYSTEM"}},
     "internal.execution-result": {"POST": {"SYSTEM"}},
     "integrations.status": {"GET": {"ADMIN"}},
+    "lifecycle.read": {"GET": _ALL4},
+    "lifecycle.write": {"POST": {"ADMIN", "PROCUREMENT_MANAGER"}},
+    "lifecycle.checklist": {"PATCH": {"ADMIN", "PROCUREMENT_MANAGER"}},
     "agents.read": {"GET": _ALL4},
     "ai-governance.read": {"GET": {"ADMIN"}},
     "ai-limits.write": {"PUT": {"ADMIN"}},
@@ -103,6 +106,7 @@ EXPECTED_ROUTED = {
     "internal.risk-cases", "internal.execution-result",
     "recommendations.decision", "what-if", "internal.analysis",
     "suppliers.read", "dashboard.read", "risk-cases.read",
+    "lifecycle.read", "lifecycle.write", "lifecycle.checklist",
     "agents.read", "ai-governance.read", "ai-limits.write", "ai-capabilities.write",
 }
 
@@ -147,6 +151,15 @@ ROUTES = {
         API + "internal/risk-cases/RC-NONE/analysis",
         lambda: {"kind": "RECOVERY_PLAN", "payload": {}},
     ),
+    "lifecycle.read": (API + "lifecycle/suppliers", None),
+    "lifecycle.write": (
+        API + "lifecycle/stage-requests/SRQ-NONE/approve",
+        lambda: {"comment": "ok"},
+    ),
+    "lifecycle.checklist": (
+        API + "lifecycle/offboardings/OFB-NONE/checklist",
+        lambda: {"key": "FINAL_PAYMENT", "done": True},
+    ),
     "what-if": (
         API + "what-if",
         lambda: {"supplier_id": "SUP-1008", "duration_days": 2, "event_type": "FACTORY_OUTAGE"},
@@ -156,6 +169,8 @@ ROUTES = {
 EXTRA_OK = {
     "recommendations.decision": {404},
     "internal.analysis": {404},
+    "lifecycle.write": {404},
+    "lifecycle.checklist": {404},
     "executions.retry": {404},
 }
 

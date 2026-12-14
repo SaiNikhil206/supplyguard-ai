@@ -20,7 +20,10 @@ from tests.factories import (
 
 pytestmark = pytest.mark.django_db
 
-TENANT_OWNED = [m for m in apps.get_models() if issubclass(m, TenantOwned)]
+# apps.lifecycle tests its own same-tenant guards (apps/lifecycle/tests).
+TENANT_OWNED = [
+    m for m in apps.get_models() if issubclass(m, TenantOwned) and m._meta.app_label != "lifecycle"
+]
 
 
 def _fk_fields(model):
