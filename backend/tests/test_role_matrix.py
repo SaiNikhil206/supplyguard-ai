@@ -97,12 +97,16 @@ EXPECTED = {
     "ai-limits.write": {"PUT": {"ADMIN"}},
     "ai-capabilities.write": {"POST": {"ADMIN"}},
     "erp.status.read": {"GET": {"ADMIN"}},
+    "me.update": {"PATCH": _ALL4},
+    "executions.reconciliation.read": {"GET": {"ADMIN", "PROCUREMENT_MANAGER"}},
+    "executions.reconciliation.run": {"POST": {"ADMIN", "PROCUREMENT_MANAGER"}},
 }
 # keys that have a real endpoint today; add when routed
 EXPECTED_ROUTED = {
     "me.read", "settings.read", "settings.write", "users.read", "users.write", "audit.read",
     "events.create", "demo.simulate", "integrations.status", "erp.status.read",
-    "executions.retry",
+    "executions.retry", "me.update",
+    "executions.reconciliation.read", "executions.reconciliation.run",
     "internal.risk-cases", "internal.execution-result",
     "recommendations.decision", "what-if", "internal.analysis",
     "suppliers.read", "dashboard.read", "risk-cases.read",
@@ -121,6 +125,9 @@ _LIMITS_BODY = {
 # permission_key -> (path, body factory or None). One entry per ROUTED matrix row.
 ROUTES = {
     "me.read": (API + "me", None),
+    "me.update": (API + "me", lambda: {"name": "Matrix Person"}),
+    "executions.reconciliation.read": (API + "executions/reconciliation", None),
+    "executions.reconciliation.run": (API + "executions/reconciliation/run", None),
     "settings.read": (API + "settings", None),
     "settings.write": (API + "settings", lambda: {"max_cost_increase_pct": 5}),
     "users.read": (API + "users", None),

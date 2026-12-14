@@ -21,6 +21,10 @@ class User(AbstractUser):
     )
     role = models.CharField(max_length=24, choices=Role.choices, default=Role.VIEWER)
     name = models.CharField(max_length=200, blank=True)
+    # Own-profile extras (N-18, PATCH /me). Stored sparsely; the API fills defaults.
+    phone = models.CharField(max_length=40, blank=True)
+    job_title = models.CharField(max_length=100, blank=True)
+    notification_prefs = models.JSONField(default=dict, blank=True)
 
     class Meta(AbstractUser.Meta):
         ordering = ["id"]

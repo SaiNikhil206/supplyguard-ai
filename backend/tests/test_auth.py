@@ -269,6 +269,14 @@ def test_me_shape_for_each_role(api, tenant_a, role):
         "name": "Eve",
         "role": role,
         "tenant": {"id": "TEN-A", "name": "TEN-A"},
+        # N-18 additive profile fields
+        "phone": "",
+        "job_title": "",
+        "notifications": {
+            "critical_risk_email": True,
+            "approval_requests": True,
+            "weekly_digest": False,
+        },
     }
 
 

@@ -45,6 +45,7 @@ LOCAL_APPS = [
     "apps.workflow",
     "apps.portal",
     "apps.lifecycle",
+    "apps.reconciliation",
 ]
 
 INSTALLED_APPS = [

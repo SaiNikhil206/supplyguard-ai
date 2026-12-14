@@ -1,6 +1,7 @@
 from django.urls import path
 
 from . import governance_views as gv
+from . import risk_score_views as rsv
 from .views import AnalysisView, CaseWhatIfView, WhatIfView
 
 urlpatterns = [
@@ -19,6 +20,16 @@ urlpatterns = [
         name="ai-capability-resume",
     ),
     path("admin/billing", gv.BillingView.as_view(), name="ai-billing"),
+    path(
+        "suppliers/<str:supplier_id>/risk-score",
+        rsv.SupplierRiskScoreView.as_view(),
+        name="supplier-risk-score",
+    ),
+    path(
+        "suppliers/<str:supplier_id>/risk-score/history",
+        rsv.SupplierRiskScoreHistoryView.as_view(),
+        name="supplier-risk-score-history",
+    ),
     path("what-if", WhatIfView.as_view(), name="what-if"),
     path("risk-cases/<str:case_id>/what-if", CaseWhatIfView.as_view(), name="case-what-if"),
     path(
