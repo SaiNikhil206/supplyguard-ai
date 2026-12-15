@@ -212,6 +212,17 @@
 - **Done in:** -
 - **Notes:** -
 
+### N-19: Real backend by default; MSW only for tests and opt-in demo
+- **Status:** review
+- **Branch:** `nikhil/N-19-real-api-default`
+- **Deliverables:** `parseApiMock` returns true only for `VITE_API_MOCK=true` (unset in dev no longer starts MSW); `SimulateDisruption` no longer imports `@/mocks/scenarios` (scenario choices moved to `features/risk/inbox/scenarios.ts`, the mock builds on them); env example, frontend README, mocks README and demo script updated.
+- **Acceptance:**
+  - [x] Unset `VITE_API_MOCK` = real API in dev and prod; vite dev proxy defaults to `http://localhost:8000`
+  - [x] No production code outside `src/mocks` imports `@/mocks` except the dynamic import in `main.tsx`
+  - [x] Vitest still on MSW; lint, typecheck, tests, build green
+- **Done in:** -
+- **Notes:** The demo banner and demo hint key off `VITE_DEMO_BANNER` / `VITE_DEMO_HINT`, not the mock flag, so they needed no change.
+
 ### N-18: Last three MSW-only routes (risk score, reconciliation, PATCH /me)
 - **Status:** review
 - **Branch:** `nikhil/N-18-last-mocks`
