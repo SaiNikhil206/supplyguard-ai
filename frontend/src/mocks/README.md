@@ -1,6 +1,6 @@
 # MSW mocks
 
-Enabled with `VITE_API_MOCK=true`; handlers in `handlers.ts`, data in `fixtures.ts`. Turn the flag off to hit Django.
+Used by Vitest (`src/test/setup.ts`) and, opt-in, by the browser with `VITE_API_MOCK=true` (offline demo). Unset = the app calls the real Django backend. Handlers in `handlers.ts`, data in `fixtures.ts`. Production code must not import from `@/mocks` (only `main.tsx` does, dynamically, behind the flag).
 
 ## R-02 response shapes
 
