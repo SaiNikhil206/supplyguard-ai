@@ -22,7 +22,7 @@ function EvidenceItem({ e }: { e: EvidenceRef }) {
 
 function Metric({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
   return (
-    <div className="rounded-xl bg-surface-2/60 p-3">
+    <div className="min-w-0 rounded-md bg-surface-2/60 p-3">
       <dt className="flex items-center gap-1.5 text-xs text-muted">
         {icon}
         {label}
@@ -33,7 +33,7 @@ function Metric({ icon, label, children }: { icon: ReactNode; label: string; chi
 }
 
 const NotAvailable = () => (
-  <span className="inline-flex items-center gap-2">
+  <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
     <span>Not available</span> <EvidenceTag kind="MISSING_DATA" />
   </span>
 );
