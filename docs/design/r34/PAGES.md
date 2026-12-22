@@ -46,9 +46,9 @@ This is polish of working screens, not a redesign. Every button, link, filter, f
 Folders: `src/features/risk`, `src/features/approvals`, `src/features/recommendations`, `src/features/whatif`, and `src/pages/` `RiskCommandCenter`, `RiskCaseDetail`, `AiRecommendations`, `ApprovalCenter`, `WhatIfSimulator`.
 
 ### Risk Command Center (`/risk`)
-Today: count written as "1 / 1 case", severity tiles separate from the filter, 64 px rows, status as a chip.
-- Severity counts become a `StatStrip` that filters (`onClick`, `pressed`), with "All open" first. It replaces the separate severity summary, and stays in step with the severity filter and the URL.
-- One card: search and filters, table, pagination. Row: title over case number and supplier, severity chip, mini stage rail, purchase orders, exposure, age. The newest changes are easy to spot without colour noise.
+Today: the severity counts already filter (`StatStrip`, `?severity=`), but each has a large coloured tile; the status filter and the pagination float outside the table card; 64 px rows with one line of text; status as a second chip in every row.
+- Severity counts: small icon in the severity colour beside the label, no tile. The selected one is clear at a glance, and "Clear" appears when a filter is on.
+- One card: status filter on top, table, pagination in the footer. Row in two lines: supplier over case number and event type, severity chip, mini stage rail, purchase orders, exposure, age. Case numbers in Outfit, not mono.
 - "Simulate disruption" stays where the tour expects it (`data-tour="simulate-disruption"`). Its dialog uses `Field`, explains in one sentence what will happen, and shows progress until the new case opens.
 
 ### Case detail (`/risk/:id`), target `case-light.png`
@@ -61,21 +61,22 @@ Today: 3,200 px long, right column half empty, 8-step stepper with raw state nam
 - Money assertions in `ImpactChain.test.tsx` and `RiskCaseDetail.test.tsx` match parts of a text now. Make them exact again.
 
 ### Recommendations (`/recommendations`), target `recommendations-light.png`
-Today: 3,070 px long, half of the width empty, options that cannot be used are faded (fails contrast), "#2 #2", two bar charts that repeat the table, "1 days".
+Today: 3,060 px long, half of the width empty, options that cannot be used are faded (`opacity-60` in `OptionCard.tsx`, fails contrast), "#2 #2", two bar charts that repeat the table, "1 days".
 - Options side by side from 1280 px; the recommended one is marked by a blue border and the word "Recommended", not by a gradient.
 - An option that cannot be approved keeps full contrast and says why in one sentence with an icon.
 - One comparison table (cost, delivery, risk, confidence) with the best value of each row in bold. The charts go only if every number they show is in the table; otherwise keep one of them as a `BarList`.
 - The case switcher is a normal select in the page header.
 
 ### Approval Center (`/approvals`)
-Today: gap in the number row, muddy warning, large disabled buttons that shout.
-- `StatStrip` without an empty cell. "Longest wait" keeps counting from `updated_at`.
-- Pending list left, decision right from 1280 px; on phones the list first, then the panel below it, scrolled into view when a case is picked. `/approvals?case=<id>` opens that case.
+Today: a dark grey box for the disabled comment, three grey disabled buttons, "PO PO-1001" (`DecisionForm.tsx`), a faded option that cannot be approved (`opacity-70`, fails contrast), and a large empty area below a short waiting list.
+- "Longest wait" keeps counting from `updated_at`. The numbers "1 waiting, 2 decided" beside the title repeat the strip: keep one.
+- When the reader may not decide, show the reason once as a calm note at the top of the form ("Only procurement managers can approve. You can read the options.") instead of a warning colour.
+- Waiting list left, decision right from 1280 px; the decision history moves below the waiting list if that fills the empty area; on phones the list first, then the panel below it, scrolled into view when a case is picked. `/approvals?case=<id>` opens that case.
 - Decision form: approve is the one solid button, request changes is secondary, reject is `danger-outline`. A disabled button has its reason next to it as text.
 - **Styling only.** Who may approve, which options can be approved, the confirm dialog, the comment rules and the calls stay exactly as they are; this diff gets an extra security review.
 
 ### What-if (`/what-if`)
-Today: tiles spill over the results at 1440 px, form and results compete.
+Today: five event tiles as 2 + 2 + 1, the empty results side shows a drawing plus an icon tile, and "Run simulation" is grey until a supplier is chosen without saying so.
 - Form left (fixed 360 px), results right; below 1280 px stacked. Results start with one sentence that answers the question ("Line 2 stops on 14 Dec unless ..."), then a `StatStrip`, then the coverage chart, then the table.
 - Before the first run the results side explains what will appear, with one example.
 
@@ -84,46 +85,46 @@ Today: tiles spill over the results at 1440 px, form and results compete.
 Folders: `src/features/suppliers`, `src/features/lifecycle`, `src/features/admin`, `src/features/reconciliation`, `src/features/profile`, `src/features/erp`, and `src/pages/` `SupplierIntelligence`, `SupplierDetail`, `IntegrationCenter`, `AuditCenter`, `TenantSettings`, `Login`, `NotFound`, `PagePlaceholder`.
 
 ### Suppliers (`/suppliers`)
-Today: three-line risk cell (97 px rows), globe emoji plus country code, table cut off on phones.
-- Risk level counts as a filtering `StatStrip`. One card with filters, table, pagination.
-- Row: name over category, country as a word, risk score with a thin bar and its level as text, open cases, trend. Two lines at most.
+Today: risk cell in three lines (97 px rows), globe emoji plus country code, status chip "Active" in every row, and on phones only the first two columns are visible.
+- The coloured count chips become the same filtering `StatStrip` as on the risk page. One card with filters, table, pagination.
+- Row: name over supplier number and category, country as a word, risk score with a thin bar and its level, "Single source" as muted text, open purchase orders, on-time rate. Status only when it is not "Active". Two lines at most. On phones each supplier is two or three lines, like the case cards.
 
 ### Supplier detail (`/suppliers/:id`)
-Today: risk score shown twice, "Not available" in number size, columns of different height.
+Today: the score 82 as a large ring and again as a number below it, "Not available" in number size, a history card inside a card, columns of different height.
 - One risk panel: score, level, the factors as a `BarList`, when it was calculated. A missing value is a normal sentence that says why.
 - Profile facts as a definition list, disruption history with mini stage rails, linked cases.
 
 ### Supplier Lifecycle (`/lifecycle`)
-Today: number tiles in rows of 3 + 2, board cut off without a hint that it scrolls.
-- `StatStrip` with all numbers in one row. The board fits at 1440 px; below that it scrolls inside its card with an edge shadow and keyboard focus.
+Today: the fifth column of the board is cut off at 1440 px without a hint that it scrolls, and short columns leave tall empty boxes.
+- The board fits at 1440 px; below that it scrolls inside its card with an edge shadow and keyboard focus.
 - Lifecycle and Scorecard pass skeletons as values today: use `loading={n}`.
 
 ### Integration Center (`/integrations`)
-Today: two very large health bars, cards of different height.
-- One overall state in words ("All 6 connections are healthy"), then the connections as a compact list: name, state, last sync, events today, one action. Health bars become a 6 px line.
+Today: a large ring and two very large green bars for "2 of 2", two cards of different layout, four separate event cards.
+- One overall state in words ("Both connections are healthy"), then the connections as equal cards or a compact list: name, state, latency, last sync, last error. Events of the last 24 hours as a `StatStrip`.
 
 ### Audit Center (`/audit`)
-Today: heavy pills with raw action names.
+Today: raw action and state names in heavy pills, times in mono like `2026-12-02 10:16:41 UTC`, 8 lines of filters on phones.
 - Action as a readable sentence ("Risk case moved to Pending approval"), actor, time, link to the object. The raw name stays available in the opened row, in mono. Trace view as a clean vertical timeline.
 
 ### Reconciliation (`/reconciliation`)
-Today: table without a card, IDs and dates wrap.
-- Result of the last run as a `StatStrip`, table in a card with filters, both values side by side with the difference in bold.
+Today: four separate number cards, filters and table without a card, PO and case numbers wrap in the middle, values as raw text (`po_id: PO-1003-R, supplier_id: ...`).
+- Result of the last run as a `StatStrip`, table in a card with filters, expected and actual value under each other with readable field names, the difference in bold.
 
 ### AI Usage and Billing (`/admin/ai-usage`)
-Today: two stacked tab rows, coloured oversized legends, axes without units, a stale `gridFill` comment in `UsageTab.tsx`.
-- One tab row; the time range is a `Segmented` on the right. Legends are 13 px in text colour with a small square. Axes name their unit (tokens, ₹).
+Today: tab row and time range stacked, legends below the charts with large dots, axes without units, cost bars far thicker than any other bar, a stale `gridFill` comment in `UsageTab.tsx`.
+- The time range moves to the right end of the tab row (below it on phones). Legends sit at the top right of the card, 13 px in text colour with a small square. Cost per capability becomes a `BarList`. Axes name their unit (tokens, ₹).
 - Usage and Billing pass skeletons as values today: use `loading={n}`.
 
 ### Settings (`/settings`)
-Today: tabs run out of the page on phones.
+Today: fine in structure; fields are wider than their content and the page ends with an empty half.
 - Forms at most 720 px wide, label above control, save bar only when something changed. Tabs scroll sideways inside their row.
 
 ### Profile (`/profile`), 404
 - Profile: identity on top, then the facts, then preferences; no empty right half. 404: what happened, link to the Overview and "Go back".
 
 ### Login (`/login`)
-Roop called the old login "very basic". Left panel is the `hero-surface` with the full logo on its white chip, the headline, the three points and a quiet drawing of the stage rail; right side a calm form (`Field`, 44 px controls, show password, "Remember me", "Forgot password?"). Demo users show their role in words ("Admin", "Procurement manager", "Viewer"). On phones the panel shrinks to logo and headline. Errors stay where they are announced today.
+Roop called the old login "very basic". Left panel is the `hero-surface` with the full logo on its white chip, the headline, the three points and a quiet drawing of the stage rail; right side a calm form (`Field`, 44 px controls, show password, "Remember me", "Forgot password?"). The demo hint and the footer lose their mono and middle dots; demo users show their role in words ("Admin", "Procurement manager", "Viewer"). On phones the panel shrinks to logo and headline. Errors stay where they are announced today.
 
 ## 4. Report (under 25 lines)
 Branch and last commit; per page one line with what changed; test, typecheck, lint and build results; the script's `over`, `OUT`, `FLATCHART` values; tests you changed and why; changes you need in shared files; anything you are unsure about.
