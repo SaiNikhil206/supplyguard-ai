@@ -23,7 +23,7 @@ export function Pagination({ page, pageSize, total, onPageChange, previousLabel 
     <nav aria-label={rest['aria-label'] ?? 'Pagination'} className={cn('flex flex-wrap items-center justify-between gap-3 text-13 text-muted', className)}>
       <span>{total === 0 ? '0 results' : `${from} to ${to} of ${total}`}</span>
       <span className="flex items-center gap-2">
-        <span>
+        <span aria-live="polite">
           Page {page} of {pages}
         </span>
         <Button variant="secondary" size="icon" className="h-8 w-8" aria-label={previousLabel} disabled={page <= 1} onClick={() => onPageChange(page - 1)}>

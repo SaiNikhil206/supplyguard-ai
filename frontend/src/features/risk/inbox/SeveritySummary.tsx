@@ -39,7 +39,7 @@ export function SeveritySummary({
           id: s,
           label,
           value: count ?? '-',
-          hint: count === undefined ? 'Loading' : count === 1 ? '1 case' : `${count} cases`,
+          hint: count === undefined ? 'Loading' : undefined,
           icon: <Icon />,
           tone: TONE[s],
           pressed: severity === s,

@@ -126,11 +126,6 @@
     background: hsl(var(--card));
   }
 
-  /* Chart legends read in text colour; the dot carries the series colour. */
-  .recharts-legend-item-text {
-    color: hsl(var(--muted-text)) !important;
-  }
-
   /* Native <select> chevron (slate-500 reads on both themes) */
   select.sg-select {
     appearance: none;
@@ -171,6 +166,11 @@
   to {
     background-position: -200% 0;
   }
+}
+
+/* Chart legends read in text colour; the dot carries the series colour. Outside @layer: the class only exists inside Recharts. */
+.recharts-legend-item-text {
+  color: hsl(var(--muted-text)) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

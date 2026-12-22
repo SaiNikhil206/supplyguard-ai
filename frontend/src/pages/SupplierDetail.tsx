@@ -60,7 +60,7 @@ function Hero({ s }: { s: SupplierDetailData }) {
             <SupplierMonogram name={s.name} level={s.risk_level} className="h-16 w-16 rounded-[15px] text-xl" />
           </GradientRing>
           <div className="min-w-0 space-y-2">
-            <h1 className="truncate text-3xl font-semibold tracking-tight">{s.name}</h1>
+            <h1 className="break-words text-3xl font-semibold tracking-tight">{s.name}</h1>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
               <span className="font-mono text-muted">{s.id}</span>
               <span aria-hidden="true">{flagFor(s.country)}</span>

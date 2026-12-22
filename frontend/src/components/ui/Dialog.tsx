@@ -16,7 +16,7 @@ export const DialogOverlay = forwardRef<
     <DialogPrimitive.Overlay
       ref={ref}
       className={cn(
-        'fixed inset-0 z-50 bg-[hsl(218_45%_12%/0.45)]-[2px] duration-slow data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
+        'fixed inset-0 z-50 bg-[hsl(218_45%_12%/0.45)] backdrop-blur-[2px] data-[state=open]:duration-slow data-[state=closed]:duration-slow data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
         className,
       )}
       {...props}
@@ -37,7 +37,7 @@ export const DialogContent = forwardRef<
           // Phones: a bottom sheet. From sm: a centred dialog that scales in from 97%.
           'fixed inset-x-0 bottom-0 z-50 mx-auto grid max-h-[90vh] w-full max-w-lg gap-4 overflow-y-auto rounded-t-2xl border border-border bg-popover p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-popover-foreground shadow-dialog',
           'sm:bottom-auto sm:left-1/2 sm:right-auto sm:top-1/2 sm:mx-0 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:pb-6',
-          'duration-slow data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
+          'data-[state=open]:duration-slow data-[state=closed]:duration-slow data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
           'data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom',
           'sm:data-[state=closed]:slide-out-to-left-1/2 sm:data-[state=closed]:slide-out-to-top-1/2 sm:data-[state=closed]:zoom-out-[0.97]',
           'sm:data-[state=open]:slide-in-from-left-1/2 sm:data-[state=open]:slide-in-from-top-1/2 sm:data-[state=open]:zoom-in-[0.97]',
@@ -62,7 +62,7 @@ export function DialogHeader({ className, ...props }: HTMLAttributes<HTMLDivElem
 }
 
 export function DialogFooter({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('mt-1 -mx-6 -mb-6 flex flex-col-reverse gap-2 border-t border-border bg-surface-2/50 px-6 py-3.5 sm:flex-row sm:justify-end', className)} {...props} />;
+  return <div className={cn('sticky -bottom-6 mt-1 -mx-6 -mb-6 flex flex-col-reverse gap-2 border-t border-border bg-surface-2 px-6 py-3.5 sm:flex-row sm:justify-end', className)} {...props} />;
 }
 
 export const DialogTitle = forwardRef<

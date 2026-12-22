@@ -16,7 +16,7 @@ const SheetOverlay = forwardRef<
     <SheetPrimitive.Overlay
       ref={ref}
       className={cn(
-        'fixed inset-0 z-50 bg-[hsl(218_45%_12%/0.45)]-[2px] duration-slow data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
+        'fixed inset-0 z-50 bg-[hsl(218_45%_12%/0.45)] backdrop-blur-[2px] data-[state=open]:duration-slow data-[state=closed]:duration-slow data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
         className,
       )}
       {...props}

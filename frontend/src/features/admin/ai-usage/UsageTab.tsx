@@ -1,7 +1,7 @@
 import { StatStrip } from '@/components/patterns/StatStrip';
 import { useId, type ReactNode } from 'react';
 import { Segmented } from '@/components/ui/Segmented';
-import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Activity, Coins, Gauge, IndianRupee, Zap } from 'lucide-react';
 import { ChartCard, ChartTooltip } from '@/components/patterns';
 import { EmptyState, Field, Input, Skeleton, Table, TBody, TD, TH, THead, TR } from '@/components/ui';
@@ -106,16 +106,12 @@ function CostChart({ data }: { data: AiUsageResponse['by_capability'] }) {
       </p>
       <div role="img" aria-label="Bar chart of cost by capability" className="h-72 w-full 2xl:h-80">
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-            <CartesianGrid stroke={hsl('border')} strokeOpacity={0.5} vertical={false} />
-            <XAxis dataKey="label" tick={axisTick} axisLine={false} tickLine={false} />
-            <YAxis tickFormatter={compactInr} tick={axisTick} axisLine={false} tickLine={false} width={56} domain={[0, 'auto']} />
+          <BarChart data={data} layout="vertical" margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
+            <CartesianGrid stroke={hsl('border')} strokeOpacity={0.5} horizontal={false} />
+            <XAxis type="number" tickFormatter={compactInr} tick={axisTick} axisLine={false} tickLine={false} domain={[0, 'auto']} />
+            <YAxis type="category" dataKey="label" interval={0} tick={axisTick} axisLine={false} tickLine={false} width={120} />
             <Tooltip cursor={{ fill: hsl('surface-2'), fillOpacity: 0.6 }} content={<ChartTooltip valueFormatter={fmtInr} seriesLabel="Cost" />} />
-            <Bar dataKey="cost_inr" radius={[8, 8, 0, 0]} maxBarSize={56} isAnimationActive={false}>
-              {data.map((c) => (
-                <Cell key={c.capability} fill={CAPABILITY_COLOR[c.capability]} />
-              ))}
-            </Bar>
+            <Bar dataKey="cost_inr" fill={hsl('primary')} radius={[0, 8, 8, 0]} maxBarSize={32} isAnimationActive={false} />
           </BarChart>
         </ResponsiveContainer>
       </div>
