@@ -63,7 +63,7 @@ export function ProfilePage() {
 
   return (
     <section className="mx-auto max-w-4xl space-y-6">
-      <PageHeader eyebrow="Account" title="Profile" description="Your details, notifications and appearance." />
+      <PageHeader title="Profile" description="Your details, notifications and appearance." />
 
       <div className="flex items-center gap-4 rounded-2xl border border-border bg-card p-5 shadow-soft">
         <Avatar className="h-16 w-16 shadow-glow">

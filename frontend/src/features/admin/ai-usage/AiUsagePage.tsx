@@ -24,7 +24,6 @@ export function AiUsagePage() {
   return (
     <section className="space-y-6">
       <PageHeader
-        eyebrow="Admin"
         title="AI Usage & Billing"
         description="Credits, cost and limits for AI capabilities across your tenant."
         meta={<span>Credits: <strong>1 credit = 1,000 tokens</strong></span>}

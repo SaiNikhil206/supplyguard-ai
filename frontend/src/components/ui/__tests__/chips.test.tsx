@@ -3,23 +3,21 @@ import { Check } from 'lucide-react';
 import { Badge, EvidenceTag, SeverityBadge, StatusBadge, type BadgeTone } from '..';
 
 describe('Badge variants', () => {
-  it.each<[BadgeTone, string]>([
-    ['neutral', 'bg-slate-100'],
-    ['primary', 'bg-blue-50'],
-    ['success', 'bg-emerald-50'],
-    ['warning', 'bg-amber-50'],
-    ['danger', 'bg-rose-50'],
-    ['info', 'bg-sky-50'],
-  ])('tone %s renders tint + ring + dark variant', (tone, bg) => {
+  it.each<[BadgeTone, string[]]>([
+    ['neutral', ['bg-surface-2', 'border-border', 'text-muted']],
+    ['primary', ['bg-accent', 'text-accent-foreground']],
+    ['success', ['bg-success-soft', 'border-success-line', 'text-success']],
+    ['warning', ['bg-warning-soft', 'border-warning-line', 'text-warning']],
+    ['danger', ['bg-danger-soft', 'border-danger-line', 'text-danger']],
+    ['info', ['bg-info-soft', 'border-info-line', 'text-info']],
+  ])('tone %s renders tint + border from the tokens', (tone, classes) => {
     render(<Badge tone={tone}>chip</Badge>);
-    const el = screen.getByText('chip');
-    expect(el).toHaveClass(bg, 'rounded-full', 'ring-1', 'ring-inset');
-    expect(el.className).toMatch(/dark:bg-/);
+    expect(screen.getByText('chip')).toHaveClass(...classes, 'rounded-full', 'border', 'text-xs');
   });
 
   it('defaults to neutral md', () => {
     render(<Badge>x</Badge>);
-    expect(screen.getByText('x')).toHaveClass('bg-slate-100', 'h-6');
+    expect(screen.getByText('x')).toHaveClass('bg-surface-2', 'h-6');
   });
 
   it('sm size is shorter than md', () => {
@@ -57,7 +55,7 @@ describe('StatusBadge', () => {
     render(<StatusBadge status="PENDING_APPROVAL" size="sm" />);
     const el = screen.getByText('Pending approval');
     expect(el).toHaveAttribute('data-status', 'PENDING_APPROVAL');
-    expect(el).toHaveClass('bg-amber-50', 'h-5');
+    expect(el).toHaveClass('bg-warning-soft', 'h-5');
   });
   it('spinner only animates when motion is allowed', () => {
     const { container } = render(<StatusBadge status="EXECUTING" />);

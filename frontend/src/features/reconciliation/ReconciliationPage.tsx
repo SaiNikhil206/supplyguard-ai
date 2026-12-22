@@ -42,7 +42,6 @@ export function ReconciliationPage() {
   return (
     <section className="space-y-6">
       <PageHeader
-        eyebrow="Governance"
         title="Reconciliation"
         description="ERP write-backs compared with the approved changes, to catch drift."
         meta={q.data ? <span>Last run: <strong>{q.data.run.finished_at ? formatDateTime(q.data.run.finished_at) : 'running now'}</strong></span> : undefined}

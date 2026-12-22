@@ -84,7 +84,6 @@ export default function IntegrationCenter() {
   return (
     <section className="space-y-6">
       <PageHeader
-        eyebrow="Platform"
         title="Integration Center"
         description="Live status of the Boomi services and systems SupplyGuard depends on."
         meta={data ? <span>Checked <strong>{data.checked_at ? relativeTime(data.checked_at) : "never"}</strong></span> : undefined}

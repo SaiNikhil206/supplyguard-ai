@@ -83,7 +83,6 @@ export default function WhatIfSimulator() {
   return (
     <section className="space-y-6">
       <PageHeader
-        eyebrow="Scenario planning"
         title="What-if Simulator"
         description="Estimate the impact of a supplier disruption. Nothing is saved or sent to the ERP."
         actions={

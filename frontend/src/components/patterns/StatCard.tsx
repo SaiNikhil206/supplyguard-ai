@@ -66,9 +66,9 @@ export interface StatCardProps {
 }
 
 const chip = {
-  good: 'bg-emerald-500/10 text-emerald-700 ring-emerald-500/20 dark:text-emerald-300',
-  bad: 'bg-rose-500/10 text-rose-700 ring-rose-500/20 dark:text-rose-300',
-  neutral: 'bg-foreground/5 text-muted ring-border',
+  good: 'border-success-line bg-success-soft text-success',
+  bad: 'border-danger-line bg-danger-soft text-danger',
+  neutral: 'border-border bg-surface-2 text-muted',
 } as const;
 
 export function StatCard({ label, value, icon, tone = 'primary', delta, hint, loading, className }: StatCardProps) {
@@ -77,12 +77,12 @@ export function StatCard({ label, value, icon, tone = 'primary', delta, hint, lo
     <div
       aria-busy={loading || undefined}
       className={cn(
-        'rounded-2xl border border-border/60 bg-card/80 p-5 shadow-sm backdrop-blur transition hover:shadow-md',
+        'rounded-lg border border-border bg-card p-5 shadow-soft',
         className,
       )}
     >
       <div className="flex items-start justify-between gap-3">
-        <div className="text-xs font-medium uppercase tracking-wide text-muted">{label}</div>
+        <div className="text-13 text-muted">{label}</div>
         {icon && (
           <div
             aria-hidden="true"
@@ -106,7 +106,7 @@ export function StatCard({ label, value, icon, tone = 'primary', delta, hint, lo
               {delta && (
                 <span
                   className={cn(
-                    'inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-semibold ring-1',
+                    'inline-flex items-center gap-0.5 rounded-full border px-2 py-0.5 text-xs font-medium',
                     chip[delta.tone],
                   )}
                 >

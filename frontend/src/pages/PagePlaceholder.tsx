@@ -1,10 +1,9 @@
 import type { LucideIcon } from 'lucide-react';
 import { Hammer } from 'lucide-react';
-import { PageHeader } from '@/components/patterns';
+import { PageHeader } from '@/components/ui/PageHeader';
 
 export interface PagePlaceholderProps {
   title: string;
-  eyebrow?: string;
   description?: string;
   icon?: LucideIcon;
 }
@@ -12,13 +11,12 @@ export interface PagePlaceholderProps {
 /** "Coming next" page in the v3 style. Other R-14/R-15/R-16 sessions replace the pages that use it. */
 export function PagePlaceholder({
   title,
-  eyebrow,
   description = 'This screen is coming next.',
   icon: Icon = Hammer,
 }: PagePlaceholderProps) {
   return (
     <section className="space-y-6">
-      <PageHeader eyebrow={eyebrow} title={title} description={description} />
+      <PageHeader title={title} description={description} />
       <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-8 shadow-soft">
         <div aria-hidden="true" className="absolute -right-10 -top-10 h-44 w-44 rounded-full bg-brand-gradient opacity-15 blur-2xl" />
         <div aria-hidden="true" className="absolute -bottom-12 left-1/3 h-36 w-36 rounded-full bg-brand-gradient opacity-10 blur-2xl" />
