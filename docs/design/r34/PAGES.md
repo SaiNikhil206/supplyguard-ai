@@ -24,10 +24,16 @@ This is polish of working screens, not a redesign. Every button, link, filter, f
 | Pages of a table | `ui/Pagination`, in the footer of the table card |
 | Label, control, hint, error | `ui/Field` |
 | Notes, empty, error | `ui/Alert`, `ui/EmptyState`, `ui/ErrorState` |
+| Severity as an icon in a list | `SeverityTile` from `@/features/overview/SeverityTile` |
+| Card with title, one line, link on the right, own loading, empty and error state | `Widget`, `WidgetLink` from `@/features/overview/Widget` |
+
+The last two live in the Overview folder. Import them, do not copy them. If one does not fit your case, build the card from `ui/Card` and mention it in the report.
 
 **Every page has five states:** loading (skeleton with the same shape as the content, `aria-busy`), empty (says what to do next), filtered to nothing (offers "Clear filters"), error (with retry), and success feedback (toast that repeats the verb of the button).
 
 **Test with real shapes of data,** not only the sample data: one row, no rows, many rows, a 60-character supplier name, an amount in crores, a missing value, and (live demo) every case created on the same day.
+
+**Few rows, few values:** a list with one to three rows starts at the top of its card and one quiet line below says what will appear there; it never floats in the middle. Charts per day use `trendWindow` from `@/features/overview/format` (shortest of 7, 14 or 30 days that holds every value) and a faint track behind each day instead of grid lines, as in `src/features/overview/TrendCharts.tsx`. On a fresh system say "nothing yet" once per page, not in every card.
 
 **Layout:** cards in one row end at the same height and are filled; no empty column, no orphan card, no box inside a box inside a box. Titles wrap to two lines before they are cut. Status and amount columns are only as wide as their content. Dates are "2 Dec 2026", never `2026-12-02`. No middle dots between facts, no "1 / 1", no "1 days", no raw enum names.
 
@@ -35,7 +41,7 @@ This is polish of working screens, not a redesign. Every button, link, filter, f
 
 **Motion** only as an answer to an action (v4.4), and none with reduced motion.
 
-**Check with your eyes and with the script.** Build once with `VITE_API_MOCK=true VITE_DEMO_HINT=true npx vite build --outDir <temp dir>`, then run the screenshot script named in your brief at 1440x900, 1280x720, 768x1024 and 375x812, light, plus 1440x900 dark. `over` must be 0, and `OUT=` (content past its card) and `FLATCHART=` must be empty. Look at every picture and fix what looks unbalanced before you report.
+**Check with your eyes and with the script.** Build once with `VITE_API_MOCK=true VITE_DEMO_HINT=true npx vite build --outDir <temp dir>`, then run the screenshot script named in your brief at 1920x1080, 1440x900, 1280x720, 768x1024 and 375x812, light, plus 1440x900 dark, and once at 2560x1440: Roop checks on large screens and dislikes gaps there. `over` must be 0, and `OUT=` (content past its card) and `FLATCHART=` must be empty. Look at every picture and fix what looks unbalanced before you report.
 
 **Tests:** run the test files of the page you just finished, not the whole suite. At the end: typecheck, lint, build and the full Vitest run once, with `--maxWorkers=2` (another session works on this computer at the same time).
 
