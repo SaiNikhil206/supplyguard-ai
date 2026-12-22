@@ -24,3 +24,5 @@ export * from './Toaster';
 export * from './Tooltip';
 export * from './PageHeader';
 export * from './FormSection';
+export * from './Pagination';
+export * from './Segmented';

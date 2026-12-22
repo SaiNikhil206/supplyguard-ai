@@ -82,7 +82,6 @@ export default function SupplierIntelligence() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Suppliers"
         title="Supplier Intelligence"
         description="Risk, reliability and disruption exposure across your supplier base."
         meta={

@@ -85,7 +85,6 @@ export default function AuditCenter() {
   return (
     <section className="space-y-6">
       <PageHeader
-        eyebrow="Governance"
         title="Audit Center"
         description="Every event, decision and ERP change, traceable end to end by correlation id."
         actions={

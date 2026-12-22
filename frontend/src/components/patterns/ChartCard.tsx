@@ -14,14 +14,14 @@ export function ChartCard({ title, description, legend, children, className }: C
   return (
     <section
       className={cn(
-        'rounded-2xl border border-border/60 bg-card/80 p-5 shadow-sm backdrop-blur transition hover:shadow-md',
+        'rounded-lg border border-border bg-card p-5 shadow-soft',
         className,
       )}
     >
       <div className="mb-4 flex items-start justify-between gap-3">
         <div>
-          <h3 className="text-sm font-semibold text-foreground">{title}</h3>
-          {description && <p className="text-xs text-muted">{description}</p>}
+          <h3 className="text-base font-semibold text-foreground">{title}</h3>
+          {description && <p className="text-13 text-muted">{description}</p>}
         </div>
         {legend}
       </div>

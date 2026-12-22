@@ -42,7 +42,6 @@ export function LifecyclePage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Governance"
         title="Supplier Lifecycle" description="Onboard, qualify, monitor and offboard suppliers in one place."
         meta={!loading && suppliers.data ? <span><strong>{suppliers.data.length}</strong> suppliers tracked</span> : undefined}
       />

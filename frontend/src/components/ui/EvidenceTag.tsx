@@ -9,30 +9,30 @@ const META: Record<EvidenceKind, { label: string; glyph: string; cls: string; hi
   FACT: {
     label: 'Fact',
     glyph: '✓',
-    cls: 'border border-solid border-emerald-600/40 bg-emerald-50 text-emerald-700 dark:border-emerald-400/40 dark:bg-emerald-500/10 dark:text-emerald-300',
+    cls: 'border border-solid border-success-line bg-success-soft text-success',
     hint: 'Verified from source data',
   },
   ESTIMATE: {
     label: 'Estimate',
     glyph: '≈',
-    cls: 'border border-dashed border-sky-600/50 bg-sky-50 text-sky-700 dark:border-sky-400/50 dark:bg-sky-500/10 dark:text-sky-300',
+    cls: 'border border-dashed border-info-fill/60 bg-info-soft text-info',
     hint: 'Calculated or predicted',
   },
   ASSUMPTION: {
     label: 'Assumption',
     glyph: '?',
-    cls: 'border border-dotted border-amber-600/60 bg-amber-50 text-amber-800 dark:border-amber-400/60 dark:bg-amber-500/10 dark:text-amber-300',
+    cls: 'border border-dotted border-warning-fill bg-warning-soft text-warning',
     hint: 'Assumed, not verified',
   },
   MISSING_DATA: {
     label: 'Missing data',
     glyph: '∅',
-    cls: 'border-[3px] border-double border-rose-600/50 bg-transparent text-rose-700 dark:border-rose-400/50 dark:text-rose-300',
+    cls: 'border-[3px] border-double border-danger-fill/60 bg-transparent text-danger',
     hint: 'Data not available',
   },
 };
 const sizes: Record<BadgeSize, string> = {
-  sm: 'min-h-5 gap-1 px-2 text-[11px]',
+  sm: 'min-h-5 gap-1 px-2 text-xs',
   md: 'min-h-6 gap-1.5 px-2.5 text-xs',
 };
 

@@ -143,7 +143,6 @@ export function RiskInbox() {
   return (
     <section className="space-y-6">
       <PageHeader
-        eyebrow="Risk operations"
         title="Risk Command Center"
         description="Every disruption case across your suppliers, newest first, with exposure and status."
         meta={

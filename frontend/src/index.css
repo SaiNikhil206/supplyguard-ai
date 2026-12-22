@@ -3,108 +3,65 @@
 @tailwind utilities;
 
 /*
- * Design tokens (shadcn convention): space-separated HSL triples, consumed as hsl(var(--x) / <alpha>).
- * Design system v3.2 (EasyStepIn brand, calm): ONE brand accent = EasyStepIn blue #0F52BA (217 85% 39%); lime #ACDC04 is a sparing highlight only on dark/blue surfaces, never text on white, cool-slate neutral chrome; colour is reserved for meaning (severity/status/deltas). All text/background pairs are >= 4.5:1.
- * Legacy semantic tokens (success/warning/danger/info/sev-*) are kept and re-tuned per theme.
+ * Design tokens v4 (docs/DESIGN_DIRECTION.md): space-separated HSL triples, consumed as hsl(var(--x) / <alpha>).
+ * One calm canvas, one blue (#0F52BA), one strong moment (.hero-surface). Lime is a highlight on navy only.
+ * All text/background pairs are >= 4.5:1, input borders >= 3:1 (src/test/contrast.test.ts).
  */
 @layer base {
   :root {
-    --background: 225 25% 97.5%;
-    --foreground: 255 35% 12%;
-    --card: 0 0% 100%;
-    --card-foreground: 255 35% 12%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 255 35% 12%;
-    --primary: 217 85% 39%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 225 20% 94%;
-    --secondary-foreground: 255 30% 22%;
-    --surface-2: 225 22% 95.5%;
-    --muted-text: 225 10% 38%;
-    --accent: 217 85% 96%;
-    --accent-foreground: 217 80% 28%;
-    --destructive: 0 72% 42%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 225 16% 90%;
-    --input: 225 10% 54%;
-    --ring: 217 85% 39%;
-    --radius: 0.875rem;
-    --shadow: 255 55% 22%;
-
-    /* v3.1: second gradient stop stays in the same indigo/violet family; no warm/pink accent */
-    --brand-2: 224 78% 46%;
-    --brand-3: 224 78% 46%;
-    --warm: 217 85% 39%;
-    /* EasyStepIn lime #ACDC04: highlights on dark/blue surfaces only (>= 3:1 there); fails as text on white */
-    --lime: 73 96% 44%;
-    --primary-hover: 217 85% 33%;
-    --warm-foreground: 24 95% 14%;
-
-    --success: 142 76% 24%;
-    --warning: 30 95% 29%;
-    --danger: 0 72% 40%;
-    --info: 201 96% 28%;
-    --sev-low: 142 76% 24%;
-    --sev-medium: 36 95% 27%;
-    --sev-high: 20 90% 34%;
-    --sev-critical: 0 72% 40%;
-
-    /* Sidebar: very light cool gray, slate text */
-    --sidebar: 225 30% 98.5%;
-    --sidebar-from: 225 30% 99%;
-    --sidebar-to: 225 28% 97.6%;
-    --sidebar-fg: 215 25% 27%;
-    --sidebar-muted: 215 16% 42%;
-    --sidebar-border: 225 18% 91%;
+    --background: 216 36% 97.3%; --card: 0 0% 100%; --popover: 0 0% 100%; --surface-2: 216 30% 95%; --surface-3: 216 26% 91.5%;
+    --foreground: 218 50% 12%; --muted-text: 216 16% 37%;
+    --border: 216 24% 89%; --border-strong: 216 18% 78%; --input: 216 16% 57%; --ring: 217 85% 39%;
+    --primary: 217 85% 39%; --primary-hover: 217 88% 33%; --primary-active: 217 90% 28%; --primary-foreground: 0 0% 100%;
+    --accent: 217 88% 95.5%; --accent-foreground: 217 82% 28%;
+    --hero-from: 219 72% 13%; --hero-to: 217 78% 25%; --hero-glow: 214 88% 44%; --hero-foreground: 0 0% 100%; --hero-muted: 214 55% 83%;
+    --lime: 73 96% 44%; --shadow: 218 47% 20%;
+    --success: 150 80% 22%; --success-soft: 150 52% 93.5%; --success-line: 150 36% 76%; --success-fill: 156 70% 36%;
+    --warning: 32 95% 27%; --warning-soft: 42 100% 92%; --warning-line: 40 78% 70%; --warning-fill: 38 94% 47%;
+    --danger: 356 72% 41%; --danger-soft: 356 86% 96.3%; --danger-line: 356 66% 85%; --danger-fill: 354 74% 50%; --on-danger: 0 0% 100%; --on-warning: 32 95% 10%;
+    --info: 203 92% 27%; --info-soft: 203 82% 94.5%; --info-line: 203 58% 80%; --info-fill: 203 84% 42%;
+    --high: 20 92% 33%; --high-soft: 24 100% 94%; --high-line: 24 84% 80%; --high-fill: 23 92% 51%;
+    --sidebar: 216 34% 95.6%; --sidebar-fg: 217 24% 30%; --sidebar-muted: 216 15% 40%; --sidebar-border: 216 24% 88.5%;
+    --chart-1: 217 85% 39%; --chart-2: 180 75% 36%; --chart-3: 73 86% 33%; --chart-4: 254 49% 59%;
     color-scheme: light;
   }
-
   .dark {
-    --background: 228 25% 8%;
-    --foreground: 250 30% 95%;
-    --card: 228 22% 11%;
-    --card-foreground: 250 30% 95%;
-    --popover: 228 22% 12.5%;
-    --popover-foreground: 250 30% 95%;
-    --primary: 217 92% 70%;
-    --primary-foreground: 222 55% 9%;
-    --secondary: 228 16% 17%;
-    --secondary-foreground: 250 25% 90%;
-    --surface-2: 228 18% 14.5%;
-    --muted-text: 225 12% 72%;
-    --accent: 217 45% 21%;
-    --accent-foreground: 217 90% 88%;
-    --destructive: 0 84% 70%;
-    --destructive-foreground: 252 50% 10%;
-    --border: 228 14% 21%;
-    --input: 228 12% 47%;
-    --ring: 217 92% 70%;
-    --shadow: 250 60% 2%;
-
-    --brand-2: 217 92% 78%;
-    --brand-3: 217 92% 78%;
-    --warm: 217 92% 70%;
-    --lime: 73 96% 50%;
-    --primary-hover: 217 92% 77%;
-    --warm-foreground: 24 95% 12%;
-
-    --success: 142 70% 56%;
-    --warning: 38 95% 60%;
-    --danger: 0 90% 72%;
-    --info: 199 90% 64%;
-    --sev-low: 142 70% 56%;
-    --sev-medium: 48 96% 60%;
-    --sev-high: 25 95% 66%;
-    --sev-critical: 0 90% 72%;
-
-    /* Dark: matches the app's dark surface */
-    --sidebar: 228 22% 9.5%;
-    --sidebar-from: 228 22% 10.5%;
-    --sidebar-to: 228 22% 8.5%;
-    --sidebar-fg: 250 25% 88%;
-    --sidebar-muted: 225 12% 68%;
-    --sidebar-border: 228 14% 20%;
+    --background: 218 36% 6.8%; --card: 218 30% 10.4%; --popover: 218 28% 13%; --surface-2: 218 26% 14%; --surface-3: 218 24% 18%;
+    --foreground: 214 36% 94%; --muted-text: 215 18% 71%;
+    --border: 217 20% 19.5%; --border-strong: 217 18% 29%; --input: 217 14% 46%; --ring: 217 92% 70%;
+    --primary: 217 92% 70%; --primary-hover: 217 95% 77%; --primary-active: 217 95% 82%; --primary-foreground: 218 60% 9%;
+    --accent: 217 52% 19%; --accent-foreground: 217 92% 88%;
+    --hero-from: 218 62% 13%; --hero-to: 217 64% 21%; --hero-glow: 214 80% 40%; --hero-muted: 214 50% 82%;
+    --lime: 73 96% 50%; --shadow: 220 60% 2%;
+    --success: 150 60% 58%; --success-soft: 152 48% 13%; --success-line: 152 36% 26%; --success-fill: 156 62% 46%;
+    --warning: 40 92% 62%; --warning-soft: 36 60% 13%; --warning-line: 38 48% 28%; --warning-fill: 38 90% 54%;
+    --danger: 356 92% 76%; --danger-soft: 356 48% 15.5%; --danger-line: 356 40% 32%; --danger-fill: 354 82% 62%; --on-danger: 356 60% 8%;
+    --info: 203 88% 68%; --info-soft: 205 58% 15%; --info-line: 205 44% 30%; --info-fill: 203 80% 54%;
+    --high: 25 95% 68%; --high-soft: 22 58% 14.5%; --high-line: 22 46% 30%; --high-fill: 23 92% 58%;
+    --sidebar: 218 34% 8.4%; --sidebar-fg: 214 22% 82%; --sidebar-muted: 215 16% 66%; --sidebar-border: 217 20% 17%;
+    --chart-1: 218 84% 63%; --chart-2: 177 59% 41%; --chart-3: 72 72% 39%; --chart-4: 258 62% 68%;
     color-scheme: dark;
+  }
+
+  /* Older token names, kept as aliases of the v4 tokens. */
+  :root,
+  .dark {
+    --card-foreground: var(--foreground);
+    --popover-foreground: var(--foreground);
+    --secondary: var(--surface-2);
+    --secondary-foreground: var(--foreground);
+    --destructive: var(--danger-fill);
+    --destructive-foreground: var(--on-danger);
+    --sev-low: var(--success);
+    --sev-medium: var(--warning);
+    --sev-high: var(--high);
+    --sev-critical: var(--danger);
+    --brand-2: var(--primary);
+    --brand-3: var(--primary);
+    --warm: var(--primary);
+    --warm-foreground: var(--primary-foreground);
+    --sidebar-from: var(--sidebar);
+    --sidebar-to: var(--sidebar);
   }
 
   * {
@@ -112,22 +69,19 @@
   }
 
   html {
-    font-feature-settings: 'cv11';
     /* WCAG 2.4.11 Focus Not Obscured: the sticky header (h-16 = 4rem) must never cover a focused element. */
     scroll-padding-top: 5rem;
     scroll-padding-bottom: 5rem; /* sticky save bar */
   }
 
   body {
-    @apply bg-background font-sans text-foreground antialiased;
+    @apply bg-background font-sans text-sm text-foreground antialiased;
   }
 
-  h1,
-  h2,
-  h3 {
-    @apply tracking-tight;
+  table,
+  dd {
+    font-variant-numeric: tabular-nums;
   }
-
 
   /* Native <select> chevron (slate-500 reads on both themes) */
   select.sg-select {
@@ -140,9 +94,34 @@
 }
 
 @layer components {
-  /* Numbers: JetBrains Mono, tabular. Use on KPI values, money, counts. */
+  /* Figures: the sans font with tabular digits. Mono is only for machine strings. */
   .num {
-    @apply font-mono tabular-nums tracking-tight;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The one strong moment on a page. */
+  .hero-surface {
+    background-color: hsl(var(--hero-to));
+    background-image:
+      radial-gradient(90% 130% at 88% -20%, hsl(var(--hero-glow) / 0.5) 0%, transparent 60%),
+      linear-gradient(120deg, hsl(var(--hero-from)) 10%, hsl(var(--hero-to)) 100%);
+    color: hsl(var(--hero-foreground));
+  }
+
+  .skeleton {
+    background-color: hsl(var(--surface-2));
+    background-image: linear-gradient(90deg, transparent 20%, hsl(var(--surface-3)) 50%, transparent 80%);
+    background-size: 200% 100%;
+    animation: shimmer 1.6s linear infinite;
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
   }
 }
 

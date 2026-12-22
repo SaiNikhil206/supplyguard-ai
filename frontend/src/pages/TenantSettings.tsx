@@ -61,7 +61,6 @@ export default function TenantSettings() {
   return (
     <section className="space-y-6">
       <PageHeader
-        eyebrow="Administration"
         title="Tenant Settings"
         description="Tune risk bands, recovery policy and who has access. Admin only."
       />

@@ -49,7 +49,6 @@ export default function ApprovalCenter() {
   return (
     <section className="space-y-6">
       <PageHeader
-        eyebrow="Human in the loop"
         title="Approval Center"
         description="Review AI recommendations, decide, and watch the approved change execute."
         meta={

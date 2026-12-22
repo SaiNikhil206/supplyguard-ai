@@ -12,7 +12,7 @@ import {
 import { useDashboardSummary, useRiskCases, useSuppliers } from '@/api/queries';
 import { ApiError } from '@/api/client';
 import { useAuth } from '@/auth/AuthProvider';
-import { PageHeader } from '@/components/patterns';
+import { PageHeader } from '@/components/ui/PageHeader';
 import { Button, Card, ErrorState, formatMoney, type MoneyValue } from '@/components/ui';
 import { compactInr } from '@/lib/format';
 import { ExposureBars } from '@/features/overview/charts/ExposureBars';
@@ -117,7 +117,6 @@ export default function ExecutiveOverview() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow={me?.tenant.name ?? 'Overview'}
         title="Executive Overview"
         description={`${greeting()}${firstName ? `, ${firstName}` : ''}. Supply-chain exposure, open risk cases and recovery at a glance.`}
         meta={<LivePulse updatedAt={dataUpdatedAt} />}
