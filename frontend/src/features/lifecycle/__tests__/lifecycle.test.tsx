@@ -127,13 +127,11 @@ describe('Lifecycle page', () => {
     const grid = await screen.findByTestId('lifecycle-kpis');
     const cells = within(grid).getAllByTestId('kpi-cell');
     expect(cells).toHaveLength(5);
-    expect(grid.className).toContain('grid-cols-[repeat(60,minmax(0,1fr))]');
-    // 2 columns: tile 5 is alone, so it spans the full row; 3 columns: tiles 4-5 share the row.
-    expect(cells[4].className).toContain('col-[span_60]');
-    expect(cells[4].className).not.toContain('sm:col-[span_30]');
-    expect(cells[4].className).toContain('lg:col-[span_30]');
-    expect(cells[3].className).toContain('sm:col-[span_30]'); // stays a half at 3 columns too
-    // 5 columns on wide screens: every tile one fifth.
-    for (const c of cells) expect(c.className).toContain('2xl:col-[span_12]');
+    // 2 columns with the fifth tile spanning both, then 5 across; nothing forces a minimum width.
+    const list = cells[0].parentElement!;
+    expect(list.className).toContain('grid-cols-2');
+    expect(list.className).toContain('[&>*:last-child]:col-span-2');
+    expect(list.className).toContain('lg:grid-cols-5');
+    expect(grid.innerHTML).not.toMatch(/repeat\(60|min-w-\[/);
   });
 });

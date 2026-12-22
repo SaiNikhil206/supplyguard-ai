@@ -20,7 +20,7 @@ import {
   TR,
   formatMoney,
 } from "@/components/ui";
-import { ChartCard } from "@/features/admin/ui/ChartCard";
+import { ChartCard } from "@/components/patterns/ChartCard";
 import { IconTile } from "@/features/admin/ui/StatCard";
 import { InventoryCoverageChart } from "./InventoryCoverageChart";
 import { OPTION_LABELS } from "./labels";

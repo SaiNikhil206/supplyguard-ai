@@ -1,8 +1,7 @@
 import { useState, type FormEvent } from "react";
+import { Pagination } from '@/components/ui/Pagination';
 import { useSearchParams } from "react-router-dom";
 import {
-  ChevronLeft,
-  ChevronRight,
   FilterX,
   ScrollText,
   Search,
@@ -67,9 +66,6 @@ export default function AuditCenter() {
     else update({ correlation_id: null, view: null });
   };
 
-  const totalPages = q.data
-    ? Math.max(1, Math.ceil(q.data.count / PAGE_SIZE))
-    : 1;
 
   const hasFilters = ["entity_type", "action", "from", "to"].some((k) =>
     get(k),
@@ -201,32 +197,13 @@ export default function AuditCenter() {
             <AuditTable events={q.data.results} onTrace={openTrace} />
           )}
           {q.data && q.data.count > PAGE_SIZE && (
-            <nav
-              aria-label="Pagination"
-              className="flex items-center justify-between border-t border-border/60 p-3 text-sm"
-            >
-              <Button
-                variant="secondary"
-                size="sm"
-                disabled={!q.data.previous}
-                onClick={() => update({ page: String(page - 1) })}
-              >
-                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                Previous
-              </Button>
-              <span className="tabular-nums text-muted">
-                Page {page} of {totalPages}
-              </span>
-              <Button
-                variant="secondary"
-                size="sm"
-                disabled={!q.data.next}
-                onClick={() => update({ page: String(page + 1) })}
-              >
-                Next
-                <ChevronRight className="h-4 w-4" aria-hidden="true" />
-              </Button>
-            </nav>
+            <Pagination
+              page={page}
+              pageSize={PAGE_SIZE}
+              total={q.data.count}
+              onPageChange={(p) => update({ page: String(p) })}
+              className="border-t border-border p-3"
+            />
           )}
         </div>
       )}

@@ -34,7 +34,7 @@ describe('Risk case detail /risk/:id', () => {
     const table = screen.getByRole('table', { name: /Affected purchase orders/ });
     for (const po of ['PO-1001', 'PO-1002', 'PO-1003']) expect(within(table).getByText(po)).toBeInTheDocument();
     expect(within(table).getByText('BLDC Motor 24V')).toBeInTheDocument();
-    expect(screen.getByTestId('total-exposure')).toHaveTextContent('₹12,50,000.00');
+    expect(screen.getByTestId('total-exposure')).toHaveTextContent('₹12,50,000');
   });
 
   it('links to the supplier page', async () => {

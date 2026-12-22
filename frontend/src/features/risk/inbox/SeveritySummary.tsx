@@ -1,27 +1,15 @@
 import { OctagonAlert, TriangleAlert, CircleAlert, CircleCheck } from 'lucide-react';
 import { useRiskCases } from '@/api/queries';
 import type { Severity } from '@/api/types';
-import { SEV_META, StatCard } from '../ui';
-import { SEVERITIES } from './filterOptions';
+import { StatStrip, type StatStripTone } from '@/components/patterns/StatStrip';
+import { SEV_META } from '../ui';
 
 const ICON = { CRITICAL: OctagonAlert, HIGH: TriangleAlert, MEDIUM: CircleAlert, LOW: CircleCheck } as const;
-const ORDER: Severity[] = [...SEVERITIES].reverse();
+const TONE: Record<Severity, StatStripTone> = { CRITICAL: 'danger', HIGH: 'high', MEDIUM: 'warning', LOW: 'success' };
+const ORDER: Severity[] = ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'];
 
-function Card({ sev, active, onToggle, pollMs }: { sev: Severity; active: boolean; onToggle: () => void; pollMs: number }) {
-  const { data } = useRiskCases({ severity: sev, page_size: 1 }, { refetchInterval: pollMs });
-  const m = SEV_META[sev];
-  return (
-    <StatCard
-      icon={ICON[sev]}
-      label={m.label}
-      value={data ? data.count : '-'}
-      hint={data ? (data.count === 1 ? '1 case' : `${data.count} cases`) : 'Loading'}
-      tone={`${m.tint} ${m.text}`}
-      active={active}
-      ariaLabel={m.label}
-      onClick={onToggle}
-    />
-  );
+function useSeverityCount(severity: Severity, pollMs: number) {
+  return useRiskCases({ severity, page_size: 1 }, { refetchInterval: pollMs }).data?.count;
 }
 
 /** Four severity counters that double as filters (click again to clear). */
@@ -34,11 +22,31 @@ export function SeveritySummary({
   onSeverity: (s: Severity | undefined) => void;
   pollMs: number;
 }) {
+  const counts: Record<Severity, number | undefined> = {
+    CRITICAL: useSeverityCount('CRITICAL', pollMs),
+    HIGH: useSeverityCount('HIGH', pollMs),
+    MEDIUM: useSeverityCount('MEDIUM', pollMs),
+    LOW: useSeverityCount('LOW', pollMs),
+  };
   return (
-    <div role="group" aria-label="Severity" className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-      {ORDER.map((s) => (
-        <Card key={s} sev={s} pollMs={pollMs} active={severity === s} onToggle={() => onSeverity(severity === s ? undefined : s)} />
-      ))}
-    </div>
+    <StatStrip
+      aria-label="Severity"
+      items={ORDER.map((s) => {
+        const Icon = ICON[s];
+        const count = counts[s];
+        const label = SEV_META[s].label;
+        return {
+          id: s,
+          label,
+          value: count ?? '-',
+          hint: count === undefined ? 'Loading' : count === 1 ? '1 case' : `${count} cases`,
+          icon: <Icon />,
+          tone: TONE[s],
+          pressed: severity === s,
+          ariaLabel: label,
+          onClick: () => onSeverity(severity === s ? undefined : s),
+        };
+      })}
+    />
   );
 }

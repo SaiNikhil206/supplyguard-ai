@@ -3,7 +3,7 @@ import { ArrowDown, ArrowUp } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Skeleton } from '@/components/ui/Spinner';
 import { cn } from '@/lib/utils';
-import { CountUp } from './StatCard';
+import { CountUp } from './CountUp';
 
 export type StatStripTone = 'neutral' | 'danger' | 'high' | 'warning' | 'success' | 'info';
 
@@ -62,6 +62,8 @@ const TILE_TONE: Record<StatStripTone, string> = {
 };
 const DELTA_TONE = { good: 'text-success', bad: 'text-danger', neutral: 'text-muted' } as const;
 
+const TONE_WORD = { good: 'favourable', bad: 'unfavourable', neutral: 'neutral' } as const;
+
 function Value({ value }: { value: ReactNode }) {
   return <>{typeof value === 'number' ? <CountUp value={value} /> : value}</>;
 }
@@ -75,7 +77,11 @@ function Extra({ item }: { item: StatItem }) {
           {delta.direction === 'up' && <ArrowUp aria-hidden="true" className="h-3.5 w-3.5" />}
           {delta.direction === 'down' && <ArrowDown aria-hidden="true" className="h-3.5 w-3.5" />}
           {delta.label}
-          {delta.direction && <span className="sr-only">{delta.direction === 'up' ? ' increase' : ' decrease'}</span>}
+          {delta.direction && (
+            <span className="sr-only">
+              {delta.direction === 'up' ? ' increase' : ' decrease'}, {TONE_WORD[delta.tone]}
+            </span>
+          )}
         </span>
       )}
       {hint != null && <span className="text-13 text-muted">{hint}</span>}

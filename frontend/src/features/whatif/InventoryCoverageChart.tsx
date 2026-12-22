@@ -10,7 +10,7 @@ import {
   YAxis,
 } from "recharts";
 import type { WhatIfCoverageRow } from "@/api/whatif";
-import { LegendChip } from "@/features/admin/ui/ChartCard";
+import { LegendChip } from "@/components/patterns/ChartCard";
 
 /**
  * Stock cover (days) per item and location against the outage length.

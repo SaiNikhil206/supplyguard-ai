@@ -1,10 +1,10 @@
+import { StatStrip } from '@/components/patterns/StatStrip';
 import { CalendarDays, Coins, Download, Receipt, TrendingUp } from 'lucide-react';
 import { ChartCard } from '@/components/patterns';
 import {
   Badge,
   Button,
   EmptyState,
-  KpiTile,
   Skeleton,
   Table,
   TBody,
@@ -58,6 +58,7 @@ export function BillingTab() {
   const loading = q.isLoading || !b;
   const usedPct = b ? (b.credits_used / b.plan.included_credits) * 100 : 0;
 
+  const pending = (value: string | undefined) => (loading || value === undefined ? <Skeleton className="h-7 w-20" /> : value);
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
@@ -83,16 +84,23 @@ export function BillingTab() {
           )}
         </ChartCard>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-2">
-          <KpiTile label="Plan" loading={loading} icon={<Receipt />} value={b ? b.plan.name : ''} hint={b ? `${fmtInr(b.plan.monthly_fee_inr)} per month` : undefined} />
-          <KpiTile label="Credit balance" loading={loading} icon={<Coins />} value={b ? fmtInt(b.credit_balance) : ''} hint="Included plus prepaid top-ups, left this period" />
-          <KpiTile label="Billing period" loading={loading} icon={<CalendarDays />} value={b ? `${fmtDay(b.period.start)}` : ''} hint={b ? `to ${fmtDay(b.period.end)}` : undefined} />
-          <KpiTile
-            label="Projected month-end spend"
-            loading={loading}
-            icon={<TrendingUp />}
-            value={b ? fmtInr(b.projected_month_end_spend_inr) : ''}
-            hint={b ? `Overage rate ${fmtInrExact(b.plan.overage_rate_inr_per_credit)} per credit` : undefined}
+        <div className="grid content-start gap-5 lg:col-span-2">
+          <StatStrip
+            items={[
+              { label: 'Plan', value: pending(b?.plan.name), icon: <Receipt />, hint: b ? `${fmtInr(b.plan.monthly_fee_inr)} per month` : undefined },
+              { label: 'Credit balance', value: pending(b && fmtInt(b.credit_balance)), icon: <Coins />, hint: 'Included plus prepaid top-ups, left this period' },
+            ]}
+          />
+          <StatStrip
+            items={[
+              { label: 'Billing period', value: pending(b && fmtDay(b.period.start)), icon: <CalendarDays />, hint: b ? `to ${fmtDay(b.period.end)}` : undefined },
+              {
+                label: 'Projected month-end spend',
+                value: pending(b && fmtInr(b.projected_month_end_spend_inr)),
+                icon: <TrendingUp />,
+                hint: b ? `Overage rate ${fmtInrExact(b.plan.overage_rate_inr_per_credit)} per credit` : undefined,
+              },
+            ]}
           />
         </div>
       </div>

@@ -13,7 +13,7 @@ import { ErpCard } from "@/features/admin/integrations/ErpCard";
 import { HealthHero } from "@/features/admin/integrations/HealthHero";
 import { relativeTime } from "@/features/admin/integrations/relativeTime";
 import { describeError } from "@/features/admin/ui/errors";
-import { GRID_FILL, fillSpan } from "@/features/admin/ui/gridFill";
+import { FLOW_CELL, FLOW_GRID } from "@/features/admin/ui/flow";
 import { type ErpConnectionStatus, useErpStatus } from "@/features/erp/api";
 
 const ERP_TO_CONNECTION: Record<ErpConnectionStatus, ConnectionStatus> = {
@@ -22,8 +22,6 @@ const ERP_TO_CONNECTION: Record<ErpConnectionStatus, ConnectionStatus> = {
   down: "DOWN",
 };
 
-// Status grid columns: 1 -> 2 -> 3 -> 4. fillSpan spreads the last row so no card is orphaned.
-const STATUS_COLS = { base: 1, md: 2, xl: 3, "2xl": 4 } as const;
 
 function EventCounts({ counts }: { counts: IntegrationStatus["events_24h"] }) {
   const items: [string, number, string][] = [
@@ -108,9 +106,9 @@ export default function IntegrationCenter() {
         <div role="status" aria-busy="true" className="space-y-6">
           <span className="sr-only">Loading integration status</span>
           <Skeleton className="h-44 w-full rounded-2xl" />
-          <div className={GRID_FILL}>
+          <div className={FLOW_GRID}>
             {Array.from({ length: 6 }, (_, i) => (
-              <div key={i} className={fillSpan(i, 6, STATUS_COLS)}>
+              <div key={i} className={FLOW_CELL}>
                 <Skeleton className="h-44 w-full rounded-2xl" />
               </div>
             ))}
@@ -160,18 +158,18 @@ export default function IntegrationCenter() {
                 connections, each with status, latency and last success.
               </p>
             </div>
-            <div data-testid="status-grid" className={GRID_FILL}>
+            <div data-testid="status-grid" className={FLOW_GRID}>
               <div
                 data-testid="status-cell"
-                className={`${fillSpan(0, data.connections.length + 1, STATUS_COLS)} flex`}
+                className={`${FLOW_CELL} flex`}
               >
                 <ErpCard className="w-full" />
               </div>
-              {data.connections.map((c, i) => (
+              {data.connections.map((c) => (
                 <div
                   key={c.id}
                   data-testid="status-cell"
-                  className={`${fillSpan(i + 1, data.connections.length + 1, STATUS_COLS)} flex`}
+                  className={`${FLOW_CELL} flex`}
                 >
                   <ConnectionCard connection={c} />
                 </div>

@@ -3,7 +3,7 @@ import { Activity, ChevronRight, Clock, Mail, PackageSearch, ShieldCheck, Timer,
 import { useSupplier } from '@/api/queries';
 import { ApiError } from '@/api/client';
 import type { SupplierDetail as SupplierDetailData } from '@/api/types';
-import { GradientRing, StatCard } from '@/components/patterns';
+import { GradientRing, StatStrip } from '@/components/patterns';
 import { Badge, Button, EmptyState, ErrorState, Money, SeverityBadge, Skeleton } from '@/components/ui';
 import { DisruptionHistory } from '@/features/suppliers/detail/DisruptionHistory';
 import { RiskScorePanel } from '@/features/suppliers/riskScore/RiskScorePanel';
@@ -143,13 +143,15 @@ export default function SupplierDetail() {
           <h2 className="text-base font-semibold tracking-tight">Performance</h2>
           <p className="text-sm text-muted">Delivery, quality and open commitments over the last 12 months.</p>
         </div>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5 [&>*:last-child]:sm:max-lg:col-span-2">
-          <StatCard label="On-time delivery" value={`${k.on_time_delivery_pct}%`} icon={<Clock />} tone="emerald" />
-          <StatCard label="Quality pass" value={k.quality_pass_pct == null ? 'Not available' : `${k.quality_pass_pct}%`} icon={<ShieldCheck />} tone="primary" />
-          <StatCard label="Avg lead time" value={k.avg_lead_time_days == null ? 'Not available' : `${k.avg_lead_time_days} days`} icon={<Timer />} tone="sky" />
-          <StatCard label="Open PO value" value={<Money value={k.open_po_value} />} icon={<Wallet />} tone="violet" />
-          <StatCard label="Disruptions (12 months)" value={k.disruptions_last_12m} icon={<Activity />} tone="amber" />
-        </div>
+        <StatStrip
+          items={[
+            { label: 'On-time delivery', value: `${k.on_time_delivery_pct}%`, icon: <Clock /> },
+            { label: 'Quality pass', value: k.quality_pass_pct == null ? 'Not available' : `${k.quality_pass_pct}%`, icon: <ShieldCheck /> },
+            { label: 'Avg lead time', value: k.avg_lead_time_days == null ? 'Not available' : `${k.avg_lead_time_days} days`, icon: <Timer /> },
+            { label: 'Open PO value', value: <Money value={k.open_po_value} />, icon: <Wallet /> },
+            { label: 'Disruptions (12 months)', value: k.disruptions_last_12m, icon: <Activity /> },
+          ]}
+        />
       </section>
       <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-3">
         <div className="min-w-0 xl:col-span-2">

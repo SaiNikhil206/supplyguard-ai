@@ -5,12 +5,16 @@ import {
   type InputHTMLAttributes,
   type ReactElement,
   type SelectHTMLAttributes,
+  type TextareaHTMLAttributes,
 } from 'react';
+import { CircleAlert } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const control =
-  'block h-10 w-full rounded-md border bg-card px-3 py-2 text-sm text-foreground shadow-soft transition-colors placeholder:text-muted ' +
-  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50';
+  'block w-full rounded-md border bg-card px-3 text-sm text-foreground shadow-soft transition placeholder:text-muted ' +
+  'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25 disabled:cursor-not-allowed disabled:bg-surface-3 disabled:text-muted';
+const line = (invalid?: boolean) => (invalid ? 'border-danger-fill focus-visible:border-danger-fill' : 'border-input focus-visible:border-primary');
+const single = 'h-9 coarse:h-11';
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   invalid?: boolean;
@@ -21,7 +25,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({ i
     <input
       ref={ref}
       aria-invalid={invalid || undefined}
-      className={cn(control, invalid ? 'border-danger' : 'border-input', className)}
+      className={cn(control, single, line(invalid), className)}
       {...rest}
     />
   );
@@ -40,7 +44,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
     <select
       ref={ref}
       aria-invalid={invalid || undefined}
-      className={cn(control, 'sg-select', invalid ? 'border-danger' : 'border-input', className)}
+      className={cn(control, single, 'sg-select', line(invalid), className)}
       {...rest}
     >
       {children}
@@ -48,11 +52,19 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
   );
 });
 
+export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
+  invalid?: boolean;
+}
+
+export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea({ invalid, className, ...rest }, ref) {
+  return <textarea ref={ref} aria-invalid={invalid || undefined} className={cn(control, 'min-h-20 py-2', line(invalid), className)} {...rest} />;
+});
+
 export interface FieldProps {
   label: string;
   error?: string;
   hint?: string;
-  /** Single Input/Select element; id, aria-describedby and invalid are injected. */
+  /** Single Input/Select/Textarea element; id, aria-describedby and invalid are injected. */
   children: ReactElement<{ id?: string; 'aria-describedby'?: string; invalid?: boolean }>;
   className?: string;
 }
@@ -66,17 +78,18 @@ export function Field({ label, error, hint, children, className }: FieldProps) {
 
   return (
     <div className={cn('space-y-1.5', className)}>
-      <label htmlFor={id} className="block text-sm font-medium leading-none text-foreground">
+      <label htmlFor={id} className="block text-13 font-medium text-foreground">
         {label}
       </label>
       {cloneElement(children, { id, 'aria-describedby': describedBy, invalid: !!error || children.props.invalid })}
       {hint && (
-        <p id={hintId} className="text-xs text-muted">
+        <p id={hintId} className="text-13 text-muted">
           {hint}
         </p>
       )}
       {error && (
-        <p id={errorId} role="alert" className="text-xs font-medium text-danger">
+        <p id={errorId} role="alert" className="flex items-center gap-1.5 text-13 font-medium text-danger">
+          <CircleAlert aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
           {error}
         </p>
       )}

@@ -13,7 +13,7 @@ import { SEVERITIES, STATES } from './filterOptions';
 import { CaseCardList } from './CaseCardList';
 import { CaseTable } from './CaseTable';
 import { clockTime } from './format';
-import { Pagination } from './Pagination';
+import { Pagination } from '@/components/ui/Pagination';
 import { SeveritySummary } from './SeveritySummary';
 import { SimulateDisruption } from './SimulateDisruption';
 import { useIsNarrow } from './useMediaQuery';
@@ -135,7 +135,7 @@ export function RiskInbox() {
         ) : (
           <CaseTable items={data.results} fresh={fresh} now={now} />
         )}
-        <Pagination page={page} pageSize={PAGE_SIZE} count={data.count} onPage={setPage} />
+        <Pagination page={page} pageSize={PAGE_SIZE} total={data.count} onPageChange={setPage} />
       </div>
     );
   }

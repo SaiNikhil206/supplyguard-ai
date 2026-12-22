@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { type CSSProperties, useState, type FormEvent } from "react";
 import { ApiError } from "@/api/client";
 import type { TenantSettings } from "@/api/admin/settings";
 import { Field, FormSection, Input, toast } from "@/components/ui";
@@ -76,7 +76,8 @@ export function ThresholdsForm({ settings }: { settings: TenantSettings }) {
       value={Number.isFinite(num(form[k])) ? num(form[k]) : 0}
       aria-label={aria}
       onChange={set(k)}
-      className="h-2 w-full cursor-pointer accent-primary rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      style={{ '--range-pct': `${Number.isFinite(num(form[k])) ? num(form[k]) : 0}%` } as CSSProperties}
+      className="sg-range h-6 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     />
   );
 
