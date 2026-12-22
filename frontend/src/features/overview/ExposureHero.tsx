@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import type { DashboardSummary } from '@/api/types';
-import { compactInr } from '@/lib/format';
+import { compactMoney } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { ExposureTrendChart } from './TrendCharts';
 import { hasTrend, totalOf, trendWindow } from './format';
@@ -68,10 +68,10 @@ export function ExposureHero({ data, className }: { data: DashboardSummary; clas
           <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-4 px-6 text-13 text-hero-muted">
             <h3 className="font-medium">New exposure per day</h3>
             <p>
-              <span className="font-semibold text-hero-foreground">{compactInr(total)}</span> in the last {series.length} days
+              <span className="font-semibold text-hero-foreground">{compactMoney(total, data.exposure.currency)}</span> in the last {series.length} days
             </p>
           </div>
-          <ExposureTrendChart data={series} />
+          <ExposureTrendChart data={series} currency={data.exposure.currency} />
         </>
       ) : (
         <div className="flex min-h-36 flex-1 flex-col items-center justify-center gap-1 px-6 py-6 text-center">

@@ -176,7 +176,7 @@ export function AppShell() {
           )}
           <Breadcrumbs />
           <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1">
-            <span className="flex sm:mr-1">
+            <span className="flex empty:hidden sm:mr-1">
               <ErpStatusPill compact={onDetailPage} />
             </span>
             <Button
@@ -199,7 +199,7 @@ export function AppShell() {
           </div>
         </main>
         <footer className="px-4 pb-6 text-xs text-muted md:px-6 lg:px-8">
-          Built by EasyStepIn. © {new Date().getFullYear()} EasyStepIn
+          <div className="mx-auto w-full max-w-[1600px]">Built by EasyStepIn. © {new Date().getFullYear()} EasyStepIn</div>
         </footer>
       </div>
     </div>

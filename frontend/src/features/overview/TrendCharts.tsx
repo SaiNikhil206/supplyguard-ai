@@ -2,7 +2,7 @@ import { Bar, BarChart, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YA
 import type { TrendPoint } from '@/api/types';
 import { ChartTooltip } from '@/components/patterns';
 import { chartTheme } from '@/lib/chartTheme';
-import { compactInr, shortDate } from '@/lib/format';
+import { compactMoney, shortDate } from '@/lib/format';
 import { totalOf } from './format';
 
 const LINE = 'hsl(var(--hero-line))';
@@ -76,11 +76,12 @@ function topLabel(top: number, count: number, text: string) {
 }
 
 /** New exposure per day on the navy surface: one bar per day. */
-export function ExposureTrendChart({ data }: { data: TrendPoint[] }) {
+export function ExposureTrendChart({ data, currency }: { data: TrendPoint[]; currency: string }) {
+  const money = (n: number) => compactMoney(n, currency);
   const top = data.reduce((best, p, i) => (p.value > data[best].value ? i : best), 0);
   return (
     <div className="flex flex-1 flex-col">
-      <p className="sr-only">{summarize(data, 'New exposure per day', compactInr)}</p>
+      <p className="sr-only">{summarize(data, 'New exposure per day', money)}</p>
       <div role="img" aria-label="Bar chart of new exposure per day" className="relative mt-2 min-h-28 w-full flex-1">
         <div className="absolute inset-0">
           <ResponsiveContainer width="100%" height="100%">
@@ -90,13 +91,13 @@ export function ExposureTrendChart({ data }: { data: TrendPoint[] }) {
               <XAxis dataKey="date" ticks={spread(data, data.length > 14 ? 5 : 4)} interval={0} tick={<DateTick fill={heroTick.fill} />} axisLine={false} tickLine={false} height={24} />
               <Tooltip
                 cursor={{ fill: 'hsl(var(--hero-foreground))', fillOpacity: 0.1 }}
-                content={<ChartTooltip labelFormatter={shortDate} valueFormatter={compactInr} seriesLabel="New exposure" />}
+                content={<ChartTooltip labelFormatter={shortDate} valueFormatter={money} seriesLabel="New exposure" />}
               />
               <Bar dataKey="value" fill={LINE} radius={[3, 3, 0, 0]} background={HERO_TRACK} maxBarSize={barSize(data.length)} minPointSize={NO_HEIGHT} activeBar={{ fillOpacity: 1 }} isAnimationActive={false}>
                 {data.map((p) => (
                   <Cell key={p.date} fillOpacity={0.8} />
                 ))}
-                <LabelList dataKey="value" content={topLabel(top, data.length, compactInr(data[top].value))} />
+                <LabelList dataKey="value" content={topLabel(top, data.length, money(data[top].value))} />
               </Bar>
             </BarChart>
           </ResponsiveContainer>

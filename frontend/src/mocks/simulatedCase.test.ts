@@ -4,7 +4,7 @@ import { getRiskCase } from '@/api/endpoints';
 import { loginAs } from '@/test/loginAs';
 import { setExecutionDelay } from '@/mocks/approvals';
 import { auditEvents } from '@/mocks/admin/audit';
-import { PENDING_APPROVAL_DELAY_MS, addSimulatedCase, riskCaseDetail } from '@/mocks/fixtures';
+import { PENDING_APPROVAL_DELAY_MS, addSimulatedCase, buildDashboardSummary, riskCaseDetail } from '@/mocks/fixtures';
 import { SCENARIOS } from '@/mocks/scenarios';
 import { RC45_CORRELATION_ID } from '@/mocks/admin/audit';
 
@@ -91,5 +91,16 @@ describe('simulated case progression (demo mode)', () => {
     expect(after.status).toBe('RECOVERED');
     expect(after.executions[0].status).toBe('SUCCEEDED');
     expect(after.approvals).toHaveLength(1);
+  });
+});
+
+describe('mock dashboard summary', () => {
+  it('counts a simulated case, in the figures and in the trend', () => {
+    const before = buildDashboardSummary();
+    addSimulatedCase(SCENARIOS[0]);
+    const after = buildDashboardSummary();
+    expect(after.open_cases).toBe(before.open_cases + 1);
+    expect(Number(after.exposure.amount)).toBeGreaterThan(Number(before.exposure.amount));
+    expect(after.cases_trend[29].value).toBeGreaterThan(0);
   });
 });

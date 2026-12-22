@@ -57,6 +57,7 @@ describe('Executive Overview widgets', () => {
   });
 
   it('links pending approvals to the case and to /approvals, and the feed to the case', async () => {
+    await loginAs('manager');
     renderWithProviders({ path: '/' });
     const pending = await screen.findByRole('heading', { name: 'Pending approvals' });
     const card = pending.closest('section') as HTMLElement;
@@ -127,5 +128,12 @@ describe('Executive Overview widgets', () => {
     expect(within(feed).getByRole('list')).not.toHaveClass('justify-around');
     expect(await screen.findByText('open case')).toBeInTheDocument();
     expect(screen.queryByText('open cases')).not.toBeInTheDocument();
+  });
+
+  it('offers the decision only to the role that can decide', async () => {
+    renderWithProviders({ path: '/' });
+    const card = (await screen.findByRole('heading', { name: 'Pending approvals' })).closest('section') as HTMLElement;
+    expect(await within(card).findByRole('link', { name: 'View approval' })).toHaveAttribute('href', '/approvals?case=RC-000045');
+    expect(within(card).queryByRole('link', { name: 'Review and decide' })).not.toBeInTheDocument();
   });
 });

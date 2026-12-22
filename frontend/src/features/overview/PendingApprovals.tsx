@@ -1,5 +1,6 @@
 import { ArrowRight, CircleCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '@/auth/AuthProvider';
 import type { RiskCaseListItem } from '@/api/types';
 import { Button, SeverityBadge, formatMoney } from '@/components/ui';
 import { humanize } from '@/lib/overviewStats';
@@ -20,6 +21,7 @@ const decideHref = (id: string) => `/approvals?case=${encodeURIComponent(id)}`;
 /** Cases awaiting a human decision: the first in full, the next few as compact rows. */
 export function PendingApprovals({ cases }: { cases: RiskCaseListItem[] }) {
   const [first, ...rest] = cases;
+  const canDecide = useAuth().hasRole('PROCUREMENT_MANAGER');
   if (!first) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-2 py-4 text-center">
@@ -78,7 +80,7 @@ export function PendingApprovals({ cases }: { cases: RiskCaseListItem[] }) {
       <div className="mt-auto pt-5">
         <Button asChild className="w-full">
           <Link to={decideHref(first.id)}>
-            Review and decide
+            {canDecide ? 'Review and decide' : 'View approval'}
             <ArrowRight aria-hidden="true" className="h-4 w-4" />
           </Link>
         </Button>

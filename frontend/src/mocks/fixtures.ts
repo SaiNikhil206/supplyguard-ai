@@ -145,26 +145,31 @@ export const riskCaseList: RiskCaseListItem[] = [
   rc(40, 'CLOSED', 'MEDIUM', 11, 'SHIPMENT_DELAY', 'Cable shipment from Monterrey delayed 3 days', 47, 2, '310000.00', '2026-11-20T14:20:00Z'),
 ];
 
-/** Like the API: 30 days (ending 2 Dec 2026), each counting the cases CREATED that day, in any status. */
+/** Like the API: 30 days, each counting the cases CREATED that day, in any status. Ends 2 Dec 2026, or later with a newer case. */
 function perDay(value: (c: RiskCaseListItem) => number) {
+  const end = new Date(`${riskCaseList.reduce((d, c) => (c.created_at.slice(0, 10) > d ? c.created_at.slice(0, 10) : d), '2026-12-02')}T00:00:00Z`);
   return Array.from({ length: 30 }, (_, i) => {
-    const d = new Date(Date.UTC(2026, 11, 2 - (29 - i))).toISOString().slice(0, 10);
+    const d = new Date(end.getTime() - (29 - i) * 86_400_000).toISOString().slice(0, 10);
     return { date: d, value: riskCaseList.filter((c) => c.created_at.startsWith(d)).reduce((n, c) => n + value(c), 0) };
   });
 }
 
-const openMockCases = riskCaseList.filter((c) => !['RECOVERED', 'CLOSED', 'REJECTED'].includes(c.status));
+/** Built per request, so a simulated disruption shows up in the hero too. */
+export function buildDashboardSummary(): DashboardSummary {
+  const open = riskCaseList.filter((c) => !['RECOVERED', 'CLOSED', 'REJECTED'].includes(c.status));
+  return {
+    suppliers: suppliers.length,
+    open_pos: suppliers.reduce((a, s) => a + s.open_po_count, 0),
+    active_shipments: 23,
+    exposure: inr(open.reduce((n, c) => n + Number(c.exposure.amount), 0).toFixed(2)),
+    open_cases: open.length,
+    recovered_value: inr('2100000.00'),
+    exposure_trend: perDay((c) => Number(c.exposure.amount)),
+    cases_trend: perDay(() => 1),
+  };
+}
 
-export const dashboardSummary: DashboardSummary = {
-  suppliers: suppliers.length,
-  open_pos: suppliers.reduce((a, s) => a + s.open_po_count, 0),
-  active_shipments: 23,
-  exposure: inr(openMockCases.reduce((n, c) => n + Number(c.exposure.amount), 0).toFixed(2)),
-  open_cases: openMockCases.length,
-  recovered_value: inr('2100000.00'),
-  exposure_trend: perDay((c) => Number(c.exposure.amount)),
-  cases_trend: perDay(() => 1),
-};
+export const dashboardSummary: DashboardSummary = buildDashboardSummary();
 
 const event45: DisruptionEvent = {
   event_id: 'EVT-000123',

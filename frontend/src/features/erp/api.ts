@@ -26,8 +26,8 @@ export const erpStatusKey = ['integrations', 'erp-status'] as const;
 export const ERP_STATUS_POLL_MS = 60_000;
 
 /** PROVISIONAL (S-06 a/h). Refetches every 60 s. */
-export const useErpStatus = () =>
-  useQuery({ queryKey: erpStatusKey, queryFn: getErpStatus, refetchInterval: ERP_STATUS_POLL_MS });
+export const useErpStatus = ({ enabled = true }: { enabled?: boolean } = {}) =>
+  useQuery({ queryKey: erpStatusKey, queryFn: getErpStatus, refetchInterval: ERP_STATUS_POLL_MS, enabled });
 
 export const ERP_STATUS_META: Record<ErpConnectionStatus, { label: string; tone: BadgeTone; dot: string }> = {
   connected: { label: 'Connected', tone: 'success', dot: 'bg-success-fill' },

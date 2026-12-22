@@ -31,11 +31,11 @@ const FILL: Record<BarListTone, string> = {
   info: 'bg-info-fill',
 };
 
-/** Name left, value right, a bar below; the rows spread over the full height. */
+/** Name left, value right, a bar below; three rows or more spread over the full height. */
 export function BarList({ items, className, ...rest }: BarListProps) {
   const max = Math.max(...items.map((i) => i.value), 0);
   return (
-    <ul aria-label={rest['aria-label']} className={cn('flex h-full flex-col justify-between gap-3.5', className)}>
+    <ul aria-label={rest['aria-label']} className={cn('flex h-full flex-col gap-3.5', items.length > 2 && 'justify-between', className)}>
       {items.map((item) => (
         <li key={item.id}>
           <div className="flex items-baseline justify-between gap-3">

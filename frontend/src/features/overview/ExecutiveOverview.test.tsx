@@ -60,11 +60,26 @@ describe('ExecutiveOverview', () => {
     expect(within(hero).getByText('₹48.8L')).toBeInTheDocument();
     expect(hero).toHaveTextContent('₹48.8L in the last 14 days');
     expect(screen.getByText('6 new in the last 30 days')).toBeInTheDocument();
-    expect(screen.queryByText(/since /)).not.toBeInTheDocument();
+    expect(screen.queryByText(/since \d/)).not.toBeInTheDocument();
     expect(within(hero).getByText('47%')).toBeInTheDocument();
     expect(within(hero).getByRole('img', { name: 'Bar showing a 47% recovery rate' })).toBeInTheDocument();
     expect(within(hero).getByRole('link', { name: 'Exposure' })).toHaveAttribute('href', '/risk');
     expect(within(hero).getByRole('link', { name: 'View recovered cases' })).toHaveAttribute('href', '/risk?status=RECOVERED');
+  });
+
+  it('prints no rupee anywhere in the hero of a USD company', async () => {
+    const usd = (amount: string) => ({ amount, currency: 'USD' });
+    server.use(
+      http.get(`${API}/dashboard/summary`, () =>
+        HttpResponse.json({ ...dashboardSummary, exposure: usd('96500.50'), recovered_value: usd('21000.00') }),
+      ),
+    );
+    renderWithProviders({ path: '/' });
+    const hero = await screen.findByTestId('exposure-hero');
+    await within(hero).findByRole('img', { name: 'Bar chart of new exposure per day' });
+    expect(hero).toHaveTextContent('$4.9M in the last 14 days');
+    expect(within(hero).getByText(/^New exposure per day: total \$4\.9M .* highest \$2\.1M on 28 Nov\.$/)).toBeInTheDocument();
+    expect(hero.textContent).not.toContain('₹');
   });
 
   it('gives each chart a text alternative with the total and the highest day', async () => {
