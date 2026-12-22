@@ -2,7 +2,7 @@ import { http, HttpResponse, type HttpHandler } from 'msw';
 import { integrationHandlers } from './admin/integrations';
 import type { ErrorCode, Paginated } from '@/api/types';
 import { SCENARIOS } from './scenarios';
-import { approvalHandlers } from './approvals';
+import { approvalHandlers, currentCases } from './approvals';
 import { auditHandlers } from './admin/audit';
 import {
   addSimulatedCase,
@@ -241,7 +241,7 @@ export const handlers: HttpHandler[] = [
     }),
   ),
 
-  http.get(`${API}/dashboard/summary`, protectedRoute(() => HttpResponse.json(buildDashboardSummary()))),
+  http.get(`${API}/dashboard/summary`, protectedRoute(() => HttpResponse.json(buildDashboardSummary(currentCases())))),
 
   http.get(
     `${API}/risk-cases`,

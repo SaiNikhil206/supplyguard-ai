@@ -146,17 +146,17 @@ export const riskCaseList: RiskCaseListItem[] = [
 ];
 
 /** Like the API: 30 days, each counting the cases CREATED that day, in any status. Ends 2 Dec 2026, or later with a newer case. */
-function perDay(value: (c: RiskCaseListItem) => number) {
-  const end = new Date(`${riskCaseList.reduce((d, c) => (c.created_at.slice(0, 10) > d ? c.created_at.slice(0, 10) : d), '2026-12-02')}T00:00:00Z`);
+function perDay(cases: RiskCaseListItem[], value: (c: RiskCaseListItem) => number) {
+  const end = new Date(`${cases.reduce((d, c) => (c.created_at.slice(0, 10) > d ? c.created_at.slice(0, 10) : d), '2026-12-02')}T00:00:00Z`);
   return Array.from({ length: 30 }, (_, i) => {
     const d = new Date(end.getTime() - (29 - i) * 86_400_000).toISOString().slice(0, 10);
-    return { date: d, value: riskCaseList.filter((c) => c.created_at.startsWith(d)).reduce((n, c) => n + value(c), 0) };
+    return { date: d, value: cases.filter((c) => c.created_at.startsWith(d)).reduce((n, c) => n + value(c), 0) };
   });
 }
 
 /** Built per request, so a simulated disruption shows up in the hero too. */
-export function buildDashboardSummary(): DashboardSummary {
-  const open = riskCaseList.filter((c) => !['RECOVERED', 'CLOSED', 'REJECTED'].includes(c.status));
+export function buildDashboardSummary(cases: RiskCaseListItem[] = riskCaseList): DashboardSummary {
+  const open = cases.filter((c) => !['RECOVERED', 'CLOSED', 'REJECTED'].includes(c.status));
   return {
     suppliers: suppliers.length,
     open_pos: suppliers.reduce((a, s) => a + s.open_po_count, 0),
@@ -164,8 +164,8 @@ export function buildDashboardSummary(): DashboardSummary {
     exposure: inr(open.reduce((n, c) => n + Number(c.exposure.amount), 0).toFixed(2)),
     open_cases: open.length,
     recovered_value: inr('2100000.00'),
-    exposure_trend: perDay((c) => Number(c.exposure.amount)),
-    cases_trend: perDay(() => 1),
+    exposure_trend: perDay(cases, (c) => Number(c.exposure.amount)),
+    cases_trend: perDay(cases, () => 1),
   };
 }
 
