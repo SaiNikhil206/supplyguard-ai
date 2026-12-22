@@ -17,7 +17,7 @@ const countsOf = (cases: RiskCaseListItem[]) => new Map(pipelineCounts(cases).ma
 export function StatusRail({ cases }: { cases: RiskCaseListItem[] }) {
   const counts = countsOf(cases);
   return (
-    <ol aria-label="Risk cases by status" className="grid flex-1 grid-cols-1 content-center gap-x-2.5 sm:grid-cols-[1fr_1fr_minmax(6.25rem,1.45fr)_1fr_1fr_1fr_1fr]">
+    <ol aria-label="Risk cases by status" className="grid flex-1 grid-cols-1 content-center gap-x-2.5 sm:grid-cols-[repeat(2,minmax(min-content,1fr))_minmax(min-content,1.45fr)_repeat(4,minmax(min-content,1fr))]">
       {STAGES.map((state) => {
         const n = counts.get(state) ?? 0;
         return (

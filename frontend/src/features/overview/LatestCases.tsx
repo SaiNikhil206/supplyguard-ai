@@ -35,7 +35,7 @@ export function LatestCasesFeed({ cases }: { cases: RiskCaseListItem[] }) {
             {/* Phones: one line under the title, status left and amount right. From sm both are grid cells. */}
             <span className="col-span-2 col-start-2 flex items-end justify-between gap-3 sm:contents">
               <span className="w-[7.5rem] sm:w-auto">
-                <StageRail status={c.status} />
+                <StageRail status={c.status} className="[&>span:first-child]:whitespace-normal [&>span:first-child]:leading-tight" />
               </span>
               <span className="text-right font-semibold">
                 <CompactMoney value={c.exposure} />
