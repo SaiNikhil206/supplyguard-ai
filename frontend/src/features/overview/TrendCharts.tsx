@@ -1,4 +1,4 @@
-import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, CartesianGrid, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { TrendPoint } from '@/api/types';
 import { ChartTooltip } from '@/components/patterns';
 import { chartTheme } from '@/lib/chartTheme';
@@ -42,16 +42,45 @@ function DateTick({ x = 0, y = 0, index = 0, visibleTicksCount = 0, payload, fil
   );
 }
 
+interface TopLabelProps {
+  x?: number | string;
+  y?: number | string;
+  width?: number | string;
+  index?: number;
+}
+
+/** The amount above one bar only, so the bars have a scale without hovering. Anchored inwards at both ends. */
+function topLabel(top: number, count: number, text: string) {
+  return function TopLabel({ x = 0, y = 0, width = 0, index }: TopLabelProps) {
+    if (index !== top) return null;
+    const first = index === 0;
+    const last = index === count - 1;
+    return (
+      <text
+        x={Number(x) + (first ? 0 : last ? Number(width) : Number(width) / 2)}
+        y={Number(y) - 6}
+        textAnchor={first ? 'start' : last ? 'end' : 'middle'}
+        fill="hsl(var(--hero-foreground))"
+        fontSize={12}
+        fontWeight={600}
+      >
+        {text}
+      </text>
+    );
+  };
+}
+
 /** New exposure per day on the navy surface: one bar per day. */
 export function ExposureTrendChart({ data }: { data: TrendPoint[] }) {
+  const top = data.reduce((best, p, i) => (p.value > data[best].value ? i : best), 0);
   return (
     <div className="flex flex-1 flex-col">
       <p className="sr-only">{summarize(data, 'New exposure per day', compactInr)}</p>
       <div role="img" aria-label="Bar chart of new exposure per day" className="relative mt-2 min-h-28 w-full flex-1">
         <div className="absolute inset-0">
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={data} margin={{ top: 4, right: 24, left: 24, bottom: 4 }} barCategoryGap="22%">
-              <XAxis dataKey="date" ticks={spread(data, 5)} interval={0} tick={<DateTick fill={heroTick.fill} />} axisLine={false} tickLine={false} height={24} />
+            <BarChart data={data} margin={{ top: 22, right: 24, left: 24, bottom: 4 }} barCategoryGap="22%">
+              <XAxis dataKey="date" ticks={spread(data, data.length > 14 ? 5 : 4)} interval={0} tick={<DateTick fill={heroTick.fill} />} axisLine={false} tickLine={false} height={24} />
               <Tooltip
                 cursor={{ fill: 'hsl(var(--hero-foreground))', fillOpacity: 0.1 }}
                 content={<ChartTooltip labelFormatter={shortDate} valueFormatter={compactInr} seriesLabel="New exposure" />}
@@ -60,6 +89,7 @@ export function ExposureTrendChart({ data }: { data: TrendPoint[] }) {
                 {data.map((p) => (
                   <Cell key={p.date} fillOpacity={p.value > 0 ? 0.8 : 0.35} />
                 ))}
+                <LabelList dataKey="value" content={topLabel(top, data.length, compactInr(data[top].value))} />
               </Bar>
             </BarChart>
           </ResponsiveContainer>

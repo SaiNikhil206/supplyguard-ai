@@ -85,6 +85,17 @@ describe('Executive Overview widgets', () => {
     const row = within(card).getByRole('link', { name: new RegExp(second.title) });
     expect(row).toHaveAttribute('href', `/approvals?case=${second.id}`);
     expect(within(row).getByText(second.supplier_name ?? second.supplier_id)).toBeInTheDocument();
+    expect(row).toHaveAccessibleName(/Medium severity/);
+  });
+
+  it('shows at most three further cases; the header counts them all and links to all approvals', async () => {
+    const results = [0, 1, 2, 3, 4].map((i) => ({ ...riskCaseList[0], id: `RC-00010${i}`, title: `Waiting case ${i}` }));
+    server.use(http.get(`${API}/risk-cases`, () => HttpResponse.json({ count: 5, next: null, previous: null, results })));
+    renderWithProviders({ path: '/' });
+    const card = (await screen.findByRole('heading', { name: 'Pending approvals' })).closest('section') as HTMLElement;
+    await waitFor(() => expect(within(card).getByTestId('pending-count')).toHaveTextContent('5'));
+    expect(within(card).getAllByRole('listitem')).toHaveLength(3);
+    expect(within(card).getByRole('link', { name: 'All approvals' }).closest('header')).not.toBeNull();
   });
 
   it('shows an error with retry in the case widgets only when risk-cases fails', async () => {

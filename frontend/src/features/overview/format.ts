@@ -16,6 +16,16 @@ export function topOpenCases(cases: RiskCaseListItem[], n = 3): RiskCaseListItem
 /** Sum of a daily series. Each point counts the cases created that day; it is not a running total. */
 export const totalOf = (t: TrendPoint[]) => t.reduce((n, p) => n + p.value, 0);
 
+/**
+ * The last 7, 14 or 30 points: the smallest window that still holds every day with a value, so a young
+ * series is not one bar at the edge of an empty chart. With no value at all the full window is named.
+ */
+export function trendWindow(points: TrendPoint[]): TrendPoint[] {
+  const first = points.findIndex((p) => p.value !== 0);
+  const needed = first < 0 ? points.length : points.length - first;
+  return points.slice(-([7, 14].find((n) => needed <= n) ?? 30));
+}
+
 export function greeting(d = new Date()): string {
   const h = d.getHours();
   return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';

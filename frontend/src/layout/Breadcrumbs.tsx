@@ -57,12 +57,12 @@ export function Breadcrumbs() {
               {i > 0 && <ChevronRight aria-hidden="true" className="hidden h-3.5 w-3.5 shrink-0 text-border-strong md:block" />}
               <li
                 // The phone back link may wrap to two lines, so it is never cut off.
-                className={cn('min-w-0', parent ? 'leading-tight md:shrink-0 md:truncate' : cn('truncate', !last && 'shrink-0'), !onPhone && 'hidden md:block')}
+                className={cn('min-w-0', parent ? 'leading-tight md:shrink-0 md:truncate' : cn('truncate', !last && 'shrink-0'), !onPhone && 'hidden md:block', c.to && !last && '-my-1 py-1')}
               >
                 {c.to && !last ? (
                   <Link
                     to={c.to}
-                    className="inline-flex items-center gap-1 rounded-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring coarse:min-h-11"
+                    className="-my-1 inline-flex items-center gap-1 rounded-sm py-1 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring coarse:min-h-11"
                   >
                     {parent && <ChevronLeft aria-hidden="true" className="h-4 w-4 md:hidden" />}
                     {c.label}

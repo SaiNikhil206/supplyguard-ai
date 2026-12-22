@@ -2,7 +2,9 @@ import { ArrowRight, CircleCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { RiskCaseListItem } from '@/api/types';
 import { Button, SeverityBadge, formatMoney } from '@/components/ui';
+import { humanize } from '@/lib/overviewStats';
 import { CompactMoney } from './money';
+import { SeverityTile } from './SeverityTile';
 
 const DAY = 86_400_000;
 
@@ -26,9 +28,6 @@ export function PendingApprovals({ cases }: { cases: RiskCaseListItem[] }) {
         </span>
         <p className="text-sm font-medium">Nothing waiting on you</p>
         <p className="text-13 text-muted">No recommendations are awaiting approval.</p>
-        <Button variant="ghost" asChild>
-          <Link to="/approvals">All approvals</Link>
-        </Button>
       </div>
     );
   }
@@ -56,13 +55,14 @@ export function PendingApprovals({ cases }: { cases: RiskCaseListItem[] }) {
       </dl>
       {rest.length > 0 && (
         <ul className="mt-3 divide-y divide-border/70 text-sm">
-          {rest.slice(0, 4).map((c) => (
+          {rest.slice(0, 3).map((c) => (
             <li key={c.id}>
               <Link
                 to={decideHref(c.id)}
                 className="flex items-center gap-2 rounded-sm py-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring coarse:min-h-11"
               >
-                <SeverityBadge severity={c.severity} size="sm" />
+                <SeverityTile severity={c.severity} />
+                <span className="sr-only">{`${humanize(c.severity)} severity`}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate">{c.title}</span>
                   <span className="block truncate text-13 text-muted">{c.supplier_name ?? c.supplier_id}</span>
@@ -75,15 +75,12 @@ export function PendingApprovals({ cases }: { cases: RiskCaseListItem[] }) {
           ))}
         </ul>
       )}
-      <div className="mt-auto flex flex-wrap items-center gap-2 pt-5">
-        <Button asChild className="flex-1">
+      <div className="mt-auto pt-5">
+        <Button asChild className="w-full">
           <Link to={decideHref(first.id)}>
             Review and decide
             <ArrowRight aria-hidden="true" className="h-4 w-4" />
           </Link>
-        </Button>
-        <Button variant="ghost" asChild>
-          <Link to="/approvals">All approvals</Link>
         </Button>
       </div>
     </div>
