@@ -19,7 +19,7 @@ export function CaseCardList({ items, fresh, now }: Props) {
           <Link
             to={`/risk/${c.id}`}
             className={cn(
-              'block min-w-0 rounded-2xl border border-border/60 bg-card/80 p-4 shadow-sm backdrop-blur transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              'block min-w-0 rounded-lg border border-border bg-card p-4 shadow-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
               fresh.has(c.id) && 'bg-primary/10 ring-2 ring-primary',
             )}
           >

@@ -1,9 +1,8 @@
 import type { ReactNode } from 'react';
-import { ArrowDown, ArrowUp } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Skeleton } from '@/components/ui/Spinner';
 import { cn } from '@/lib/utils';
-import { CountUp } from './StatCard';
+import { CountUp } from './CountUp';
 
 export type StatStripTone = 'neutral' | 'danger' | 'high' | 'warning' | 'success' | 'info';
 
@@ -13,7 +12,6 @@ export interface StatItem {
   /** A number gets a count-up; any node is rendered as is. */
   value: ReactNode;
   hint?: ReactNode;
-  delta?: { label: string; tone: 'good' | 'bad' | 'neutral'; direction?: 'up' | 'down' };
   icon?: ReactNode;
   tone?: StatStripTone;
   /** Makes the cell a link. */
@@ -60,27 +58,12 @@ const TILE_TONE: Record<StatStripTone, string> = {
   success: 'bg-success-soft text-success',
   info: 'bg-info-soft text-info',
 };
-const DELTA_TONE = { good: 'text-success', bad: 'text-danger', neutral: 'text-muted' } as const;
-
 function Value({ value }: { value: ReactNode }) {
   return <>{typeof value === 'number' ? <CountUp value={value} /> : value}</>;
 }
 
 function Extra({ item }: { item: StatItem }) {
-  const { delta, hint } = item;
-  return (
-    <>
-      {delta && (
-        <span className={cn('inline-flex items-center gap-0.5 text-13 font-semibold', DELTA_TONE[delta.tone])}>
-          {delta.direction === 'up' && <ArrowUp aria-hidden="true" className="h-3.5 w-3.5" />}
-          {delta.direction === 'down' && <ArrowDown aria-hidden="true" className="h-3.5 w-3.5" />}
-          {delta.label}
-          {delta.direction && <span className="sr-only">{delta.direction === 'up' ? ' increase' : ' decrease'}</span>}
-        </span>
-      )}
-      {hint != null && <span className="text-13 text-muted">{hint}</span>}
-    </>
-  );
+  return item.hint != null ? <span className="text-13 text-muted">{item.hint}</span> : null;
 }
 
 const icon16 = '[&_svg]:h-4 [&_svg]:w-4';
@@ -105,7 +88,7 @@ function CellBody({ item }: { item: StatItem }) {
           )}
           {item.label}
         </span>
-        <span className="flex flex-wrap items-baseline gap-x-2">
+        <span className="mt-1.5 flex flex-wrap items-baseline gap-x-2">
           <span className="text-2xl font-semibold tracking-[-0.02em] text-foreground">
             <Value value={item.value} />
           </span>
@@ -145,7 +128,7 @@ export function StatStrip({ items, loading, className, ...rest }: StatStripProps
       <ul className={layout}>
         {items.map((item) => {
           const cell = cn(
-            'relative flex w-full items-center gap-3 px-4 py-4 text-left transition-colors sm:px-5',
+            'relative flex w-full items-start gap-3 px-4 py-4 text-left transition-colors sm:px-5',
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
             item.pressed ? 'bg-accent' : (item.to || item.onClick) && 'hover:bg-surface-2/60',
           );

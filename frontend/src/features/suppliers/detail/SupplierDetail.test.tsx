@@ -115,9 +115,11 @@ describe('SupplierDetail page', () => {
   it('breadcrumb links back to the supplier list', async () => {
     const { router } = renderWithProviders({ path: '/suppliers/SUP-1008' });
     await screen.findByRole('heading', { level: 1, name: supplierDetail('SUP-1008')!.name });
-    const nav = screen.getByRole('navigation', { name: 'Breadcrumb' });
+    const nav = screen.getByRole('navigation', { name: 'Location' });
     const link = within(nav).getByRole('link', { name: 'Suppliers' });
     expect(link).toHaveAttribute('href', '/suppliers');
+    expect(within(nav).getByText(supplierDetail('SUP-1008')!.name)).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).not.toBeInTheDocument();
     await userEvent.click(link);
     expect(router.state.location.pathname).toBe('/suppliers');
   });

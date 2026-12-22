@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { loginAs } from '@/test/loginAs';
 
-const GROUPS = ['Supplier Safeguard', 'Governance'];
+const GROUPS = ['Supplier safeguard', 'Governance'];
 const ADMIN_LINKS: [string, string][] = [
   ['Overview', '/'],
   ['Suppliers', '/suppliers'],
@@ -47,7 +47,7 @@ describe('app shell (authenticated)', () => {
     },
   );
 
-  it('clicking a Governance item keeps the Supplier Safeguard items and moves the highlight', async () => {
+  it('clicking a Governance item keeps the Supplier safeguard items and moves the highlight', async () => {
     renderWithProviders({ path: '/' });
     const nav = await screen.findByRole('navigation', { name: 'Main' });
     await userEvent.click(within(nav).getByRole('link', { name: 'Integration Center' }));

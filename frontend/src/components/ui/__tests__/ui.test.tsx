@@ -6,7 +6,6 @@ import {
   EvidenceTag,
   Field,
   Input,
-  KpiTile,
   Money,
   SeverityBadge,
   StatusBadge,
@@ -57,21 +56,6 @@ describe('badges', () => {
   });
 });
 
-describe('KpiTile', () => {
-  it('shows value and delta', () => {
-    render(<KpiTile label="At risk" value="12" delta={{ value: '+3', direction: 'up', tone: 'bad' }} hint="vs last week" />);
-    expect(screen.getByText('12')).toBeInTheDocument();
-    expect(screen.getByText('+3')).toBeInTheDocument();
-    expect(screen.getByText(/increase, unfavourable/)).toBeInTheDocument();
-    expect(screen.getByText('vs last week')).toBeInTheDocument();
-  });
-  it('shows skeleton when loading', () => {
-    render(<KpiTile label="At risk" value="12" loading />);
-    expect(screen.getByTestId('kpi-skeleton')).toBeInTheDocument();
-    expect(screen.queryByText('12')).not.toBeInTheDocument();
-  });
-});
-
 describe('ErrorState', () => {
   it('calls onRetry and shows correlation id', async () => {
     const onRetry = vi.fn();
@@ -103,7 +87,8 @@ describe('formatMoney', () => {
     expect(formatMoney(undefined)).toBe('Not available');
   });
   it('formats INR with Indian grouping', () => {
-    expect(formatMoney({ amount: '420000.00', currency: 'INR' })).toBe('₹4,20,000.00');
+    expect(formatMoney({ amount: '420000.00', currency: 'INR' })).toBe('₹4,20,000');
+    expect(formatMoney({ amount: '84.50', currency: 'INR' })).toBe('₹84.50');
   });
   it('formats USD', () => {
     expect(formatMoney({ amount: '1234.5', currency: 'USD' })).toBe('$1,234.50');
@@ -113,7 +98,7 @@ describe('formatMoney', () => {
   });
   it('Money renders', () => {
     render(<Money amount="420000.00" currency="INR" />);
-    expect(screen.getByText('₹4,20,000.00')).toBeInTheDocument();
+    expect(screen.getByText('₹4,20,000')).toBeInTheDocument();
   });
 });
 

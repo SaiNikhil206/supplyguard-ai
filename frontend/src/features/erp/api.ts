@@ -30,9 +30,9 @@ export const useErpStatus = () =>
   useQuery({ queryKey: erpStatusKey, queryFn: getErpStatus, refetchInterval: ERP_STATUS_POLL_MS });
 
 export const ERP_STATUS_META: Record<ErpConnectionStatus, { label: string; tone: BadgeTone; dot: string }> = {
-  connected: { label: 'Connected', tone: 'success', dot: 'bg-emerald-500' },
-  degraded: { label: 'Degraded', tone: 'warning', dot: 'bg-amber-500' },
-  down: { label: 'Down', tone: 'danger', dot: 'bg-rose-500' },
+  connected: { label: 'Connected', tone: 'success', dot: 'bg-success-fill' },
+  degraded: { label: 'Degraded', tone: 'warning', dot: 'bg-warning-fill' },
+  down: { label: 'Down', tone: 'danger', dot: 'bg-danger-fill' },
 };
 
 /** Roles that can open /integrations (same source as the route guard and nav item). */

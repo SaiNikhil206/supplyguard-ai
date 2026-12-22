@@ -13,7 +13,7 @@ import { ErpCard } from "@/features/admin/integrations/ErpCard";
 import { HealthHero } from "@/features/admin/integrations/HealthHero";
 import { relativeTime } from "@/features/admin/integrations/relativeTime";
 import { describeError } from "@/features/admin/ui/errors";
-import { GRID_FILL, fillSpan } from "@/features/admin/ui/gridFill";
+import { FLOW_CELL, FLOW_GRID } from "@/features/admin/ui/flow";
 import { type ErpConnectionStatus, useErpStatus } from "@/features/erp/api";
 
 const ERP_TO_CONNECTION: Record<ErpConnectionStatus, ConnectionStatus> = {
@@ -22,8 +22,6 @@ const ERP_TO_CONNECTION: Record<ErpConnectionStatus, ConnectionStatus> = {
   down: "DOWN",
 };
 
-// Status grid columns: 1 -> 2 -> 3 -> 4. fillSpan spreads the last row so no card is orphaned.
-const STATUS_COLS = { base: 1, md: 2, xl: 3, "2xl": 4 } as const;
 
 function EventCounts({ counts }: { counts: IntegrationStatus["events_24h"] }) {
   const items: [string, number, string][] = [
@@ -43,7 +41,7 @@ function EventCounts({ counts }: { counts: IntegrationStatus["events_24h"] }) {
       <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {items.map(([label, n, id]) => (
           <div key={id} data-testid={id} className="rounded-2xl border border-border bg-card p-4">
-            <dt className="text-xs uppercase tracking-wide text-muted">{label}</dt>
+            <dt className="text-xs text-muted">{label}</dt>
             <dd className="text-2xl font-semibold tabular-nums">{n}</dd>
           </div>
         ))}
@@ -108,9 +106,9 @@ export default function IntegrationCenter() {
         <div role="status" aria-busy="true" className="space-y-6">
           <span className="sr-only">Loading integration status</span>
           <Skeleton className="h-44 w-full rounded-2xl" />
-          <div className={GRID_FILL}>
+          <div className={FLOW_GRID}>
             {Array.from({ length: 6 }, (_, i) => (
-              <div key={i} className={fillSpan(i, 6, STATUS_COLS)}>
+              <div key={i} className={FLOW_CELL}>
                 <Skeleton className="h-44 w-full rounded-2xl" />
               </div>
             ))}
@@ -132,7 +130,7 @@ export default function IntegrationCenter() {
       {data && data.connections.length === 0 && (
         <>
           <ErpCard />
-          <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border bg-card/40 px-6 py-16 text-center">
+          <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-border bg-card/40 px-6 py-16 text-center">
           <span className="flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 text-primary">
             <Plug className="h-6 w-6" aria-hidden="true" />
           </span>
@@ -160,18 +158,18 @@ export default function IntegrationCenter() {
                 connections, each with status, latency and last success.
               </p>
             </div>
-            <div data-testid="status-grid" className={GRID_FILL}>
+            <div data-testid="status-grid" className={FLOW_GRID}>
               <div
                 data-testid="status-cell"
-                className={`${fillSpan(0, data.connections.length + 1, STATUS_COLS)} flex`}
+                className={`${FLOW_CELL} flex`}
               >
                 <ErpCard className="w-full" />
               </div>
-              {data.connections.map((c, i) => (
+              {data.connections.map((c) => (
                 <div
                   key={c.id}
                   data-testid="status-cell"
-                  className={`${fillSpan(i + 1, data.connections.length + 1, STATUS_COLS)} flex`}
+                  className={`${FLOW_CELL} flex`}
                 >
                   <ConnectionCard connection={c} />
                 </div>

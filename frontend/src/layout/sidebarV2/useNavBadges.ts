@@ -20,7 +20,9 @@ export function useNavBadges(): Record<string, NavBadge> {
   const { hasRole } = useAuth();
 
   const approvals = useQuery({
-    queryKey: ['nav-badge', 'approvals'],
+    // Under 'risk-cases' so a decision or a simulated disruption refreshes it: the sidebar never unmounts.
+    queryKey: ['risk-cases', 'nav-badge', 'approvals'],
+    refetchInterval: 60_000,
     queryFn: async () => {
       const pages = await Promise.all(PENDING_STATUSES.map((status) => listRiskCases({ status, page_size: 1 })));
       return pages.reduce((n, p) => n + p.count, 0);

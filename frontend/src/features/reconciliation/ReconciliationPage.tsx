@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Info, Play, SearchX, ShieldAlert } from 'lucide-react';
 import { ApiError } from '@/api/client';
 import { PageHeader, Alert, AlertDescription, AlertTitle, Badge, Button, EmptyState, ErrorState, Input, Select, Skeleton, Table, TBody, TD, TH, THead, TR, type BadgeTone } from '@/components/ui';
+import { Pagination } from '@/components/ui/Pagination';
 import { formatDateTime } from '@/features/risk/detail/format';
 import {
   DRIFT_KINDS,
@@ -148,11 +149,7 @@ export function ReconciliationPage() {
             </Table>
           )}
           {pages > 1 && (
-            <nav aria-label="Pagination" className="flex items-center gap-3 text-sm">
-              <Button size="sm" variant="secondary" disabled={!q.data?.previous} onClick={() => setPage((p) => p - 1)}>Previous</Button>
-              <span aria-live="polite">Page {page} of {pages}</span>
-              <Button size="sm" variant="secondary" disabled={!q.data?.next} onClick={() => setPage((p) => p + 1)}>Next</Button>
-            </nav>
+            <Pagination page={page} pageSize={RECONCILIATION_PAGE_SIZE} total={q.data?.count ?? 0} onPageChange={setPage} />
           )}
         </>
       )}

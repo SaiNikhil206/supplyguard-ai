@@ -13,7 +13,7 @@ import { SEVERITIES, STATES } from './filterOptions';
 import { CaseCardList } from './CaseCardList';
 import { CaseTable } from './CaseTable';
 import { clockTime } from './format';
-import { Pagination } from './Pagination';
+import { Pagination } from '@/components/ui/Pagination';
 import { SeveritySummary } from './SeveritySummary';
 import { SimulateDisruption } from './SimulateDisruption';
 import { useIsNarrow } from './useMediaQuery';
@@ -76,7 +76,7 @@ export function RiskInbox() {
   if (isPending || clamping) {
     body = (
       <div
-        className="space-y-2 rounded-2xl border border-border/60 bg-card/80 p-4"
+        className="space-y-2 rounded-lg border border-border bg-card p-4"
         aria-busy="true"
         aria-label="Loading risk cases"
       >
@@ -99,7 +99,7 @@ export function RiskInbox() {
     );
   } else if (data.count === 0) {
     body = (
-      <div className="rounded-2xl border border-dashed border-border bg-card/60">
+      <div className="rounded-lg border border-dashed border-border bg-card">
         {filtered ? (
           <EmptyState
             title="No cases match these filters"
@@ -135,7 +135,7 @@ export function RiskInbox() {
         ) : (
           <CaseTable items={data.results} fresh={fresh} now={now} />
         )}
-        <Pagination page={page} pageSize={PAGE_SIZE} count={data.count} onPage={setPage} />
+        <Pagination page={page} pageSize={PAGE_SIZE} total={data.count} onPageChange={setPage} />
       </div>
     );
   }

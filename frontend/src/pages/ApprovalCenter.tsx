@@ -8,10 +8,10 @@ import { ErrorState, Input, PageHeader, Skeleton, toast } from "@/components/ui"
 import { CasePanel } from "@/features/approvals/CasePanel";
 import { waitingTime } from "@/features/approvals/format";
 import { HistoryTable, QueueTable } from "@/features/approvals/Tables";
-import { StatCard } from "@/features/risk/ui";
+import { StatStrip } from "@/components/patterns/StatStrip";
 
 const panel =
-  "rounded-2xl border border-border/60 bg-card/80 shadow-sm backdrop-blur";
+  "rounded-lg border border-border bg-card shadow-soft";
 
 const notify = (message: string, tone: "success" | "error") =>
   tone === "success" ? toast.success(message) : toast.error(message);
@@ -65,33 +65,27 @@ export default function ApprovalCenter() {
         }
       >
         {!isLoading && !error && (
-          <div className="grid gap-4 sm:grid-cols-3 xl:grid-cols-[repeat(3,minmax(0,17rem))]">
-            <StatCard
-              icon={ShieldCheck}
-              label="Waiting for approval"
-              value={pending.length}
-              tone="bg-warning/10 text-warning"
-            />
-            <StatCard
-              icon={Wallet}
-              label="Exposure waiting"
-              value={new Intl.NumberFormat(
-                currency === "INR" ? "en-IN" : "en-US",
-                {
+          <StatStrip
+            items={[
+              { label: "Waiting for approval", value: pending.length, icon: <ShieldCheck />, tone: "warning" },
+              {
+                label: "Exposure waiting",
+                value: new Intl.NumberFormat(currency === "INR" ? "en-IN" : "en-US", {
                   style: "currency",
                   currency,
                   maximumFractionDigits: 0,
-                },
-              ).format(total)}
-            />
-            <StatCard
-              icon={Clock}
-              label="Longest wait"
-              value={oldest ? waitingTime(oldest.updated_at) : "-"}
-              hint={oldest ? oldest.id : "Nothing waiting"}
-              tone="bg-info/10 text-info"
-            />
-          </div>
+                }).format(total),
+                icon: <Wallet />,
+              },
+              {
+                label: "Longest wait",
+                value: oldest ? waitingTime(oldest.updated_at) : "-",
+                hint: oldest ? oldest.id : "Nothing waiting",
+                icon: <Clock />,
+                tone: "info",
+              },
+            ]}
+          />
         )}
       </PageHeader>
 

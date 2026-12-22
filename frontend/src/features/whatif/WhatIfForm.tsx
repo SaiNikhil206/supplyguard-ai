@@ -1,4 +1,4 @@
-import { useId, useMemo, useState, type FormEvent } from "react";
+import { type CSSProperties, useId, useMemo, useState, type FormEvent } from "react";
 import {
   Factory,
   Gauge,
@@ -12,7 +12,6 @@ import {
 import type { EventType, Supplier } from "@/api/types";
 import type { WhatIfRequest } from "@/api/whatif";
 import { Button, Field, Input, Select } from "@/components/ui";
-import { GRID_FILL, fillSpan } from "@/features/admin/ui/gridFill";
 import { cn } from "@/lib/utils";
 import {
   EVENT_LABELS,
@@ -20,8 +19,6 @@ import {
   type Preset,
 } from "./labels";
 
-// 5 event types: 2 -> 3 columns; fillSpan spreads the short last row (no orphan tile).
-const EVENT_COLS = { base: 2, sm: 3 } as const;
 
 const EVENT_ICONS: Record<EventType, typeof Factory> = {
   FACTORY_OUTAGE: Factory,
@@ -85,7 +82,7 @@ export function WhatIfForm({
   return (
     <form onSubmit={submit} aria-label="What-if scenario" className="space-y-6">
       <div className="space-y-2">
-        <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted">
+        <p className="flex items-center gap-1.5 text-xs font-semibold text-muted">
           <Sparkles
             className="h-3.5 w-3.5 text-primary"
             aria-hidden="true"
@@ -139,8 +136,8 @@ export function WhatIfForm({
 
       <div role="radiogroup" aria-label="Event type" className="space-y-2">
         <p className="text-sm font-medium">Event type</p>
-        <div data-testid="event-type-grid" className={GRID_FILL}>
-          {(Object.keys(EVENT_LABELS) as EventType[]).map((t, i, all) => {
+        <div data-testid="event-type-grid" className="grid grid-cols-2 gap-3 [&>*:last-child:nth-child(odd)]:col-span-2">
+          {(Object.keys(EVENT_LABELS) as EventType[]).map((t) => {
             const Icon = EVENT_ICONS[t];
             const on = values.event_type === t;
             return (
@@ -151,7 +148,6 @@ export function WhatIfForm({
                 aria-checked={on}
                 onClick={() => set({ event_type: t })}
                 className={cn(
-                  fillSpan(i, all.length, EVENT_COLS),
                   "flex flex-col items-center justify-center gap-1.5 rounded-xl border p-3 text-center text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   on
                     ? "border-primary bg-primary/10 text-primary shadow-sm"
@@ -207,14 +203,12 @@ export function WhatIfForm({
           value={values.duration_days}
           onChange={(e) => set({ duration_days: Number(e.target.value) })}
           aria-valuetext={days}
-          style={{
-            background: `linear-gradient(to right, hsl(var(--primary)) ${pct}%, hsl(var(--border)) ${pct}%)`,
-          }}
-          className="h-2 w-full cursor-pointer appearance-none rounded-full accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          style={{ '--range-pct': `${pct}%` } as CSSProperties}
+          className="sg-range h-6 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         />
         <div
           aria-hidden="true"
-          className="flex justify-between text-[11px] tabular-nums text-muted"
+          className="flex justify-between text-xs tabular-nums text-muted"
         >
           {TICKS.map((t) => (
             <span key={t}>{t}d</span>

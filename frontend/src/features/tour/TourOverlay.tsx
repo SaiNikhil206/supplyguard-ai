@@ -171,12 +171,12 @@ export function TourOverlay({ step, index, total, onBack, onNext, onSkip, onFini
         <div
           aria-hidden="true"
           data-testid="tour-spotlight"
-          className="pointer-events-none fixed z-[49] rounded-lg ring-2 ring-primary shadow-[0_0_0_9999px_rgba(15,23,42,0.55)] transition-all duration-200 motion-reduce:transition-none"
+          className="pointer-events-none fixed z-[49] rounded-lg ring-2 ring-primary shadow-[0_0_0_9999px_hsl(218_45%_12%/0.55)] transition-all duration-200 motion-reduce:transition-none"
           style={{ top: box.top - PAD, left: box.left - PAD, width: box.width + PAD * 2, height: box.height + PAD * 2 }}
         />
       )}
       <BotDock side={side} look={look} speaking={narration.speaking} />
-      {!box && resolved && <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[49] bg-slate-900/55" />}
+      {!box && resolved && <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[49] bg-[hsl(218_45%_12%/0.55)]" />}
       <DialogPrimitive.Root open onOpenChange={(open) => !open && onSkip()}>
         <DialogPrimitive.Portal>
           <DialogPrimitive.Content

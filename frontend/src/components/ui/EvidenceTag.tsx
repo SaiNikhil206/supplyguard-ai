@@ -1,5 +1,6 @@
 import type { HTMLAttributes } from 'react';
 import { cn } from '@/lib/utils';
+import { Calculator, CircleCheck, CircleHelp, CircleSlash, type LucideIcon } from 'lucide-react';
 import type { BadgeSize } from './Badge';
 
 export type EvidenceKind = 'FACT' | 'ESTIMATE' | 'ASSUMPTION' | 'MISSING_DATA';
@@ -36,13 +37,31 @@ const sizes: Record<BadgeSize, string> = {
   md: 'min-h-6 gap-1.5 px-2.5 text-xs',
 };
 
+const ICONS: Record<EvidenceKind, { icon: LucideIcon; tone: string }> = {
+  FACT: { icon: CircleCheck, tone: 'text-success' },
+  ESTIMATE: { icon: Calculator, tone: 'text-info' },
+  ASSUMPTION: { icon: CircleHelp, tone: 'text-warning' },
+  MISSING_DATA: { icon: CircleSlash, tone: 'text-danger' },
+};
+
 export interface EvidenceTagProps extends HTMLAttributes<HTMLSpanElement> {
   kind: EvidenceKind;
   size?: BadgeSize;
+  /** Icon plus screen-reader label, for lists whose heading already names the kind. */
+  iconOnly?: boolean;
 }
 
-export function EvidenceTag({ kind, size = 'md', className, ...rest }: EvidenceTagProps) {
+export function EvidenceTag({ kind, size = 'md', iconOnly = false, className, ...rest }: EvidenceTagProps) {
   const m = META[kind];
+  if (iconOnly) {
+    const { icon: Icon, tone } = ICONS[kind];
+    return (
+      <span data-evidence={kind} title={m.hint} className={cn('inline-flex shrink-0 items-center', tone, className)} {...rest}>
+        <Icon aria-hidden="true" className="h-4 w-4" />
+        <span className="sr-only">{m.label}</span>
+      </span>
+    );
+  }
   return (
     <span
       data-evidence={kind}

@@ -1,9 +1,10 @@
+import { StatStrip } from '@/components/patterns/StatStrip';
 import { useId, type ReactNode } from 'react';
-import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Segmented } from '@/components/ui/Segmented';
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Activity, Coins, Gauge, IndianRupee, Zap } from 'lucide-react';
 import { ChartCard, ChartTooltip } from '@/components/patterns';
-import { EmptyState, Field, Input, KpiTile, Skeleton, Table, TBody, TD, TH, THead, TR } from '@/components/ui';
-import { GRID_FILL, fillSpan } from '@/features/admin/ui/gridFill';
+import { EmptyState, Field, Input, Skeleton, Table, TBody, TD, TH, THead, TR } from '@/components/ui';
 import { AdminError } from '@/features/admin/ui/AdminError';
 import { compactInr, shortDate } from '@/lib/format';
 import { CAPABILITIES, CAPABILITY_COLOR, CAPABILITY_LABEL, type AiLimits, type AiUsageResponse } from './api';
@@ -16,7 +17,6 @@ const hsl = (name: string) => `hsl(var(--${name}))`;
 const axisTick = { fill: hsl('muted-text'), fontSize: 12 };
 
 // 5 KPI tiles: 2 -> 3 -> 5 columns, short last row is spread (see gridFill).
-const KPI_COLS = { base: 1, sm: 2, lg: 3, '2xl': 5 } as const;
 
 export interface RangeState {
   preset: RangePreset;
@@ -35,19 +35,7 @@ function RangePicker({ value, onChange, onPreset }: { value: RangeState; onChang
   const err = value.preset === 'custom' ? rangeError(value) : null;
   return (
     <div className="flex flex-wrap items-end gap-3">
-      <div role="group" aria-label="Date range" className="inline-flex rounded-lg bg-surface-2 p-1">
-        {PRESETS.map((p) => (
-          <button
-            key={p.id}
-            type="button"
-            aria-pressed={value.preset === p.id}
-            onClick={() => onPreset(p.id)}
-            className="rounded-md px-3 py-1.5 text-sm font-medium text-muted transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-soft"
-          >
-            {p.label}
-          </button>
-        ))}
-      </div>
+      <Segmented aria-label="Date range" value={value.preset} onValueChange={onPreset} items={PRESETS.map((p) => ({ value: p.id, label: p.label }))} />
       {value.preset === 'custom' && (
         <>
           <Field label="From date" error={err && value.from > value.to ? err : undefined}>
@@ -118,16 +106,12 @@ function CostChart({ data }: { data: AiUsageResponse['by_capability'] }) {
       </p>
       <div role="img" aria-label="Bar chart of cost by capability" className="h-72 w-full 2xl:h-80">
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-            <CartesianGrid stroke={hsl('border')} strokeOpacity={0.5} vertical={false} />
-            <XAxis dataKey="label" tick={axisTick} axisLine={false} tickLine={false} />
-            <YAxis tickFormatter={compactInr} tick={axisTick} axisLine={false} tickLine={false} width={56} domain={[0, 'auto']} />
+          <BarChart data={data} layout="vertical" margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
+            <CartesianGrid stroke={hsl('border')} strokeOpacity={0.5} horizontal={false} />
+            <XAxis type="number" tickFormatter={compactInr} tick={axisTick} axisLine={false} tickLine={false} domain={[0, 'auto']} />
+            <YAxis type="category" dataKey="label" interval={0} tick={axisTick} axisLine={false} tickLine={false} width={120} />
             <Tooltip cursor={{ fill: hsl('surface-2'), fillOpacity: 0.6 }} content={<ChartTooltip valueFormatter={fmtInr} seriesLabel="Cost" />} />
-            <Bar dataKey="cost_inr" radius={[8, 8, 0, 0]} maxBarSize={56} isAnimationActive={false}>
-              {data.map((c) => (
-                <Cell key={c.capability} fill={CAPABILITY_COLOR[c.capability]} />
-              ))}
-            </Bar>
+            <Bar dataKey="cost_inr" fill={hsl('primary')} radius={[0, 8, 8, 0]} maxBarSize={32} isAnimationActive={false} />
           </BarChart>
         </ResponsiveContainer>
       </div>
@@ -151,7 +135,7 @@ function RunsChart({ data }: { data: AiUsageResponse['by_capability'] }) {
             <Tooltip cursor={{ fill: hsl('surface-2'), fillOpacity: 0.6 }} content={<ChartTooltip valueFormatter={fmtInt} />} />
             <Legend verticalAlign="bottom" height={28} iconType="circle" />
             <Bar dataKey="successful" name="Successful" stackId="runs" fill="hsl(var(--primary))" maxBarSize={56} isAnimationActive={false} />
-            <Bar dataKey="blocked" name="Blocked" stackId="runs" fill="#e11d48" radius={[8, 8, 0, 0]} maxBarSize={56} isAnimationActive={false} />
+            <Bar dataKey="blocked" name="Blocked" stackId="runs" fill="hsl(var(--danger-fill))" radius={[8, 8, 0, 0]} maxBarSize={56} isAnimationActive={false} />
           </BarChart>
         </ResponsiveContainer>
       </div>
@@ -204,12 +188,15 @@ export function UsageTab({ range, onRange, onPreset }: { range: RangeState; onRa
         <EmptyState icon={<Activity />} title="No AI usage in this period" description="Pick a longer range, or run an analysis to see usage here." />
       ) : (
         <>
-          <section aria-label="Usage summary" data-testid="usage-kpis" className={GRID_FILL}>
-            {kpis.map((k, i) => (
-              <div key={k.label} className={`${fillSpan(i, kpis.length, KPI_COLS)} flex`}>
-                <KpiTile className="w-full" label={k.label} loading={k.loading ?? loading} icon={k.icon} value={k.value} hint={k.hint} />
-              </div>
-            ))}
+          <section aria-label="Usage summary" data-testid="usage-kpis">
+            <StatStrip
+              items={kpis.map((k) => ({
+                label: k.label,
+                value: (k.loading ?? loading) ? <Skeleton className="h-7 w-16" /> : k.value,
+                hint: k.hint,
+                icon: k.icon,
+              }))}
+            />
           </section>
 
           <div data-testid="usage-charts" className="grid grid-cols-1 gap-4 xl:grid-cols-3 2xl:grid-cols-12">

@@ -64,10 +64,10 @@ function ScoreMeter({ score }: { score: number }) {
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
           <span className="text-2xl font-semibold tabular-nums leading-none">{score}</span>
-          <span className="text-[10px] uppercase tracking-wide text-muted">/ 100</span>
+          <span className="text-xs text-muted">/ 100</span>
         </div>
       </div>
-      <span id="risk-score-label" className="text-xs font-medium uppercase tracking-wide text-muted">
+      <span id="risk-score-label" className="text-xs font-medium text-muted">
         Risk score
       </span>
     </div>
@@ -86,7 +86,7 @@ function Group({
   className?: string;
 }) {
   return (
-    <section aria-label={title} className={clsx('rounded-xl border border-border/60 bg-card/60 p-4', className)}>
+    <section aria-label={title} className={clsx('rounded-xl border border-border bg-card p-4', className)}>
       <h3 className="mb-3 text-sm font-semibold text-fg">
         {title} <span className="font-normal text-muted">({count})</span>
       </h3>
@@ -212,7 +212,7 @@ export function AnalysisPanel({ analysis, status }: AnalysisPanelProps) {
           )}
         </Group>
 
-        <Group title="Missing data" count={a.missing_data.length} className="border-2 border-danger/40 bg-danger/5 md:col-span-2 2xl:col-span-3">
+        <Group title="Missing data" count={a.missing_data.length} className="border-2 border-danger-line bg-danger-soft md:col-span-2 2xl:col-span-3">
           {a.missing_data.length === 0 ? (
             <p className="text-sm text-muted">No data gaps reported</p>
           ) : (

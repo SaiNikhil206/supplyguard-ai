@@ -1,8 +1,12 @@
-import { NavLink } from 'react-router-dom';
+import { useId } from 'react';
+import { NavLink, useLocation } from 'react-router-dom';
 import { cn } from '@/lib/utils';
+import { useSlidingIndicator } from '@/lib/useSlidingIndicator';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui';
 import { useAuth } from '@/auth/AuthProvider';
-import { navGroups, navItems, navIconTile, navIconTileActive, type NavItem } from './nav';
+import { navGroups, navItems, type NavItem } from './nav';
+import { isNavActive, navGroupLabelClass, navIconClass, navRowClass, navTileClass } from './navStyles';
+import { useNavBadges } from './sidebarV2/useNavBadges';
 
 export interface SidebarNavProps {
   collapsed?: boolean;
@@ -11,73 +15,103 @@ export interface SidebarNavProps {
 }
 
 /**
- * One static nav: every group is always rendered, only the active highlight moves.
- * `collapsed` = icon tiles only (neutral, with tooltips). Role-gated items are hidden for other roles.
+ * One static nav: every group is always rendered; a white pill slides to the active item.
+ * `collapsed` = centred icons with tooltips. Role-gated items are hidden for other roles.
  */
 export function SidebarNav({ collapsed = false, label = 'Main', onNavigate }: SidebarNavProps) {
   const { hasRole } = useAuth();
+  const badges = useNavBadges();
+  const indicator = useSlidingIndicator<HTMLElement>();
+  const badgeId = useId();
+  const { pathname } = useLocation();
 
   const renderItem = (item: NavItem) => {
     const Icon = item.icon;
+    const badge = badges[item.path];
+    const describedBy = badge ? `${badgeId}${item.path}` : undefined;
+    const active = isNavActive(pathname, item.path, item.end);
     const link = (
       <NavLink
-        key={item.path}
         to={item.path}
         end={item.end}
         onClick={onNavigate}
         aria-label={collapsed ? item.label : undefined}
-        className={({ isActive }) =>
-          cn(
-            'group flex items-center gap-3 rounded-xl py-1.5 pl-1.5 pr-3 text-sm font-medium transition-colors',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-            collapsed && 'justify-center px-1.5',
-            isActive
-              ? 'bg-accent text-accent-foreground'
-              : 'text-sidebar-fg hover:bg-surface-2 hover:text-foreground',
-          )
-        }
+        aria-describedby={describedBy}
+        className={cn(
+          navRowClass,
+          collapsed && 'justify-center px-0',
+          active
+            ? // Own pill until the sliding one has measured.
+              'bg-card font-semibold text-foreground shadow-raised ring-1 ring-border group-data-[indicator]/nav:bg-transparent group-data-[indicator]/nav:shadow-none group-data-[indicator]/nav:ring-0'
+            : 'font-medium text-sidebar-fg hover:bg-foreground/5 hover:text-foreground',
+        )}
       >
         {({ isActive }) => (
           <>
-            <span
-              aria-hidden="true"
-              className={cn(
-                'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors',
-                isActive ? navIconTileActive : navIconTile,
-              )}
-            >
-              <Icon className="h-[1.05rem] w-[1.05rem]" />
+            <span aria-hidden="true" className={navTileClass(isActive)}>
+              <Icon className={navIconClass(isActive)} strokeWidth={isActive ? 2.1 : 1.8} />
             </span>
             <span className={cn('truncate', collapsed && 'sr-only')}>{item.label}</span>
+            {badge && (
+              <span
+                aria-hidden="true"
+                data-testid="nav-badge"
+                className={cn(
+                  'rounded-full bg-primary',
+                  collapsed
+                    ? 'absolute right-2 top-1 h-2 w-2'
+                    : 'ml-auto inline-flex h-5 min-w-5 items-center justify-center px-1.5 text-xs font-semibold text-primary-foreground',
+                )}
+              >
+                {!collapsed && (badge.count > 99 ? '99+' : badge.count)}
+              </span>
+            )}
           </>
         )}
       </NavLink>
     );
-    if (!collapsed) return link;
     return (
-      <Tooltip key={item.path}>
-        <TooltipTrigger asChild>{link}</TooltipTrigger>
-        <TooltipContent side="right">{item.label}</TooltipContent>
-      </Tooltip>
+      <li key={item.path}>
+        {collapsed ? (
+          <Tooltip>
+            <TooltipTrigger asChild>{link}</TooltipTrigger>
+            <TooltipContent side="right">{item.label}</TooltipContent>
+          </Tooltip>
+        ) : (
+          link
+        )}
+        {badge && (
+          <span id={describedBy} className="sr-only">
+            {badge.count} {badge.noun}
+          </span>
+        )}
+      </li>
     );
   };
 
   return (
-    <nav aria-label={label} className="flex flex-col gap-4 px-3 py-3">
+    <nav
+      ref={indicator}
+      aria-label={label}
+      className={cn(
+        'group/nav relative flex flex-col gap-5 px-3 pb-3 pt-2',
+        'data-[indicator]:before:absolute data-[indicator]:before:left-0 data-[indicator]:before:top-0 data-[indicator]:before:h-[var(--indicator-h)] data-[indicator]:before:w-[var(--indicator-w)]',
+        'data-[indicator]:before:translate-x-[var(--indicator-x)] data-[indicator]:before:translate-y-[var(--indicator-y)] data-[indicator]:before:rounded-md data-[indicator]:before:bg-card data-[indicator]:before:shadow-raised data-[indicator]:before:ring-1 data-[indicator]:before:ring-border',
+        'data-[indicator=animate]:before:transition-all data-[indicator=animate]:before:duration-slow motion-reduce:before:transition-none',
+      )}
+    >
       {navGroups.map((group, i) => {
         const items = navItems.filter((n) => n.group === group && (!n.roles || hasRole(...n.roles)));
         if (items.length === 0) return null;
         return (
-          <div key={group} className="flex flex-col gap-0.5" data-testid={`nav-group-${group}`}>
+          <div key={group} data-testid={`nav-group-${group}`}>
             {i > 0 &&
               (collapsed ? (
-                <div aria-hidden="true" className="mx-3 mb-1 h-px bg-sidebar-border" />
+                <div aria-hidden="true" className="mx-2 -mt-2.5 mb-2.5 h-px bg-sidebar-border" />
               ) : (
-                <div className="px-2 pb-1 pt-1 text-[11px] font-bold uppercase tracking-[0.14em] text-sidebar-muted">
-                  {group}
-                </div>
+                <p className={cn(navGroupLabelClass, 'mb-1 px-2.5')}>{group}</p>
               ))}
-            {items.map(renderItem)}
+            <ul className="space-y-0.5">{items.map(renderItem)}</ul>
           </div>
         );
       })}

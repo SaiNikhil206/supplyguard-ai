@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { Textarea } from '@/components/ui/Field';
 import { CheckCircle2, OctagonX, Pause, Play } from 'lucide-react';
 import { useAuth } from '@/auth/AuthProvider';
 import { ChartCard } from '@/components/patterns';
@@ -87,12 +88,11 @@ function ResumeDialog({ cap, open, onOpenChange }: { cap: CapState; open: boolea
         </DialogHeader>
         <label className="space-y-1 text-sm">
           <span className="font-medium">Comment (optional)</span>
-          <textarea
+          <Textarea
             value={comment}
             onChange={(e) => setComment(e.target.value)}
             rows={3}
             maxLength={500}
-            className="w-full rounded-md border border-input bg-card p-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
         </label>
         <DialogFooter>

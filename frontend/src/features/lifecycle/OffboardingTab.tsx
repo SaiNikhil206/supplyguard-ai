@@ -21,8 +21,7 @@ import {
   toast,
 } from '@/components/ui';
 import { cn } from '@/lib/utils';
-import { GRID_FILL, fillSpan } from '@/features/admin/ui/gridFill';
-import { LIST_COLS } from './layout';
+import { FLOW_CELL, FLOW_GRID } from '@/features/admin/ui/flow';
 import { useLifecycleSuppliers, useOffboardings, useSetChecklistItem, useStartOffboarding } from './api';
 import { canManageOffboarding, checklistProgress } from './logic';
 import type { Offboarding } from './types';
@@ -170,9 +169,9 @@ export function OffboardingTab() {
       {q.data.length === 0 ? (
         <EmptyState icon={<LogOut />} title="No offboardings" description="Nobody is being offboarded right now." />
       ) : (
-        <ul className={GRID_FILL}>
-          {q.data.map((o, i) => (
-            <OffboardingCard key={o.id} o={o} canEdit={canEdit} className={fillSpan(i, q.data.length, LIST_COLS)} />
+        <ul className={FLOW_GRID}>
+          {q.data.map((o) => (
+            <OffboardingCard key={o.id} o={o} canEdit={canEdit} className={FLOW_CELL} />
           ))}
         </ul>
       )}

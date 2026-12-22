@@ -130,7 +130,7 @@ export default function Login() {
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 opacity-[0.07] [background-image:linear-gradient(white_1px,transparent_1px),linear-gradient(90deg,white_1px,transparent_1px)] [background-size:44px_44px] [mask-image:radial-gradient(ellipse_at_30%_20%,black,transparent_75%)]"
           />
-          <div aria-hidden="true" className="pointer-events-none absolute -right-28 -top-28 h-96 w-96 rounded-full bg-blue-400/25 blur-3xl" />
+          <div aria-hidden="true" className="pointer-events-none absolute -right-28 -top-28 h-96 w-96 rounded-full bg-primary blur-3xl" />
 
           <div className="relative mx-auto w-full max-w-xl">
             <EasyStepInLogo />
@@ -152,7 +152,7 @@ export default function Login() {
                   </span>
                   <div>
                     <div className="text-base font-semibold">{title}</div>
-                    <div className="max-w-md text-sm leading-relaxed text-blue-100">{text}</div>
+                    <div className="max-w-md text-sm leading-relaxed text-primary">{text}</div>
                   </div>
                 </li>
               ))}
@@ -255,7 +255,7 @@ export default function Login() {
                   {error && (
                     <p
                       role="alert"
-                      className="flex items-start gap-2 rounded-md border border-danger/30 bg-danger/10 px-3 py-2 text-sm font-medium text-danger"
+                      className="flex items-start gap-2 rounded-md border border-danger-line bg-danger-soft px-3 py-2 text-sm font-medium text-danger"
                     >
                       <AlertCircle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
                       {error}

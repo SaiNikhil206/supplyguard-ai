@@ -20,9 +20,9 @@ export function StatusStepper({ status }: { status: RiskCaseState }) {
             data-step-state={isCurrent ? 'current' : done ? 'done' : 'upcoming'}
             className={clsx(
               'rounded-full border px-2 py-0.5',
-              isCurrent && isDanger(s) && 'border-danger bg-danger/15 font-semibold text-danger',
+              isCurrent && isDanger(s) && 'border-danger bg-danger-soft font-semibold text-danger',
               isCurrent && !isDanger(s) && 'border-primary bg-primary/15 font-semibold text-text',
-              done && 'border-success/40 bg-success/10 text-success',
+              done && 'border-success-line bg-success-soft text-success',
               !done && !isCurrent && 'border-border text-muted',
             )}
           >
@@ -37,7 +37,7 @@ export function StatusStepper({ status }: { status: RiskCaseState }) {
 export function StatusTimeline({ status, timeline }: { status: RiskCaseState; timeline: TimelineEntry[] }) {
   const sorted = [...timeline].sort((a, b) => a.at.localeCompare(b.at));
   return (
-    <Card className="overflow-hidden rounded-2xl border-border/60 bg-card/80 backdrop-blur" role="region" aria-labelledby="timeline-heading">
+    <Card className="overflow-hidden rounded-lg border-border bg-card" role="region" aria-labelledby="timeline-heading">
       <CardHeader>
         <CardTitle id="timeline-heading">Status timeline</CardTitle>
       </CardHeader>

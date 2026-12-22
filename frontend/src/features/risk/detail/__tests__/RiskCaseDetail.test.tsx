@@ -16,7 +16,7 @@ describe('Risk case detail /risk/:id', () => {
   it('renders header, event, PO rows and total exposure', async () => {
     renderWithProviders({ path: '/risk/RC-000045' });
     expect(await screen.findByRole('heading', { level: 1, name: 'RC-000045' })).toBeInTheDocument();
-    const crumb = screen.getByRole('navigation', { name: 'Breadcrumb' });
+    const crumb = screen.getByRole('navigation', { name: 'Location' });
     expect(within(crumb).getByRole('link', { name: 'Risk Command Center' })).toHaveAttribute('href', '/risk');
     const header = screen.getByRole('heading', { level: 1 }).closest('header') as HTMLElement;
     expect(within(header).getByText('Pending approval')).toHaveAttribute('data-status', 'PENDING_APPROVAL');
@@ -34,7 +34,7 @@ describe('Risk case detail /risk/:id', () => {
     const table = screen.getByRole('table', { name: /Affected purchase orders/ });
     for (const po of ['PO-1001', 'PO-1002', 'PO-1003']) expect(within(table).getByText(po)).toBeInTheDocument();
     expect(within(table).getByText('BLDC Motor 24V')).toBeInTheDocument();
-    expect(screen.getByTestId('total-exposure')).toHaveTextContent('₹12,50,000.00');
+    expect(screen.getByTestId('total-exposure')).toHaveTextContent('₹12,50,000');
   });
 
   it('links to the supplier page', async () => {

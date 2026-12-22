@@ -8,7 +8,7 @@ export const BRAND_NAME = 'SupplyGuard AI by EasyStepIn';
  */
 export function LogoMark({ className, alt = '' }: { className?: string; alt?: string }) {
   return (
-    <span className={cn('inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white p-0.5 ring-1 ring-black/5', className)}>
+    <span className={cn('inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-white p-1 shadow-soft ring-1 ring-border', className)}>
       <img src="/brand/easystepin-emblem.png" alt={alt} width={256} height={256} className="h-full w-full object-contain" />
     </span>
   );
@@ -26,9 +26,9 @@ export function EasyStepInLogo({ className }: { className?: string }) {
 /** Product name; "by EasyStepIn" line sits under it in the sidebar. */
 export function Wordmark({ className }: { className?: string }) {
   return (
-    <span className={cn('text-base font-bold leading-tight tracking-tight text-foreground', className)}>
+    <span className={cn('text-base font-semibold leading-tight tracking-[-0.01em] text-foreground', className)}>
       SupplyGuard
-      <span className="ml-1 font-bold text-primary">AI</span>
+      <span className="ml-1 text-primary">AI</span>
     </span>
   );
 }

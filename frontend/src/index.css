@@ -15,6 +15,7 @@
     --primary: 217 85% 39%; --primary-hover: 217 88% 33%; --primary-active: 217 90% 28%; --primary-foreground: 0 0% 100%;
     --accent: 217 88% 95.5%; --accent-foreground: 217 82% 28%;
     --hero-from: 219 72% 13%; --hero-to: 217 78% 25%; --hero-glow: 214 88% 44%; --hero-foreground: 0 0% 100%; --hero-muted: 214 55% 83%;
+    --hero-line: 213 96% 80%; --hero-warn: 24 100% 78%;
     --lime: 73 96% 44%; --shadow: 218 47% 20%;
     --success: 150 80% 22%; --success-soft: 150 52% 93.5%; --success-line: 150 36% 76%; --success-fill: 156 70% 36%;
     --warning: 32 95% 27%; --warning-soft: 42 100% 92%; --warning-line: 40 78% 70%; --warning-fill: 38 94% 47%;
@@ -56,10 +57,6 @@
     --sev-medium: var(--warning);
     --sev-high: var(--high);
     --sev-critical: var(--danger);
-    --brand-2: var(--primary);
-    --brand-3: var(--primary);
-    --warm: var(--primary);
-    --warm-foreground: var(--primary-foreground);
     --sidebar-from: var(--sidebar);
     --sidebar-to: var(--sidebar);
   }
@@ -81,6 +78,53 @@
   table,
   dd {
     font-variant-numeric: tabular-nums;
+  }
+
+  input[type='checkbox'],
+  input[type='radio'] {
+    width: 1rem;
+    height: 1rem;
+    accent-color: hsl(var(--primary));
+  }
+
+  /* Range: a 24px hit area around a 6px track. --range-pct fills the track up to the thumb. */
+  input.sg-range {
+    appearance: none;
+    height: 1.5rem;
+    width: 100%;
+    background: transparent;
+    cursor: pointer;
+  }
+  input.sg-range::-webkit-slider-runnable-track {
+    height: 0.375rem;
+    border-radius: 999px;
+    background: linear-gradient(to right, hsl(var(--primary)) var(--range-pct, 0%), hsl(var(--surface-3)) var(--range-pct, 0%));
+  }
+  input.sg-range::-webkit-slider-thumb {
+    appearance: none;
+    width: 1.125rem;
+    height: 1.125rem;
+    margin-top: -0.375rem;
+    border-radius: 999px;
+    border: 2px solid hsl(var(--primary));
+    background: hsl(var(--card));
+  }
+  input.sg-range::-moz-range-track {
+    height: 0.375rem;
+    border-radius: 999px;
+    background: hsl(var(--surface-3));
+  }
+  input.sg-range::-moz-range-progress {
+    height: 0.375rem;
+    border-radius: 999px;
+    background: hsl(var(--primary));
+  }
+  input.sg-range::-moz-range-thumb {
+    width: 0.875rem;
+    height: 0.875rem;
+    border-radius: 999px;
+    border: 2px solid hsl(var(--primary));
+    background: hsl(var(--card));
   }
 
   /* Native <select> chevron (slate-500 reads on both themes) */
@@ -123,6 +167,11 @@
   to {
     background-position: -200% 0;
   }
+}
+
+/* Chart legends read in text colour; the dot carries the series colour. Outside @layer: the class only exists inside Recharts. */
+.recharts-legend-item-text {
+  color: hsl(var(--muted-text)) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

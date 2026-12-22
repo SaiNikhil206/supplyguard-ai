@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { Textarea } from '@/components/ui/Field';
 import { CircleCheck, CircleX, MessageSquareWarning, TriangleAlert } from 'lucide-react';
 import { ApiError } from '@/api/client';
 import { useDecision } from '@/api/approvals';
@@ -176,7 +177,7 @@ export function DecisionForm({ riskCase, canDecide, actor, onNotice }: DecisionF
         <label htmlFor="decision-comment" className="block text-sm font-medium">
           Comment
         </label>
-        <textarea
+        <Textarea
           id="decision-comment"
           rows={3}
           value={comments}
@@ -185,10 +186,9 @@ export function DecisionForm({ riskCase, canDecide, actor, onNotice }: DecisionF
             if (commentError) setCommentError('');
           }}
           disabled={!canDecide}
-          aria-invalid={!!commentError || undefined}
+          invalid={!!commentError}
           aria-describedby={commentError ? 'decision-comment-error' : undefined}
           placeholder="Required to reject or request changes"
-          className="block w-full rounded-xl border border-input bg-card px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
         />
         {commentError && (
           <p id="decision-comment-error" role="alert" className="text-xs font-medium text-danger">
@@ -198,7 +198,7 @@ export function DecisionForm({ riskCase, canDecide, actor, onNotice }: DecisionF
       </div>
 
       {reason && (
-        <p id="decision-reason" className="flex items-start gap-2 rounded-xl bg-warning/10 p-3 text-sm text-muted">
+        <p id="decision-reason" className="flex items-start gap-2 rounded-xl bg-warning-soft p-3 text-sm text-muted">
           <TriangleAlert aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
           {reason}
         </p>

@@ -32,7 +32,7 @@ function QuickAction({ icon: Icon, label, onClick }: { icon: LucideIcon; label: 
           aria-label={label}
           onClick={onClick}
           className={cn(
-            'flex h-8 w-8 items-center justify-center rounded-lg text-sidebar-fg transition-[transform,background-color] hover:-translate-y-px hover:bg-accent hover:text-foreground motion-reduce:transition-none motion-reduce:hover:translate-y-0',
+            'flex h-8 w-8 items-center justify-center rounded-md text-sidebar-fg transition-colors hover:bg-surface-2 hover:text-foreground coarse:h-11 coarse:w-11',
             focusRing,
           )}
         >
@@ -56,8 +56,8 @@ export function SidebarUserCard({ collapsed = false }: { collapsed?: boolean }) 
   const ThemeIcon = theme === 'dark' ? Sun : Moon;
 
   const avatar = (
-    <Avatar className="h-9 w-9 shrink-0 shadow-glow">
-      <AvatarFallback aria-hidden="true" className="bg-primary text-xs font-bold text-white">
+    <Avatar className="h-8 w-8 shrink-0">
+      <AvatarFallback aria-hidden="true" className="bg-primary text-xs font-semibold text-primary-foreground">
         {initialsOf(me?.user.full_name)}
       </AvatarFallback>
     </Avatar>
@@ -76,7 +76,7 @@ export function SidebarUserCard({ collapsed = false }: { collapsed?: boolean }) 
         <DropdownMenuContent side="right" align="end" className="w-56">
           <DropdownMenuLabel className="font-normal">
             <div className="text-sm font-semibold">{name}</div>
-            <div className="text-xs text-muted">{[role, me?.tenant.name].filter(Boolean).join(' · ')}</div>
+            <div className="text-xs text-muted">{[role, me?.tenant.name].filter(Boolean).join(', ')}</div>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={() => navigate('/profile')}>
@@ -105,13 +105,13 @@ export function SidebarUserCard({ collapsed = false }: { collapsed?: boolean }) 
     <section
       aria-label="Account"
       data-testid="sidebar-user-card"
-      className="rounded-2xl border border-sidebar-border bg-card/70 p-3 shadow-[0_1px_2px_rgba(15,23,42,0.06),0_8px_20px_-10px_rgba(15,23,42,0.18)] backdrop-blur"
+      className="rounded-lg border border-border bg-card p-3 shadow-soft"
     >
       <div className="flex items-center gap-2.5">
         {avatar}
         <div className="min-w-0 leading-tight">
           <div className="truncate text-sm font-semibold text-foreground">{name}</div>
-          <div className="truncate text-xs text-sidebar-muted">{[role, me?.tenant.name].filter(Boolean).join(' · ') || 'Not signed in'}</div>
+          <div className="truncate text-xs text-sidebar-muted">{[role, me?.tenant.name].filter(Boolean).join(', ') || 'Not signed in'}</div>
         </div>
       </div>
       <div className="mt-2.5 flex items-center justify-between">
@@ -120,7 +120,7 @@ export function SidebarUserCard({ collapsed = false }: { collapsed?: boolean }) 
         <QuickAction icon={ThemeIcon} label={themeLabel} onClick={toggleTheme} />
         <QuickAction icon={LogOut} label="Logout" onClick={signOut} />
       </div>
-      <div className="mt-2.5 flex items-center gap-2 border-t border-sidebar-border pt-2.5 text-[11px] text-sidebar-muted">
+      <div className="mt-2.5 flex items-center gap-2 border-t border-sidebar-border pt-2.5 text-xs text-sidebar-muted">
         <LogoMark className="h-5 w-5 rounded-md" />
         <span>by EasyStepIn</span>
       </div>

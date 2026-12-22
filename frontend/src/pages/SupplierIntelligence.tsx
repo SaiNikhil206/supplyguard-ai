@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
+import { Segmented } from '@/components/ui/Segmented';
+import { Pagination } from '@/components/ui/Pagination';
 import { useSearchParams } from 'react-router-dom';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { ChevronLeft, ChevronRight, SearchX, Search, X } from 'lucide-react';
+import { SearchX, Search, X } from 'lucide-react';
 import { listSuppliers } from '@/api/endpoints';
 import { useClampPage } from '@/api/useClampPage';
 import { queryKeys } from '@/api/queries';
 import { ApiError } from '@/api/client';
 import { Button, Card, EmptyState, ErrorState, Input, PageHeader, Select } from '@/components/ui';
-import { cn } from '@/lib/utils';
 import { SupplierTable } from '@/features/suppliers/list/SupplierTable';
 import { SummaryChips } from '@/features/suppliers/list/SummaryChips';
 import { countByLevel } from '@/features/suppliers/list/risk';
@@ -75,9 +76,6 @@ export default function SupplierIntelligence() {
   });
 
   const hasFilters = !!(filters.search || filters.status || filters.risk_level || searchText);
-  const totalPages = data ? Math.max(1, Math.ceil(data.count / pageSize)) : 1;
-  const from = data && data.count > 0 ? (filters.page - 1) * pageSize + 1 : 0;
-  const to = data ? Math.min(data.count, filters.page * pageSize) : 0;
 
   return (
     <div className="space-y-6">
@@ -103,7 +101,7 @@ export default function SupplierIntelligence() {
 
       <SummaryChips counts={counts} active={filters.risk_level} onSelect={(lvl) => update({ risk_level: lvl })} />
 
-      <Card className="overflow-hidden rounded-2xl border-border/60 bg-card/80 shadow-sm backdrop-blur">
+      <Card className="overflow-hidden rounded-lg border-border bg-card shadow-soft">
         <form
           role="search"
           aria-label="Supplier filters"
@@ -125,25 +123,12 @@ export default function SupplierIntelligence() {
             />
           </div>
 
-          <div role="group" aria-label="Status" className="inline-flex rounded-xl bg-foreground/5 p-1">
-            {[{ value: undefined, label: 'All' }, ...STATUS_OPTIONS].map((o) => {
-              const on = filters.status === o.value;
-              return (
-                <button
-                  key={o.label}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => update({ status: o.value })}
-                  className={cn(
-                    'rounded-lg px-3 py-1.5 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
-                    on ? 'bg-card text-foreground shadow-sm' : 'text-muted hover:text-foreground',
-                  )}
-                >
-                  {o.label}
-                </button>
-              );
-            })}
-          </div>
+          <Segmented
+            aria-label="Status"
+            value={filters.status ?? 'ALL'}
+            onValueChange={(v) => update({ status: STATUS_OPTIONS.find((o) => o.value === v)?.value })}
+            items={[{ value: 'ALL', label: 'All' }, ...STATUS_OPTIONS]}
+          />
 
           <div className="w-40">
             <label htmlFor="supplier-risk" className="sr-only">
@@ -197,34 +182,14 @@ export default function SupplierIntelligence() {
         )}
 
         {data && data.count > 0 && (
-          <nav aria-label="Pagination" className="flex items-center justify-between gap-2 border-t border-border/60 px-4 py-3">
-            <span className="hidden text-xs text-muted sm:inline">
-              Showing {from}–{to} of {data.count}
-            </span>
-            <div className="ml-auto flex items-center gap-3">
-              <Button
-                variant="secondary"
-                size="sm"
-                disabled={!data.previous}
-                onClick={() => update({ page: String(filters.page - 1) }, true)}
-              >
-                <ChevronLeft aria-hidden="true" className="mr-1 h-4 w-4" />
-                Prev
-              </Button>
-              <span className="text-sm text-muted">
-                Page {filters.page} of {totalPages}
-              </span>
-              <Button
-                variant="secondary"
-                size="sm"
-                disabled={!data.next}
-                onClick={() => update({ page: String(filters.page + 1) }, true)}
-              >
-                Next
-                <ChevronRight aria-hidden="true" className="ml-1 h-4 w-4" />
-              </Button>
-            </div>
-          </nav>
+          <Pagination
+            page={filters.page}
+            pageSize={pageSize}
+            total={data.count}
+            previousLabel="Prev"
+            onPageChange={(p) => update({ page: String(p) }, true)}
+            className="border-t border-border px-4 py-3"
+          />
         )}
       </Card>
     </div>

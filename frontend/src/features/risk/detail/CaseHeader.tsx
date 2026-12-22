@@ -47,9 +47,9 @@ function HeroStepper({ status }: { status: RiskCaseDetail['status'] }) {
             <span
               className={clsx(
                 'relative z-10 flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold',
-                done && 'bg-success text-white',
+                done && 'bg-success text-background',
                 isCurrent && !isDanger(s) && 'bg-primary text-primary-foreground ring-4 ring-primary/20',
-                isCurrent && isDanger(s) && 'bg-danger text-white ring-4 ring-danger/20',
+                isCurrent && isDanger(s) && 'bg-danger text-background ring-4 ring-danger/20',
                 !done && !isCurrent && 'border border-border bg-card text-muted',
               )}
             >
@@ -57,7 +57,7 @@ function HeroStepper({ status }: { status: RiskCaseDetail['status'] }) {
             </span>
             <span
               className={clsx(
-                'px-0.5 text-center text-[11px] leading-tight',
+                'px-0.5 text-center text-xs leading-tight',
                 isCurrent ? 'font-semibold text-foreground' : 'text-muted',
               )}
             >
@@ -75,11 +75,11 @@ export function CaseHeader({ detail }: { detail: RiskCaseDetail }) {
   const cid = detail.event.correlation_id;
   const Icon = EVENT_ICON[detail.event_type];
   return (
-    <div className="animate-in fade-in-0 slide-in-from-bottom-2 overflow-hidden rounded-2xl border border-border/60 bg-card/80 shadow-sm backdrop-blur duration-300">
+    <div className="animate-in fade-in-0 slide-in-from-bottom-2 overflow-hidden rounded-lg border border-border bg-card shadow-soft duration-300">
       <div className="space-y-6 p-5 lg:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <header className="min-w-0 space-y-2">
-            <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-primary">
+            <p className="flex items-center gap-1.5 text-xs font-semibold text-primary">
               <Icon aria-hidden="true" className="h-3.5 w-3.5" />
               {eventTypeLabel(detail.event_type)}
             </p>
@@ -96,7 +96,7 @@ export function CaseHeader({ detail }: { detail: RiskCaseDetail }) {
           </header>
           <dl className="grid grid-cols-2 gap-x-8 gap-y-3 text-sm">
             <div>
-              <dt className="text-xs uppercase tracking-wide text-muted">Supplier</dt>
+              <dt className="text-xs text-muted">Supplier</dt>
               <dd className="mt-1 flex items-center gap-2">
                 <Monogram name={detail.supplier_name ?? detail.supplier_id} className="h-8 w-8" />
                 <Link className="font-medium text-primary hover:underline rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" to={`/suppliers/${detail.supplier_id}`}>
@@ -105,7 +105,7 @@ export function CaseHeader({ detail }: { detail: RiskCaseDetail }) {
               </dd>
             </div>
             <div>
-              <dt className="text-xs uppercase tracking-wide text-muted">Exposure</dt>
+              <dt className="text-xs text-muted">Exposure</dt>
               <dd className="mt-1 text-2xl font-semibold tabular-nums">
                 <Money value={detail.exposure} />
               </dd>

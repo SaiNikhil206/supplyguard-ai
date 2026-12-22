@@ -26,10 +26,10 @@ function OnTime({ pct }: { pct: number }) {
 export function SupplierTable({ suppliers, loading }: { suppliers?: Supplier[]; loading?: boolean }) {
   return (
     <Table aria-label="Suppliers" aria-busy={loading || undefined}>
-      <THead className="sticky top-0 z-10 bg-card/95 backdrop-blur">
+      <THead className="sticky top-0 z-10 bg-card">
         <tr>
           {HEADERS.map((h, i) => (
-            <TH key={h} className={cn('text-xs uppercase tracking-wide text-muted', i >= 5 && 'text-right')}>
+            <TH key={h} className={cn('text-xs text-muted', i >= 5 && 'text-right')}>
               {h}
             </TH>
           ))}

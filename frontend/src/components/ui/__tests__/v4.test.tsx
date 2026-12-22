@@ -16,14 +16,14 @@ describe('StatStrip', () => {
       <StatStrip
         aria-label="Key metrics"
         items={[
-          { label: 'Open cases', value: 3, delta: { label: '+3', tone: 'bad', direction: 'up' }, hint: 'since 17 Nov' },
+          { label: 'Open cases', value: 3, hint: '6 new in the last 30 days' },
           { label: 'Suppliers', value: '12' },
         ]}
       />,
     );
     expect(screen.getByRole('group', { name: 'Key metrics' })).toBeInTheDocument();
     expect(container.querySelector('dl')).not.toBeNull();
-    expect(screen.getByText('increase', { exact: false })).toHaveClass('sr-only');
+    expect(screen.getByText('6 new in the last 30 days')).toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
   });

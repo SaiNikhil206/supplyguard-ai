@@ -6,7 +6,7 @@ export function AffectedPosTable({ pos }: { pos: AffectedPO[] }) {
   const currency = pos[0]?.value.currency ?? 'INR';
   const total = pos.reduce((a, p) => a + Number(p.value.amount), 0);
   return (
-    <Card className="overflow-hidden rounded-2xl border-border/60 bg-card/80 backdrop-blur" role="region" aria-labelledby="pos-heading">
+    <Card className="overflow-hidden rounded-lg border-border bg-card" role="region" aria-labelledby="pos-heading">
       <CardHeader>
         <CardTitle id="pos-heading">Affected purchase orders ({pos.length})</CardTitle>
         <span className="text-sm font-semibold tabular-nums"><Money amount={total.toFixed(2)} currency={currency} /></span>

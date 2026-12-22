@@ -64,6 +64,12 @@ describe('StatusBadge', () => {
 });
 
 describe('EvidenceTag', () => {
+  it('iconOnly keeps the kind as a screen-reader label', () => {
+    const { container } = render(<EvidenceTag kind="ASSUMPTION" iconOnly />);
+    expect(container.querySelector('[data-evidence="ASSUMPTION"] .sr-only')).toHaveTextContent(/assumption/i);
+    expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+  });
+
   it.each([
     ['FACT', 'border-solid'],
     ['ESTIMATE', 'border-dashed'],

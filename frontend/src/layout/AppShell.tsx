@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Outlet } from 'react-router-dom';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { Outlet, useLocation } from 'react-router-dom';
 import { Menu, Moon, PanelLeftClose, PanelLeftOpen, Sun } from 'lucide-react';
 import { Button, Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui';
 import { BRAND_NAME, LogoMark, Wordmark } from '@/components/Logo';
@@ -38,14 +38,32 @@ function Brand({ collapsed = false }: { collapsed?: boolean }) {
       {!collapsed && (
         <div className="min-w-0">
           <Wordmark className="block" />
-          <p className="whitespace-nowrap text-[11px] leading-tight text-sidebar-muted">by EasyStepIn</p>
+          <p className="whitespace-nowrap text-xs leading-tight text-sidebar-muted">by EasyStepIn</p>
         </div>
       )}
     </div>
   );
 }
 
+/** One short fade of the page content when the route changes. No `key`, so nothing remounts. */
+function usePageFade() {
+  const { pathname } = useLocation();
+  const ref = useRef<HTMLDivElement>(null);
+  const last = useRef(pathname);
+  useLayoutEffect(() => {
+    if (last.current === pathname) return;
+    last.current = pathname;
+    const el = ref.current;
+    if (!el?.animate || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' });
+  }, [pathname]);
+  return ref;
+}
+
 export function AppShell() {
+  const pageRef = usePageFade();
+  // Phones: detail pages show a back link and a compact ERP dot; other pages show the brand.
+  const onDetailPage = /^\/(risk|suppliers)\/./.test(useLocation().pathname);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(readCollapsed);
   const { theme, toggleTheme } = useTheme();
@@ -85,10 +103,8 @@ export function AppShell() {
         data-sidebar-version={v2 ? 'v2' : 'v1'}
         className={cn(
           'sticky top-0 hidden h-screen shrink-0 flex-col border-r border-sidebar-border text-sidebar-fg transition-[width] duration-200 motion-reduce:transition-none md:flex',
-          v2
-            ? 'bg-sidebar/85 shadow-[1px_0_0_hsl(var(--sidebar-border)),6px_0_16px_-8px_rgba(15,23,42,0.10),20px_0_40px_-20px_rgba(15,23,42,0.14)] backdrop-blur-xl supports-[not(backdrop-filter)]:bg-sidebar'
-            : 'bg-sidebar bg-sidebar-gradient',
-          collapsed ? 'w-[4.5rem]' : v2 ? 'w-72' : 'w-64',
+          'bg-sidebar',
+          collapsed ? 'w-[4.5rem]' : 'w-64',
         )}
       >
         <Brand collapsed={collapsed} />
@@ -104,11 +120,11 @@ export function AppShell() {
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             aria-pressed={collapsed}
             className={cn(
-              'w-full justify-start rounded-xl text-sidebar-fg hover:bg-accent hover:text-foreground dark:hover:bg-white/10',
+              'h-9 w-full justify-start gap-2.5 px-2 text-sm text-sidebar-fg hover:bg-foreground/5 coarse:h-11',
               collapsed && 'justify-center px-0',
             )}
           >
-            {collapsed ? <PanelLeftOpen aria-hidden="true" className="h-4 w-4" /> : <PanelLeftClose aria-hidden="true" className="h-4 w-4" />}
+            {collapsed ? <PanelLeftOpen aria-hidden="true" strokeWidth={1.8} className="mx-[3px] h-[18px] w-[18px]" /> : <PanelLeftClose aria-hidden="true" strokeWidth={1.8} className="mx-[3px] h-[18px] w-[18px]" />}
             {!collapsed && <span>Collapse</span>}
           </Button>
         </div>
@@ -118,10 +134,7 @@ export function AppShell() {
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
         <SheetContent
           side="left"
-          className={cn(
-            'w-72 gap-0 border-sidebar-border p-0 text-sidebar-fg [&>button]:text-sidebar-fg',
-            v2 ? 'bg-sidebar/90 backdrop-blur-xl' : 'bg-sidebar bg-sidebar-gradient',
-          )}
+          className="w-72 gap-0 border-sidebar-border bg-sidebar p-0 text-sidebar-fg [&>button]:text-sidebar-fg"
         >
           <SheetTitle className="sr-only">Navigation</SheetTitle>
           <SheetDescription className="sr-only">Main navigation menu</SheetDescription>
@@ -143,40 +156,50 @@ export function AppShell() {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <DemoBanner />
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-card/85 px-4 backdrop-blur supports-[backdrop-filter]:bg-card/70">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-1 sm:gap-2 border-b border-border bg-background/85 px-4 backdrop-blur-md md:px-8">
           <Button
             variant="ghost"
             size="icon"
-            className="h-9 w-9 md:hidden"
+            className="shrink-0 md:hidden"
             aria-label="Toggle menu"
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen((o) => !o)}
           >
             <Menu aria-hidden="true" className="h-5 w-5" />
           </Button>
+          {!onDetailPage && (
+            <div className="flex min-w-0 items-center gap-2 sm:hidden" data-testid="header-brand">
+              <LogoMark className="h-8 w-8" />
+              {/* Emblem only on very narrow phones; the name stays readable to screen readers. */}
+              <Wordmark className="sr-only whitespace-nowrap text-sm min-[375px]:not-sr-only" />
+            </div>
+          )}
           <Breadcrumbs />
-          <div className="ml-auto flex items-center gap-2">
-            <ErpStatusPill />
+          <div className={cn('ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1', onDetailPage && 'max-sm:flex-1 max-sm:shrink max-sm:justify-end')}>
+            <span className={cn('flex sm:mr-1', onDetailPage && 'max-sm:mr-auto')}>
+              <ErpStatusPill compact={onDetailPage} />
+            </span>
             <Button
               variant="ghost"
               size="icon"
-              className="h-9 w-9 rounded-full"
+              className="hidden sm:inline-flex"
               aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
               onClick={toggleTheme}
             >
-              {theme === 'dark' ? <Sun aria-hidden="true" className="h-4 w-4" /> : <Moon aria-hidden="true" className="h-4 w-4" />}
+              {theme === 'dark' ? <Sun aria-hidden="true" className="h-[18px] w-[18px]" /> : <Moon aria-hidden="true" className="h-[18px] w-[18px]" />}
             </Button>
             <PageHelp />
+            <span aria-hidden="true" className="mx-2 hidden h-6 w-px bg-border sm:block" />
             <UserMenu />
           </div>
         </header>
-        <main id="main" tabIndex={-1} className="flex-1 p-4 focus:outline-none sm:p-6 lg:p-8">
-          <div className="mx-auto w-full max-w-[1600px]">
+        <main id="main" tabIndex={-1} className="flex-1 px-4 py-6 focus:outline-none md:px-6 lg:px-8 lg:py-7">
+          <div ref={pageRef} className="mx-auto w-full max-w-[1600px]">
             <Outlet />
           </div>
         </main>
-        <footer className="border-t border-border px-4 py-3 text-xs text-muted sm:px-6 lg:px-8">
-          Built by EasyStepIn · © {new Date().getFullYear()} EasyStepIn
+        <footer className="px-4 pb-6 text-xs text-muted md:px-6 lg:px-8">
+          Built by EasyStepIn. © {new Date().getFullYear()} EasyStepIn
         </footer>
       </div>
     </div>

@@ -28,11 +28,11 @@ describe('Impact chain card (R-23)', () => {
     expect(within(tree).getAllByRole('treeitem')[0]).toHaveAttribute('aria-level', '1');
     expect(within(tree).getByRole('treeitem', { name: /Pune Forge/ })).toBeInTheDocument();
     for (const po of ['PO-1001', 'PO-1002', 'PO-1003']) expect(within(tree).getByText(po)).toBeInTheDocument();
-    expect(within(region).getByTestId('chain-total')).toHaveTextContent('₹12,50,000.00');
+    expect(within(region).getByTestId('chain-total')).toHaveTextContent('₹12,50,000');
     expect(within(region).queryByTestId('chain-gap')).not.toBeInTheDocument();
     const summary = document.getElementById(tree.getAttribute('aria-describedby') as string) as HTMLElement;
     expect(summary).toHaveClass('sr-only');
-    expect(summary).toHaveTextContent(/Impact chain for RC-000045\. Total exposure ₹12,50,000\.00/);
+    expect(summary).toHaveTextContent(/Impact chain for RC-000045\. Total exposure ₹12,50,000/);
     expect(summary).toHaveTextContent(/Customer orders: not in ERP data/);
   });
 
@@ -125,7 +125,7 @@ describe('Impact chain card (R-23)', () => {
     );
     const { region } = await openCard();
     const gap = within(region).getByTestId('chain-gap');
-    expect(gap).toHaveTextContent('₹2,50,000.00');
+    expect(gap).toHaveTextContent('₹2,50,000');
     expect(gap).toHaveTextContent(/less than the case exposure/);
   });
 
