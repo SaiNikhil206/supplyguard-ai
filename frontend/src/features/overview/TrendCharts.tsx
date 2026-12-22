@@ -1,4 +1,4 @@
-import { Bar, BarChart, CartesianGrid, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { TrendPoint } from '@/api/types';
 import { ChartTooltip } from '@/components/patterns';
 import { chartTheme } from '@/lib/chartTheme';
@@ -7,8 +7,13 @@ import { totalOf } from './format';
 
 const LINE = 'hsl(var(--hero-line))';
 const heroTick = { fill: 'hsl(var(--hero-muted))', fontSize: 12 };
-/** A day with nothing still gets a stub on the baseline, so the rhythm of the days stays visible. */
-const STUB = 3;
+/** Every day has a faint full-height track, so the rhythm stays visible around few bars. */
+const HERO_TRACK = { fill: 'hsl(var(--hero-foreground))', fillOpacity: 0.06, radius: 3 };
+const CASES_TRACK = { fill: 'hsl(var(--surface-2))', fillOpacity: 1, radius: 3 };
+/** Recharts draws no track for a bar of zero height, so a day with nothing gets an invisible one. */
+const NO_HEIGHT = 0.01;
+/** Fewer days, wider bars. */
+const barSize = (days: number) => (days <= 7 ? 56 : days <= 14 ? 36 : 28);
 
 /** Screen-reader text alternative: the total and the highest day. */
 function summarize(data: TrendPoint[], label: string, fmt: (n: number) => string): string {
@@ -85,9 +90,9 @@ export function ExposureTrendChart({ data }: { data: TrendPoint[] }) {
                 cursor={{ fill: 'hsl(var(--hero-foreground))', fillOpacity: 0.1 }}
                 content={<ChartTooltip labelFormatter={shortDate} valueFormatter={compactInr} seriesLabel="New exposure" />}
               />
-              <Bar dataKey="value" fill={LINE} radius={[3, 3, 0, 0]} minPointSize={STUB} maxBarSize={28} activeBar={{ fillOpacity: 1 }} isAnimationActive={false}>
+              <Bar dataKey="value" fill={LINE} radius={[3, 3, 0, 0]} background={HERO_TRACK} maxBarSize={barSize(data.length)} minPointSize={NO_HEIGHT} activeBar={{ fillOpacity: 1 }} isAnimationActive={false}>
                 {data.map((p) => (
-                  <Cell key={p.date} fillOpacity={p.value > 0 ? 0.8 : 0.35} />
+                  <Cell key={p.date} fillOpacity={0.8} />
                 ))}
                 <LabelList dataKey="value" content={topLabel(top, data.length, compactInr(data[top].value))} />
               </Bar>
@@ -108,13 +113,12 @@ export function CasesTrendChart({ data }: { data: TrendPoint[] }) {
         <div className="absolute inset-0">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data} margin={{ top: 8, right: 6, left: 0, bottom: 0 }} barCategoryGap="22%">
-              <CartesianGrid stroke={chartTheme.grid} strokeOpacity={0.7} vertical={false} />
               <XAxis dataKey="date" ticks={spread(data, 3)} interval={0} tick={<DateTick fill={chartTheme.axisTick.fill} />} axisLine={false} tickLine={false} />
               <YAxis allowDecimals={false} domain={[0, 'dataMax']} tick={chartTheme.axisTick} axisLine={false} tickLine={false} width={24} />
               <Tooltip cursor={{ fill: chartTheme.cursor.fill, fillOpacity: 0.6 }} content={<ChartTooltip labelFormatter={shortDate} seriesLabel="New cases" />} />
-              <Bar dataKey="value" fill={chartTheme.primary} radius={[3, 3, 0, 0]} minPointSize={STUB} maxBarSize={28} activeBar={{ fillOpacity: 1 }} isAnimationActive={false}>
+              <Bar dataKey="value" fill={chartTheme.primary} radius={[3, 3, 0, 0]} background={CASES_TRACK} maxBarSize={barSize(data.length)} minPointSize={NO_HEIGHT} activeBar={{ fillOpacity: 1 }} isAnimationActive={false}>
                 {data.map((p, i) => (
-                  <Cell key={p.date} fillOpacity={i === data.length - 1 ? 1 : p.value > 0 ? 0.45 : 0.25} />
+                  <Cell key={p.date} fillOpacity={i === data.length - 1 ? 1 : 0.45} />
                 ))}
               </Bar>
             </BarChart>

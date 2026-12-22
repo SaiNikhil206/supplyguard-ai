@@ -144,9 +144,15 @@ export default function ExecutiveOverview() {
           description="From detection to recovery"
           className="md:col-span-2 xl:col-span-7"
           action={<WidgetLink to="/risk">Open Risk Command Center</WidgetLink>}
-          footer={<OffPathCounts cases={caseRows} />}
+          // With no case the seven stages still show: they explain the way from detection to recovery.
+          footer={
+            caseRows.length === 0 ? (
+              <p className="text-13 text-muted">No risk cases yet. Cases appear when a disruption is detected.</p>
+            ) : (
+              <OffPathCounts cases={caseRows} />
+            )
+          }
           {...caseState}
-          empty={caseRows.length === 0 ? { title: 'No risk cases yet', description: 'Cases appear when a disruption is detected.' } : null}
           skeleton="min-h-40"
         >
           <StatusRail cases={caseRows} />
@@ -222,6 +228,7 @@ export default function ExecutiveOverview() {
           bodyClassName="!px-2 !pb-2 !pt-2"
           action={<WidgetLink to="/risk">View all</WidgetLink>}
           {...caseState}
+          empty={caseRows.length === 0 ? { title: 'No disruptions recorded yet' } : null}
           skeleton="min-h-56"
         >
           <LatestCasesFeed cases={latestCases(caseRows, 5)} />

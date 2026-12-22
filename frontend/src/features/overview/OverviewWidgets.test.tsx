@@ -109,7 +109,23 @@ describe('Executive Overview widgets', () => {
     server.use(http.get(`${API}/risk-cases`, () => HttpResponse.json({ count: 0, next: null, previous: null, results: [] })));
     renderWithProviders({ path: '/' });
     expect(await screen.findByText('No open cases')).toBeInTheDocument();
-    expect(screen.getByText('No risk cases yet')).toBeInTheDocument();
     expect(screen.getByTestId('pending-count')).toHaveTextContent('0');
+    // The seven stages still show, with zeros, and the footer says why.
+    const stages = screen.getByRole('list', { name: 'Risk cases by status' });
+    expect(within(stages).getAllByRole('listitem')).toHaveLength(7);
+    expect(within(stages).getAllByText('0')).toHaveLength(7);
+    expect(screen.getByText('No risk cases yet. Cases appear when a disruption is detected.')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'No disruptions recorded yet' })).toBeInTheDocument();
+  });
+
+  it('starts a short disruption list at the top and says more will appear; one case is singular', async () => {
+    server.use(http.get(`${API}/risk-cases`, () => HttpResponse.json({ count: 1, next: null, previous: null, results: [riskCaseList[0]] })));
+    renderWithProviders({ path: '/' });
+    const feed = (await screen.findByRole('heading', { name: 'Latest disruptions' })).closest('section') as HTMLElement;
+    expect(await within(feed).findByText('New disruptions appear here as soon as they are detected.')).toBeInTheDocument();
+    expect(within(feed).getAllByRole('listitem')).toHaveLength(1);
+    expect(within(feed).getByRole('list')).not.toHaveClass('justify-around');
+    expect(await screen.findByText('open case')).toBeInTheDocument();
+    expect(screen.queryByText('open cases')).not.toBeInTheDocument();
   });
 });
