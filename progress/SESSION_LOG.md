@@ -300,3 +300,12 @@ Template:
 - Review-only research and BRD V2 package in `docs/proposals/2026-12-enhancement/` (20 docs, screenshots, research notes). Baseline `collaboration` 325a7f3.
 - Key finding: ERP execution is stubbed at baseline. Verdict: feasible with cuts (about 246 of 486 h).
 - Roop approved V2 on 4 Dec. Added R-23, R-24, R-25, R-26 to ROOP.md. Cross-team items wait for Nikhil and Uday.
+
+## 2026-12-23 01:20 - roop - R-34
+- Branch: roop/R-34-visual-excellence @ 774c563 (frontend)
+- Did: design system v4 with shared components; new app shell and Overview (pilot, four rounds); trial of all pages against the real backend with seed data; page brief `docs/design/r34/PAGES.md`
+- Tests: Vitest 646/646 passed; typecheck, lint, build ok; `scripts/run_checks.py` not run yet
+- Status now: in-progress
+- Next: merge pilot round 5, get Roop's approval, then start the two page sessions
+- Blockers: Roop (pilot approval; does a rejected case count as open?)
+- Models used: advisor opus; two sonnet sessions (foundation, pilot); reviewer-lite
