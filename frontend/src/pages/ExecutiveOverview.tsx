@@ -34,7 +34,10 @@ function LiveStatus({ updatedAt }: { updatedAt: number }) {
   return (
     <span className="inline-flex items-center gap-2">
       <span aria-hidden="true" className="h-2 w-2 rounded-full bg-success-fill ring-4 ring-success-fill/15" />
-      {time ? `Live, updated ${time}` : 'Live'}
+      {/* The hidden tail holds the final width, so the header does not re-wrap when the time arrives. */}
+      <span className="tabular-nums">
+        Live<span className={time ? undefined : 'invisible'}>, updated {time ?? '00:00'}</span>
+      </span>
     </span>
   );
 }
@@ -106,7 +109,7 @@ export default function ExecutiveOverview() {
               />
             </Card>
           ) : !data ? (
-            <div data-testid="hero-skeleton" aria-busy="true" className="flex min-h-[18rem] flex-col xl:col-span-8">
+            <div data-testid="hero-skeleton" aria-busy="true" className="flex min-h-[22.5rem] flex-col md:min-h-[23.75rem] xl:col-span-8 xl:min-h-[19.25rem]">
               <Skeleton className="w-full flex-1 rounded-2xl" />
             </div>
           ) : (
@@ -128,7 +131,7 @@ export default function ExecutiveOverview() {
               </span>
             }
             {...caseState}
-            skeleton="min-h-48"
+            skeleton="min-h-[15rem] md:min-h-48"
           >
             <PendingApprovals cases={pending} />
           </Widget>
@@ -153,7 +156,7 @@ export default function ExecutiveOverview() {
             )
           }
           {...caseState}
-          skeleton="min-h-40"
+          skeleton="min-h-40 md:min-h-32 xl:min-h-40"
         >
           <StatusRail cases={caseRows} />
         </Widget>

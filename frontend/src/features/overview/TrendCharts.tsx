@@ -85,6 +85,8 @@ export function ExposureTrendChart({ data }: { data: TrendPoint[] }) {
         <div className="absolute inset-0">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data} margin={{ top: 22, right: 24, left: 24, bottom: 4 }} barCategoryGap="22%">
+              {/* No rounding of the scale: the tallest bar fills its track, so its amount sits above it. */}
+              <YAxis hide domain={[0, 'dataMax']} />
               <XAxis dataKey="date" ticks={spread(data, data.length > 14 ? 5 : 4)} interval={0} tick={<DateTick fill={heroTick.fill} />} axisLine={false} tickLine={false} height={24} />
               <Tooltip
                 cursor={{ fill: 'hsl(var(--hero-foreground))', fillOpacity: 0.1 }}
