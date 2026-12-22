@@ -224,25 +224,33 @@ const initialLimits = (): AiLimitsInput => ({
 let limits = initialLimits();
 
 // --- capability state (R-17, mutable, reset via resetAiUsageMock) --------------------------------
-// Deterministic seed: What-if Simulator is Blocked on its daily token cap (override 100,000), Evidence Check is Paused.
+// Deterministic seed: all capabilities healthy except Evidence Check (Paused). A clean demo opens with no cap-exceeded banner;
+// tests that need the Blocked state call blockWhatIfSimulator().
 
 const todayAt = (hhmm: string) => `${todayIso()}T${hhmm}:00Z`;
 
 const initialCapabilities = (): CapabilityState[] => [
   { key: 'risk_analyst', name: CAPABILITY_LABEL.risk_analyst, state: 'active', cap_used_pct: 62.4, last_run_at: todayAt('09:58') },
   { key: 'recovery_planner', name: CAPABILITY_LABEL.recovery_planner, state: 'active', cap_used_pct: 48.1, last_run_at: todayAt('09:41') },
-  {
-    key: 'whatif_simulator',
-    name: CAPABILITY_LABEL.whatif_simulator,
-    state: 'blocked',
-    blocked_reason: { limit: 'daily_token_cap', value: 104_200, cap: 100_000, fired_at: todayAt('08:47') },
-    cap_used_pct: 104.2,
-    last_run_at: todayAt('08:46'),
-  },
+  { key: 'whatif_simulator', name: CAPABILITY_LABEL.whatif_simulator, state: 'active', cap_used_pct: 38.0, last_run_at: todayAt('08:46') },
   { key: 'evidence_check', name: CAPABILITY_LABEL.evidence_check, state: 'paused', cap_used_pct: 31.7, last_run_at: todayAt('07:15') },
 ];
 
 let capabilities = initialCapabilities();
+
+/** Test hook: put What-if Simulator into the Blocked state (daily token cap exceeded, 104.2% of a 100,000 cap). */
+export function blockWhatIfSimulator() {
+  capabilities = capabilities.map((c) =>
+    c.key === 'whatif_simulator'
+      ? {
+          ...c,
+          state: 'blocked' as const,
+          blocked_reason: { limit: 'daily_token_cap' as const, value: 104_200, cap: 100_000, fired_at: todayAt('08:47') },
+          cap_used_pct: 104.2,
+        }
+      : c,
+  );
+}
 
 /** Reset mutable mock state (tests). */
 export function resetAiUsageMock() {

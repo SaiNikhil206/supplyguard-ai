@@ -124,7 +124,7 @@ describe('Risk Command Center inbox', () => {
       await waitFor(() => expect(screen.queryByText('New')).not.toBeInTheDocument());
     });
 
-    it('simulate end-to-end: new case shows within 5s, then moves to Analyzing', async () => {
+    it('simulate end-to-end: new case shows within 5s, then moves through Analyzing to Pending approval', async () => {
       vi.useFakeTimers({ shouldAdvanceTime: true });
       const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
       open();
@@ -146,7 +146,7 @@ describe('Risk Command Center inbox', () => {
       await act(async () => {
         await vi.advanceTimersByTimeAsync(4500);
       });
-      await waitFor(() => expect(within(screen.getByRole('link', { name: 'RC-000046' }).closest('tr') as HTMLElement).getByText('Analyzing')).toBeInTheDocument());
+      await waitFor(() => expect(within(screen.getByRole('link', { name: 'RC-000046' }).closest('tr') as HTMLElement).getByText('Pending approval')).toBeInTheDocument());
     });
 
     it('opens the scenario dialog with a card per scenario, selects one and closes on cancel', async () => {

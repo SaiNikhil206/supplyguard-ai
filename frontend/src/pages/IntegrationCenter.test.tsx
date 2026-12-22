@@ -19,7 +19,7 @@ describe('IntegrationCenter (real wire shape)', () => {
     const card = await screen.findByTestId('connection-CON-BOOMI-INT');
     expect(within(card).getByText('Up')).toBeInTheDocument();
     expect(within(card).getByText('182 ms')).toBeInTheDocument();
-    expect(screen.getByText('1 of 1 healthy')).toBeInTheDocument();
+    expect(await screen.findByText('2 of 2 healthy')).toBeInTheDocument();
     expect(within(screen.getByTestId('events-published')).getByText('12')).toBeInTheDocument();
     expect(within(screen.getByTestId('events-publish-failed')).getByText('1')).toBeInTheDocument();
     expect(within(screen.getByTestId('events-needs-correction')).getByText('2')).toBeInTheDocument();
@@ -55,7 +55,7 @@ describe('IntegrationCenter (real wire shape)', () => {
       }),
     );
     renderWithProviders({ path: '/integrations' });
-    await screen.findByText('1 of 1 healthy');
+    await screen.findByText('2 of 2 healthy');
     expect(calls).toBe(1);
     await userEvent.click(screen.getByRole('button', { name: 'Refresh' }));
     await waitFor(() => expect(calls).toBe(2));
@@ -77,7 +77,7 @@ describe('IntegrationCenter (real wire shape)', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Status service unavailable.');
     fail = false;
     await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
-    expect(await screen.findByText('1 of 1 healthy')).toBeInTheDocument();
+    expect(await screen.findByText('2 of 2 healthy')).toBeInTheDocument();
   });
 
   it('403 shows an access message without Retry', async () => {
