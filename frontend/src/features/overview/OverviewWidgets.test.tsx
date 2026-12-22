@@ -60,7 +60,8 @@ describe('Executive Overview widgets', () => {
     renderWithProviders({ path: '/' });
     const pending = await screen.findByRole('heading', { name: 'Pending approvals' });
     const card = pending.closest('section') as HTMLElement;
-    expect(await within(card).findByRole('link', { name: 'Review case' })).toHaveAttribute('href', '/risk/RC-000045');
+    expect(await within(card).findByRole('link', { name: 'Review and decide' })).toHaveAttribute('href', '/approvals?case=RC-000045');
+    expect(within(card).getByRole('link', { name: riskCaseList[0].title })).toHaveAttribute('href', '/risk/RC-000045');
     expect(within(card).getByRole('link', { name: 'All approvals' })).toHaveAttribute('href', '/approvals');
     expect(within(card).getByText(/^Waiting /)).toBeInTheDocument();
     expect(within(card).getByText('₹12,50,000')).toBeInTheDocument();
@@ -71,6 +72,19 @@ describe('Executive Overview widgets', () => {
       return l;
     });
     expect(links[0]).toHaveAttribute('href', `/risk?case=${riskCaseList.reduce((a, b) => (a.created_at > b.created_at ? a : b)).id}`);
+  });
+
+  it('counts the wait from the last update and lists further cases with their supplier', async () => {
+    const ago = (days: number) => new Date(Date.now() - days * 86_400_000 - 60_000).toISOString();
+    const first = { ...riskCaseList[0], created_at: ago(10), updated_at: ago(3) };
+    const second = { ...riskCaseList[1], status: 'PENDING_APPROVAL' as const };
+    server.use(http.get(`${API}/risk-cases`, () => HttpResponse.json({ count: 2, next: null, previous: null, results: [first, second] })));
+    renderWithProviders({ path: '/' });
+    const card = (await screen.findByRole('heading', { name: 'Pending approvals' })).closest('section') as HTMLElement;
+    expect(await within(card).findByText('Waiting 3 days')).toBeInTheDocument();
+    const row = within(card).getByRole('link', { name: new RegExp(second.title) });
+    expect(row).toHaveAttribute('href', `/approvals?case=${second.id}`);
+    expect(within(row).getByText(second.supplier_name ?? second.supplier_id)).toBeInTheDocument();
   });
 
   it('shows an error with retry in the case widgets only when risk-cases fails', async () => {

@@ -30,7 +30,7 @@ export function WidgetLink({ to, children }: { to: string; children: ReactNode }
   return (
     <Link
       to={to}
-      className="shrink-0 rounded-sm text-13 font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring coarse:inline-flex coarse:min-h-11 coarse:items-center"
+      className="-my-1 shrink-0 rounded-sm py-1 text-13 font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring coarse:inline-flex coarse:min-h-11 coarse:items-center"
     >
       {children}
     </Link>

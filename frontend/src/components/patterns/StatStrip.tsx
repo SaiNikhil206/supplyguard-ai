@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { ArrowDown, ArrowUp } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Skeleton } from '@/components/ui/Spinner';
 import { cn } from '@/lib/utils';
@@ -13,7 +12,6 @@ export interface StatItem {
   /** A number gets a count-up; any node is rendered as is. */
   value: ReactNode;
   hint?: ReactNode;
-  delta?: { label: string; tone: 'good' | 'bad' | 'neutral'; direction?: 'up' | 'down' };
   icon?: ReactNode;
   tone?: StatStripTone;
   /** Makes the cell a link. */
@@ -60,33 +58,12 @@ const TILE_TONE: Record<StatStripTone, string> = {
   success: 'bg-success-soft text-success',
   info: 'bg-info-soft text-info',
 };
-const DELTA_TONE = { good: 'text-success', bad: 'text-danger', neutral: 'text-muted' } as const;
-
-const TONE_WORD = { good: 'favourable', bad: 'unfavourable', neutral: 'neutral' } as const;
-
 function Value({ value }: { value: ReactNode }) {
   return <>{typeof value === 'number' ? <CountUp value={value} /> : value}</>;
 }
 
 function Extra({ item }: { item: StatItem }) {
-  const { delta, hint } = item;
-  return (
-    <>
-      {delta && (
-        <span className={cn('inline-flex items-center gap-0.5 text-13 font-semibold', DELTA_TONE[delta.tone])}>
-          {delta.direction === 'up' && <ArrowUp aria-hidden="true" className="h-3.5 w-3.5" />}
-          {delta.direction === 'down' && <ArrowDown aria-hidden="true" className="h-3.5 w-3.5" />}
-          {delta.label}
-          {delta.direction && (
-            <span className="sr-only">
-              {delta.direction === 'up' ? ' increase' : ' decrease'}, {TONE_WORD[delta.tone]}
-            </span>
-          )}
-        </span>
-      )}
-      {hint != null && <span className="text-13 text-muted">{hint}</span>}
-    </>
-  );
+  return item.hint != null ? <span className="text-13 text-muted">{item.hint}</span> : null;
 }
 
 const icon16 = '[&_svg]:h-4 [&_svg]:w-4';

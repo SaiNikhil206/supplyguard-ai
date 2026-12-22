@@ -61,6 +61,17 @@ describe('Approval Center', () => {
     expect(within(history).getAllByText('RC-000045').length).toBeGreaterThan(0);
   });
 
+  it('updates the Approvals menu badge after a decision', async () => {
+    await loginAs('manager');
+    open();
+    const nav = await screen.findByRole('navigation', { name: 'Main' });
+    const link = () => within(nav).getByRole('link', { name: 'Approvals' });
+    await waitFor(() => expect(link()).toHaveAccessibleDescription('1 waiting for approval'));
+    await userEvent.click(await button('Approve'));
+    await userEvent.click(await screen.findByRole('button', { name: 'Confirm approval' }));
+    await waitFor(() => expect(link()).not.toHaveAccessibleDescription());
+  });
+
   it('blocks reject without a comment, allows it with one', async () => {
     await loginAs('manager');
     open();

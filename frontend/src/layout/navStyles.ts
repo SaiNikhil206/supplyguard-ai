@@ -4,8 +4,7 @@ import { cn } from '@/lib/utils';
 export const navRowClass =
   'relative z-10 flex h-9 items-center gap-2.5 rounded-md px-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring coarse:h-11';
 
-/** "Supplier Safeguard" reads as "Supplier safeguard"; the accessible text stays as written in nav.ts. */
-export const navGroupLabelClass = 'block text-xs font-medium lowercase text-sidebar-muted first-letter:uppercase';
+export const navGroupLabelClass = 'block text-xs font-medium text-sidebar-muted';
 
 export const navTileClass = (active: boolean) =>
   cn(

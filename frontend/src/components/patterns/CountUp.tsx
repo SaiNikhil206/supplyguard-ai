@@ -1,12 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 
-export interface StatDelta {
-  value: string;
-  direction: 'up' | 'down';
-  /** Whether the change is good or bad for the business. */
-  tone: 'good' | 'bad' | 'neutral';
-}
-
 /** Count-up for plain numbers; skips animation under prefers-reduced-motion. */
 export function CountUp({ value, duration = 700 }: { value: number; duration?: number }) {
   // No matchMedia (e.g. jsdom) or reduced motion: render the final value with no animation.

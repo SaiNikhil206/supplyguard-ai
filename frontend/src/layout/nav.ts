@@ -16,7 +16,7 @@ import {
 import type { Role } from '@/api/types';
 import { ROUTE_ROLES } from '@/auth/routeRoles';
 
-export type NavGroup = 'Overview' | 'Supplier Safeguard' | 'Governance';
+export type NavGroup = 'Overview' | 'Supplier safeguard' | 'Governance';
 
 export interface NavItem {
   path: string;
@@ -32,16 +32,16 @@ export interface NavItem {
 }
 
 /** Heading is hidden for the first group (Overview stands alone). */
-export const navGroups: NavGroup[] = ['Overview', 'Supplier Safeguard', 'Governance'];
+export const navGroups: NavGroup[] = ['Overview', 'Supplier safeguard', 'Governance'];
 
 /** One static nav: every group is always rendered; only the active highlight moves. */
 export const navItems: NavItem[] = [
   { path: '/', label: 'Overview', short: 'Overview', icon: LayoutDashboard, group: 'Overview', end: true },
-  { path: '/suppliers', label: 'Suppliers', short: 'Suppliers', icon: Factory, group: 'Supplier Safeguard' },
-  { path: '/risk', label: 'Risk Command Center', short: 'Risk Command Center', icon: ShieldAlert, group: 'Supplier Safeguard' },
-  { path: '/recommendations', label: 'Recommendations', short: 'Recommendations', icon: Sparkles, group: 'Supplier Safeguard' },
-  { path: '/approvals', label: 'Approvals', short: 'Approvals', icon: CircleCheckBig, group: 'Supplier Safeguard' },
-  { path: '/what-if', label: 'What-if', short: 'What-if', icon: GitCompareArrows, group: 'Supplier Safeguard' },
+  { path: '/suppliers', label: 'Suppliers', short: 'Suppliers', icon: Factory, group: 'Supplier safeguard' },
+  { path: '/risk', label: 'Risk Command Center', short: 'Risk Command Center', icon: ShieldAlert, group: 'Supplier safeguard' },
+  { path: '/recommendations', label: 'Recommendations', short: 'Recommendations', icon: Sparkles, group: 'Supplier safeguard' },
+  { path: '/approvals', label: 'Approvals', short: 'Approvals', icon: CircleCheckBig, group: 'Supplier safeguard' },
+  { path: '/what-if', label: 'What-if', short: 'What-if', icon: GitCompareArrows, group: 'Supplier safeguard' },
   { path: '/lifecycle', label: 'Supplier Lifecycle', short: 'Supplier Lifecycle', icon: Users, group: 'Governance' },
   { path: '/integrations', label: 'Integration Center', short: 'Integration Center', icon: Plug, group: 'Governance', roles: [...ROUTE_ROLES.integrations] },
   { path: '/audit', label: 'Audit Center', short: 'Audit Center', icon: ScrollText, group: 'Governance', roles: [...ROUTE_ROLES.audit] },

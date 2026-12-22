@@ -19,7 +19,7 @@ export interface SidebarNavV2Props {
 const PINNED = 'Pinned';
 const GROUP_ICON: Record<NavGroup | typeof PINNED, LucideIcon> = {
   Overview: Shield,
-  'Supplier Safeguard': Shield,
+  'Supplier safeguard': Shield,
   Governance: Landmark,
   [PINNED]: Pin,
 };

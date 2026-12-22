@@ -13,6 +13,7 @@ function waiting(since: string): string {
 }
 
 const caseHref = (id: string) => `/risk/${encodeURIComponent(id)}`;
+const decideHref = (id: string) => `/approvals?case=${encodeURIComponent(id)}`;
 
 /** Cases awaiting a human decision: the first in full, the next few as compact rows. */
 export function PendingApprovals({ cases }: { cases: RiskCaseListItem[] }) {
@@ -35,9 +36,13 @@ export function PendingApprovals({ cases }: { cases: RiskCaseListItem[] }) {
     <div className="flex flex-1 flex-col">
       <div className="flex flex-wrap items-center gap-2 text-13 text-muted">
         <SeverityBadge severity={first.severity} />
-        <span>{waiting(first.created_at)}</span>
+        <span>{waiting(first.updated_at)}</span>
       </div>
-      <p className="mt-3 text-lg font-semibold leading-snug tracking-[-0.01em]">{first.title}</p>
+      <p className="mt-3 text-lg font-semibold leading-snug tracking-[-0.01em]">
+        <Link to={caseHref(first.id)} className="rounded-sm hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          {first.title}
+        </Link>
+      </p>
       <p className="mt-1 text-sm text-muted">{first.supplier_name ?? first.supplier_id}</p>
       <dl className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-md border border-border bg-border">
         <div className="bg-surface-2 px-3 py-2">
@@ -54,11 +59,14 @@ export function PendingApprovals({ cases }: { cases: RiskCaseListItem[] }) {
           {rest.slice(0, 4).map((c) => (
             <li key={c.id}>
               <Link
-                to={caseHref(c.id)}
+                to={decideHref(c.id)}
                 className="flex items-center gap-2 rounded-sm py-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring coarse:min-h-11"
               >
                 <SeverityBadge severity={c.severity} size="sm" />
-                <span className="min-w-0 flex-1 truncate">{c.title}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate">{c.title}</span>
+                  <span className="block truncate text-13 text-muted">{c.supplier_name ?? c.supplier_id}</span>
+                </span>
                 <span className="shrink-0 font-semibold">
                   <CompactMoney value={c.exposure} />
                 </span>
@@ -69,8 +77,8 @@ export function PendingApprovals({ cases }: { cases: RiskCaseListItem[] }) {
       )}
       <div className="mt-auto flex items-center gap-2 pt-5">
         <Button asChild className="flex-1">
-          <Link to={caseHref(first.id)}>
-            Review case
+          <Link to={decideHref(first.id)}>
+            Review and decide
             <ArrowRight aria-hidden="true" className="h-4 w-4" />
           </Link>
         </Button>

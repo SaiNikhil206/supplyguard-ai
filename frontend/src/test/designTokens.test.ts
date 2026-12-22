@@ -12,8 +12,7 @@ const HUES = 'slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|e
 const RULES: [string, RegExp][] = [
   ['raw palette class', new RegExp(String.raw`\b[a-z][a-z-]*-(?:${HUES})-(?:50|[1-9]00|950)\b`)],
   ['hex colour', /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\w-])/],
-  // `first-letter:uppercase` is how a title-case name is shown in sentence case, so it is allowed.
-  ['uppercase', /(?<![\w.-]|first-letter:)uppercase(?![\w(-])/],
+  ['uppercase', /(?<![\w.-])uppercase(?![\w(-])/],
   ['text below 12px', /text-\[(?:\d|1[01])(?:\.\d+)?px\]/],
 ];
 
