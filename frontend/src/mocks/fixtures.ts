@@ -163,10 +163,8 @@ export const dashboardSummary: DashboardSummary = {
     date: trendDate(i),
     value: 2_000_000 + ((i * 337_000) % 2_800_000),
   })),
-  cases_trend: Array.from({ length: 14 }, (_, i) => ({
-    date: trendDate(i),
-    value: 1 + ((i * 3) % 6),
-  })),
+  // Ends at the number of open cases above.
+  cases_trend: [0, 0, 1, 1, 1, 2, 2, 2, 3, 1, 1, 2, 3, 3].map((value, i) => ({ date: trendDate(i), value })),
 };
 
 const event45: DisruptionEvent = {

@@ -15,6 +15,7 @@
     --primary: 217 85% 39%; --primary-hover: 217 88% 33%; --primary-active: 217 90% 28%; --primary-foreground: 0 0% 100%;
     --accent: 217 88% 95.5%; --accent-foreground: 217 82% 28%;
     --hero-from: 219 72% 13%; --hero-to: 217 78% 25%; --hero-glow: 214 88% 44%; --hero-foreground: 0 0% 100%; --hero-muted: 214 55% 83%;
+    --hero-line: 213 96% 80%; --hero-warn: 24 100% 78%;
     --lime: 73 96% 44%; --shadow: 218 47% 20%;
     --success: 150 80% 22%; --success-soft: 150 52% 93.5%; --success-line: 150 36% 76%; --success-fill: 156 70% 36%;
     --warning: 32 95% 27%; --warning-soft: 42 100% 92%; --warning-line: 40 78% 70%; --warning-fill: 38 94% 47%;

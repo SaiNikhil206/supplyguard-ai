@@ -21,56 +21,62 @@ class ResizeObserverStub {
 }
 vi.stubGlobal('ResizeObserver', ResizeObserverStub);
 
-/** Tailwind class tokens of the card grid inside a titled section. */
-function gridOf(title: string) {
-  const heading = screen.getByRole('heading', { level: 2, name: title });
-  const grid = heading.closest('section')!.querySelector(':scope > div.grid') as HTMLElement;
-  return { grid, tokens: grid.className.split(/\s+/), cards: Array.from(grid.children) as HTMLElement[] };
+/** The grid that holds a card, with its cards. */
+function rowOf(title: string) {
+  const card = screen.getByRole('heading', { level: 2, name: title }).closest('section')!;
+  const row = card.parentElement as HTMLElement;
+  return { tokens: row.className.split(/\s+/), cards: Array.from(row.children) as HTMLElement[] };
 }
 
-describe('Executive Overview layout (R-30)', () => {
+const ready = () => screen.findByRole('img', { name: 'Donut chart of open risk cases by severity' });
+
+describe('Executive Overview layout (R-34)', () => {
   beforeEach(async () => {
     await loginAs('admin');
   });
 
-  it('groups charts into titled sections with context lines', async () => {
+  it('titles every card with a level-2 heading and a context line', async () => {
     renderWithProviders({ path: '/' });
-    await screen.findByRole('img', { name: 'Donut chart of open risk cases by severity' });
-    for (const t of ['Risk posture', 'Recovery and exposure', 'Network and activity']) {
+    await ready();
+    for (const t of [
+      'Pending approvals',
+      'Cases by status',
+      'Open cases by severity',
+      'Risk cases trend',
+      'Top suppliers by exposure',
+      'Suppliers by risk level',
+      'Latest disruptions',
+      'Suppliers by category / region',
+    ]) {
       expect(screen.getByRole('heading', { level: 2, name: t })).toBeInTheDocument();
     }
   });
 
-  it('has no orphan last card: card count divides evenly into every breakpoint column count', async () => {
+  it('has no orphan card: every row fills its columns at each breakpoint', async () => {
     renderWithProviders({ path: '/' });
-    await screen.findByRole('img', { name: 'Donut chart of open risk cases by severity' });
+    await ready();
 
-    // Risk posture: 4 cards -> 2 cols (md) and 4 cols (2xl).
-    const posture = gridOf('Risk posture');
-    expect(posture.cards).toHaveLength(4);
-    expect(posture.tokens).toEqual(expect.arrayContaining(['md:grid-cols-2', '2xl:grid-cols-4']));
+    const status = rowOf('Cases by status');
+    expect(status.tokens).toContain('xl:grid-cols-12');
+    expect(status.cards.map((c) => c.className.match(/xl:col-span-(\d+)/)?.[1])).toEqual(['7', '5']);
 
-    // Recovery and exposure: trend spans 2 of 4 columns, plus two single cards = full row.
-    const exposure = gridOf('Recovery and exposure');
-    expect(exposure.tokens).toEqual(expect.arrayContaining(['md:grid-cols-2', 'lg:grid-cols-4']));
-    expect(exposure.cards).toHaveLength(3);
-    expect(exposure.cards[0].className).toContain('md:col-span-2');
+    // Three equal cards; at md the first spans both columns so the rest share a row.
+    const three = rowOf('Risk cases trend');
+    expect(three.cards).toHaveLength(3);
+    expect(three.tokens).toEqual(expect.arrayContaining(['md:grid-cols-2', 'xl:grid-cols-3']));
+    expect(three.cards[0].className).toContain('md:col-span-2');
+    expect(three.cards[0].className).toContain('xl:col-span-1');
 
-    // Network and activity: 3 cards; first spans 2 at md so the 2-col row is 2 + 1 + 1 (no orphan),
-    // and spans 1 at xl where the grid is 3 columns.
-    const network = gridOf('Network and activity');
-    expect(network.cards).toHaveLength(3);
-    expect(network.tokens).toEqual(expect.arrayContaining(['md:grid-cols-2', 'xl:grid-cols-3']));
-    expect(network.cards[0].className).toContain('md:col-span-2');
-    expect(network.cards[0].className).toContain('xl:col-span-1');
+    const last = rowOf('Latest disruptions');
+    expect(last.cards.map((c) => c.className.match(/xl:col-span-(\d+)/)?.[1])).toEqual(['8', '4']);
   });
 
   it('cards are flex columns (body grows) and stretch grids carry no items-start', async () => {
     renderWithProviders({ path: '/' });
-    await screen.findByRole('img', { name: 'Donut chart of open risk cases by severity' });
+    await ready();
     const cards = document.querySelectorAll<HTMLElement>('[data-widget]');
     expect(cards.length).toBeGreaterThanOrEqual(8);
-    for (const t of ['Risk posture', 'Recovery and exposure']) expect(gridOf(t).tokens).not.toContain('items-start');
+    for (const t of ['Cases by status', 'Risk cases trend', 'Latest disruptions']) expect(rowOf(t).tokens).not.toContain('items-start');
     cards.forEach((c) => {
       expect(c.className).toContain('flex-col');
     });

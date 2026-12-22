@@ -36,7 +36,7 @@ export default {
         'primary-fg': h('primary-foreground'),
         sidebar: { DEFAULT: h('sidebar'), fg: h('sidebar-fg'), muted: h('sidebar-muted'), border: h('sidebar-border') },
         warm: { DEFAULT: h('warm'), foreground: h('warm-foreground') },
-        hero: { DEFAULT: h('hero-from'), to: h('hero-to'), foreground: h('hero-foreground'), muted: h('hero-muted') },
+        hero: { DEFAULT: h('hero-from'), to: h('hero-to'), foreground: h('hero-foreground'), muted: h('hero-muted'), line: h('hero-line'), warn: h('hero-warn') },
         success: tone('success'),
         warning: tone('warning'),
         danger: tone('danger'),

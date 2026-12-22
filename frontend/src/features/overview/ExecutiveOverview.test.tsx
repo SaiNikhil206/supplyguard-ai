@@ -38,15 +38,28 @@ describe('ExecutiveOverview', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Executive Overview' })).toBeInTheDocument();
     const metrics = screen.getByRole('region', { name: 'Key metrics' });
     await within(metrics).findByText('₹44,75,000.00');
+    await within(metrics).findByText('Active shipments');
     for (const l of ['Suppliers', 'Open POs', 'Active shipments', 'Exposure', 'Open risk cases', 'Recovered value']) {
-      expect(within(metrics).getByText(l)).toBeInTheDocument();
+      expect(within(metrics).getAllByText(l).length).toBeGreaterThan(0);
     }
     expect(within(metrics).getByText('₹21,00,000.00')).toBeInTheDocument();
     expect(within(metrics).getByText('23')).toBeInTheDocument();
     expect(within(metrics).getByRole('link', { name: 'Open risk cases' })).toHaveAttribute('href', '/risk');
+    expect(within(metrics).getByRole('link', { name: 'Suppliers' })).toHaveAttribute('href', '/suppliers');
     expect(dashboardSummary.open_cases).toBeGreaterThan(0);
     expect(screen.getByRole('img', { name: 'Area chart of exposure over time' })).toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Bar chart of open risk cases over time' })).toBeInTheDocument();
+  });
+
+  it('shows the hero values: exposure, delta, open cases, recovery rate and its links', async () => {
+    renderWithProviders({ path: '/' });
+    const hero = await screen.findByTestId('exposure-hero');
+    expect(within(hero).getByText('₹44,75,000.00')).toBeInTheDocument();
+    expect(within(hero).getByText(`since ${shortDate(dashboardSummary.exposure_trend[0].date)}, across 3 open cases`)).toBeInTheDocument();
+    expect(within(hero).getByText('32%')).toBeInTheDocument();
+    expect(within(hero).getByRole('img', { name: 'Bar showing a 32% recovery rate' })).toBeInTheDocument();
+    expect(within(hero).getByRole('link', { name: 'Exposure' })).toHaveAttribute('href', '/risk');
+    expect(within(hero).getByRole('link', { name: 'View recovered cases' })).toHaveAttribute('href', '/risk?status=RECOVERED');
   });
 
   it('gives each chart a text alternative with latest value and range', async () => {
@@ -58,8 +71,9 @@ describe('ExecutiveOverview', () => {
 
   it('shows loading skeletons first', async () => {
     renderWithProviders({ path: '/' });
-    expect(await screen.findAllByTestId('kpi-skeleton')).toHaveLength(6);
-    expect(screen.getAllByTestId('chart-skeleton')).toHaveLength(2);
+    expect(await screen.findByTestId('hero-skeleton')).toBeInTheDocument();
+    expect(screen.getAllByTestId('stat-skeleton')).toHaveLength(4);
+    expect(screen.getByTestId('chart-skeleton')).toBeInTheDocument();
   });
 
   it('shows error with correlation id and retry recovers', async () => {
@@ -88,7 +102,7 @@ describe('ExecutiveOverview', () => {
       ),
     );
     renderWithProviders({ path: '/' });
-    expect(await screen.findAllByText('No trend data yet')).toHaveLength(2);
+    expect(await screen.findAllByText('No trend data yet')).toHaveLength(2); // hero and cases trend
     expect(screen.getByText('₹44,75,000.00')).toBeInTheDocument();
   });
 });

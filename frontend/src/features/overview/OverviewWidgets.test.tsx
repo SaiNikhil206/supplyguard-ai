@@ -1,5 +1,6 @@
 import { cloneElement, type ReactElement } from 'react';
 import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { vi } from 'vitest';
 import { renderWithProviders } from '@/test/renderWithProviders';
@@ -33,20 +34,35 @@ describe('Executive Overview widgets', () => {
   it('renders case and supplier widgets with text alternatives', async () => {
     renderWithProviders({ path: '/' });
     await screen.findByRole('img', { name: 'Donut chart of open risk cases by severity' });
-    expect(screen.getByRole('img', { name: 'Bar chart of risk cases by status' })).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: 'Bar chart of top suppliers by exposure' })).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: 'Stacked bar of suppliers by risk level' })).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: 'Bar chart of suppliers by category' })).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: 'Radial gauge of recovery rate' })).toBeInTheDocument();
+    const rail = screen.getByRole('list', { name: 'Risk cases by status' });
+    expect(within(rail).getAllByRole('listitem')).toHaveLength(7);
+    expect(within(rail).getByText('Pending approval').closest('li')).toHaveTextContent('Pending approval1');
+    for (const label of ['Execution failed', 'Rejected', 'Closed']) {
+      expect(screen.getAllByRole('term').some((t) => t.textContent === label)).toBe(true);
+    }
+    expect(screen.getByRole('list', { name: 'Top suppliers by exposure' })).toBeInTheDocument();
+    expect(await screen.findByRole('img', { name: 'Stacked bar of suppliers by risk level' })).toBeInTheDocument();
     expect(screen.getByText(/^Open cases by severity: /)).toBeInTheDocument();
-    expect(screen.getByText(/^Risk cases by status: /)).toBeInTheDocument();
+    expect(screen.getByText(/^Suppliers by risk level: /)).toBeInTheDocument();
   });
 
-  it('links pending approvals to /approvals and the feed to the case', async () => {
+  it('switches the supplier mix between category and region', async () => {
+    renderWithProviders({ path: '/' });
+    const user = userEvent.setup();
+    expect(await screen.findByRole('list', { name: 'Suppliers by category' })).toHaveTextContent('Electronics');
+    await user.click(screen.getByRole('button', { name: 'Region' }));
+    expect(screen.getByRole('button', { name: 'Region' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('list', { name: 'Suppliers by country' })).toBeInTheDocument();
+  });
+
+  it('links pending approvals to the case and to /approvals, and the feed to the case', async () => {
     renderWithProviders({ path: '/' });
     const pending = await screen.findByRole('heading', { name: 'Pending approvals' });
     const card = pending.closest('section') as HTMLElement;
-    expect(within(card).getByRole('link', { name: 'Open approvals' })).toHaveAttribute('href', '/approvals');
+    expect(await within(card).findByRole('link', { name: 'Review case' })).toHaveAttribute('href', '/risk/RC-000045');
+    expect(within(card).getByRole('link', { name: 'All approvals' })).toHaveAttribute('href', '/approvals');
+    expect(within(card).getByText(/^Waiting /)).toBeInTheDocument();
+    expect(within(card).getByText('₹12,50,000')).toBeInTheDocument();
     const feed = screen.getByRole('heading', { name: 'Latest disruptions' }).closest('section') as HTMLElement;
     const links = await waitFor(() => {
       const l = within(feed).getAllByRole('link').filter((a) => a.getAttribute('href')?.startsWith('/risk?case='));
