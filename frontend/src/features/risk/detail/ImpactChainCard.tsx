@@ -51,7 +51,7 @@ export function ImpactChainCard({ caseId }: { caseId: string }) {
           </span>
         </div>
         {check.hasGap && (
-          <p role="note" className="rounded-md border border-warning/40 bg-warning/10 p-2 text-xs text-text" data-testid="chain-gap">
+          <p role="note" className="rounded-md border border-warning-line bg-warning-soft p-2 text-xs text-text" data-testid="chain-gap">
             Gap: purchase orders sum to {formatMoney(asMoney(check.poSum, check.currency))}, which is{' '}
             {formatMoney(asMoney(Math.abs(check.gap), check.currency))} {check.gap > 0 ? 'less' : 'more'} than the case exposure. Some exposure is not
             traced to a purchase order.

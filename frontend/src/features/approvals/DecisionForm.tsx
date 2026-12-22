@@ -198,7 +198,7 @@ export function DecisionForm({ riskCase, canDecide, actor, onNotice }: DecisionF
       </div>
 
       {reason && (
-        <p id="decision-reason" className="flex items-start gap-2 rounded-xl bg-warning/10 p-3 text-sm text-muted">
+        <p id="decision-reason" className="flex items-start gap-2 rounded-xl bg-warning-soft p-3 text-sm text-muted">
           <TriangleAlert aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
           {reason}
         </p>

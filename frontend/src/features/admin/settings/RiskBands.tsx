@@ -27,29 +27,29 @@ export function RiskBands({
       key: "Low",
       from: 0,
       to: m,
-      cls: "bg-emerald-500",
-      txt: "text-emerald-700 dark:text-emerald-300",
+      cls: "bg-success-fill",
+      txt: "text-success",
     },
     {
       key: "Medium",
       from: m,
       to: h,
-      cls: "bg-amber-500",
-      txt: "text-amber-800 dark:text-amber-300",
+      cls: "bg-warning-fill",
+      txt: "text-warning",
     },
     {
       key: "High",
       from: h,
       to: c,
-      cls: "bg-orange-500",
-      txt: "text-orange-700 dark:text-orange-300",
+      cls: "bg-high-fill",
+      txt: "text-high",
     },
     {
       key: "Critical",
       from: c,
       to: 100,
-      cls: "bg-rose-500",
-      txt: "text-rose-700 dark:text-rose-300",
+      cls: "bg-danger-fill",
+      txt: "text-danger",
     },
   ];
   return (
@@ -84,7 +84,7 @@ export function RiskBands({
         ))}
       </ul>
       {!valid && (
-        <p className="flex items-center gap-1.5 text-xs text-amber-800 dark:text-amber-300">
+        <p className="flex items-center gap-1.5 text-xs text-warning">
           <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
           Thresholds should increase: Medium &lt; High &lt; Critical.
         </p>

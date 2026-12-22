@@ -19,8 +19,8 @@ export function QueueTable({
 }) {
   if (items.length === 0) {
     return (
-      <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border bg-card/60 px-4 py-10 text-center">
-        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-success/10 text-success">
+      <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-border bg-card px-4 py-10 text-center">
+        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-success-soft text-success">
           <CircleCheck aria-hidden="true" className="h-6 w-6" />
         </span>
         <p className="font-semibold">No approvals waiting</p>
@@ -38,7 +38,7 @@ export function QueueTable({
             <div
               onClick={() => onSelect(c.id)}
               className={clsx(
-                'relative cursor-pointer overflow-hidden rounded-2xl border bg-card/80 p-4 pl-5 shadow-sm backdrop-blur transition hover:shadow-md',
+                'relative cursor-pointer overflow-hidden rounded-lg border bg-card p-4 pl-5 shadow-soft',
                 selected ? 'border-primary ring-2 ring-primary/30' : 'border-border/60',
               )}
             >
@@ -54,7 +54,7 @@ export function QueueTable({
                 >
                   {c.id}
                 </button>
-                <span className="inline-flex items-center gap-1 rounded-full bg-warning/10 px-2 py-0.5 text-xs font-medium tabular-nums text-warning ring-1 ring-warning/25">
+                <span className="inline-flex items-center gap-1 rounded-full bg-warning-soft px-2 py-0.5 text-xs font-medium tabular-nums text-warning ring-1 ring-warning/25">
                   <Clock aria-hidden="true" className="h-3 w-3" />
                   {waitingTime(c.updated_at)}
                 </span>

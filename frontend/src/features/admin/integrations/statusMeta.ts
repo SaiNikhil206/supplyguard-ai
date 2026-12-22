@@ -20,78 +20,71 @@ export const STATUS_META: Record<
     label: "Up",
     tone: "success",
     icon: "✓",
-    dot: "bg-emerald-500",
-    pill: "bg-emerald-500/10 text-emerald-700 ring-emerald-500/20 dark:text-emerald-300",
-    stroke: "#10b981",
-    bar: "bg-emerald-500",
+    dot: "bg-success-fill",
+    pill: "bg-success-soft text-success ring-success-line",
+    stroke: "hsl(var(--success-fill))",
+    bar: "bg-success-fill",
   },
   DEGRADED: {
     label: "Degraded",
     tone: "warning",
     icon: "!",
-    dot: "bg-amber-500",
-    pill: "bg-amber-500/10 text-amber-800 ring-amber-500/20 dark:text-amber-300",
-    stroke: "#f59e0b",
-    bar: "bg-amber-500",
+    dot: "bg-warning-fill",
+    pill: "bg-warning-soft text-warning ring-warning-line",
+    stroke: "hsl(var(--warning-fill))",
+    bar: "bg-warning-fill",
   },
   DOWN: {
     label: "Down",
     tone: "danger",
     icon: "✕",
-    dot: "bg-rose-500",
-    pill: "bg-rose-500/10 text-rose-700 ring-rose-500/20 dark:text-rose-300",
-    stroke: "#e11d48",
-    bar: "bg-rose-500",
+    dot: "bg-danger-fill",
+    pill: "bg-danger-soft text-danger ring-danger-line",
+    stroke: "hsl(var(--danger-fill))",
+    bar: "bg-danger-fill",
   },
   FALLBACK: {
     label: "Fallback",
     tone: "info",
     icon: "↺",
-    dot: "bg-sky-500",
-    pill: "bg-sky-500/10 text-sky-700 ring-sky-500/20 dark:text-sky-300",
-    stroke: "#0ea5e9",
-    bar: "bg-sky-500",
+    dot: "bg-info-fill",
+    pill: "bg-info-soft text-info ring-info-line",
+    stroke: "hsl(var(--info-fill))",
+    bar: "bg-info-fill",
   },
 };
 
-/** Two-letter monogram + gradient per Boomi service. */
+/** Two-letter monogram per Boomi service. */
 export const KIND_META: Record<
   ConnectionKind,
-  { mono: string; gradient: string; sub: string }
+  { mono: string; sub: string }
 > = {
   BOOMI_INTEGRATION: {
     mono: "BI",
-    gradient: "from-slate-500 to-slate-600",
     sub: "Integration",
   },
   EVENT_STREAMS: {
     mono: "ES",
-    gradient: "from-slate-500 to-slate-600",
     sub: "Event Streams",
   },
   AGENTSTUDIO: {
     mono: "AS",
-    gradient: "from-slate-500 to-slate-600",
     sub: "AI agents",
   },
   FLOW: {
     mono: "FL",
-    gradient: "from-slate-500 to-slate-600",
     sub: "Approvals",
   },
   API_MANAGEMENT: {
     mono: "AM",
-    gradient: "from-slate-500 to-slate-600",
     sub: "API gateway",
   },
   MOCK_ERP: {
     mono: "ER",
-    gradient: "from-slate-500 to-slate-600",
     sub: "Mock ERP",
   },
   DATABASE: {
     mono: "DB",
-    gradient: "from-slate-500 to-slate-600",
     sub: "PostgreSQL",
   },
 };

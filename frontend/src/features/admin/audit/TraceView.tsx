@@ -19,19 +19,19 @@ import { ActorCell, CopyId, EntityCell, StateChange } from "./AuditTable";
 const STAGE_META: Record<Stage, { icon: typeof Radio; tint: string }> = {
   Event: {
     icon: Radio,
-    tint: "bg-slate-500/10 text-slate-700 ring-slate-500/30 dark:text-slate-300",
+    tint: "bg-surface-2 text-muted ring-border",
   },
   Analysis: {
     icon: ScanSearch,
-    tint: "bg-slate-500/10 text-slate-700 ring-slate-500/30 dark:text-slate-300",
+    tint: "bg-surface-2 text-muted ring-border",
   },
   Approval: {
     icon: UserCheck,
-    tint: "bg-slate-500/10 text-slate-700 ring-slate-500/30 dark:text-slate-300",
+    tint: "bg-surface-2 text-muted ring-border",
   },
   Execution: {
     icon: Zap,
-    tint: "bg-slate-500/10 text-slate-700 ring-slate-500/30 dark:text-slate-300",
+    tint: "bg-surface-2 text-muted ring-border",
   },
 };
 
@@ -65,7 +65,7 @@ export function TraceView({
       )}
       {q.isError && <AdminError error={q.error} refetch={q.refetch} />}
       {q.data && q.data.length === 0 && (
-        <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border bg-card/40 px-6 py-12 text-center">
+        <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-border bg-card/40 px-6 py-12 text-center">
           <ScanSearch className="h-8 w-8 text-muted" aria-hidden="true" />
           <p className="text-sm text-muted">
             No audit events match this correlation id.
@@ -104,8 +104,8 @@ function Stages({ events }: { events: AuditEvent[] }) {
           className={cn(
             "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ring-1",
             missing === 0
-              ? "bg-emerald-500/10 text-emerald-700 ring-emerald-500/20 dark:text-emerald-300"
-              : "bg-amber-500/10 text-amber-800 ring-amber-500/20 dark:text-amber-300",
+              ? "bg-success-soft text-success ring-success-line"
+              : "bg-warning-soft text-warning ring-warning-line",
           )}
         >
           {missing === 0 ? (
@@ -152,7 +152,7 @@ function Stages({ events }: { events: AuditEvent[] }) {
               </span>
               <div className="min-w-0 flex-1 space-y-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="text-sm font-semibold uppercase tracking-wide text-muted">
+                  <h3 className="text-sm font-semibold text-muted">
                     {i + 1}. {g.stage}
                   </h3>
                   {gap !== null && (
@@ -163,7 +163,7 @@ function Stages({ events }: { events: AuditEvent[] }) {
                   )}
                 </div>
                 {g.events.length === 0 ? (
-                  <p className="flex items-center gap-2 rounded-xl border border-dashed border-amber-500/50 bg-amber-500/5 px-3 py-2 text-sm text-amber-700 dark:text-amber-300">
+                  <p className="flex items-center gap-2 rounded-xl border border-dashed border-warning-line bg-warning-soft px-3 py-2 text-sm text-warning">
                     Missing stage: no {g.stage} events recorded for this
                     correlation id.
                   </p>
@@ -173,13 +173,13 @@ function Stages({ events }: { events: AuditEvent[] }) {
                       <li
                         key={e.id}
                         data-testid="trace-event"
-                        className="space-y-1.5 rounded-2xl border border-border/60 bg-card/80 p-3 text-sm shadow-sm"
+                        className="space-y-1.5 rounded-lg border border-border bg-card p-3 text-sm shadow-soft"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="font-mono text-xs text-muted">
                             {formatTime(e.at)}
                           </span>
-                          <span className="flex items-center gap-1 text-xs font-medium text-emerald-700 dark:text-emerald-300">
+                          <span className="flex items-center gap-1 text-xs font-medium text-success">
                             <Check className="h-3 w-3" aria-hidden="true" />
                           </span>
                         </div>
@@ -202,14 +202,14 @@ function Stages({ events }: { events: AuditEvent[] }) {
         })}
         {other.length > 0 && (
           <li data-testid="trace-other" className="space-y-2 pl-14">
-            <h3 className="text-sm font-semibold uppercase tracking-wide text-muted">
+            <h3 className="text-sm font-semibold text-muted">
               Other events
             </h3>
             <ul className="space-y-2">
               {other.map((e) => (
                 <li
                   key={e.id}
-                  className="rounded-xl border border-border/60 bg-card/80 px-3 py-2 text-sm"
+                  className="rounded-xl border border-border bg-card px-3 py-2 text-sm"
                 >
                   <span className="font-mono text-xs text-muted">
                     {formatTime(e.at)}

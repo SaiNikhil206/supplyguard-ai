@@ -76,7 +76,7 @@ export default function AuditCenter() {
     setParams(new URLSearchParams());
   };
   const panel =
-    "rounded-2xl border border-border/60 bg-card/80 shadow-sm backdrop-blur";
+    "rounded-lg border border-border bg-card shadow-soft";
 
   return (
     <section className="space-y-6">

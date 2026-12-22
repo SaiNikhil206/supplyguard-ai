@@ -38,12 +38,12 @@ const label = (r: string) =>
     .join(" ");
 
 const ROLE_STYLE: Record<string, string> = {
-  ADMIN: "bg-rose-500/10 text-rose-700 ring-rose-500/20 dark:text-rose-300",
+  ADMIN: "bg-danger-soft text-danger ring-danger-line",
   PROCUREMENT_MANAGER:
     "bg-primary/10 text-primary ring-primary/20 dark:text-primary",
-  OPS_MANAGER: "bg-slate-500/10 text-slate-700 ring-slate-500/20 dark:text-slate-300",
+  OPS_MANAGER: "bg-surface-2 text-muted ring-border",
   VIEWER:
-    "bg-slate-500/10 text-slate-700 ring-slate-500/20 dark:text-slate-300",
+    "bg-surface-2 text-muted ring-border",
 };
 
 const initials = (name: string) =>
@@ -231,7 +231,7 @@ export function UsersPanel() {
         </div>
       )}
       {users.data && users.data.length > 0 && (
-        <div className="rounded-2xl border border-border/60 bg-card/80 p-2 shadow-sm">
+        <div className="rounded-lg border border-border bg-card p-2 shadow-soft">
           <Table>
             <THead>
               <TR>
@@ -277,7 +277,7 @@ export function UsersPanel() {
                         aria-hidden="true"
                         className={cn(
                           "h-2 w-2 rounded-full",
-                          u.is_active ? "bg-emerald-500" : "bg-slate-400",
+                          u.is_active ? "bg-success-fill" : "bg-muted",
                         )}
                       />
                       {u.is_active ? "Active" : "Inactive"}

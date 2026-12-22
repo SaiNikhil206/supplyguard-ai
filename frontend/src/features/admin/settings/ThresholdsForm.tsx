@@ -93,7 +93,7 @@ export function ThresholdsForm({ settings }: { settings: TenantSettings }) {
           title="Score thresholds"
           description="A case scoring above a threshold moves into that band."
         >
-        <div className="space-y-5 rounded-2xl border border-border/60 bg-card/80 p-5 shadow-sm">
+        <div className="space-y-5 rounded-lg border border-border bg-card p-5 shadow-soft">
           <div className="space-y-2">
             <Field
               label="Critical score (above)"
@@ -145,7 +145,7 @@ export function ThresholdsForm({ settings }: { settings: TenantSettings }) {
           title="Band preview"
           description="How the thresholds split scores into Low, Medium, High and Critical."
         >
-          <div className="rounded-2xl border border-border/60 bg-card/80 p-5 shadow-sm">
+          <div className="rounded-lg border border-border bg-card p-5 shadow-soft">
             <RiskBands
               medium={num(form.medium)}
               high={num(form.high)}

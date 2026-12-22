@@ -41,7 +41,7 @@ function EventCounts({ counts }: { counts: IntegrationStatus["events_24h"] }) {
       <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {items.map(([label, n, id]) => (
           <div key={id} data-testid={id} className="rounded-2xl border border-border bg-card p-4">
-            <dt className="text-xs uppercase tracking-wide text-muted">{label}</dt>
+            <dt className="text-xs text-muted">{label}</dt>
             <dd className="text-2xl font-semibold tabular-nums">{n}</dd>
           </div>
         ))}
@@ -130,7 +130,7 @@ export default function IntegrationCenter() {
       {data && data.connections.length === 0 && (
         <>
           <ErpCard />
-          <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border bg-card/40 px-6 py-16 text-center">
+          <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-border bg-card/40 px-6 py-16 text-center">
           <span className="flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 text-primary">
             <Plug className="h-6 w-6" aria-hidden="true" />
           </span>

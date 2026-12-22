@@ -139,7 +139,7 @@ function RunsChart({ data }: { data: AiUsageResponse['by_capability'] }) {
             <Tooltip cursor={{ fill: hsl('surface-2'), fillOpacity: 0.6 }} content={<ChartTooltip valueFormatter={fmtInt} />} />
             <Legend verticalAlign="bottom" height={28} iconType="circle" />
             <Bar dataKey="successful" name="Successful" stackId="runs" fill="hsl(var(--primary))" maxBarSize={56} isAnimationActive={false} />
-            <Bar dataKey="blocked" name="Blocked" stackId="runs" fill="#e11d48" radius={[8, 8, 0, 0]} maxBarSize={56} isAnimationActive={false} />
+            <Bar dataKey="blocked" name="Blocked" stackId="runs" fill="hsl(var(--danger-fill))" radius={[8, 8, 0, 0]} maxBarSize={56} isAnimationActive={false} />
           </BarChart>
         </ResponsiveContainer>
       </div>

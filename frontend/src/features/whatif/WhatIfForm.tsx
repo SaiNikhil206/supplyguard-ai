@@ -82,7 +82,7 @@ export function WhatIfForm({
   return (
     <form onSubmit={submit} aria-label="What-if scenario" className="space-y-6">
       <div className="space-y-2">
-        <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted">
+        <p className="flex items-center gap-1.5 text-xs font-semibold text-muted">
           <Sparkles
             className="h-3.5 w-3.5 text-primary"
             aria-hidden="true"

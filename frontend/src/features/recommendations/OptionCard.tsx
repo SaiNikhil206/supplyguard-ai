@@ -53,7 +53,7 @@ function List({ title, items, ordered }: { title: string; items: string[]; order
   );
 }
 
-const MEDAL = ['', 'bg-primary/15 text-primary', 'bg-slate-400/20 text-slate-600 dark:text-slate-300', 'bg-slate-400/15 text-slate-600 dark:text-slate-300'];
+const MEDAL = ['', 'bg-primary/15 text-primary', 'bg-surface-2 text-muted', 'bg-surface-2 text-muted'];
 
 export function OptionCard({ rec }: { rec: Recommendation }) {
   const unsupported = isUnsupported(rec);
@@ -97,7 +97,7 @@ export function OptionCard({ rec }: { rec: Recommendation }) {
         </header>
         <p className="text-sm font-medium">{describeAction(rec)}</p>
         {unsupported && (
-          <div role="note" className="flex items-start gap-2 rounded-xl border-2 border-danger/60 bg-danger/5 p-3">
+          <div role="note" className="flex items-start gap-2 rounded-xl border-2 border-danger/60 bg-danger-soft p-3">
             <TriangleAlert aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-danger" />
             <div className="text-sm">
               <p className="font-semibold text-danger">Not supported by data — cannot be approved</p>
@@ -117,7 +117,7 @@ export function OptionCard({ rec }: { rec: Recommendation }) {
           </Metric>
         </dl>
         {rec.data_gaps.length > 0 && (
-          <div className="rounded-xl border border-danger/50 bg-danger/10 p-3">
+          <div className="rounded-xl border border-danger-line bg-danger-soft p-3">
             <h4 className="flex items-center gap-2 text-sm font-semibold">
               Data gaps <EvidenceTag kind="MISSING_DATA" />
             </h4>

@@ -56,10 +56,6 @@
     --sev-medium: var(--warning);
     --sev-high: var(--high);
     --sev-critical: var(--danger);
-    --brand-2: var(--primary);
-    --brand-3: var(--primary);
-    --warm: var(--primary);
-    --warm-foreground: var(--primary-foreground);
     --sidebar-from: var(--sidebar);
     --sidebar-to: var(--sidebar);
   }

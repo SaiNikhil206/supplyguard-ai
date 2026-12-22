@@ -101,7 +101,7 @@ export default function SupplierIntelligence() {
 
       <SummaryChips counts={counts} active={filters.risk_level} onSelect={(lvl) => update({ risk_level: lvl })} />
 
-      <Card className="overflow-hidden rounded-2xl border-border/60 bg-card/80 shadow-sm backdrop-blur">
+      <Card className="overflow-hidden rounded-lg border-border bg-card shadow-soft">
         <form
           role="search"
           aria-label="Supplier filters"

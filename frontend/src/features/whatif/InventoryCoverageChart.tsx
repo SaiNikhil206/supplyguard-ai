@@ -68,8 +68,8 @@ export function InventoryCoverageChart({
         <div aria-hidden="true">
           <div className="mb-2 flex flex-wrap gap-2 text-xs text-muted">
             <LegendChip color="hsl(var(--primary))" label="Stock lasts the outage" />
-            <LegendChip color="#e11d48" label="Runs out first" />
-            <LegendChip color="#f59e0b" label="Outage length" />
+            <LegendChip color="hsl(var(--danger-fill))" label="Runs out first" />
+            <LegendChip color="hsl(var(--warning-fill))" label="Outage length" />
           </div>
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -104,7 +104,7 @@ export function InventoryCoverageChart({
                 />
                 <ReferenceLine
                   y={outageDays}
-                  stroke="#f59e0b"
+                  stroke="hsl(var(--warning-fill))"
                   strokeDasharray="5 3"
                 />
                 <Bar
@@ -116,7 +116,7 @@ export function InventoryCoverageChart({
                   {known.map((r) => (
                     <Cell
                       key={r.label}
-                      fill={r.short ? "#e11d48" : "hsl(var(--primary))"}
+                      fill={r.short ? "hsl(var(--danger-fill))" : "hsl(var(--primary))"}
                     />
                   ))}
                 </Bar>

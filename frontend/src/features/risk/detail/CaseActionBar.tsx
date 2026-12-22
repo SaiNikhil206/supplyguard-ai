@@ -26,7 +26,7 @@ export function CaseActionBar({ detail }: { detail: RiskCaseDetail }) {
       role="region"
       aria-label="Case actions"
       data-testid="case-action-bar"
-      className="sticky bottom-0 z-20 -mx-4 border-t border-border bg-card/95 px-4 py-3 shadow-[0_-4px_12px_rgb(0_0_0/0.06)] backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8"
+      className="sticky bottom-0 z-20 -mx-4 border-t border-border bg-card px-4 py-3 shadow-[0_-4px_12px_rgb(0_0_0/0.06)] sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8"
     >
       <div className="flex flex-wrap items-center justify-end gap-2">
         <Button asChild variant="secondary">

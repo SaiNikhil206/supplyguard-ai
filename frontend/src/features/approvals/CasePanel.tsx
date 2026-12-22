@@ -13,7 +13,7 @@ export interface CasePanelProps {
   onNotice: (message: string, tone: 'success' | 'error') => void;
 }
 
-const shell = 'rounded-2xl border border-border/60 bg-card/80 shadow-sm backdrop-blur';
+const shell = 'rounded-lg border border-border bg-card shadow-soft';
 
 export function CasePanel({ caseId, canDecide, actor, onNotice }: CasePanelProps) {
   const q = useWatchedCase(caseId);

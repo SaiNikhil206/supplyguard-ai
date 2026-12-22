@@ -35,7 +35,6 @@ export default {
         text: h('foreground'),
         'primary-fg': h('primary-foreground'),
         sidebar: { DEFAULT: h('sidebar'), fg: h('sidebar-fg'), muted: h('sidebar-muted'), border: h('sidebar-border') },
-        warm: { DEFAULT: h('warm'), foreground: h('warm-foreground') },
         hero: { DEFAULT: h('hero-from'), to: h('hero-to'), foreground: h('hero-foreground'), muted: h('hero-muted') },
         success: tone('success'),
         warning: tone('warning'),
@@ -66,8 +65,6 @@ export default {
       },
       backgroundImage: {
         'sidebar-gradient': 'linear-gradient(180deg, hsl(var(--sidebar-from)) 0%, hsl(var(--sidebar-to)) 100%)',
-        'brand-gradient': 'linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--brand-2)) 100%)',
-        'warm-gradient': 'linear-gradient(135deg, hsl(var(--warm)) 0%, hsl(var(--brand-3)) 100%)',
       },
       boxShadow: {
         soft: '0 1px 2px 0 hsl(var(--shadow) / 0.05)',

@@ -11,7 +11,7 @@ import { HistoryTable, QueueTable } from "@/features/approvals/Tables";
 import { StatStrip } from "@/components/patterns/StatStrip";
 
 const panel =
-  "rounded-2xl border border-border/60 bg-card/80 shadow-sm backdrop-blur";
+  "rounded-lg border border-border bg-card shadow-soft";
 
 const notify = (message: string, tone: "success" | "error") =>
   tone === "success" ? toast.success(message) : toast.error(message);

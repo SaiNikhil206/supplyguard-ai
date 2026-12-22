@@ -6,7 +6,7 @@ import { ComparisonChart } from './ComparisonChart';
 import { ComparisonTable } from './ComparisonTable';
 import { OptionCard } from './OptionCard';
 
-const panel = 'rounded-2xl border border-border/60 bg-card/80 p-5 shadow-sm backdrop-blur';
+const panel = 'rounded-lg border border-border bg-card p-5 shadow-soft';
 
 export function CaseRecommendations({ caseId }: { caseId: string }) {
   const q = useRiskCase(caseId);

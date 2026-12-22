@@ -2,10 +2,10 @@ import { PolarAngleAxis, RadialBar, RadialBarChart } from 'recharts';
 import type { RiskLevel } from '@/api/types';
 
 const COLOR: Record<RiskLevel, string> = {
-  LOW: '#10b981',
-  MEDIUM: '#f59e0b',
-  HIGH: '#f97316',
-  CRITICAL: '#e11d48',
+  LOW: 'hsl(var(--success-fill))',
+  MEDIUM: 'hsl(var(--warning-fill))',
+  HIGH: 'hsl(var(--high-fill))',
+  CRITICAL: 'hsl(var(--danger-fill))',
 };
 
 /** Radial 0-100 risk gauge exposed as an accessible meter. */
@@ -36,7 +36,7 @@ export function RiskGauge({ score, level }: { score?: number | null; level: Risk
       </RadialBarChart>
       <div aria-hidden="true" className="absolute inset-0 flex flex-col items-center justify-center">
         <span className="text-3xl font-semibold tabular-nums tracking-tight">{v}</span>
-        <span className="text-[10px] uppercase tracking-wider text-muted">of 100</span>
+        <span className="text-xs text-muted">of 100</span>
       </div>
     </div>
   );
