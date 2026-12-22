@@ -18,7 +18,7 @@ import { OffPathCounts, StatusRail } from '@/features/overview/StatusRail';
 import { SupplierMix, type MixField } from '@/features/overview/SupplierMix';
 import { CasesTrendChart } from '@/features/overview/TrendCharts';
 import { Widget, WidgetLink } from '@/features/overview/Widget';
-import { greeting, hasTrend, totalOf } from '@/features/overview/format';
+import { greeting, hasTrend, totalOf, trendWindow } from '@/features/overview/format';
 import {
   groupSuppliers,
   isOpenCase,
@@ -62,6 +62,7 @@ export default function ExecutiveOverview() {
   const supplierState = { isPending: suppliers.isPending, isError: suppliers.isError, onRetry: () => void suppliers.refetch() };
 
   const newCases = data && hasTrend(data.cases_trend) ? { n: totalOf(data.cases_trend), days: data.cases_trend.length } : null;
+  const caseSeries = newCases ? trendWindow(data!.cases_trend) : [];
   const stats: StatItem[] = data
     ? [
         {
@@ -116,12 +117,15 @@ export default function ExecutiveOverview() {
             className="xl:col-span-4"
             bodyClassName="pt-3"
             action={
-              cases.data && (
-                <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-accent px-2 text-xs font-semibold text-accent-foreground">
-                  <span data-testid="pending-count">{pending.length}</span>
-                  <span className="sr-only"> awaiting a decision</span>
-                </span>
-              )
+              <span className="flex shrink-0 items-center gap-3">
+                {cases.data && (
+                  <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-accent px-2 text-xs font-semibold text-accent-foreground">
+                    <span data-testid="pending-count">{pending.length}</span>
+                    <span className="sr-only"> awaiting a decision</span>
+                  </span>
+                )}
+                <WidgetLink to="/approvals">All approvals</WidgetLink>
+              </span>
             }
             {...caseState}
             skeleton="min-h-48"
@@ -161,7 +165,7 @@ export default function ExecutiveOverview() {
         {!isError && (
           <Widget
             title="Risk cases trend"
-            description={newCases ? `New cases per day, ${newCases.n} in ${newCases.days} days` : 'New cases per day'}
+            description={newCases ? `New cases per day, ${newCases.n} in ${caseSeries.length} days` : 'New cases per day'}
             className="xl:col-span-4"
             skeletonTestId="chart-skeleton"
             isPending={!data}
@@ -175,7 +179,7 @@ export default function ExecutiveOverview() {
             }
             skeleton="min-h-44"
           >
-            {data && <CasesTrendChart data={data.cases_trend} />}
+            {data && <CasesTrendChart data={caseSeries} />}
           </Widget>
         )}
         <Widget

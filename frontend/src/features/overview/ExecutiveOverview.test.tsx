@@ -1,3 +1,4 @@
+import { trendWindow } from './format';
 import { cloneElement, type ReactElement } from 'react';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -57,7 +58,7 @@ describe('ExecutiveOverview', () => {
     expect(within(hero).getByText('₹23,70,000')).toBeInTheDocument();
     expect(within(hero).getByText('across 3 open cases')).toBeInTheDocument();
     expect(within(hero).getByText('₹48.8L')).toBeInTheDocument();
-    expect(hero).toHaveTextContent('₹48.8L in the last 30 days');
+    expect(hero).toHaveTextContent('₹48.8L in the last 14 days');
     expect(screen.getByText('6 new in the last 30 days')).toBeInTheDocument();
     expect(screen.queryByText(/since /)).not.toBeInTheDocument();
     expect(within(hero).getByText('47%')).toBeInTheDocument();
@@ -69,8 +70,8 @@ describe('ExecutiveOverview', () => {
   it('gives each chart a text alternative with the total and the highest day', async () => {
     renderWithProviders({ path: '/' });
     await screen.findByRole('img', { name: 'Bar chart of new exposure per day' });
-    expect(screen.getByText('New exposure per day: total ₹48.8L in the last 30 days; highest ₹21L on 28 Nov.')).toBeInTheDocument();
-    expect(screen.getByText('New risk cases per day: total 6 in the last 30 days; highest 1 on 20 Nov.')).toBeInTheDocument();
+    expect(screen.getByText('New exposure per day: total ₹48.8L in the last 14 days; highest ₹21L on 28 Nov.')).toBeInTheDocument();
+    expect(screen.getByText('New risk cases per day: total 6 in the last 14 days; highest 1 on 20 Nov.')).toBeInTheDocument();
   });
 
   it('shows loading skeletons first', async () => {
@@ -124,8 +125,8 @@ describe('trend shapes', () => {
   it('draws one busy day after 29 empty ones', async () => {
     serve(3, 1_250_000);
     renderWithProviders({ path: '/' });
-    expect(await screen.findByText('New exposure per day: total ₹12.5L in the last 30 days; highest ₹12.5L on 2 Dec.')).toBeInTheDocument();
-    expect(screen.getByText('New risk cases per day: total 3 in the last 30 days; highest 3 on 2 Dec.')).toBeInTheDocument();
+    expect(await screen.findByText('New exposure per day: total ₹12.5L in the last 7 days; highest ₹12.5L on 2 Dec.')).toBeInTheDocument();
+    expect(screen.getByText('New risk cases per day: total 3 in the last 7 days; highest 3 on 2 Dec.')).toBeInTheDocument();
     expect(screen.getByText('3 new in the last 30 days')).toBeInTheDocument();
   });
 
@@ -135,6 +136,25 @@ describe('trend shapes', () => {
     expect(await screen.findByText('No new cases in the last 30 days')).toBeInTheDocument();
     expect(screen.getByText('No new exposure in the last 30 days')).toBeInTheDocument();
     expect(screen.queryByRole('img', { name: /per day/ })).not.toBeInTheDocument();
+  });
+});
+
+describe('trendWindow', () => {
+  const series = (length: number, ...daysAgo: number[]) =>
+    Array.from({ length }, (_, i) => ({ date: `d${i}`, value: daysAgo.includes(length - 1 - i) ? 1 : 0 }));
+
+  it.each([
+    ['only today', series(30, 0), 7],
+    ['a value 6 days ago', series(30, 6), 7],
+    ['a value 7 days ago', series(30, 7), 14],
+    ['a value 12 days ago', series(30, 12, 0), 14],
+    ['a value 20 days ago', series(30, 20), 30],
+    ['no value at all', series(30), 30],
+    ['three points', series(3, 0), 3],
+  ])('%s', (_name, points, length) => {
+    const shown = trendWindow(points);
+    expect(shown).toHaveLength(length);
+    expect(shown).toEqual(points.slice(-length));
   });
 });
 

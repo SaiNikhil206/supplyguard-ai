@@ -3,7 +3,7 @@ import type { DashboardSummary } from '@/api/types';
 import { compactInr } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { ExposureTrendChart } from './TrendCharts';
-import { hasTrend, totalOf } from './format';
+import { hasTrend, totalOf, trendWindow } from './format';
 import { CompactMoney } from './money';
 import { recoveryRate } from '@/lib/overviewStats';
 
@@ -12,7 +12,7 @@ const heroLink =
 
 /** The one strong moment on the page: value at risk, what was recovered and the exposure trend. */
 export function ExposureHero({ data, className }: { data: DashboardSummary; className?: string }) {
-  const series = data.exposure_trend;
+  const series = trendWindow(data.exposure_trend ?? []);
   const total = hasTrend(series) ? totalOf(series) : 0;
   const rate = recoveryRate(Number(data.recovered_value.amount), Number(data.exposure.amount));
   const open = `across ${data.open_cases} open ${data.open_cases === 1 ? 'case' : 'cases'}`;

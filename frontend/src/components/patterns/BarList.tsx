@@ -40,7 +40,7 @@ export function BarList({ items, className, ...rest }: BarListProps) {
         <li key={item.id}>
           <div className="flex items-baseline justify-between gap-3">
             {item.to ? (
-              <Link to={item.to} className="-mx-1 min-w-0 truncate rounded-sm px-1 font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <Link to={item.to} className="-mx-1 -my-1 min-w-0 truncate rounded-sm px-1 py-1 font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 {item.label}
               </Link>
             ) : (

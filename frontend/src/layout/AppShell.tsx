@@ -175,8 +175,8 @@ export function AppShell() {
             </div>
           )}
           <Breadcrumbs />
-          <div className={cn('ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1', onDetailPage && 'max-sm:flex-1 max-sm:shrink max-sm:justify-end')}>
-            <span className={cn('flex sm:mr-1', onDetailPage && 'max-sm:mr-auto')}>
+          <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1">
+            <span className="flex sm:mr-1">
               <ErpStatusPill compact={onDetailPage} />
             </span>
             <Button
