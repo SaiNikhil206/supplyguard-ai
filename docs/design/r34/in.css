@@ -1,0 +1,42 @@
+@tailwind base; @tailwind components; @tailwind utilities;
+@layer base {
+  :root {
+    --background: 216 36% 97.3%; --card: 0 0% 100%; --popover: 0 0% 100%; --surface-2: 216 30% 95%; --surface-3: 216 26% 91.5%;
+    --foreground: 218 50% 12%; --muted-text: 216 16% 37%;
+    --border: 216 24% 89%; --border-strong: 216 18% 78%; --input: 216 16% 57%; --ring: 217 85% 39%;
+    --primary: 217 85% 39%; --primary-hover: 217 88% 33%; --primary-active: 217 90% 28%; --primary-foreground: 0 0% 100%;
+    --accent: 217 88% 95.5%; --accent-foreground: 217 82% 28%;
+    --hero-from: 219 72% 13%; --hero-to: 217 78% 25%; --hero-glow: 214 88% 44%; --hero-foreground: 0 0% 100%; --hero-muted: 214 55% 83%;
+    --lime: 73 96% 44%; --shadow: 218 47% 20%;
+    --success: 150 80% 22%; --success-soft: 150 52% 93.5%; --success-line: 150 36% 76%; --success-fill: 156 70% 36%;
+    --warning: 32 95% 27%; --warning-soft: 42 100% 92%; --warning-line: 40 78% 70%; --warning-fill: 38 94% 47%;
+    --danger: 356 72% 41%; --danger-soft: 356 86% 96.3%; --danger-line: 356 66% 85%; --danger-fill: 354 74% 50%; --on-danger: 0 0% 100%; --on-warning: 32 95% 10%;
+    --info: 203 92% 27%; --info-soft: 203 82% 94.5%; --info-line: 203 58% 80%; --info-fill: 203 84% 42%;
+    --high: 20 92% 33%; --high-soft: 24 100% 94%; --high-line: 24 84% 80%; --high-fill: 23 92% 51%;
+    --sidebar: 216 34% 95.6%; --sidebar-fg: 217 24% 30%; --sidebar-muted: 216 15% 40%; --sidebar-border: 216 24% 88.5%;
+    color-scheme: light;
+  }
+  .dark {
+    --background: 218 36% 6.8%; --card: 218 30% 10.4%; --popover: 218 28% 13%; --surface-2: 218 26% 14%; --surface-3: 218 24% 18%;
+    --foreground: 214 36% 94%; --muted-text: 215 18% 71%;
+    --border: 217 20% 19.5%; --border-strong: 217 18% 29%; --input: 217 14% 46%; --ring: 217 92% 70%;
+    --primary: 217 92% 70%; --primary-hover: 217 95% 77%; --primary-active: 217 95% 82%; --primary-foreground: 218 60% 9%;
+    --accent: 217 52% 19%; --accent-foreground: 217 92% 88%;
+    --hero-from: 218 62% 13%; --hero-to: 217 64% 21%; --hero-glow: 214 80% 40%; --hero-muted: 214 50% 82%;
+    --lime: 73 96% 50%; --shadow: 220 60% 2%;
+    --success: 150 60% 58%; --success-soft: 152 48% 13%; --success-line: 152 36% 26%; --success-fill: 156 62% 46%;
+    --warning: 40 92% 62%; --warning-soft: 36 60% 13%; --warning-line: 38 48% 28%; --warning-fill: 38 90% 54%;
+    --danger: 356 92% 76%; --danger-soft: 356 48% 15.5%; --danger-line: 356 40% 32%; --danger-fill: 354 82% 62%; --on-danger: 356 60% 8%;
+    --info: 203 88% 68%; --info-soft: 205 58% 15%; --info-line: 205 44% 30%; --info-fill: 203 80% 54%;
+    --high: 25 95% 68%; --high-soft: 22 58% 14.5%; --high-line: 22 46% 30%; --high-fill: 23 92% 58%;
+    --sidebar: 218 34% 8.4%; --sidebar-fg: 214 22% 82%; --sidebar-muted: 215 16% 66%; --sidebar-border: 217 20% 17%;
+    color-scheme: dark;
+  }
+  * { @apply border-border; }
+  body { @apply bg-background font-sans text-sm text-foreground antialiased; }
+  table, dd, .num { font-variant-numeric: tabular-nums; }
+}
+
+@layer components {
+  .hero-surface { background-color: hsl(var(--hero-to)); background-image: radial-gradient(90% 130% at 88% -20%, hsl(var(--hero-glow) / 0.5) 0%, transparent 60%), linear-gradient(120deg, hsl(var(--hero-from)) 10%, hsl(var(--hero-to)) 100%); color: hsl(var(--hero-foreground)); }
+}

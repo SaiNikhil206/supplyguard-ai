@@ -447,3 +447,20 @@
 - **Done in:** -
 - **Notes:** Roop 7 Dec: "some pages have gaps in cards; login and a few pages very basic; make it a rich enterprise-level application; test at 100% window size and on big screens". Login and branding are in R-29. Plan: piece | runs as | model / effort | branch -- Overview, Supplier detail, Case detail | nested session | sonnet / medium | `--insight` ; AI Usage, Lifecycle, Integration, What-if, Reconciliation | nested session | sonnet / medium | `--admin` ; Risk list, Suppliers list, Approvals, Recommendations, Audit, Settings, Profile + shared PageHeader | nested session | sonnet / medium | `--lists` ; tests | test-runner | haiku / low ; design review | design:design-critique + reviewer-lite.
 
+### R-34: Visual excellence - design system v4 and page polish
+- **Status:** in-progress
+- **Sprint:** S5 (22-26 Dec) | **Est:** 2d | **Depends:** R-27
+- **Branch:** `roop/R-34-visual-excellence`
+- **Model hint:** sonnet / medium
+- **Deliverables:** design system v4 per `docs/DESIGN_DIRECTION.md` (tokens, type scale, radius, depth, motion, self-hosted fonts); one shared version of every repeated component (page header, stat strip, chart card, tabs, segmented control, pagination, stage rail); restyled app shell and all screens; loading, empty, error and success states; motion with reduced-motion support; layout fixed at every width. Frontend only: no API, route, role or business-logic change.
+- **Acceptance:**
+  - [ ] v4 tokens are the only colour source: no raw palette classes or hex colours in `src/components`, `src/features`, `src/layout`, `src/pages` (guard test); fonts self-hosted, no Google Fonts request
+  - [ ] One of each shared component; the duplicate page headers, stat cards, chart cards and paginations are deleted
+  - [ ] Roop approved the pilot (app shell + Overview, before/after screenshots) before the other pages were restyled
+  - [ ] Every screen follows v4; before/after screenshots checked at 1440 light, 1440 dark and 375
+  - [ ] No horizontal page scroll, clipped content, card overflow or empty chart at 375, 768, 1366, 1440, 1920 and 2560 px (measured by script)
+  - [ ] WCAG 2.2 AA kept: axe tests green, contrast test covers the new tokens, visible focus, 24 px minimum targets, reduced motion respected
+  - [ ] No functionality removed: routes, roles, API calls, test ids and tour anchors unchanged; existing tests green (only style assertions updated)
+  - [ ] `python scripts/run_checks.py` green
+- **Done in:** -
+- **Notes:** Roop 22 Dec: "Frontend UI/UX modernization & visual excellence" brief (elevate the existing identity, no random redesign, no removed features, no unnecessary dependencies). Audit 22 Dec found: page scrolls sideways at 375 px on AI Usage, Integrations, Lifecycle, What-if, Settings and Recommendations (60-column grid); "Suppliers by category" chart renders blank; 4 page headers, 5 stat cards, 4 paginations; muddy status tints; Google Fonts load late. Visual reference while building: `docs/design/r34/`. Plan: piece | runs as | model / effort | branch -- tokens, fonts, shared components, then duplicates + dialogs + forms + grid fix | nested session | sonnet / medium | `--foundation` ; app shell + Overview (pilot) | nested session | sonnet / medium | `--pilot` ; STOP: Roop approves the pilot ; risk list, case detail, approvals, recommendations, what-if | nested session | sonnet / medium | `--risk` ; suppliers, supplier detail, lifecycle, integrations, audit, reconciliation, AI usage, settings, profile, login, 404 | nested session | sonnet / medium | `--suppliers-admin` ; all suites | subagent test-runner | haiku / low | - ; review | subagent reviewer-lite | sonnet / medium | -.
