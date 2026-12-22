@@ -16,7 +16,7 @@ describe('Risk case detail /risk/:id', () => {
   it('renders header, event, PO rows and total exposure', async () => {
     renderWithProviders({ path: '/risk/RC-000045' });
     expect(await screen.findByRole('heading', { level: 1, name: 'RC-000045' })).toBeInTheDocument();
-    const crumb = screen.getByRole('navigation', { name: 'Breadcrumb' });
+    const crumb = screen.getByRole('navigation', { name: 'Location' });
     expect(within(crumb).getByRole('link', { name: 'Risk Command Center' })).toHaveAttribute('href', '/risk');
     const header = screen.getByRole('heading', { level: 1 }).closest('header') as HTMLElement;
     expect(within(header).getByText('Pending approval')).toHaveAttribute('data-status', 'PENDING_APPROVAL');

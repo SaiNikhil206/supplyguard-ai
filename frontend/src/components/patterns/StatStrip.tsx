@@ -111,7 +111,7 @@ function CellBody({ item }: { item: StatItem }) {
           )}
           {item.label}
         </span>
-        <span className="flex flex-wrap items-baseline gap-x-2">
+        <span className="mt-1.5 flex flex-wrap items-baseline gap-x-2">
           <span className="text-2xl font-semibold tracking-[-0.02em] text-foreground">
             <Value value={item.value} />
           </span>

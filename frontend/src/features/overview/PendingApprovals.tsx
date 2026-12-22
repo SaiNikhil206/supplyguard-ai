@@ -1,8 +1,8 @@
 import { ArrowRight, CircleCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { RiskCaseListItem } from '@/api/types';
-import { Button, SeverityBadge } from '@/components/ui';
-import { CompactMoney, wholeMoney } from './money';
+import { Button, SeverityBadge, formatMoney } from '@/components/ui';
+import { CompactMoney } from './money';
 
 const DAY = 86_400_000;
 
@@ -42,7 +42,7 @@ export function PendingApprovals({ cases }: { cases: RiskCaseListItem[] }) {
       <dl className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-md border border-border bg-border">
         <div className="bg-surface-2 px-3 py-2">
           <dt className="text-xs text-muted">Exposure</dt>
-          <dd className="font-semibold">{wholeMoney(first.exposure)}</dd>
+          <dd className="font-semibold">{formatMoney(first.exposure)}</dd>
         </div>
         <div className="bg-surface-2 px-3 py-2">
           <dt className="text-xs text-muted">Purchase orders</dt>

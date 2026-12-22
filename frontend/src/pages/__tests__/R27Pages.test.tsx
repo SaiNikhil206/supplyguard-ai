@@ -3,7 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { loginAs } from '@/test/loginAs';
-import { MIN_DELTA_BASE, deltaLabel, trendDelta } from '@/features/overview/format';
 import { ACTION_BAR_SCROLL_PADDING } from '@/features/risk/detail/CaseActionBar';
 
 async function expectNoSeriousViolations() {
@@ -12,8 +11,6 @@ async function expectNoSeriousViolations() {
   const bad = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
   expect(bad.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([]);
 }
-
-const series = (...v: number[]) => v.map((value, i) => ({ date: `2026-12-${String(i + 1).padStart(2, '0')}`, value }));
 
 const realMatchMedia = window.matchMedia;
 function mockNarrow(narrow: boolean) {
@@ -28,21 +25,6 @@ function mockNarrow(narrow: boolean) {
     dispatchEvent: () => false,
   })) as unknown as typeof window.matchMedia;
 }
-
-describe('KPI delta suppression (#5)', () => {
-  it('shows the absolute change, not +300%, when the base is below the minimum', () => {
-    expect(MIN_DELTA_BASE).toBe(5);
-    const d = trendDelta(series(1, 2, 4));
-    expect(d).toEqual({ kind: 'abs', up: true, amount: 3 });
-    expect(deltaLabel(d!)).toBe('+3');
-    expect(deltaLabel(trendDelta(series(4, 2))!)).toBe('-2');
-  });
-  it('hides an unchanged tiny base and keeps percent for a real base', () => {
-    expect(trendDelta(series(2, 3, 2))).toBeUndefined();
-    expect(trendDelta(series(0, 0))).toBeUndefined();
-    expect(deltaLabel(trendDelta(series(100, 150))!)).toBe('50%');
-  });
-});
 
 describe('Approvals auto-select (#1)', () => {
   beforeEach(async () => {

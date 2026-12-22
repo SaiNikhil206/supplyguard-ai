@@ -9,7 +9,7 @@ const PILL =
   'inline-flex h-8 max-w-[14rem] items-center gap-2 rounded-full border border-border bg-card px-3 text-13 font-medium text-foreground';
 
 /** Header pill: ERP source name (from the API) + connection state. Links to /integrations only for roles that can open it. */
-export function ErpStatusPill() {
+export function ErpStatusPill({ compact = false }: { compact?: boolean }) {
   const { data, isPending, isError } = useErpStatus();
   const { hasRole } = useAuth();
   if (isPending) {
@@ -34,11 +34,17 @@ export function ErpStatusPill() {
       .join(' · ');
   }
   const label = state ? `ERP: ${name}, ${state}` : name;
+  // Detail pages on phones: a round dot-only target, with the same accessible name and behaviour.
+  const shape = cn(PILL, compact && 'max-sm:h-10 max-sm:w-10 max-sm:justify-center max-sm:px-0');
   const content = (
     <>
       <span aria-hidden="true" className={cn('h-2 w-2 shrink-0 rounded-full', dot)} />
       {/* Phones keep the header short; the full name stays in the accessible name and the tooltip. */}
-      <span aria-hidden="true" className="sm:hidden">ERP</span>
+      {!compact && (
+        <span aria-hidden="true" className="sm:hidden">
+          ERP
+        </span>
+      )}
       <span className="hidden truncate sm:inline">{name}</span>
       {state && <span className="hidden font-normal text-muted sm:inline">{state}</span>}
     </>
@@ -53,12 +59,12 @@ export function ErpStatusPill() {
             to="/integrations"
             aria-label={label}
             data-testid="erp-pill"
-            className={cn(PILL, 'transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring')}
+            className={cn(shape, 'transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring')}
           >
             {content}
           </Link>
         ) : (
-          <span role="status" tabIndex={0} aria-label={label} data-testid="erp-pill" className={PILL}>
+          <span role="status" tabIndex={0} aria-label={label} data-testid="erp-pill" className={shape}>
             {content}
           </span>
         )}

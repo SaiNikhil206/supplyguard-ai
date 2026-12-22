@@ -1,10 +1,9 @@
-import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { DashboardSummary } from '@/api/types';
-import { compactInr, shortDate } from '@/lib/format';
+import { compactInr } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { ExposureTrendChart } from './TrendCharts';
-import { hasTrend, trendDelta } from './format';
+import { hasTrend, totalOf } from './format';
 import { CompactMoney } from './money';
 import { recoveryRate } from '@/lib/overviewStats';
 
@@ -13,10 +12,10 @@ const heroLink =
 
 /** The one strong moment on the page: value at risk, what was recovered and the exposure trend. */
 export function ExposureHero({ data, className }: { data: DashboardSummary; className?: string }) {
-  const delta = trendDelta(data.exposure_trend);
+  const series = data.exposure_trend;
+  const total = hasTrend(series) ? totalOf(series) : 0;
   const rate = recoveryRate(Number(data.recovered_value.amount), Number(data.exposure.amount));
   const open = `across ${data.open_cases} open ${data.open_cases === 1 ? 'case' : 'cases'}`;
-  const DeltaIcon = delta?.up ? ArrowUpRight : ArrowDownRight;
 
   return (
     <div
@@ -33,16 +32,7 @@ export function ExposureHero({ data, className }: { data: DashboardSummary; clas
           <p className="mt-1 text-5xl font-semibold tracking-[-0.035em]">
             <CompactMoney value={data.exposure} />
           </p>
-          <p className="mt-1.5 flex flex-wrap items-center gap-x-2 text-13 text-hero-muted">
-            {delta && (
-              <span className={cn('inline-flex items-center gap-1 font-semibold', delta.up ? 'text-hero-warn' : 'text-lime')}>
-                <DeltaIcon aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2.4} />
-                {delta.kind === 'pct' ? `${delta.amount}%` : compactInr(delta.amount)}
-                <span className="sr-only">{delta.up ? ' increase' : ' decrease'}</span>
-              </span>
-            )}
-            <span>{delta ? `since ${shortDate(data.exposure_trend[0].date)}, ${open}` : `A${open.slice(1)}`}</span>
-          </p>
+          <p className="mt-1.5 text-13 text-hero-muted">{open}</p>
         </div>
 
         <div className="w-full sm:max-w-[17rem]">
@@ -73,12 +63,20 @@ export function ExposureHero({ data, className }: { data: DashboardSummary; clas
         </div>
       </div>
 
-      {hasTrend(data.exposure_trend) ? (
-        <ExposureTrendChart data={data.exposure_trend} />
+      {total > 0 ? (
+        <>
+          <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-4 px-6 text-13 text-hero-muted">
+            <h3 className="font-medium">New exposure per day</h3>
+            <p>
+              <span className="font-semibold text-hero-foreground">{compactInr(total)}</span> in the last {series.length} days
+            </p>
+          </div>
+          <ExposureTrendChart data={series} />
+        </>
       ) : (
         <div className="flex min-h-36 flex-1 flex-col items-center justify-center gap-1 px-6 py-6 text-center">
-          <p className="text-sm font-medium">No trend data yet</p>
-          <p className="text-13 text-hero-muted">Exposure history will appear once disruptions are tracked.</p>
+          <p className="text-sm font-medium">{hasTrend(series) ? `No new exposure in the last ${series.length} days` : 'No trend data yet'}</p>
+          {!hasTrend(series) && <p className="text-13 text-hero-muted">Exposure history will appear once disruptions are tracked.</p>}
         </div>
       )}
     </div>

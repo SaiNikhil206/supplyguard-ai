@@ -45,7 +45,7 @@ export function Breadcrumbs() {
   }
 
   return (
-    <nav aria-label="Location" className="min-w-0">
+    <nav aria-label="Location" className={cn('min-w-0', !nested && 'hidden sm:block')}>
       <ol className="flex min-w-0 items-center gap-1.5 text-sm text-muted">
         {crumbs.map((c, i) => {
           const last = i === crumbs.length - 1;

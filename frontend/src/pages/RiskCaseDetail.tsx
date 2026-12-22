@@ -17,22 +17,9 @@ export default function RiskCaseDetail() {
   const { id } = useParams<{ id: string }>();
   const q = useRiskCase(id);
 
-  const crumb = (
-    <nav aria-label="Breadcrumb" className="mb-4 text-sm text-muted">
-      <Link className="hover:underline rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" to="/risk">
-        Risk Command Center
-      </Link>
-      <span aria-hidden="true"> / </span>
-      <span aria-current="page" className="text-text">
-        {id}
-      </span>
-    </nav>
-  );
-
   if (q.isPending) {
     return (
       <div className="min-w-0">
-        {crumb}
         <CaseDetailSkeleton />
       </div>
     );
@@ -43,7 +30,6 @@ export default function RiskCaseDetail() {
     if (api?.status === 404) {
       return (
         <div>
-          {crumb}
           <ErrorState title="Risk case not found" message={`No risk case with id ${id} exists for your tenant.`} />
           <p className="text-center">
             <Link className="text-primary hover:underline rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" to="/risk">
@@ -55,7 +41,6 @@ export default function RiskCaseDetail() {
     }
     return (
       <div>
-        {crumb}
         <ErrorState
           message={err.message || 'Could not load this risk case.'}
           correlationId={api?.correlationId ?? undefined}
@@ -68,10 +53,7 @@ export default function RiskCaseDetail() {
   const d = q.data;
   return (
     <div className="min-w-0 animate-in fade-in-0 space-y-6 duration-300">
-      <div className="space-y-4">
-        {crumb}
-        <CaseHeader detail={d} />
-      </div>
+      <CaseHeader detail={d} />
       <div className="grid gap-6 lg:grid-cols-3 2xl:grid-cols-[minmax(0,1fr)_26rem]">
         <div className="min-w-0 space-y-6 lg:col-span-2 2xl:col-span-1">
           <ImpactChainCard caseId={d.id} />

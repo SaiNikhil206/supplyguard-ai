@@ -34,7 +34,7 @@ export function UserMenu() {
         <DropdownMenuLabel className="font-normal">
           <div className="text-sm font-semibold">{me?.user.full_name ?? 'Guest'}</div>
           <div className="text-xs text-muted">{me?.user.email}</div>
-          <div className="mt-1 text-xs text-muted">{[me?.tenant.name, role].filter(Boolean).join(' · ')}</div>
+          <div className="mt-1 text-xs text-muted">{[me?.tenant.name, role].filter(Boolean).join(', ')}</div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => navigate('/profile')}>

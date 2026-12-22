@@ -46,29 +46,20 @@ describe('Executive Overview layout (R-34)', () => {
       'Top suppliers by exposure',
       'Suppliers by risk level',
       'Latest disruptions',
-      'Suppliers by category / region',
+      'Suppliers by category',
     ]) {
       expect(screen.getByRole('heading', { level: 2, name: t })).toBeInTheDocument();
     }
   });
 
-  it('has no orphan card: every row fills its columns at each breakpoint', async () => {
+  it('has no orphan card: one grid that pairs up at md and reads 7/5, 4/4/4, 8/4 from xl', async () => {
     renderWithProviders({ path: '/' });
     await ready();
-
-    const status = rowOf('Cases by status');
-    expect(status.tokens).toContain('xl:grid-cols-12');
-    expect(status.cards.map((c) => c.className.match(/xl:col-span-(\d+)/)?.[1])).toEqual(['7', '5']);
-
-    // Three equal cards; at md the first spans both columns so the rest share a row.
-    const three = rowOf('Risk cases trend');
-    expect(three.cards).toHaveLength(3);
-    expect(three.tokens).toEqual(expect.arrayContaining(['md:grid-cols-2', 'xl:grid-cols-3']));
-    expect(three.cards[0].className).toContain('md:col-span-2');
-    expect(three.cards[0].className).toContain('xl:col-span-1');
-
-    const last = rowOf('Latest disruptions');
-    expect(last.cards.map((c) => c.className.match(/xl:col-span-(\d+)/)?.[1])).toEqual(['8', '4']);
+    const grid = rowOf('Cases by status');
+    expect(grid.tokens).toEqual(expect.arrayContaining(['md:grid-cols-2', 'xl:grid-cols-12']));
+    expect(grid.cards.map((c) => Number(c.className.match(/xl:col-span-(\d+)/)?.[1]))).toEqual([7, 5, 4, 4, 4, 8, 4]);
+    // At md: full, pair, pair, full, full.
+    expect(grid.cards.map((c) => c.className.includes('md:col-span-2'))).toEqual([true, false, false, false, false, true, true]);
   });
 
   it('cards are flex columns (body grows) and stretch grids carry no items-start', async () => {

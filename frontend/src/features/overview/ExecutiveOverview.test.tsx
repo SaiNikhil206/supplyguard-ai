@@ -37,36 +37,40 @@ describe('ExecutiveOverview', () => {
     renderWithProviders({ path: '/' });
     expect(await screen.findByRole('heading', { level: 1, name: 'Executive Overview' })).toBeInTheDocument();
     const metrics = screen.getByRole('region', { name: 'Key metrics' });
-    await within(metrics).findByText('₹44,75,000.00');
+    await within(metrics).findByText('₹23,70,000');
     await within(metrics).findByText('Active shipments');
     for (const l of ['Suppliers', 'Open POs', 'Active shipments', 'Exposure', 'Open risk cases', 'Recovered value']) {
       expect(within(metrics).getAllByText(l).length).toBeGreaterThan(0);
     }
-    expect(within(metrics).getByText('₹21,00,000.00')).toBeInTheDocument();
+    expect(within(metrics).getByText('₹21,00,000')).toBeInTheDocument();
     expect(within(metrics).getByText('23')).toBeInTheDocument();
     expect(within(metrics).getByRole('link', { name: /^Open risk cases/ })).toHaveAttribute('href', '/risk');
     expect(within(metrics).getByRole('link', { name: /^Suppliers.*12/ })).toHaveAttribute('href', '/suppliers');
     expect(dashboardSummary.open_cases).toBeGreaterThan(0);
-    expect(screen.getByRole('img', { name: 'Area chart of exposure over time' })).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: 'Bar chart of open risk cases over time' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Bar chart of new exposure per day' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Bar chart of new risk cases per day' })).toBeInTheDocument();
   });
 
   it('shows the hero values: exposure, delta, open cases, recovery rate and its links', async () => {
     renderWithProviders({ path: '/' });
     const hero = await screen.findByTestId('exposure-hero');
-    expect(within(hero).getByText('₹44,75,000.00')).toBeInTheDocument();
-    expect(within(hero).getByText(`since ${shortDate(dashboardSummary.exposure_trend[0].date)}, across 3 open cases`)).toBeInTheDocument();
-    expect(within(hero).getByText('32%')).toBeInTheDocument();
-    expect(within(hero).getByRole('img', { name: 'Bar showing a 32% recovery rate' })).toBeInTheDocument();
+    expect(within(hero).getByText('₹23,70,000')).toBeInTheDocument();
+    expect(within(hero).getByText('across 3 open cases')).toBeInTheDocument();
+    expect(within(hero).getByText('₹48.8L')).toBeInTheDocument();
+    expect(hero).toHaveTextContent('₹48.8L in the last 30 days');
+    expect(screen.getByText('6 new in the last 30 days')).toBeInTheDocument();
+    expect(screen.queryByText(/since /)).not.toBeInTheDocument();
+    expect(within(hero).getByText('47%')).toBeInTheDocument();
+    expect(within(hero).getByRole('img', { name: 'Bar showing a 47% recovery rate' })).toBeInTheDocument();
     expect(within(hero).getByRole('link', { name: 'Exposure' })).toHaveAttribute('href', '/risk');
     expect(within(hero).getByRole('link', { name: 'View recovered cases' })).toHaveAttribute('href', '/risk?status=RECOVERED');
   });
 
-  it('gives each chart a text alternative with latest value and range', async () => {
+  it('gives each chart a text alternative with the total and the highest day', async () => {
     renderWithProviders({ path: '/' });
-    await screen.findByRole('img', { name: 'Area chart of exposure over time' });
-    expect(screen.getByText(/^Exposure: latest .* range .* to .*\.$/)).toBeInTheDocument();
-    expect(screen.getByText(/^Open risk cases: latest .* range .* to .*\.$/)).toBeInTheDocument();
+    await screen.findByRole('img', { name: 'Bar chart of new exposure per day' });
+    expect(screen.getByText('New exposure per day: total ₹48.8L in the last 30 days; highest ₹21L on 28 Nov.')).toBeInTheDocument();
+    expect(screen.getByText('New risk cases per day: total 6 in the last 30 days; highest 1 on 20 Nov.')).toBeInTheDocument();
   });
 
   it('shows loading skeletons first', async () => {
@@ -91,7 +95,7 @@ describe('ExecutiveOverview', () => {
     expect(alert).toHaveTextContent('cid-123');
     server.resetHandlers();
     await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
-    expect(await screen.findByText('₹44,75,000.00')).toBeInTheDocument();
+    expect(await screen.findByText('₹23,70,000')).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
@@ -103,7 +107,34 @@ describe('ExecutiveOverview', () => {
     );
     renderWithProviders({ path: '/' });
     expect(await screen.findAllByText('No trend data yet')).toHaveLength(2); // hero and cases trend
-    expect(screen.getByText('₹44,75,000.00')).toBeInTheDocument();
+    expect(screen.getByText('₹23,70,000')).toBeInTheDocument();
+  });
+});
+
+/** The two shapes the trends must handle: the mock's 30 days, and a live demo's single busy day. */
+describe('trend shapes', () => {
+  const flat = (last: number) => dashboardSummary.cases_trend.map((p, i) => ({ date: p.date, value: i === 29 ? last : 0 }));
+  const serve = (cases: number, exposure: number) =>
+    server.use(http.get(`${API}/dashboard/summary`, () => HttpResponse.json({ ...dashboardSummary, cases_trend: flat(cases), exposure_trend: flat(exposure) })));
+
+  beforeEach(async () => {
+    await loginAs('admin');
+  });
+
+  it('draws one busy day after 29 empty ones', async () => {
+    serve(3, 1_250_000);
+    renderWithProviders({ path: '/' });
+    expect(await screen.findByText('New exposure per day: total ₹12.5L in the last 30 days; highest ₹12.5L on 2 Dec.')).toBeInTheDocument();
+    expect(screen.getByText('New risk cases per day: total 3 in the last 30 days; highest 3 on 2 Dec.')).toBeInTheDocument();
+    expect(screen.getByText('3 new in the last 30 days')).toBeInTheDocument();
+  });
+
+  it('says so in words when every day is zero', async () => {
+    serve(0, 0);
+    renderWithProviders({ path: '/' });
+    expect(await screen.findByText('No new cases in the last 30 days')).toBeInTheDocument();
+    expect(screen.getByText('No new exposure in the last 30 days')).toBeInTheDocument();
+    expect(screen.queryByRole('img', { name: /per day/ })).not.toBeInTheDocument();
   });
 });
 

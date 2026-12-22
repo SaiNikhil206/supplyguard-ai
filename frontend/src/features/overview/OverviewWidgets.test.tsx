@@ -52,7 +52,8 @@ describe('Executive Overview widgets', () => {
     expect(await screen.findByRole('list', { name: 'Suppliers by category' })).toHaveTextContent('Electronics');
     await user.click(screen.getByRole('button', { name: 'Region' }));
     expect(screen.getByRole('button', { name: 'Region' })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('list', { name: 'Suppliers by country' })).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'Suppliers by country' }).children).toHaveLength(6);
+    expect(screen.getByRole('heading', { level: 2, name: 'Suppliers by region' })).toBeInTheDocument();
   });
 
   it('links pending approvals to the case and to /approvals, and the feed to the case', async () => {
@@ -76,7 +77,7 @@ describe('Executive Overview widgets', () => {
     server.use(http.get(`${API}/risk-cases`, () => HttpResponse.json({ error: { code: 'DOWNSTREAM_ERROR', message: 'x' } }, { status: 500 })));
     renderWithProviders({ path: '/' });
     expect((await screen.findAllByRole('button', { name: 'Retry' })).length).toBeGreaterThan(0);
-    expect(await screen.findByText('₹44,75,000.00')).toBeInTheDocument();
+    expect(await screen.findByText('₹23,70,000')).toBeInTheDocument();
   });
 
   it('shows empty states when there are no cases', async () => {

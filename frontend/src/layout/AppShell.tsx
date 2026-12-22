@@ -62,7 +62,7 @@ function usePageFade() {
 
 export function AppShell() {
   const pageRef = usePageFade();
-  // Detail pages need the phone header for their back link, so the ERP pill steps aside there (below sm only).
+  // Phones: detail pages show a back link and a compact ERP dot; other pages show the brand.
   const onDetailPage = /^\/(risk|suppliers)\/./.test(useLocation().pathname);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(readCollapsed);
@@ -156,7 +156,7 @@ export function AppShell() {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <DemoBanner />
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-border bg-background/85 px-4 backdrop-blur-md md:px-8">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-1 sm:gap-2 border-b border-border bg-background/85 px-4 backdrop-blur-md md:px-8">
           <Button
             variant="ghost"
             size="icon"
@@ -167,14 +167,22 @@ export function AppShell() {
           >
             <Menu aria-hidden="true" className="h-5 w-5" />
           </Button>
+          {!onDetailPage && (
+            <div className="flex min-w-0 items-center gap-2 sm:hidden" data-testid="header-brand">
+              <LogoMark className="h-8 w-8" />
+              {/* Emblem only on very narrow phones; the name stays readable to screen readers. */}
+              <Wordmark className="sr-only whitespace-nowrap text-sm min-[375px]:not-sr-only" />
+            </div>
+          )}
           <Breadcrumbs />
-          <div className="ml-auto flex shrink-0 items-center gap-1">
-            <span className={cn('mr-1 flex', onDetailPage && 'hidden sm:flex')}>
-              <ErpStatusPill />
+          <div className={cn('ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1', onDetailPage && 'max-sm:flex-1 max-sm:shrink max-sm:justify-end')}>
+            <span className={cn('flex sm:mr-1', onDetailPage && 'max-sm:mr-auto')}>
+              <ErpStatusPill compact={onDetailPage} />
             </span>
             <Button
               variant="ghost"
               size="icon"
+              className="hidden sm:inline-flex"
               aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
               onClick={toggleTheme}
             >
@@ -191,7 +199,7 @@ export function AppShell() {
           </div>
         </main>
         <footer className="px-4 pb-6 text-xs text-muted md:px-6 lg:px-8">
-          Built by EasyStepIn · © {new Date().getFullYear()} EasyStepIn
+          Built by EasyStepIn. © {new Date().getFullYear()} EasyStepIn
         </footer>
       </div>
     </div>

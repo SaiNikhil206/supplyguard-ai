@@ -18,7 +18,7 @@ export function UserBadge({ name, tenant, role }: UserBadgeProps) {
       </Avatar>
       <div className="hidden text-left leading-tight lg:block">
         <div className="text-sm font-medium text-foreground">{name ?? 'Guest'}</div>
-        <div className="text-xs text-muted">{[tenant, role].filter(Boolean).join(' · ') || 'Not signed in'}</div>
+        <div className="text-xs text-muted">{[tenant, role].filter(Boolean).join(', ') || 'Not signed in'}</div>
       </div>
     </div>
   );

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Activity, ArrowRight, Boxes, Building2, Truck } from 'lucide-react';
 import { useDashboardSummary, useRiskCases, useSuppliers } from '@/api/queries';
@@ -14,11 +15,10 @@ import { LatestCasesFeed } from '@/features/overview/LatestCases';
 import { CompactMoney } from '@/features/overview/money';
 import { PendingApprovals } from '@/features/overview/PendingApprovals';
 import { OffPathCounts, StatusRail } from '@/features/overview/StatusRail';
-import { SupplierMix } from '@/features/overview/SupplierMix';
+import { SupplierMix, type MixField } from '@/features/overview/SupplierMix';
 import { CasesTrendChart } from '@/features/overview/TrendCharts';
 import { Widget, WidgetLink } from '@/features/overview/Widget';
-import { deltaLabel, greeting, hasTrend, trendDelta } from '@/features/overview/format';
-import { shortDate } from '@/lib/format';
+import { greeting, hasTrend, totalOf } from '@/features/overview/format';
 import {
   groupSuppliers,
   isOpenCase,
@@ -44,6 +44,7 @@ export default function ExecutiveOverview() {
   const cases = useRiskCases({ page_size: 100 });
   const suppliers = useSuppliers({ page_size: 100 });
   const { me } = useAuth();
+  const [mixField, setMixField] = useState<MixField>('category');
 
   const { data, isError, error, refetch, dataUpdatedAt } = summary;
   const apiErr = error instanceof ApiError ? error : null;
@@ -60,7 +61,7 @@ export default function ExecutiveOverview() {
   const caseState = { isPending: cases.isPending, isError: cases.isError, onRetry: () => void cases.refetch() };
   const supplierState = { isPending: suppliers.isPending, isError: suppliers.isError, onRetry: () => void suppliers.refetch() };
 
-  const caseDelta = data ? trendDelta(data.cases_trend) : undefined;
+  const newCases = data && hasTrend(data.cases_trend) ? { n: totalOf(data.cases_trend), days: data.cases_trend.length } : null;
   const stats: StatItem[] = data
     ? [
         {
@@ -68,8 +69,7 @@ export default function ExecutiveOverview() {
           value: data.open_cases,
           icon: <Activity />,
           to: '/risk',
-          delta: caseDelta ? { label: deltaLabel(caseDelta), tone: caseDelta.up ? 'bad' : 'good' } : undefined,
-          hint: caseDelta ? `since ${shortDate(data.cases_trend[0].date)}` : 'need action',
+          hint: newCases ? `${newCases.n} new in the last ${newCases.days} days` : 'need action',
         },
         { label: 'Suppliers', value: data.suppliers, icon: <Building2 />, to: '/suppliers', hint: 'in your network' },
         { label: 'Open POs', value: data.open_pos, icon: <Boxes />, hint: 'awaiting delivery' },
@@ -133,11 +133,12 @@ export default function ExecutiveOverview() {
         {!isError && <StatStrip items={stats} loading={data ? undefined : 4} />}
       </section>
 
-      <div className="grid gap-5 xl:grid-cols-12">
+      {/* One grid, so cards pair up from md; from xl the rows are 7/5, 4/4/4 and 8/4. */}
+      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-12">
         <Widget
           title="Cases by status"
           description="From detection to recovery"
-          className="xl:col-span-7"
+          className="md:col-span-2 xl:col-span-7"
           action={<WidgetLink to="/risk">Open Risk Command Center</WidgetLink>}
           footer={<OffPathCounts cases={caseRows} />}
           {...caseState}
@@ -149,7 +150,7 @@ export default function ExecutiveOverview() {
         <Widget
           title="Open cases by severity"
           description={sample(cases.data?.count, caseRows.length) ?? 'Cases that still need action'}
-          className="xl:col-span-5"
+          className={isError ? 'md:col-span-2 xl:col-span-5' : 'xl:col-span-5'}
           action={<WidgetLink to="/risk">View open cases</WidgetLink>}
           {...caseState}
           empty={openCases.length === 0 ? { title: 'No open cases', description: 'Nothing needs action right now.' } : null}
@@ -157,18 +158,21 @@ export default function ExecutiveOverview() {
         >
           <SeverityDonut data={severityCounts(caseRows)} />
         </Widget>
-      </div>
-
-      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
         {!isError && (
           <Widget
             title="Risk cases trend"
-            description="Open cases per day"
-            className="md:col-span-2 xl:col-span-1"
+            description={newCases ? `New cases per day, ${newCases.n} in ${newCases.days} days` : 'New cases per day'}
+            className="xl:col-span-4"
             skeletonTestId="chart-skeleton"
             isPending={!data}
             isError={false}
-            empty={data && !hasTrend(data.cases_trend) ? { title: 'No trend data yet', description: 'Case history will appear once risk cases are opened.' } : null}
+            empty={
+              !data || (newCases && newCases.n > 0)
+                ? null
+                : newCases
+                  ? { title: `No new cases in the last ${newCases.days} days` }
+                  : { title: 'No trend data yet', description: 'Case history will appear once risk cases are opened.' }
+            }
             skeleton="min-h-44"
           >
             {data && <CasesTrendChart data={data.cases_trend} />}
@@ -177,6 +181,7 @@ export default function ExecutiveOverview() {
         <Widget
           title="Top suppliers by exposure"
           description="Open cases only"
+          className={isError ? 'xl:col-span-6' : 'xl:col-span-4'}
           action={<WidgetLink to="/suppliers">All suppliers</WidgetLink>}
           {...caseState}
           empty={top.length === 0 ? { title: 'No exposed suppliers', description: 'No open cases carry exposure.' } : null}
@@ -197,6 +202,7 @@ export default function ExecutiveOverview() {
         </Widget>
         <Widget
           title="Suppliers by risk level"
+          className={isError ? 'xl:col-span-6' : 'xl:col-span-4'}
           description={sample(suppliers.data?.count, supplierRows.length) ?? 'Current risk rating'}
           action={<WidgetLink to="/suppliers">Browse suppliers</WidgetLink>}
           {...supplierState}
@@ -205,13 +211,10 @@ export default function ExecutiveOverview() {
         >
           <RiskLevelStack data={riskLevelCounts(supplierRows)} />
         </Widget>
-      </div>
-
-      <div className="grid gap-5 xl:grid-cols-12">
         <Widget
           title="Latest disruptions"
           description="Most recent risk cases"
-          className="xl:col-span-8"
+          className="md:col-span-2 xl:col-span-8"
           bodyClassName="!px-2 !pb-2 !pt-2"
           action={<WidgetLink to="/risk">View all</WidgetLink>}
           {...caseState}
@@ -220,14 +223,19 @@ export default function ExecutiveOverview() {
           <LatestCasesFeed cases={latestCases(caseRows, 5)} />
         </Widget>
         <Widget
-          title="Suppliers by category / region"
+          title={mixField === 'category' ? 'Suppliers by category' : 'Suppliers by region'}
           description="Where the network is concentrated"
-          className="xl:col-span-4"
+          className="md:col-span-2 xl:col-span-4"
           {...supplierState}
           empty={supplierRows.length === 0 ? { title: 'No suppliers yet' } : null}
           skeleton="min-h-56"
         >
-          <SupplierMix byCategory={groupSuppliers(supplierRows, 'category')} byCountry={groupSuppliers(supplierRows, 'country')} />
+          <SupplierMix
+            field={mixField}
+            onFieldChange={setMixField}
+            byCategory={groupSuppliers(supplierRows, 'category', 5)}
+            byCountry={groupSuppliers(supplierRows, 'country', 5)}
+          />
         </Widget>
       </div>
     </div>

@@ -1,7 +1,8 @@
 import { Link, useParams } from 'react-router-dom';
-import { Activity, ChevronRight, Clock, Mail, PackageSearch, ShieldCheck, Timer, Wallet } from 'lucide-react';
+import { Activity, Clock, Mail, PackageSearch, ShieldCheck, Timer, Wallet } from 'lucide-react';
 import { useSupplier } from '@/api/queries';
 import { ApiError } from '@/api/client';
+import { useCrumbLabel } from '@/layout/crumbLabel';
 import type { SupplierDetail as SupplierDetailData } from '@/api/types';
 import { GradientRing, StatStrip } from '@/components/patterns';
 import { Badge, Button, EmptyState, ErrorState, Money, SeverityBadge, Skeleton } from '@/components/ui';
@@ -11,30 +12,6 @@ import { RiskGauge } from '@/features/suppliers/detail/RiskGauge';
 import { SupplierMonogram } from '@/features/suppliers/list/parts';
 import { flagFor } from '@/features/suppliers/list/risk';
 import { SUPPLIER_STATUS } from '@/features/suppliers/status';
-
-function Breadcrumb({ name }: { name?: string }) {
-  return (
-    <nav aria-label="Breadcrumb" className="text-sm text-muted">
-      <ol className="flex items-center gap-1">
-        <li>
-          <Link to="/suppliers" className="font-medium text-primary hover:underline rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-            Suppliers
-          </Link>
-        </li>
-        {name && (
-          <>
-            <li aria-hidden="true">
-              <ChevronRight className="h-3.5 w-3.5" />
-            </li>
-            <li aria-current="page" className="text-foreground">
-              {name}
-            </li>
-          </>
-        )}
-      </ol>
-    </nav>
-  );
-}
 
 function LoadingView() {
   return (
@@ -90,11 +67,11 @@ function Hero({ s }: { s: SupplierDetailData }) {
 export default function SupplierDetail() {
   const { id } = useParams<{ id: string }>();
   const q = useSupplier(id);
+  useCrumbLabel(q.data?.name);
 
   if (q.isPending) {
     return (
       <section className="space-y-6">
-        <Breadcrumb />
         <LoadingView />
       </section>
     );
@@ -105,7 +82,6 @@ export default function SupplierDetail() {
     if (err instanceof ApiError && err.status === 404) {
       return (
         <section className="space-y-6">
-          <Breadcrumb />
           <EmptyState
             icon={<PackageSearch />}
             title="Supplier not found"
@@ -121,7 +97,6 @@ export default function SupplierDetail() {
     }
     return (
       <section className="space-y-6">
-        <Breadcrumb />
         <ErrorState
           title="Could not load supplier"
           message={err.message}
@@ -136,7 +111,6 @@ export default function SupplierDetail() {
   const k = s.kpis;
   return (
     <section className="space-y-6">
-      <Breadcrumb name={s.name} />
       <Hero s={s} />
       <section aria-label="Supplier performance" className="space-y-3">
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 border-b border-border/50 pb-2">

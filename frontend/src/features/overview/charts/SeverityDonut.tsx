@@ -11,7 +11,7 @@ export function SeverityDonut({ data }: { data: CountDatum<Severity>[] }) {
   const slices = data.filter((d) => d.value > 0);
   const summary = `Open cases by severity: ${data.map((d) => `${d.value} ${d.label.toLowerCase()}`).join(', ')}; ${total} in total.`;
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-x-7 gap-y-3 sm:flex-row">
+    <div className="flex flex-1 flex-col items-center justify-center gap-x-7 gap-y-3 sm:flex-row md:flex-col lg:flex-row">
       <p className="sr-only">{summary}</p>
       <div role="img" aria-label="Donut chart of open risk cases by severity" className="relative h-40 w-40 shrink-0">
         <ResponsiveContainer width="100%" height="100%">

@@ -145,26 +145,25 @@ export const riskCaseList: RiskCaseListItem[] = [
   rc(40, 'CLOSED', 'MEDIUM', 11, 'SHIPMENT_DELAY', 'Cable shipment from Monterrey delayed 3 days', 47, 2, '310000.00', '2026-11-20T14:20:00Z'),
 ];
 
-/** 14 consecutive days ending 2026-11-30 (fixed anchor, Date arithmetic). */
-function trendDate(i: number): string {
-  const d = new Date(Date.UTC(2026, 10, 30));
-  d.setUTCDate(d.getUTCDate() - (13 - i));
-  return d.toISOString().slice(0, 10);
+/** Like the API: 30 days (ending 2 Dec 2026), each counting the cases CREATED that day, in any status. */
+function perDay(value: (c: RiskCaseListItem) => number) {
+  return Array.from({ length: 30 }, (_, i) => {
+    const d = new Date(Date.UTC(2026, 11, 2 - (29 - i))).toISOString().slice(0, 10);
+    return { date: d, value: riskCaseList.filter((c) => c.created_at.startsWith(d)).reduce((n, c) => n + value(c), 0) };
+  });
 }
+
+const openMockCases = riskCaseList.filter((c) => !['RECOVERED', 'CLOSED', 'REJECTED'].includes(c.status));
 
 export const dashboardSummary: DashboardSummary = {
   suppliers: suppliers.length,
   open_pos: suppliers.reduce((a, s) => a + s.open_po_count, 0),
   active_shipments: 23,
-  exposure: inr('4475000.00'),
-  open_cases: riskCaseList.filter((c) => !['RECOVERED', 'CLOSED', 'REJECTED'].includes(c.status)).length,
+  exposure: inr(openMockCases.reduce((n, c) => n + Number(c.exposure.amount), 0).toFixed(2)),
+  open_cases: openMockCases.length,
   recovered_value: inr('2100000.00'),
-  exposure_trend: Array.from({ length: 14 }, (_, i) => ({
-    date: trendDate(i),
-    value: 2_000_000 + ((i * 337_000) % 2_800_000),
-  })),
-  // Ends at the number of open cases above.
-  cases_trend: [0, 0, 1, 1, 1, 2, 2, 2, 3, 1, 1, 2, 3, 3].map((value, i) => ({ date: trendDate(i), value })),
+  exposure_trend: perDay((c) => Number(c.exposure.amount)),
+  cases_trend: perDay(() => 1),
 };
 
 const event45: DisruptionEvent = {

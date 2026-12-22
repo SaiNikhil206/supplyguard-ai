@@ -76,7 +76,7 @@ export function SidebarUserCard({ collapsed = false }: { collapsed?: boolean }) 
         <DropdownMenuContent side="right" align="end" className="w-56">
           <DropdownMenuLabel className="font-normal">
             <div className="text-sm font-semibold">{name}</div>
-            <div className="text-xs text-muted">{[role, me?.tenant.name].filter(Boolean).join(' · ')}</div>
+            <div className="text-xs text-muted">{[role, me?.tenant.name].filter(Boolean).join(', ')}</div>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={() => navigate('/profile')}>
@@ -111,7 +111,7 @@ export function SidebarUserCard({ collapsed = false }: { collapsed?: boolean }) 
         {avatar}
         <div className="min-w-0 leading-tight">
           <div className="truncate text-sm font-semibold text-foreground">{name}</div>
-          <div className="truncate text-xs text-sidebar-muted">{[role, me?.tenant.name].filter(Boolean).join(' · ') || 'Not signed in'}</div>
+          <div className="truncate text-xs text-sidebar-muted">{[role, me?.tenant.name].filter(Boolean).join(', ') || 'Not signed in'}</div>
         </div>
       </div>
       <div className="mt-2.5 flex items-center justify-between">

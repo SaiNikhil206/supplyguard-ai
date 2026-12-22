@@ -1,13 +1,21 @@
-import { useState } from 'react';
 import { BarList } from '@/components/patterns';
 import { Segmented } from '@/components/ui/Segmented';
 import type { CountDatum } from '@/lib/overviewStats';
 
 export type MixField = 'category' | 'country';
 
-/** Suppliers grouped by category or country (region), switchable. */
-export function SupplierMix({ byCategory, byCountry }: { byCategory: CountDatum[]; byCountry: CountDatum[] }) {
-  const [field, setField] = useState<MixField>('category');
+/** Suppliers grouped by category or country (region); the card owns the switch so its title can follow it. */
+export function SupplierMix({
+  field,
+  onFieldChange,
+  byCategory,
+  byCountry,
+}: {
+  field: MixField;
+  onFieldChange: (field: MixField) => void;
+  byCategory: CountDatum[];
+  byCountry: CountDatum[];
+}) {
   const data = field === 'category' ? byCategory : byCountry;
   const noun = field === 'category' ? 'category' : 'country';
   return (
@@ -15,7 +23,7 @@ export function SupplierMix({ byCategory, byCountry }: { byCategory: CountDatum[
       <Segmented<MixField>
         aria-label="Group suppliers by"
         value={field}
-        onValueChange={setField}
+        onValueChange={onFieldChange}
         items={[
           { value: 'category', label: 'Category' },
           { value: 'country', label: 'Region' },
