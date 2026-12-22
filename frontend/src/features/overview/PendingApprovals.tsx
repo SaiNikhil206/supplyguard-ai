@@ -75,7 +75,7 @@ export function PendingApprovals({ cases }: { cases: RiskCaseListItem[] }) {
           ))}
         </ul>
       )}
-      <div className="mt-auto flex items-center gap-2 pt-5">
+      <div className="mt-auto flex flex-wrap items-center gap-2 pt-5">
         <Button asChild className="flex-1">
           <Link to={decideHref(first.id)}>
             Review and decide

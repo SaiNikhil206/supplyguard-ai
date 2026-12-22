@@ -56,7 +56,7 @@ export function ExposureHero({ data, className }: { data: DashboardSummary; clas
             ) : (
               <span>No recovery data yet</span>
             )}
-            <Link to="/risk?status=RECOVERED" className={cn(heroLink, 'font-medium text-hero-foreground')}>
+            <Link to="/risk?status=RECOVERED" className={cn(heroLink, '-my-1 inline-block py-1 font-medium text-hero-foreground')}>
               View recovered cases
             </Link>
           </p>
