@@ -33,6 +33,13 @@ The last two live in the Overview folder. Import them, do not copy them. If one 
 
 **Test with real shapes of data,** not only the sample data: one row, no rows, many rows, a 60-character supplier name, an amount in crores, a missing value, and (live demo) every case created on the same day.
 
+**What the real backend showed** (trial on 23 Dec with the seed data; the sample data hides all of it, so cover these with a test that uses the same shape of data):
+- 48 of 60 suppliers have no risk score (`insufficient_evidence: true`, `score: null`). That state is the normal one, not an exception.
+- The second company counts in USD. Never write ₹ yourself: use `Money`, or `compactMoney` from `@/lib/format` for short amounts in charts.
+- Names are longer ("Meridian Electronics Pvt Ltd"). A new system has a handful of audit rows, no AI usage and no recommendations.
+- `proposed_action` of a recommendation can be an empty object.
+- Procurement manager and viewer see other things than the admin. Look at your pages with all three roles.
+
 **Few rows, few values:** a list with one to three rows starts at the top of its card and one quiet line below says what will appear there; it never floats in the middle. Charts per day use `trendWindow` from `@/features/overview/format` (shortest of 7, 14 or 30 days that holds every value) and a faint track behind each day instead of grid lines, as in `src/features/overview/TrendCharts.tsx`. On a fresh system say "nothing yet" once per page, not in every card.
 
 **Layout:** cards in one row end at the same height and are filled; no empty column, no orphan card, no box inside a box inside a box. Titles wrap to two lines before they are cut. Status and amount columns are only as wide as their content. Dates are "2 Dec 2026", never `2026-12-02`. No middle dots between facts, no "1 / 1", no "1 days", no raw enum names.
@@ -61,6 +68,8 @@ Today: the severity counts already filter (`StatStrip`, `?severity=`), but each 
 Today: 3,200 px long, right column half empty, 8-step stepper with raw state names, tinted boxes inside boxes, a muddy "flags" box, a sticky bar that covers content; on phones the exposure is cut off and the impact tree is squeezed.
 - Header: title, severity, supplier, one line of facts (case number, created, updated), then `StageRail variant="full"` with times.
 - Two columns from 1024 px: left the story (what happened, AI analysis with evidence, impact chain, affected purchase orders), right the decision (exposure, risk score, recommendation, approvals and executions, history). Both columns end at about the same height; move a card if they do not.
+- While a case is still being analysed, the right column is three cards with one line each ("No activity yet", "No approvals yet", "No executions yet"). Show one card until there is something to tell.
+- The button in the action bar says "Review and decide" only for PROCUREMENT_MANAGER; other roles read "View approval", as on the Overview.
 - Impact chain (`data-tour="impact-chain"`) is readable at 375 px: levels below each other with an indent line instead of columns.
 - Action bar: the page keeps enough bottom padding that the last card is never covered, also on phones.
 - AI analysis (`data-tour="ai-analysis"`): fact, inference and missing data keep their labels. Missing information is a plain list with "why it matters", not a warning box.
@@ -72,6 +81,7 @@ Today: 3,060 px long, half of the width empty, options that cannot be used are f
 - An option that cannot be approved keeps full contrast and says why in one sentence with an icon.
 - One comparison table (cost, delivery, risk, confidence) with the best value of each row in bold. The charts go only if every number they show is in the table; otherwise keep one of them as a `BarList`.
 - The case switcher is a normal select in the page header.
+- The page crashes when `proposed_action` is `{}` (`src/features/recommendations/format.ts:12`). Say "No action details" instead. The Approval Center then prints "PO" without a number: same rule there.
 
 ### Approval Center (`/approvals`)
 Today: a dark grey box for the disabled comment, three grey disabled buttons, "PO PO-1001" (`DecisionForm.tsx`), a faded option that cannot be approved (`opacity-70`, fails contrast), and a large empty area below a short waiting list.
@@ -98,16 +108,19 @@ Today: risk cell in three lines (97 px rows), globe emoji plus country code, sta
 ### Supplier detail (`/suppliers/:id`)
 Today: the score 82 as a large ring and again as a number below it, "Not available" in number size, a history card inside a card, columns of different height.
 - One risk panel: score, level, the factors as a `BarList`, when it was calculated. A missing value is a normal sentence that says why.
+- Without a score the panel falls apart today: at 375 px the grey note is 30 px wide with one word per line and content sticks out 80 px past the card; at 1440 px two thirds of the panel are empty and "Score history" is a heading without content. Make it one full-width note, the missing inputs as readable words ("defect rate", not `defect ppm`), the coverage as a bar, and no heading without content.
 - Profile facts as a definition list, disruption history with mini stage rails, linked cases.
 
 ### Supplier Lifecycle (`/lifecycle`)
 Today: the fifth column of the board is cut off at 1440 px without a hint that it scrolls, and short columns leave tall empty boxes.
 - The board fits at 1440 px; below that it scrolls inside its card with an edge shadow and keyboard focus.
+- With the seed data 51 suppliers are "Active": the page is 5,577 px tall at 1440 px, and the other columns are empty boxes of the same height. Show the first 8 cards of a column and a "Show all 51" button, and let each column be only as tall as its cards.
 - Lifecycle and Scorecard pass skeletons as values today: use `loading={n}`.
 
 ### Integration Center (`/integrations`)
 Today: a large ring and two very large green bars for "2 of 2", two cards of different layout, four separate event cards.
 - One overall state in words ("Both connections are healthy"), then the connections as equal cards or a compact list: name, state, latency, last sync, last error. Events of the last 24 hours as a `StatStrip`.
+- The backend reports exactly two connections (ERP and Boomi), and both can be down or not configured at the same time. The sentence must be true then as well.
 
 ### Audit Center (`/audit`)
 Today: raw action and state names in heavy pills, times in mono like `2026-12-02 10:16:41 UTC`, 8 lines of filters on phones.
@@ -127,7 +140,7 @@ Today: fine in structure; fields are wider than their content and the page ends 
 - Forms at most 720 px wide, label above control, save bar only when something changed. Tabs scroll sideways inside their row.
 
 ### Profile (`/profile`), 404
-- Profile: identity on top, then the facts, then preferences; no empty right half. 404: what happened, link to the Overview and "Go back".
+- Profile: identity on top, then the facts, then preferences; no empty right half. 404: what happened, link to the Overview and "Go back". It looks like the error page `src/pages/RouteError.tsx`.
 
 ### Login (`/login`)
 Roop called the old login "very basic". Left panel is the `hero-surface` with the full logo on its white chip, the headline, the three points and a quiet drawing of the stage rail; right side a calm form (`Field`, 44 px controls, show password, "Remember me", "Forgot password?"). The demo hint and the footer lose their mono and middle dots; demo users show their role in words ("Admin", "Procurement manager", "Viewer"). On phones the panel shrinks to logo and headline. Errors stay where they are announced today.
