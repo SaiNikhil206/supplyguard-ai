@@ -49,7 +49,3 @@ export const navItems: NavItem[] = [
   { path: '/admin/ai-usage', label: 'AI Usage & Billing', short: 'AI Usage & Billing', icon: Coins, group: 'Governance', roles: ['ADMIN'] },
   { path: '/settings', label: 'Settings', short: 'Settings', icon: Settings, group: 'Governance', roles: ['ADMIN'] },
 ];
-
-/** Neutral icon tile: monochrome slate on a light-gray tile. The active item recolours it to the brand accent (see SidebarNav). */
-export const navIconTile = 'bg-slate-100 text-slate-600 dark:bg-white/5 dark:text-slate-300';
-export const navIconTileActive = 'bg-primary/10 text-primary dark:bg-primary/20';

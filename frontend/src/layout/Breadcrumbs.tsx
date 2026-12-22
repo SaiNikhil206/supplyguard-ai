@@ -1,15 +1,30 @@
 import { Fragment } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { useCrumbLabelValue } from './crumbLabel';
 import { navItems } from './nav';
 
 type Crumb = { label: string; to?: string };
 
-/** Workspace > Section (> Details on a nested URL). Profile has its own crumb. */
+const safeDecode = (s: string) => {
+  try {
+    return decodeURIComponent(s);
+  } catch {
+    return s;
+  }
+};
+
+/**
+ * Workspace > Section (> name of the record on a nested URL). Profile has its own crumb.
+ * Below `md` only the current section shows, or on a nested page a back link to the parent section.
+ */
 export function Breadcrumbs() {
   const { pathname } = useLocation();
+  const named = useCrumbLabelValue();
   const segments = pathname.split('/').filter(Boolean);
   const crumbs: Crumb[] = [{ label: 'Workspace', to: '/' }];
+  let nested = false;
 
   if (!segments.length) {
     crumbs.push({ label: 'Overview' });
@@ -21,32 +36,36 @@ export function Breadcrumbs() {
       .filter((i) => i.path !== '/' && (pathname === i.path || pathname.startsWith(`${i.path}/`)))
       .sort((a, b) => b.path.length - a.path.length)[0];
     if (section) {
-      const deeper = pathname !== section.path && pathname !== `${section.path}/`;
-      crumbs.push(deeper ? { label: section.short, to: section.path } : { label: section.short });
-      if (deeper) crumbs.push({ label: 'Details' });
+      nested = pathname !== section.path && pathname !== `${section.path}/`;
+      crumbs.push(nested ? { label: section.short, to: section.path } : { label: section.short });
+      if (nested) crumbs.push({ label: named ?? safeDecode(segments[segments.length - 1]) });
     } else {
       crumbs.push({ label: 'Not found' });
     }
   }
 
   return (
-    <nav aria-label="Location" className="hidden min-w-0 md:block">
-      <ol className="flex items-center gap-1.5 text-sm text-muted">
+    <nav aria-label="Location" className="min-w-0">
+      <ol className="flex min-w-0 items-center gap-1.5 text-sm text-muted">
         {crumbs.map((c, i) => {
           const last = i === crumbs.length - 1;
+          const parent = nested && i === crumbs.length - 2;
+          // Phones keep one item: the parent (as a back link) on nested pages, else the current page.
+          const onPhone = nested ? parent : last;
           return (
             <Fragment key={`${c.label}-${i}`}>
-              {i > 0 && <ChevronRight aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />}
-              <li className="truncate">
+              {i > 0 && <ChevronRight aria-hidden="true" className="hidden h-3.5 w-3.5 shrink-0 text-border-strong md:block" />}
+              <li className={cn('min-w-0 truncate', !onPhone && 'hidden md:block', !last && 'shrink-0')}>
                 {c.to && !last ? (
                   <Link
                     to={c.to}
-                    className="rounded-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="inline-flex items-center gap-1 rounded-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring coarse:min-h-11"
                   >
+                    {parent && <ChevronLeft aria-hidden="true" className="h-4 w-4 md:hidden" />}
                     {c.label}
                   </Link>
                 ) : (
-                  <span aria-current={last ? 'page' : undefined} className={last ? 'font-semibold text-foreground' : undefined}>
+                  <span aria-current={last ? 'page' : undefined} className={last ? 'font-medium text-foreground' : undefined}>
                     {c.label}
                   </span>
                 )}

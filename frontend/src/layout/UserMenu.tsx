@@ -26,7 +26,7 @@ export function UserMenu() {
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label="User menu"
-        className="flex items-center rounded-full p-1 pr-2 transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:pr-3"
+        className="flex items-center rounded-md py-1 pl-1 pr-1 transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring coarse:min-h-11 lg:pr-2"
       >
         <UserBadge name={me?.user.full_name} tenant={me?.tenant.name} role={role} />
       </DropdownMenuTrigger>

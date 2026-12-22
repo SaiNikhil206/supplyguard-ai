@@ -5,7 +5,8 @@ import { ChevronDown, Landmark, Pin, PinOff, Search, Shield, X, type LucideIcon 
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui';
 import { useAuth } from '@/auth/AuthProvider';
-import { navGroups, navItems, navIconTile, navIconTileActive, type NavGroup, type NavItem } from './nav';
+import { navGroups, navItems, type NavGroup, type NavItem } from './nav';
+import { isNavActive, navGroupLabelClass, navIconClass, navRowClass, navTileClass } from './navStyles';
 import { GROUPS_KEY, PINS_KEY, isBoolRecord, isStringArray, usePersistedState } from './sidebarV2/prefs';
 import { useNavBadges, type NavBadge } from './sidebarV2/useNavBadges';
 
@@ -27,9 +28,7 @@ const FOCUS = 'data-v2-focus';
 
 const focusRing = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-sidebar';
 
-/** Soft layered "lift" used on hover; the translate is dropped when the user prefers reduced motion. */
-const lift =
-  'transition-[transform,box-shadow,background-color,color] duration-150 hover:-translate-y-px hover:bg-surface-2 hover:shadow-[0_1px_2px_rgba(15,23,42,0.06),0_4px_10px_-4px_rgba(15,23,42,0.12)] motion-reduce:transition-none motion-reduce:hover:translate-y-0';
+const hover = 'transition-colors hover:bg-foreground/5';
 
 function CountBadge({ badge }: { badge?: NavBadge }) {
   if (!badge) return null;
@@ -38,7 +37,7 @@ function CountBadge({ badge }: { badge?: NavBadge }) {
       <span
         aria-hidden="true"
         data-testid="nav-badge"
-        className="ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-bold leading-none text-primary-foreground"
+        className="ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-semibold leading-none text-primary-foreground"
       >
         {badge.count > 99 ? '99+' : badge.count}
       </span>
@@ -51,11 +50,8 @@ function CountBadge({ badge }: { badge?: NavBadge }) {
 
 function IconTile({ icon: Icon, active }: { icon: LucideIcon; active: boolean }) {
   return (
-    <span
-      aria-hidden="true"
-      className={cn('flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors', active ? navIconTileActive : navIconTile)}
-    >
-      <Icon className="h-[1.05rem] w-[1.05rem]" />
+    <span aria-hidden="true" className={navTileClass(active)}>
+      <Icon className={navIconClass(active)} strokeWidth={active ? 2.1 : 1.8} />
     </span>
   );
 }
@@ -79,10 +75,10 @@ function NavRow({ item, badge, pinned, onTogglePin, onNavigate, idSuffix }: RowP
         {...{ [FOCUS]: '' }}
         className={({ isActive }) =>
           cn(
-            'relative z-10 flex min-h-9 items-center gap-3 rounded-xl py-1 pl-1.5 pr-9 text-sm font-medium',
+            navRowClass,
+            'pr-9',
             focusRing,
-            lift,
-            isActive ? 'font-semibold text-primary hover:bg-transparent hover:shadow-none' : 'text-sidebar-fg hover:text-foreground',
+            isActive ? 'font-semibold text-foreground' : cn('font-medium text-sidebar-fg hover:text-foreground', hover),
           )
         }
       >
@@ -100,7 +96,7 @@ function NavRow({ item, badge, pinned, onTogglePin, onNavigate, idSuffix }: RowP
         aria-label={`${pinned ? 'Unpin' : 'Pin'} ${item.label}`}
         onClick={() => onTogglePin(item.path)}
         className={cn(
-          'absolute right-1.5 top-1/2 z-20 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-md text-sidebar-muted',
+          'absolute right-1.5 top-1/2 z-20 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-sm text-sidebar-muted coarse:h-9 coarse:w-9',
           'hover:bg-accent hover:text-foreground',
           focusRing,
           pinned ? 'opacity-100' : 'opacity-0 focus-visible:opacity-100 group-hover/row:opacity-100',
@@ -218,10 +214,9 @@ function RailGroup({ label, icon: Icon, items, badges, onNavigate }: RailGroupPr
           }
         }}
         className={cn(
-          'relative z-10 flex h-11 w-full items-center justify-center rounded-xl text-sm',
+          'relative z-10 flex h-11 w-full items-center justify-center rounded-md text-sm',
           focusRing,
-          lift,
-          hasActive ? 'text-primary' : 'text-sidebar-fg',
+          hasActive ? 'bg-card shadow-raised ring-1 ring-border' : cn('text-sidebar-fg', hover),
         )}
       >
         <IconTile icon={Icon} active={hasActive} />
@@ -242,8 +237,8 @@ function RailGroup({ label, icon: Icon, items, badges, onNavigate }: RailGroupPr
             className="fixed z-50 pl-1"
             data-testid={`rail-flyout-${label}`}
           >
-            <div className="min-w-[13rem] rounded-xl border border-sidebar-border bg-popover/95 p-1.5 text-popover-foreground shadow-[0_2px_4px_rgba(15,23,42,0.06),0_12px_28px_-8px_rgba(15,23,42,0.22)] backdrop-blur-xl animate-in fade-in-0 slide-in-from-left-1 motion-reduce:animate-none">
-              <div className="px-2 pb-1 pt-1 text-[11px] font-bold uppercase tracking-[0.14em] text-muted">{label}</div>
+            <div className="min-w-[13rem] rounded-lg border border-border bg-popover p-1.5 text-popover-foreground shadow-lift animate-in fade-in-0 slide-in-from-left-1 motion-reduce:animate-none">
+              <div className={cn(navGroupLabelClass, 'px-2 py-1')}>{label}</div>
               <ul className="flex flex-col gap-0.5">
                 {items.map((item) => (
                   <li key={item.path}>
@@ -256,7 +251,7 @@ function RailGroup({ label, icon: Icon, items, badges, onNavigate }: RailGroupPr
                       }}
                       className={({ isActive }) =>
                         cn(
-                          'flex min-h-9 items-center gap-2.5 rounded-lg px-2 py-1 text-sm font-medium',
+                          'flex min-h-9 items-center gap-2.5 rounded-sm px-2 py-1 text-sm font-medium coarse:min-h-11',
                           focusRing,
                           isActive ? 'bg-accent font-semibold text-accent-foreground' : 'text-popover-foreground hover:bg-surface-2',
                         )
@@ -281,7 +276,7 @@ function RailGroup({ label, icon: Icon, items, badges, onNavigate }: RailGroupPr
 
 /**
  * Advanced sidebar (R-33, beta). Same items, routes and role gating as SidebarNav (shared `nav.ts`), plus:
- * frosted depth styling, an animated active pill, collapsible groups, "Find a page" filter, count badges,
+ * an animated active pill, collapsible groups, "Find a page" filter, count badges,
  * pinned pages and a collapsed rail with keyboard-reachable fly-outs.
  */
 export function SidebarNavV2({ collapsed = false, label = 'Main', onNavigate }: SidebarNavV2Props) {
@@ -382,9 +377,11 @@ export function SidebarNavV2({ collapsed = false, label = 'Main', onNavigate }: 
                     onClick={onNavigate}
                     aria-label={item.label}
                     {...{ [FOCUS]: '' }}
-                    className={({ isActive }) =>
-                      cn('flex h-11 w-full items-center justify-center rounded-xl', focusRing, lift, isActive ? 'text-primary hover:bg-transparent' : 'text-sidebar-fg')
-                    }
+                    className={cn(
+                      'flex h-11 w-full items-center justify-center rounded-md',
+                      focusRing,
+                      isNavActive(pathname, item.path, item.end) ? 'bg-card shadow-raised ring-1 ring-border' : cn('text-sidebar-fg', hover),
+                    )}
                   >
                     {({ isActive }) => <IconTile icon={item.icon} active={isActive} />}
                   </NavLink>
@@ -414,12 +411,12 @@ export function SidebarNavV2({ collapsed = false, label = 'Main', onNavigate }: 
             {...{ [FOCUS]: '' }}
             onClick={() => toggleGroup(group)}
             className={cn(
-              'flex min-h-6 w-full items-center justify-between rounded-md px-2 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-sidebar-muted',
-              'hover:text-foreground',
+              'flex min-h-6 w-full items-center justify-between rounded-sm px-2.5 py-1 hover:text-foreground coarse:min-h-11',
+              'text-sidebar-muted',
               focusRing,
             )}
           >
-            <span>{group}</span>
+            <span className={cn(navGroupLabelClass, 'text-inherit')}>{group}</span>
             <ChevronDown
               aria-hidden="true"
               className={cn('h-3.5 w-3.5 transition-transform duration-200 motion-reduce:transition-none', !open && '-rotate-90')}
@@ -439,7 +436,7 @@ export function SidebarNavV2({ collapsed = false, label = 'Main', onNavigate }: 
         <span className="text-xs font-semibold text-sidebar-muted">Navigate</span>
         <span
           data-testid="beta-chip"
-          className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary dark:bg-primary/20"
+          className="rounded-full bg-accent px-2 py-0.5 text-xs font-medium text-accent-foreground"
         >
           Beta
         </span>
@@ -468,7 +465,7 @@ export function SidebarNavV2({ collapsed = false, label = 'Main', onNavigate }: 
           }}
           {...{ [FOCUS]: '' }}
           className={cn(
-            'h-9 w-full rounded-xl border border-sidebar-border bg-card/70 pl-8 pr-8 text-sm text-foreground shadow-[inset_0_1px_2px_rgba(15,23,42,0.06)] placeholder:text-sidebar-muted',
+            'h-9 w-full rounded-md border border-input bg-card pl-8 pr-8 text-sm text-foreground shadow-soft placeholder:text-sidebar-muted coarse:h-11',
             '[&::-webkit-search-cancel-button]:appearance-none',
             focusRing,
           )}
@@ -494,8 +491,8 @@ export function SidebarNavV2({ collapsed = false, label = 'Main', onNavigate }: 
             aria-hidden="true"
             data-testid="active-pill"
             className={cn(
-              'pointer-events-none absolute left-0 top-0 z-0 w-full rounded-xl bg-accent shadow-[0_1px_2px_rgba(15,23,42,0.08),inset_0_0_0_1px_hsl(var(--primary)/0.14)]',
-              'transition-transform duration-300 ease-out motion-reduce:transition-none',
+              'pointer-events-none absolute left-0 top-0 z-0 w-full rounded-md bg-card shadow-raised ring-1 ring-border',
+              'transition-transform duration-slow motion-reduce:transition-none',
             )}
             style={{ height: pill.h, transform: `translateY(${pill.y}px)` }}
           />
