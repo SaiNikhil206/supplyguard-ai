@@ -2,14 +2,27 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-const css = readFileSync(resolve(process.cwd(), 'src/index.css'), 'utf8');
+const css = readFileSync(resolve(process.cwd(), 'src/index.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 
-function block(selector: string): string {
-  const start = css.indexOf(`${selector} {`);
-  return css.slice(start, css.indexOf('}', start));
+/** Custom properties that apply in a theme, later rules winning; `.dark` inherits from `:root`. */
+function tokens(scope: string): Map<string, string> {
+  const rules = [...css.matchAll(/([:.\w][^{}@;]*)\{([^{}]*)\}/g)].map(([, sel, body]) => ({
+    selectors: sel.split(',').map((s) => s.trim()),
+    body,
+  }));
+  const out = new Map<string, string>();
+  for (const s of scope === '.dark' ? [':root', '.dark'] : [':root']) {
+    for (const r of rules.filter((x) => x.selectors.includes(s))) {
+      for (const [, name, value] of r.body.matchAll(/--([\w-]+):\s*([^;]+);/g)) out.set(name, value.trim());
+    }
+  }
+  return out;
 }
 function token(scope: string, name: string): [number, number, number] {
-  const m = block(scope).match(new RegExp(String.raw`--${name}:\s*([\d.]+)\s+([\d.]+)%\s+([\d.]+)%`));
+  const map = tokens(scope);
+  let value = map.get(name);
+  for (let alias = value?.match(/^var\(--([\w-]+)\)$/); alias; alias = value?.match(/^var\(--([\w-]+)\)$/)) value = map.get(alias[1]);
+  const m = value?.match(/^([\d.]+)\s+([\d.]+)%\s+([\d.]+)%$/);
   if (!m) throw new Error(`token --${name} not found in ${scope}`);
   return [Number(m[1]), Number(m[2]) / 100, Number(m[3]) / 100];
 }
@@ -27,22 +40,38 @@ function ratio(scope: string, a: string, b: string): number {
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 }
 
+const TEXT_PAIRS: [string, string][] = [
+  ['muted-text', 'card'],
+  ['muted-text', 'surface-2'],
+  ['muted-text', 'background'],
+  ['muted-text', 'surface-3'],
+  ['foreground', 'card'],
+  ['primary-foreground', 'primary'],
+  ['primary-foreground', 'primary-hover'],
+  ['primary-foreground', 'primary-active'],
+  ['primary', 'card'],
+  ['primary', 'background'],
+  ['accent-foreground', 'accent'],
+  ['sidebar-fg', 'sidebar'],
+  ['sidebar-muted', 'sidebar'],
+  ['on-danger', 'danger-fill'],
+  ['on-warning', 'warning-fill'],
+  ...['success', 'warning', 'danger', 'info', 'high'].flatMap((t): [string, string][] => [
+    [t, `${t}-soft`],
+    [t, 'card'],
+  ]),
+  ...['sev-low', 'sev-medium', 'sev-high', 'sev-critical'].map((t): [string, string] => [t, 'card']),
+];
+
 describe.each([[':root'], ['.dark']])('contrast tokens in %s', (scope) => {
-  it('muted text on card >= 4.5:1', () => expect(ratio(scope, 'muted-text', 'card')).toBeGreaterThanOrEqual(4.5));
-  it('muted text on surface-2 >= 4.5:1', () => expect(ratio(scope, 'muted-text', 'surface-2')).toBeGreaterThanOrEqual(4.5));
-  it('foreground on card >= 4.5:1', () => expect(ratio(scope, 'foreground', 'card')).toBeGreaterThanOrEqual(4.5));
-  it('primary-foreground on primary >= 4.5:1', () => expect(ratio(scope, 'primary-foreground', 'primary')).toBeGreaterThanOrEqual(4.5));
-  it('primary text on card >= 4.5:1', () => expect(ratio(scope, 'primary', 'card')).toBeGreaterThanOrEqual(4.5));
-  it('input border on card >= 3:1 (WCAG 1.4.11)', () => expect(ratio(scope, 'input', 'card')).toBeGreaterThanOrEqual(3));
-  it('primary text on background >= 4.5:1', () => expect(ratio(scope, 'primary', 'background')).toBeGreaterThanOrEqual(4.5));
+  it.each(TEXT_PAIRS)('%s on %s >= 4.5:1', (fg, bg) => expect(ratio(scope, fg, bg)).toBeGreaterThanOrEqual(4.5));
+  it('input border on card and page >= 3:1 (WCAG 1.4.11)', () => {
+    expect(ratio(scope, 'input', 'card')).toBeGreaterThanOrEqual(3);
+    expect(ratio(scope, 'input', 'background')).toBeGreaterThanOrEqual(3);
+  });
   it('focus ring visible on card and background >= 3:1 (WCAG 1.4.11 / 2.4.11)', () => {
     expect(ratio(scope, 'ring', 'card')).toBeGreaterThanOrEqual(3);
     expect(ratio(scope, 'ring', 'background')).toBeGreaterThanOrEqual(3);
-  });
-  it('accent-foreground on accent >= 4.5:1', () => expect(ratio(scope, 'accent-foreground', 'accent')).toBeGreaterThanOrEqual(4.5));
-  it('primary-hover keeps primary-foreground >= 4.5:1', () => {
-    const [x, y] = [lum(token(scope, 'primary-hover')), lum(token(scope, 'primary-foreground'))];
-    expect((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)).toBeGreaterThanOrEqual(4.5);
   });
 });
 

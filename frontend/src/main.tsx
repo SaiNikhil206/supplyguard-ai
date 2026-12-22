@@ -5,6 +5,8 @@ import { Providers } from '@/app/Providers';
 import { config } from '@/config';
 import { createAppRouter } from '@/router';
 import { rewriteLegacyPathUrl } from '@/routes/hashBootstrap';
+import '@fontsource-variable/outfit';
+import '@fontsource-variable/jetbrains-mono';
 import './index.css';
 
 /**
