@@ -5,7 +5,6 @@ export * from './EmptyState';
 export * from './ErrorState';
 export * from './EvidenceTag';
 export * from './Field';
-export * from './KpiTile';
 export * from './Money';
 export * from './SeverityBadge';
 export * from './Spinner';

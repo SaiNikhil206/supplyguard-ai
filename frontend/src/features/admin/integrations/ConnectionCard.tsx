@@ -84,7 +84,7 @@ export function ConnectionCard({ connection: c }: { connection: Connection }) {
           {open && (
             <div
               id={panelId}
-              className="space-y-1 rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 text-sm duration-200 animate-in fade-in slide-in-from-top-1"
+              className="space-y-1 rounded-lg border border-danger-line bg-danger-soft p-3 text-sm duration-200 animate-in fade-in slide-in-from-top-1"
             >
               <p className="font-mono text-xs font-semibold">{c.last_error.code}</p>
               <p>{c.last_error.message}</p>

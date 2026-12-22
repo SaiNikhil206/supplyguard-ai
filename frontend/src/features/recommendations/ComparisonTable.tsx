@@ -21,7 +21,7 @@ export function ComparisonTable({ recs }: { recs: Recommendation[] }) {
     <div className="overflow-x-auto">
       <table className="w-full text-left text-sm" aria-label="Comparison of recovery options">
         <thead>
-          <tr className="border-b border-border bg-surface-2/70 text-xs uppercase tracking-wide text-muted">
+          <tr className="border-b border-border bg-surface-2/70 text-xs text-muted">
             <th scope="col" className="px-4 py-2.5">Option</th>
             <th scope="col" className="px-4 py-2.5">Rank</th>
             <th scope="col" className="px-4 py-2.5">Lead time</th>

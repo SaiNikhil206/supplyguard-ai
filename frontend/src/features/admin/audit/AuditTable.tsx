@@ -61,7 +61,7 @@ export function ActorCell({ actor }: { actor: AuditEvent["actor"] }) {
 
 export function EntityCell({ e }: { e: AuditEvent }) {
   const chip =
-    "rounded-md bg-surface-2 px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-muted";
+    "rounded-md bg-surface-2 px-1.5 py-0.5 text-xs font-semibold text-muted";
   if (e.entity_type === "RiskCase") {
     return (
       <span className="inline-flex flex-wrap items-center gap-1">
@@ -151,7 +151,7 @@ export function CopyId({
         className="border-l border-border/60 px-1.5 py-1 text-muted hover:bg-surface-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         {done ? (
-          <Check className="h-3 w-3 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />
+          <Check className="h-3 w-3 text-success" aria-hidden="true" />
         ) : (
           <Copy className="h-3 w-3" aria-hidden="true" />
         )}

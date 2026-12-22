@@ -33,33 +33,3 @@ export function IconTile({
     </span>
   );
 }
-
-/** Local copy of the StatCard recipe: tinted icon, big tabular number, optional hint chip. */
-export function StatCard({
-  label,
-  value,
-  hint,
-  icon,
-  tint,
-}: {
-  label: string;
-  value: ReactNode;
-  hint?: ReactNode;
-  icon: ReactNode;
-  tint?: Tint;
-}) {
-  return (
-    <div className="rounded-2xl border border-border/60 bg-card/80 p-5 shadow-sm backdrop-blur transition hover:shadow-md">
-      <div className="flex items-start justify-between gap-3">
-        <div className="space-y-1">
-          <p className="text-sm text-muted">{label}</p>
-          <p className="text-3xl font-semibold tabular-nums tracking-tight">
-            {value}
-          </p>
-        </div>
-        <IconTile tint={tint}>{icon}</IconTile>
-      </div>
-      {hint && <div className="mt-3 text-xs text-muted">{hint}</div>}
-    </div>
-  );
-}

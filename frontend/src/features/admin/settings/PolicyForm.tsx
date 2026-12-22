@@ -75,7 +75,7 @@ export function PolicyForm({ settings }: { settings: TenantSettings }) {
         description="Recommendations may only propose alternates that are already qualified."
         icon={<MessageSquareWarning aria-hidden="true" />}
       />
-      <div className="grid gap-5 rounded-2xl border border-border/60 bg-card/80 p-5 shadow-sm">
+      <div className="grid gap-5 rounded-lg border border-border bg-card p-5 shadow-soft">
         <Field
           label="Max cost increase (%)"
           error={errors["max_cost_increase_pct"]}

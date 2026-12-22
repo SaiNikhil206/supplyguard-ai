@@ -17,7 +17,7 @@ export function Switch({
 }) {
   const id = useId();
   return (
-    <div className="flex items-start justify-between gap-4 rounded-xl border border-border/60 bg-card/60 p-4">
+    <div className="flex items-start justify-between gap-4 rounded-lg border border-border bg-card p-4">
       <div className="flex items-start gap-3">
         {icon && (
           <span className="mt-0.5 text-primary [&_svg]:h-5 [&_svg]:w-5">
@@ -40,13 +40,13 @@ export function Switch({
         onClick={() => onChange(!checked)}
         className={cn(
           "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-          checked ? "bg-primary" : "bg-border",
+          checked ? "bg-primary" : "bg-input",
         )}
       >
         <span
           aria-hidden="true"
           className={cn(
-            "inline-block h-5 w-5 rounded-full bg-white shadow transition-transform",
+            "inline-block h-5 w-5 rounded-full bg-card shadow-raised transition-transform",
             checked ? "translate-x-[22px]" : "translate-x-0.5",
           )}
         />

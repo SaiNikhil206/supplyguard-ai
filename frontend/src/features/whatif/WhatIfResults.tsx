@@ -20,7 +20,7 @@ import {
   TR,
   formatMoney,
 } from "@/components/ui";
-import { ChartCard } from "@/features/admin/ui/ChartCard";
+import { ChartCard } from "@/components/patterns/ChartCard";
 import { IconTile } from "@/features/admin/ui/StatCard";
 import { InventoryCoverageChart } from "./InventoryCoverageChart";
 import { OPTION_LABELS } from "./labels";
@@ -46,7 +46,7 @@ function useCountUp(target: number, ms = 600) {
 }
 
 const card =
-  "rounded-2xl border border-border/60 bg-card/80 shadow-sm backdrop-blur";
+  "rounded-lg border border-border bg-card shadow-soft";
 
 function OptionRow({ item }: { item: WhatIfItemOption }) {
   const rec = item.recommended;
@@ -62,7 +62,7 @@ function OptionRow({ item }: { item: WhatIfItemOption }) {
         {rec && (
           <span className="flex items-center gap-1 font-semibold">
             <CheckCircle2
-              className="h-4 w-4 text-emerald-700 dark:text-emerald-300"
+              className="h-4 w-4 text-success"
               aria-hidden="true"
             />
             {OPTION_LABELS[rec.option_type]}
@@ -114,7 +114,7 @@ export function WhatIfResults({ result }: { result: WhatIfResult }) {
         <div className="flex flex-wrap items-center justify-between gap-6 rounded-2xl bg-card p-6">
           <div className="space-y-1">
             <p className="text-sm text-muted">Estimated exposure</p>
-            <p className="text-4xl font-semibold tabular-nums tracking-tight text-rose-700 dark:text-rose-300">
+            <p className="text-4xl font-semibold tabular-nums tracking-tight text-danger">
               <span className="sr-only">{formatMoney(result.exposure)}</span>
               <span aria-hidden="true">
                 {formatMoney({ amount, currency: result.exposure.currency })}
@@ -239,7 +239,7 @@ export function WhatIfResults({ result }: { result: WhatIfResult }) {
                   : `${best.max_lead_time_days} days`}
               </p>
               {best.uncovered_item_ids.length > 0 && (
-                <p className="font-medium text-rose-700 dark:text-rose-300">
+                <p className="font-medium text-danger">
                   No option for: {best.uncovered_item_ids.join(", ")}
                 </p>
               )}
@@ -262,7 +262,7 @@ export function WhatIfResults({ result }: { result: WhatIfResult }) {
       <div className="grid gap-4 md:grid-cols-2">
         <div
           className={
-            result.data_gaps.length ? `${card} border-rose-500/40` : card
+            result.data_gaps.length ? `${card} border-danger-line` : card
           }
         >
           <div className="border-b border-border/60 px-5 py-3.5">

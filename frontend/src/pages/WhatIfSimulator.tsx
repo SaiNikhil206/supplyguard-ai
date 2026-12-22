@@ -140,7 +140,7 @@ export default function WhatIfSimulator() {
             <WhatIfResults result={mutation.data} />
           )}
           {mutation.isIdle && (
-            <Card data-testid="whatif-idle" className="flex min-h-[28rem] flex-1 flex-col items-center justify-center rounded-2xl border-dashed bg-card/40">
+            <Card data-testid="whatif-idle" className="flex min-h-[28rem] flex-1 flex-col items-center justify-center rounded-lg border-dashed bg-card/40">
               <IdleIllustration />
               <EmptyState
                 compact

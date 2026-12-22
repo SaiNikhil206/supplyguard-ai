@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { type CSSProperties, useState, type FormEvent } from "react";
 import { ApiError } from "@/api/client";
 import type { TenantSettings } from "@/api/admin/settings";
 import { Field, FormSection, Input, toast } from "@/components/ui";
@@ -76,7 +76,8 @@ export function ThresholdsForm({ settings }: { settings: TenantSettings }) {
       value={Number.isFinite(num(form[k])) ? num(form[k]) : 0}
       aria-label={aria}
       onChange={set(k)}
-      className="h-2 w-full cursor-pointer accent-primary rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      style={{ '--range-pct': `${Number.isFinite(num(form[k])) ? num(form[k]) : 0}%` } as CSSProperties}
+      className="sg-range h-6 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     />
   );
 
@@ -92,7 +93,7 @@ export function ThresholdsForm({ settings }: { settings: TenantSettings }) {
           title="Score thresholds"
           description="A case scoring above a threshold moves into that band."
         >
-        <div className="space-y-5 rounded-2xl border border-border/60 bg-card/80 p-5 shadow-sm">
+        <div className="space-y-5 rounded-lg border border-border bg-card p-5 shadow-soft">
           <div className="space-y-2">
             <Field
               label="Critical score (above)"
@@ -144,7 +145,7 @@ export function ThresholdsForm({ settings }: { settings: TenantSettings }) {
           title="Band preview"
           description="How the thresholds split scores into Low, Medium, High and Critical."
         >
-          <div className="rounded-2xl border border-border/60 bg-card/80 p-5 shadow-sm">
+          <div className="rounded-lg border border-border bg-card p-5 shadow-soft">
             <RiskBands
               medium={num(form.medium)}
               high={num(form.high)}

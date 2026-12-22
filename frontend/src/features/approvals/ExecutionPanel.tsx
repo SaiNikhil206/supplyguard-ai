@@ -34,8 +34,8 @@ function ExecutionStepper({ status }: { status: Execution['status'] }) {
               <span
                 className={cn(
                   'flex h-8 w-8 items-center justify-center rounded-full border-2 text-xs font-semibold transition-colors duration-500',
-                  done && 'border-success bg-success text-white',
-                  bad && 'border-danger bg-danger text-white',
+                  done && 'border-success bg-success text-background',
+                  bad && 'border-danger bg-danger text-background',
                   current && !bad && 'border-primary bg-primary/10 text-primary',
                   !done && !current && !bad && 'border-border text-muted',
                 )}
@@ -50,7 +50,7 @@ function ExecutionStepper({ status }: { status: Execution['status'] }) {
                   i + 1
                 )}
               </span>
-              <span className={cn('text-[11px]', (done || current || bad) && 'font-semibold')}>
+              <span className={cn('text-xs', (done || current || bad) && 'font-semibold')}>
                 {isLast ? (failed ? 'Failed' : 'Succeeded') : EXECUTION_LABEL[s]}
               </span>
             </div>
@@ -98,7 +98,7 @@ export function ExecutionPanel({ execution, canRetry, onNotice }: ExecutionPanel
       <SyncStatus execution={execution} showError={false} />
       <VerificationBadge execution={execution} />
       {execution.error && (
-        <p role="alert" className="rounded-lg bg-danger/10 p-2 text-sm text-danger">
+        <p role="alert" className="rounded-lg bg-danger-soft p-2 text-sm text-danger">
           {execution.error}
           {execution.status === 'FAILED' && !execution.retryable && ' This error cannot be retried.'}
         </p>

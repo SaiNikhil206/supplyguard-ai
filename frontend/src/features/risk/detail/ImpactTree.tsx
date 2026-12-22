@@ -9,8 +9,8 @@ import { LEVEL_LABEL, allNodes, buildTree, type TreeNode } from './impactChainMo
 const STATUS_LABEL: Record<ImpactNodeStatus, string> = { SHORTAGE: 'Shortage', AT_RISK: 'At risk', OK: 'OK', UNKNOWN: 'Unknown' };
 /** Colour only where it means something: shortage = danger, at risk = warning. OK / unknown stay neutral (no badge). */
 const STATUS_CLASS: Partial<Record<ImpactNodeStatus, string>> = {
-  SHORTAGE: 'border-danger/40 bg-danger/10 text-danger',
-  AT_RISK: 'border-warning/40 bg-warning/10 text-text',
+  SHORTAGE: 'border-danger-line bg-danger-soft text-danger',
+  AT_RISK: 'border-warning-line bg-warning-soft text-text',
 };
 
 interface Row {
@@ -159,7 +159,7 @@ export function ImpactTree({ chain, describedBy }: { chain: ImpactChain; describ
             <ChevronRight className={cn('h-4 w-4 transition-transform', isOpen && 'rotate-90')} />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-[11px] uppercase tracking-wide text-muted">{n ? LEVEL_LABEL[n.level] : row.label}</span>
+            <span className="block text-xs text-muted">{n ? LEVEL_LABEL[n.level] : row.label}</span>
             <span className="block break-words text-sm font-medium text-text">
               {n ? (
                 n.level === 'SUPPLIER' ? (
@@ -192,7 +192,7 @@ export function ImpactTree({ chain, describedBy }: { chain: ImpactChain; describ
           {n && (
             <span className="flex shrink-0 items-center gap-2">
               {STATUS_CLASS[n.status] && (
-                <span className={cn('rounded-full border px-2 py-0.5 text-[11px] font-medium', STATUS_CLASS[n.status])}>{STATUS_LABEL[n.status]}</span>
+                <span className={cn('rounded-full border px-2 py-0.5 text-xs font-medium', STATUS_CLASS[n.status])}>{STATUS_LABEL[n.status]}</span>
               )}
               <span className="text-sm tabular-nums text-text">
                 {n.exposure ? formatMoney(n.exposure) : <span className="text-muted">Exposure unknown</span>}

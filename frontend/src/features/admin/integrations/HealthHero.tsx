@@ -68,7 +68,7 @@ export function HealthHero({
 
         <div className="min-w-64 flex-1 space-y-4">
           <div className="space-y-1">
-            <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary">
+            <p className="flex items-center gap-2 text-xs font-semibold text-primary">
               <Activity className="h-3.5 w-3.5" aria-hidden="true" /> System
               health
             </p>

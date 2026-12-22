@@ -12,7 +12,7 @@ interface Props {
 
 export function CaseTable({ items, fresh, now }: Props) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-border/60 bg-card/80 shadow-sm backdrop-blur [&_td]:px-3 [&_th]:px-3">
+    <div className="overflow-hidden rounded-lg border border-border bg-card shadow-soft [&_td]:px-3 [&_th]:px-3">
       <Table aria-label="Risk cases">
         <THead>
           <tr>
@@ -42,7 +42,7 @@ export function CaseTable({ items, fresh, now }: Props) {
                     {c.id}
                   </Link>
                   {isNew && (
-                    <span className="ml-2 rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-semibold uppercase text-primary-foreground">
+                    <span className="ml-2 rounded-full bg-primary px-1.5 py-0.5 text-xs font-semibold text-primary-foreground">
                       New
                     </span>
                   )}

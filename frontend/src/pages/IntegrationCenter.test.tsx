@@ -96,11 +96,9 @@ describe('IntegrationCenter (real wire shape)', () => {
     const grid = await screen.findByTestId('status-grid');
     const cells = within(grid).getAllByTestId('status-cell');
     expect(cells).toHaveLength(2); // ERP + 1 Boomi connection
-    // 2 cards: half each from md up, full width on mobile; never a lone narrow card.
-    for (const c of cells) {
-      expect(c.className).toContain('col-[span_60]');
-      expect(c.className).toContain('md:col-[span_30]');
-    }
+    // Cards grow to fill their row, so none is orphaned, and none forces a minimum width.
+    for (const c of cells) expect(c).toHaveClass('grow', 'basis-full', 'min-w-0');
+    expect(grid.outerHTML).not.toMatch(/repeat\(60|min-w-\[/);
     expect(within(grid).getByTestId('erp-card')).toBeInTheDocument();
   });
 });

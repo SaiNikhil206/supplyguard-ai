@@ -27,7 +27,7 @@ function Mini({ title, rows, field, unit, color }: { title: string; rows: Row[];
   const empty = rows.every((r) => r[field] === null);
   return (
     <div>
-      <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">{title}</h4>
+      <h4 className="mb-2 text-xs font-semibold text-muted">{title}</h4>
       {empty ? (
         <p className="py-8 text-center text-sm text-muted">No data available for any option.</p>
       ) : (

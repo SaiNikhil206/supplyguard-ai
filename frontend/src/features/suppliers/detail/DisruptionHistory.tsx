@@ -8,17 +8,17 @@ import { cn } from '@/lib/utils';
 import { eventTypeLabel } from './format';
 
 const DOT: Record<Severity, string> = {
-  LOW: 'bg-emerald-500 ring-emerald-500/25',
-  MEDIUM: 'bg-amber-500 ring-amber-500/25',
-  HIGH: 'bg-orange-500 ring-orange-500/25',
-  CRITICAL: 'bg-rose-500 ring-rose-500/25',
+  LOW: 'bg-success-fill ring-success-line',
+  MEDIUM: 'bg-warning-fill ring-warning-line',
+  HIGH: 'bg-high-fill ring-high-line',
+  CRITICAL: 'bg-danger-fill ring-danger-line',
 };
 
 /** Vertical timeline: severity dot, connector line, case link. */
 export function DisruptionHistory({ items }: { items: SupplierDisruption[] }) {
   const sorted = [...items].sort((a, b) => new Date(b.event_time).getTime() - new Date(a.event_time).getTime());
   return (
-    <section className="rounded-2xl border border-border/60 bg-card/80 p-5 shadow-sm backdrop-blur">
+    <section className="rounded-lg border border-border bg-card p-5 shadow-soft">
       <SectionTitle title="Disruption history" description="Most recent first" icon={<History />} />
       {sorted.length === 0 ? (
         <EmptyState title="No disruptions recorded" description="No disruption events have been logged for this supplier." />

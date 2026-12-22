@@ -66,8 +66,8 @@ export function ProfilePage() {
       <PageHeader title="Profile" description="Your details, notifications and appearance." />
 
       <div className="flex items-center gap-4 rounded-2xl border border-border bg-card p-5 shadow-soft">
-        <Avatar className="h-16 w-16 shadow-glow">
-          <AvatarFallback aria-hidden="true" className="bg-brand-gradient text-xl font-bold text-white">
+        <Avatar className="h-16 w-16">
+          <AvatarFallback aria-hidden="true" className="bg-primary text-xl font-semibold text-primary-foreground">
             {initialsOf(user.full_name)}
           </AvatarFallback>
         </Avatar>
