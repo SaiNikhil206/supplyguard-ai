@@ -62,6 +62,8 @@ function usePageFade() {
 
 export function AppShell() {
   const pageRef = usePageFade();
+  // Detail pages need the phone header for their back link, so the ERP pill steps aside there (below sm only).
+  const onDetailPage = /^\/(risk|suppliers)\/./.test(useLocation().pathname);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(readCollapsed);
   const { theme, toggleTheme } = useTheme();
@@ -167,7 +169,7 @@ export function AppShell() {
           </Button>
           <Breadcrumbs />
           <div className="ml-auto flex shrink-0 items-center gap-1">
-            <span className="mr-1 flex">
+            <span className={cn('mr-1 flex', onDetailPage && 'hidden sm:flex')}>
               <ErpStatusPill />
             </span>
             <Button

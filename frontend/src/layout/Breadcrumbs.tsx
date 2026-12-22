@@ -55,7 +55,10 @@ export function Breadcrumbs() {
           return (
             <Fragment key={`${c.label}-${i}`}>
               {i > 0 && <ChevronRight aria-hidden="true" className="hidden h-3.5 w-3.5 shrink-0 text-border-strong md:block" />}
-              <li className={cn('min-w-0 truncate', !onPhone && 'hidden md:block', !last && 'shrink-0')}>
+              <li
+                // The phone back link may wrap to two lines, so it is never cut off.
+                className={cn('min-w-0', parent ? 'leading-tight md:shrink-0 md:truncate' : cn('truncate', !last && 'shrink-0'), !onPhone && 'hidden md:block')}
+              >
                 {c.to && !last ? (
                   <Link
                     to={c.to}
