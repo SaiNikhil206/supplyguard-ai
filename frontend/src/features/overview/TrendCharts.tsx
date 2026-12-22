@@ -36,7 +36,7 @@ function ValueTick({ y = 0, payload }: { y?: number | string; payload?: { value:
 /** `n` evenly spaced dates, first and last included. */
 function spread(data: TrendPoint[], n: number): string[] {
   const count = Math.min(n, data.length);
-  return Array.from({ length: count }, (_, i) => data[Math.round((i * (data.length - 1)) / Math.max(count - 1, 1))].date);
+  return Array.from({ length: count }, (_, i) => data[Math.floor((i * (data.length - 1)) / Math.max(count - 1, 1))].date);
 }
 
 interface DateTickProps {
@@ -75,7 +75,7 @@ export function ExposureTrendChart({ data }: { data: TrendPoint[] }) {
                   <stop offset="100%" stopColor={LINE} stopOpacity={0.04} />
                 </linearGradient>
               </defs>
-              <CartesianGrid stroke="hsl(var(--hero-foreground))" strokeOpacity={0.1} vertical={false} />
+              <CartesianGrid stroke="hsl(var(--hero-foreground))" strokeOpacity={0.1} vertical={false} horizontalValues={yTicks} />
               <XAxis dataKey="date" ticks={spread(data, 5)} interval={0} tick={<DateTick />} axisLine={false} tickLine={false} height={24} />
               <YAxis mirror domain={[0, (max: number) => Math.max(max * 1.1, yTicks[2] * 1.07)]} ticks={yTicks} tick={<ValueTick />} axisLine={false} tickLine={false} />
               <Tooltip

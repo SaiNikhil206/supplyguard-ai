@@ -56,7 +56,7 @@ export default function ExecutiveOverview() {
 
   const openCases = caseRows.filter(isOpenCase);
   const pending = pendingApprovalCases(caseRows);
-  const top = topSuppliersByExposure(caseRows, 3);
+  const top = topSuppliersByExposure(caseRows);
   const caseState = { isPending: cases.isPending, isError: cases.isError, onRetry: () => void cases.refetch() };
   const supplierState = { isPending: suppliers.isPending, isError: suppliers.isError, onRetry: () => void suppliers.refetch() };
 
@@ -68,11 +68,10 @@ export default function ExecutiveOverview() {
           value: data.open_cases,
           icon: <Activity />,
           to: '/risk',
-          ariaLabel: 'Open risk cases',
           delta: caseDelta ? { label: deltaLabel(caseDelta), tone: caseDelta.up ? 'bad' : 'good' } : undefined,
           hint: caseDelta ? `since ${shortDate(data.cases_trend[0].date)}` : 'need action',
         },
-        { label: 'Suppliers', value: data.suppliers, icon: <Building2 />, to: '/suppliers', ariaLabel: 'Suppliers', hint: 'in your network' },
+        { label: 'Suppliers', value: data.suppliers, icon: <Building2 />, to: '/suppliers', hint: 'in your network' },
         { label: 'Open POs', value: data.open_pos, icon: <Boxes />, hint: 'awaiting delivery' },
         { label: 'Active shipments', value: data.active_shipments, icon: <Truck />, hint: 'in transit' },
       ]
@@ -95,7 +94,7 @@ export default function ExecutiveOverview() {
       />
 
       <section aria-label="Key metrics" data-tour="overview-kpis" className="space-y-5">
-        <div className="grid gap-5 xl:grid-cols-12">
+        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-12">
           {isError ? (
             <Card className="min-w-0 xl:col-span-8">
               <ErrorState
