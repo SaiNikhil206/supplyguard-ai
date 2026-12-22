@@ -151,7 +151,7 @@ export function StatStrip({ items, loading, className, ...rest }: StatStripProps
       <ul className={layout}>
         {items.map((item) => {
           const cell = cn(
-            'relative flex w-full items-center gap-3 px-4 py-4 text-left transition-colors sm:px-5',
+            'relative flex w-full items-start gap-3 px-4 py-4 text-left transition-colors sm:px-5',
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
             item.pressed ? 'bg-accent' : (item.to || item.onClick) && 'hover:bg-surface-2/60',
           );
