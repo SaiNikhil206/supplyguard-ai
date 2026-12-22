@@ -113,7 +113,7 @@ function CellBody({ item }: { item: StatItem }) {
         </span>
       </span>
       {item.pressed && (
-        <span aria-hidden="true" className="self-start text-13 font-medium text-primary">
+        <span aria-hidden="true" className="absolute right-3 top-3 text-13 font-medium text-primary sm:right-5 sm:top-4">
           Filtered
         </span>
       )}
@@ -145,7 +145,7 @@ export function StatStrip({ items, loading, className, ...rest }: StatStripProps
       <ul className={layout}>
         {items.map((item) => {
           const cell = cn(
-            'flex w-full items-center gap-3 px-5 py-4 text-left transition-colors',
+            'relative flex w-full items-center gap-3 px-4 py-4 text-left transition-colors sm:px-5',
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
             item.pressed ? 'bg-accent' : (item.to || item.onClick) && 'hover:bg-surface-2/60',
           );

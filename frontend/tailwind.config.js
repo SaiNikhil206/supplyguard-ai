@@ -80,10 +80,12 @@ export default {
       transitionDuration: { DEFAULT: '180ms', fast: '120ms', slow: '240ms', slower: '320ms' },
       transitionTimingFunction: { DEFAULT: 'cubic-bezier(.2,.8,.2,1)' },
       keyframes: {
+        shimmer: { from: { backgroundPosition: '200% 0' }, to: { backgroundPosition: '-200% 0' } },
         'accordion-down': { from: { height: '0' }, to: { height: 'var(--radix-accordion-content-height)' } },
         'accordion-up': { from: { height: 'var(--radix-accordion-content-height)' }, to: { height: '0' } },
       },
       animation: {
+        shimmer: 'shimmer 1.6s linear infinite',
         'accordion-down': 'accordion-down 240ms cubic-bezier(.2,.8,.2,1)',
         'accordion-up': 'accordion-up 240ms cubic-bezier(.2,.8,.2,1)',
       },

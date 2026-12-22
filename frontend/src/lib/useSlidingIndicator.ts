@@ -57,6 +57,8 @@ function track(node: HTMLElement): () => void {
     cancelAnimationFrame(frame);
     resize?.disconnect();
     mutations.disconnect();
+    // A re-run on the same node starts clean, so it can reach "animate" again.
+    delete node.dataset.indicator;
   };
 }
 
