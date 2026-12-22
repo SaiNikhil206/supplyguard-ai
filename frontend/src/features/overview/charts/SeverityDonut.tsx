@@ -38,7 +38,7 @@ export function SeverityDonut({ data }: { data: CountDatum<Severity>[] }) {
         </ResponsiveContainer>
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
           <span className="text-3xl font-semibold tabular-nums leading-none">{total}</span>
-          <span className="mt-1 text-xs text-muted">open cases</span>
+          <span className="mt-1 text-xs text-muted">{total === 1 ? 'open case' : 'open cases'}</span>
         </div>
       </div>
       <SeverityLegend data={data} />
