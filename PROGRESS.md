@@ -99,9 +99,9 @@
 - **Last updated:** 2026-12-23 (N-08 gateway run and clean version recorded)
 - **Current task:** N-08 `in-progress`
 - **Branch:** `nikhil/N-08-correlation` (docs piece `--retry-results`; advisor merges it)
-- **Where I left off:** clean `SG_Disruption_Correlate` saved (revision 38), not packaged or deployed; checked in Test mode only. Package 2.0 (test event, no schedule) is still deployed on `SG-Gateway-Test`. Uday asked to check the Django log for the 17:54:52 test run.
-- **Next step:** wait for Uday to move `SG_Subscribe_Disruption` to `SG-Gateway-Test` with the clean N-08 embedded, then undeploy standalone package 2.0 and settle the status-code limit (spec section 12). Acceptance boxes not met yet.
-- **Blockers:** Uday's move (not reported done). Nobody edits N-08 until he says it is.
+- **Where I left off:** clean `SG_Disruption_Correlate` saved (revision 38), not packaged or deployed; checked in Test mode only. Package 2.0 (test event, no schedule) is still deployed on `SG-Gateway-Test`. The 17:54:52 test run completed without error (by design Django answered 200, 201 or 409; exact status not visible); Uday asked to confirm from the Django log.
+- **Next step:** wait for Uday to move `SG_Subscribe_Disruption` to `SG-Gateway-Test` with the clean N-08 embedded, then undeploy standalone package 2.0 (spec section 12). Acceptance boxes not met yet.
+- **Blockers:** Uday's move (not reported done). Nobody edits N-08 until Uday says it is.
 
 ### Uday
 - **Last updated:** 2026-11-19 (U-02 done and merged, review follow-ups applied)
@@ -115,6 +115,8 @@
 
 | Date | Commit | Member | Task | Status | Subject |
 |---|---|---|---|---|---|
+| 2026-12-23 | a9de093 | nikhil | N-08 | in-progress | docs(boomi): correct the N-08 refused-case claim |
+| 2026-12-23 | 3c744ef | nikhil | N-08 | in-progress | docs(boomi): record N-08 gateway run and clean version (revision 38) |
 | 2026-12-23 | 82ff30e | nikhil | N-08 | in-progress | merge: N-08 retry test results and as-built POST retry |
 | 2026-12-23 | 48b0cf7 | nikhil | N-08 | in-progress | docs(boomi): refresh N-08 README status, key and slot notes |
 | 2026-12-23 | fb63a96 | nikhil | N-08 | in-progress | docs(boomi): settle N-08 API key location and status line |
@@ -133,5 +135,3 @@
 | 2026-12-23 | 7c02429 | roop | R-34 | in-progress | feat(frontend): restyle the case detail page (R-34) |
 | 2026-12-23 | 1c8f269 | roop | R-34 | in-progress | feat(frontend): restyle Login with a hero panel and a calm sign-in form |
 | 2026-12-23 | ac72d08 | nikhil | N-20 | review | merge: N-20 ERP inside Django (no mock-erp at runtime) (auto-merge) |
-| 2026-12-23 | aaff36a | nikhil | N-20 | review | feat(erp): POST for the PO change, opt-in ERP test controls (N-20) |
-| 2026-12-23 | 16ff02d | roop | R-34 | in-progress | feat(frontend): shared list parts for both R-34 list pages |

@@ -14,7 +14,7 @@
 - **Branch:** `nikhil/N-08-correlation` (docs piece `--retry-results`; advisor merges it)
 - **Where I left off:** clean `SG_Disruption_Correlate` saved (revision 38), not packaged or deployed; checked in Test mode only. Package 2.0 (test event, no schedule) is still deployed on `SG-Gateway-Test`. The 17:54:52 test run completed without error (by design Django answered 200, 201 or 409; exact status not visible); Uday asked to confirm from the Django log.
 - **Next step:** wait for Uday to move `SG_Subscribe_Disruption` to `SG-Gateway-Test` with the clean N-08 embedded, then undeploy standalone package 2.0 (spec section 12). Acceptance boxes not met yet.
-- **Blockers:** Uday's move (not reported done). Nobody edits N-08 until he says it is.
+- **Blockers:** Uday's move (not reported done). Nobody edits N-08 until Uday says it is.
 ---
 
 ### N-20: ERP inside Django (no mock-erp at runtime)
