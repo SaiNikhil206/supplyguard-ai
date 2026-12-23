@@ -82,7 +82,7 @@ export function ExecutionPanel({ execution, canRetry, onNotice }: ExecutionPanel
   const showRetry = execution.status === 'FAILED' && execution.retryable && canRetry;
 
   return (
-    <section aria-label="Execution status" className="space-y-4 rounded-xl border border-border/70 bg-card p-4">
+    <section aria-label="Execution status" className="space-y-4 border-t border-border pt-4">
       <div className="flex items-center justify-between gap-2">
         <h3 className="text-sm font-semibold">Execution {execution.id}</h3>
         <Badge tone={TONE[execution.status]} data-testid="execution-status">

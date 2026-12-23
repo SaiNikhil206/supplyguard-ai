@@ -1,7 +1,7 @@
 import { isPending, latestExecution, useWatchedCase } from '@/api/approvals';
 import { ApiError } from '@/api/client';
 import { Badge, ErrorState, Money, Skeleton, StatusBadge } from '@/components/ui';
-import { Monogram } from '@/features/risk/ui';
+import { caseName, plainText } from '@/lib/caseText';
 import { DecisionForm } from './DecisionForm';
 import { ExecutionPanel } from './ExecutionPanel';
 import { DECISION_LABEL, formatTime } from './format';
@@ -44,26 +44,23 @@ export function CasePanel({ caseId, canDecide, actor, onNotice }: CasePanelProps
   const execution = latestExecution(c);
   return (
     <section aria-label={`Case ${c.id}`} className={`${shell} animate-in fade-in-0 slide-in-from-right-2 space-y-5 p-5 duration-300`}>
-      <header className="flex items-start justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <Monogram name={c.supplier_name ?? c.supplier_id} className="h-11 w-11" />
-          <h2 className="min-w-0 text-base font-semibold">
-            {c.id} · {c.supplier_name ?? c.supplier_id}
-          </h2>
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 flex-1 basis-64 space-y-1">
+          <h2 className="text-lg font-semibold">{caseName(c)}</h2>
+          <p className="flex flex-wrap gap-x-4 gap-y-1 text-13 text-muted">
+            <span className="num">{c.id}</span>
+            <span>{c.supplier_name ?? c.supplier_id}</span>
+            <span>
+              Exposure <Money value={c.exposure} />
+            </span>
+            <span>
+              {c.affected_po_count} affected PO{c.affected_po_count === 1 ? '' : 's'}
+            </span>
+          </p>
         </div>
         <StatusBadge status={c.status} />
       </header>
-      <div className="space-y-1">
-        <p className="text-sm">{c.title}</p>
-        <p className="text-xs text-muted">
-          Exposure <Money value={c.exposure} /> · {c.affected_po_count} affected POs
-        </p>
-        {c.analysis && (
-          <p className="mt-2 rounded-xl border border-primary/20 bg-primary/5 p-3 text-sm text-muted">
-            {c.analysis.summary}
-          </p>
-        )}
-      </div>
+      {c.analysis && <p className="max-w-[80ch] text-sm">{plainText(c.analysis.summary)}</p>}
 
       {isPending(c) && <DecisionForm key={c.id} riskCase={c} canDecide={canDecide} actor={actor} onNotice={onNotice} />}
 

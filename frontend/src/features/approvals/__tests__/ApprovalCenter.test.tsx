@@ -1,10 +1,12 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { submitDecision } from '@/api/approvals';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { loginAs } from '@/test/loginAs';
-import { DEMO_PASSWORD, users } from '@/mocks/fixtures';
+import { DEMO_PASSWORD, riskCaseDetail45, users } from '@/mocks/fixtures';
+import { server } from '@/mocks/server';
 import { setExecutionDelay } from '@/mocks/approvals';
 
 const OPS = {
@@ -37,6 +39,31 @@ describe('Approval Center', () => {
     expect(within(queue).getByText('Alternate supplier')).toBeInTheDocument();
     const history = screen.getByRole('table', { name: 'Decision history' });
     expect(await within(history).findByText('RC-000041')).toBeInTheDocument();
+  });
+
+  it('says so when a search matches nothing, without calling the queue empty', async () => {
+    await loginAs('manager');
+    open('/approvals');
+    await screen.findByRole('list', { name: 'Pending approvals' });
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Search queue' }), 'zzz');
+    expect(screen.getByText('No cases match your search')).toBeInTheDocument();
+    expect(screen.queryByText('No approvals waiting')).not.toBeInTheDocument();
+  });
+
+  it('says "No action details" for an option without a proposed action', async () => {
+    const recommendations = riskCaseDetail45.recommendations.map((r) => ({ ...r, proposed_action: {} }));
+    server.use(http.get('*/api/v1/risk-cases/RC-000045', () => HttpResponse.json({ ...riskCaseDetail45, recommendations })));
+    await loginAs('manager');
+    open();
+    expect(await screen.findByRole('radio', { name: /Alternate supplier.*No action details/ })).toBeInTheDocument();
+  });
+
+  it('tells a viewer once why there is nothing to decide', async () => {
+    await loginAs('viewer');
+    open();
+    const approve = await button('Approve');
+    expect(screen.getByText(/You can read the options\./)).toHaveTextContent('Only procurement managers can approve. You can read the options.');
+    expect(approve).toHaveAccessibleDescription('Only procurement managers can approve. You can read the options.');
   });
 
   it('selects a row via ?case= and by clicking', async () => {

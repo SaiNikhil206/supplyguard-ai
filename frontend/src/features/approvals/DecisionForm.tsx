@@ -128,6 +128,11 @@ export function DecisionForm({ riskCase, canDecide, actor, onNotice }: DecisionF
 
   return (
     <div className="space-y-4">
+      {!canDecide && (
+        <p id="decision-reason" className="rounded-md bg-surface-2 px-3 py-2 text-sm text-muted">
+          <span>{ROLE_HINT}</span>. You can read the options.
+        </p>
+      )}
       <fieldset className="space-y-2">
         <legend className="mb-1 text-sm font-semibold">Recommended options</legend>
         {recs.map((r) => {
@@ -136,10 +141,9 @@ export function DecisionForm({ riskCase, canDecide, actor, onNotice }: DecisionF
             <label
               key={r.id}
               className={cn(
-                'flex cursor-pointer items-start gap-3 rounded-xl border border-border/70 bg-card p-3 text-sm transition hover:shadow-sm',
+                'flex cursor-pointer items-start gap-3 rounded-md border border-border p-3 text-sm transition hover:bg-surface-2/60',
                 'has-[:checked]:border-primary has-[:checked]:bg-primary/5 has-[:checked]:ring-1 has-[:checked]:ring-primary/40',
                 'has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring',
-                why && 'opacity-70',
               )}
             >
               <input
@@ -161,10 +165,17 @@ export function DecisionForm({ riskCase, canDecide, actor, onNotice }: DecisionF
                   #{r.rank} {OPTION_LABEL[r.option_type]} <span className="font-mono text-xs text-muted">{r.id}</span>
                   {why && <Badge tone="warning">Not approvable</Badge>}
                 </span>
-                <span className="block text-muted">
-                  PO {r.proposed_action.po_id} · lead time{' '}
-                  {r.estimated_lead_time_days === null ? 'not available' : `${r.estimated_lead_time_days} d`} · cost delta{' '}
-                  <Money value={r.estimated_cost_delta} />
+                <span className="flex flex-wrap gap-x-4 text-muted">
+                  <span>{r.proposed_action.po_id || 'No action details'}</span>
+                  <span>
+                    Lead time{' '}
+                    {r.estimated_lead_time_days === null
+                      ? 'not available'
+                      : `${r.estimated_lead_time_days} day${r.estimated_lead_time_days === 1 ? '' : 's'}`}
+                  </span>
+                  <span>
+                    Cost delta <Money value={r.estimated_cost_delta} />
+                  </span>
                 </span>
                 {r.trade_offs[0] && <span className="block text-muted">Trade-off: {r.trade_offs[0]}</span>}
               </span>
@@ -187,6 +198,7 @@ export function DecisionForm({ riskCase, canDecide, actor, onNotice }: DecisionF
           }}
           disabled={!canDecide}
           invalid={!!commentError}
+          className="disabled:cursor-not-allowed disabled:bg-surface-2/60 disabled:opacity-100"
           aria-describedby={commentError ? 'decision-comment-error' : undefined}
           placeholder="Required to reject or request changes"
         />
@@ -197,8 +209,8 @@ export function DecisionForm({ riskCase, canDecide, actor, onNotice }: DecisionF
         )}
       </div>
 
-      {reason && (
-        <p id="decision-reason" className="flex items-start gap-2 rounded-xl bg-warning-soft p-3 text-sm text-muted">
+      {canDecide && reason && (
+        <p id="decision-reason" className="flex items-start gap-2 text-sm">
           <TriangleAlert aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
           {reason}
         </p>
@@ -217,12 +229,6 @@ export function DecisionForm({ riskCase, canDecide, actor, onNotice }: DecisionF
           </Button>
         </Gated>
         <Gated reason={reason}>
-          <Button variant="danger" disabled={disabled} aria-describedby={describedBy} onClick={() => request('REJECT')}>
-            <CircleX aria-hidden="true" className="h-4 w-4" />
-            Reject
-          </Button>
-        </Gated>
-        <Gated reason={reason}>
           <Button
             variant="secondary"
             disabled={disabled}
@@ -231,6 +237,12 @@ export function DecisionForm({ riskCase, canDecide, actor, onNotice }: DecisionF
           >
             <MessageSquareWarning aria-hidden="true" className="h-4 w-4" />
             Request changes
+          </Button>
+        </Gated>
+        <Gated reason={reason}>
+          <Button variant="danger-outline" disabled={disabled} aria-describedby={describedBy} onClick={() => request('REJECT')}>
+            <CircleX aria-hidden="true" className="h-4 w-4" />
+            Reject
           </Button>
         </Gated>
       </div>
