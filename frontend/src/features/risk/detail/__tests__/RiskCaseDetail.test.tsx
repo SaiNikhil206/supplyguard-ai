@@ -106,6 +106,7 @@ describe('Risk case detail /risk/:id', () => {
       status: 'ANALYZING' as const,
       analysis: null,
       affected_pos: [],
+      affected_po_count: 0,
       recommendations: [],
       approvals: [],
       executions: [],

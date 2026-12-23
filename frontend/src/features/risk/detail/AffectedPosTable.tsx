@@ -62,12 +62,12 @@ export function AffectedPosTable({ pos, flags = [] }: { pos: AffectedPO[]; flags
         {pos.length > 0 && (
           <tfoot>
             <tr className="border-t border-border-strong font-semibold">
-              <th scope="row" colSpan={2} className="px-3 py-2 text-left text-sm">
+              <th scope="row" colSpan={2} className="py-2 pl-5 pr-3 text-left text-sm">
                 Total exposure
               </th>
               <td className={WIDE} />
               <td className={WIDE} />
-              <td className="px-3 py-2 text-right text-sm" data-testid="total-exposure">
+              <td className="py-2 pl-3 pr-5 text-right text-sm" data-testid="total-exposure">
                 <Money amount={total.toFixed(2)} currency={currency} />
               </td>
             </tr>

@@ -84,10 +84,12 @@ export function formatShortDateTime(iso: string): string {
 
 /** The line under a timeline entry: state changes in words, other backend text without code words. */
 export function timelineDetail(detail: string): string {
-  const change = /^([A-Z_]+) -> ([A-Z_]+)$/.exec(detail);
+  if (detail.startsWith('decision: ')) return `Decision: ${plainText(detail.slice(10)).toLowerCase().replace(/_/g, ' ')}`;
+  // The backend writes "FROM -> TO", with "(reason)" after it when there is one.
+  const change = /^([A-Z_]+) -> ([A-Z_]+)(?: \((.*)\))?$/.exec(detail);
   const from = change && STATE_LABELS[change[1] as RiskCaseState];
   const to = change && STATE_LABELS[change[2] as RiskCaseState];
-  if (from && to) return `From ${from.toLowerCase()} to ${to.toLowerCase()}`;
+  if (from && to) return `From ${from.toLowerCase()} to ${to.toLowerCase()}${change[3] ? ` (${plainText(change[3])})` : ''}`;
   return plainText(detail);
 }
 

@@ -26,7 +26,7 @@ export function CaseHeader({ detail }: { detail: RiskCaseDetail }) {
     if (i === stage - 1 && detail.status !== 'RECOVERED') return <span key="now" data-status={detail.status}>{STATE_LABELS[detail.status]}</span>;
     return i < stage && at ? <time key={at} dateTime={at}>{formatShortDateTime(at)}</time> : undefined;
   });
-  const orders = new Set(detail.affected_pos.map((p) => p.po_id)).size;
+  const orders = detail.affected_po_count;
   // Before the analysis, a zero is a placeholder and must not read as a result.
   const unknown = orders === 0 && (detail.status === 'RECEIVED' || detail.status === 'ANALYZING');
   const exposure = unknown && Number(detail.exposure.amount) === 0 ? null : formatMoney(detail.exposure);

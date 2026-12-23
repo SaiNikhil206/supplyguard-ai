@@ -57,6 +57,7 @@ export default function RiskCaseDetail() {
   const quiet = !d.recommendations.length && !d.approvals.length && !d.executions.length && !d.no_viable_option_reason;
   const orders = <AffectedPosTable pos={d.affected_pos} flags={d.data_quality_flags} />;
   const event = <EventCard event={d.event} />;
+  const history = <StatusTimeline status={d.status} timeline={d.timeline} />;
   // Without an analysis the left column is short: it takes the event, and the order table stays in it.
   const eventLeft = !d.analysis && !quiet;
   return (
@@ -68,6 +69,7 @@ export default function RiskCaseDetail() {
           <ImpactChainCard caseId={d.id} />
           {!d.analysis && orders}
           {eventLeft && event}
+          {quiet && d.timeline.length > 0 && history}
         </div>
         <div className="min-w-0 space-y-5">
           {quiet ? (
@@ -84,7 +86,7 @@ export default function RiskCaseDetail() {
             <RecommendationsSummary detail={d} />
           )}
           {!eventLeft && event}
-          {(!quiet || d.timeline.length > 0) && <StatusTimeline status={d.status} timeline={d.timeline} />}
+          {!quiet && history}
           {!quiet && <ApprovalsExecutions approvals={d.approvals} executions={d.executions} />}
         </div>
       </div>
