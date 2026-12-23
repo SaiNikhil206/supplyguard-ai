@@ -348,7 +348,7 @@ Components, in this order:
 7. **Test run** (Test Mode) with the `demo.json` event as the input document: expect the Notify lines, one Process Call per read, `http=201` and `outcome=CASE_CREATED` (Django must be running and the event must already exist in Django).
 8. **Optional**: Process `SG_Disruption_Correlate_Entry` (WSS listener, Process Call to #6, Return Documents).
 9. **Ask Uday** to attach `SG_HTTP_Django` to `BIMBA-OPCUA-Test`, create a package of `SG_Disruption_Correlate`, deploy it, then edit and redeploy `SG_Subscribe_Disruption` (section 1b).
-10. **Export** the six components' XML to `boomi/processes/correlation/export/`; leave out `SG_PP_Django` (4.4). Update `boomi/TEST_LOG.md`.
+10. **Export** the N-08 components' XML to `boomi/processes/correlation/export/`; leave out `SG_PP_Django` (4.4). Update `boomi/TEST_LOG.md`.
 
 
 
