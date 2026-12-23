@@ -309,3 +309,12 @@ Template:
 - Next: merge pilot round 5, get Roop's approval, then start the two page sessions
 - Blockers: Roop (pilot approval; does a rejected case count as open?)
 - Models used: advisor opus; two sonnet sessions (foundation, pilot); reviewer-lite
+
+## 2026-12-23 09:20 - roop - R-34
+- Branch: roop/R-34-visual-excellence @ f2780ca (frontend)
+- Did: merged pilot round 5 (currency of a USD company, styled error page, ERP status only for admins, six small fixes); checked it against the real backend with both seeded companies
+- Tests: Vitest 657/657 passed; typecheck, lint, build ok; `scripts/run_checks.py` not run yet
+- Status now: in-progress
+- Next: Roop approves the pilot, then start the two page sessions
+- Blockers: Roop (pilot approval; does a rejected case count as open?)
+- Models used: advisor opus; one sonnet session (pilot)

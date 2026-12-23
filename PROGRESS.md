@@ -91,8 +91,8 @@
 - **Last updated:** 2026-12-23 (R-34 pilot built, waiting for Roop's approval)
 - **Current task:** R-34 Visual excellence (`in-progress`)
 - **Branch:** `roop/R-34-visual-excellence`
-- **Where I left off:** Design system v4, shared components, new app shell and Overview are merged into the task branch (frontend at 774c563, 646/646 tests). A trial against the real backend (throwaway SQLite copy) found faults that the sample data hides. The pilot session is fixing them on `roop/R-34-visual-excellence--pilot` (round 5): USD company shown with a rupee sign, no styled error page, ERP status request refused for non-admins, plus six small ones. The other pages have the new colours, fonts and shared parts but are not restyled yet.
-- **Next step:** merge and test pilot round 5. When Roop approves the pilot, start the two page sessions `--risk` and `--suppliers-admin` with `docs/design/r34/PAGES.md` as their brief.
+- **Where I left off:** Design system v4, shared components, new app shell and Overview (pilot, five rounds) are merged into the task branch. Every page was tried against the real backend with seed data (throwaway SQLite copy); the faults this showed in the shell and the Overview are fixed (currency of a USD company, styled error page, ERP status only for admins). Faults on other pages are listed in `docs/design/r34/PAGES.md`. Those pages have the new colours, fonts and shared parts but are not restyled yet.
+- **Next step:** when Roop approves the pilot, start the two page sessions `--risk` and `--suppliers-admin` with `docs/design/r34/PAGES.md` as their brief.
 - **Blockers:** Roop: approve the pilot; decide whether a rejected case counts as open (contract s7 and backend: yes; frontend: no, so the Overview shows two different numbers). Items for Nikhil and Uday from 1 Dec (S-06 contracts, U-12 hosting) were not rechecked.
 
 ### Nikhil
@@ -115,6 +115,10 @@
 
 | Date | Commit | Member | Task | Status | Subject |
 |---|---|---|---|---|---|
+| 2026-12-23 | f2780ca | roop | R-34 | in-progress | merge: R-34 pilot round 5 (faults found by the review and the real-backend trial) |
+| 2026-12-23 | 4555a88 | roop | R-34 | in-progress | fix(frontend): mock summary counts the cases as the list shows them |
+| 2026-12-23 | 80e3341 | roop | R-34 | in-progress | fix(frontend): currency in the hero, route error page, ERP pill by role and six small fixes |
+| 2026-12-23 | 09d9155 | roop | R-34 | in-progress | chore(tasks): handoff R-34 - pilot ready for approval |
 | 2026-12-23 | 41f6d81 | roop | R-34 | in-progress | docs(design): what real seed data showed, for the R-34 page pieces |
 | 2026-12-23 | ebe773f | roop | R-34 | in-progress | docs(design): shared list parts, few-rows rule and large screens in the R-34 brief |
 | 2026-12-23 | 774c563 | roop | R-34 | in-progress | merge: R-34 pilot round 4 (no case, few cases) |
@@ -131,7 +135,3 @@
 | 2026-12-22 | 01e8cbf | roop | R-34 | in-progress | fix(frontend): fresh approvals badge, pending card leads to the decision, sentence-case groups |
 | 2026-12-22 | ba08858 | roop | R-34 | in-progress | fix(frontend): top-align stat strip link cells |
 | 2026-12-22 | 904e788 | roop | R-34 | in-progress | fix(frontend): daily trend bars, phone header, paired tablet grid, token migration |
-| 2026-12-22 | b297ad4 | roop | R-34 | in-progress | docs(tasks): record R-34 review findings for the page pieces |
-| 2026-12-22 | 008cc63 | roop | R-34 | in-progress | merge: R-34 foundation part 2 into the pilot |
-| 2026-12-22 | 525ad35 | roop | R-34 | in-progress | fix(frontend): keep five top suppliers, two-column hero row from md, readable stat links |
-| 2026-12-22 | bc8b221 | roop | R-34 | in-progress | fix(frontend): keep the phone back link on one line in the header |
