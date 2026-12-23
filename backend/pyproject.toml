@@ -32,6 +32,7 @@ env = [
     "ERP_PROVIDER=django",
     "ERP_DISPLAY_NAME=",
     "ERP_TARGET_SYSTEM=",
+    "ERP_TEST_ENDPOINTS=0",
     "WORKFLOW_EXECUTION_TRIGGER=apps.workflow.hooks.StubExecutionTrigger",
     "WORKFLOW_ANALYSIS_TRIGGER=apps.intelligence.agents.orchestrator.AgentAnalysisTrigger",
     "D:DATABASE_URL=sqlite:///:memory:",

@@ -6,7 +6,9 @@ from .models import (
     AlternateSupplier,
     Approval,
     DisruptionEvent,
+    ErpChaosState,
     ErpIdempotencyKey,
+    ErpRequestLog,
     Execution,
     IdSequence,
     Inventory,
@@ -79,6 +81,17 @@ class ErpIdempotencyKeyAdmin(ReadOnlyAdmin):
     list_display = ("key", "tenant", "po_erp_id", "status_code", "created_at")
     list_filter = ("tenant", "status_code")
     search_fields = ("key", "po_erp_id")
+
+
+@admin.register(ErpRequestLog)
+class ErpRequestLogAdmin(ReadOnlyAdmin):
+    list_display = ("id", "tenant", "method", "path", "status", "write_applied")
+    list_filter = ("tenant", "method")
+
+
+@admin.register(ErpChaosState)
+class ErpChaosStateAdmin(ReadOnlyAdmin):
+    list_display = ("tenant", "mode", "delay_seconds")
 
 
 @admin.register(DisruptionEvent)

@@ -14,7 +14,9 @@ from .cases import (
 )
 from .catalog import (
     AlternateSupplier,
+    ErpChaosState,
     ErpIdempotencyKey,
+    ErpRequestLog,
     Inventory,
     PurchaseOrder,
     PurchaseOrderLine,
@@ -27,7 +29,9 @@ from .sequences import IdSequence, next_id
 __all__ = [
     "AffectedPO",
     "AlternateSupplier",
+    "ErpChaosState",
     "ErpIdempotencyKey",
+    "ErpRequestLog",
     "AgentRun",
     "Approval",
     "DisruptionEvent",

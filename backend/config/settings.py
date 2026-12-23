@@ -258,6 +258,9 @@ if ERP_PROVIDER not in ("django", "http"):
 ERP_DISPLAY_NAME = env("ERP_DISPLAY_NAME", default="").strip()
 # Stored as Execution.target_system; empty = a default per provider.
 ERP_TARGET_SYSTEM = env("ERP_TARGET_SYSTEM", default="").strip()
+# Test controls of the built-in ERP (/api/v1/erp/_requests, _reset, _chaos; for TC-06 / TC-07 /
+# TC-08). OFF by default (404). When on: SYSTEM key only, always limited to the key's own tenant.
+ERP_TEST_ENDPOINTS = env.bool("ERP_TEST_ENDPOINTS", default=False)
 ERP_BASE_URL = env("ERP_BASE_URL", default="http://localhost:8081")
 ERP_API_KEY = env("ERP_API_KEY", default="")
 ERP_TIMEOUT_SECONDS = env.float("ERP_TIMEOUT_SECONDS", default=2.0)

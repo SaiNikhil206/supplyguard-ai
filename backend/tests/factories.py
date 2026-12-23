@@ -14,7 +14,9 @@ from apps.core.models import (
     AlternateSupplier,
     Approval,
     DisruptionEvent,
+    ErpChaosState,
     ErpIdempotencyKey,
+    ErpRequestLog,
     Execution,
     Inventory,
     PurchaseOrder,
@@ -183,7 +185,19 @@ def make_erp_idempotency_key(tenant, **kw):
     return ErpIdempotencyKey.objects.create(tenant=tenant, **kw)
 
 
+def make_erp_request_log(tenant, **kw):
+    kw.setdefault("method", "GET")
+    kw.setdefault("path", "/erp/inventory")
+    return ErpRequestLog.objects.create(tenant=tenant, **kw)
+
+
+def make_erp_chaos_state(tenant, **kw):
+    return ErpChaosState.objects.create(tenant=tenant, **kw)
+
+
 BUILDERS = {
+    "ErpRequestLog": make_erp_request_log,
+    "ErpChaosState": make_erp_chaos_state,
     "AlternateSupplier": make_alternate,
     "ErpIdempotencyKey": make_erp_idempotency_key,
     "Supplier": make_supplier,
