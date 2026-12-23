@@ -305,3 +305,12 @@ Template:
 - Blockers: Docker off; CONTRACTS v0.5 needs Roop + Nikhil ack; tell Nikhil about SG_HTTP_Django.
 - Models used: advisor sonnet (session ran Sonnet 5.5); nested sessions x3 (trigger, verifyapi, specfix); subagents reviewer (Opus) x3, test-runner x4
 - Addendum 2026-12-03: final test run on 26a69ed passed: execution/role files 103 passed; full backend suite (excl test_agents) 1313 passed, 0 failed, 6 skipped (Postgres row locks), SQLite only. Mock ERP started locally on 127.0.0.1:8081 for Nikhil's N-08 test.
+
+## 2026-12-23 - uday - U-10
+- Branch: uday/U-10-execution (nothing committed or pushed this session: git is not installed on this PC)
+- Did: built the Boomi side of U-10 (4 HTTP ops, `SG_ES_Publish_RecoveryStatus`, `SG_PP_MockERP`, process `SG_Execute_Approved_Action`, `SG_API_Execute`), deployed API and process packages to SG-Gateway-Test, subscription six; process built through the Platform API with PowerShell scripts (a builder subagent wrote them, the advisor ran them); found that HTTP Client POST/PUT send an empty body when values come from the step Parameters tab (fix: Dynamic Document Properties upstream); gateway is a separate Windows service that needed a restart.
+- Tests (via gateway, real RUNNING executions): TC-07 core, supplier switch, split order and 11 verify/reject rows PASS with zero unintended ERP writes; ERP 422 business rule handled; all logged in boomi/TEST_LOG.md. NOT RUN: wrong Django key, Django unreachable, ERP in-flight/chaos, unsupported option, idempotent re-send.
+- Status now: in-progress (Django to Boomi leg not run end to end; needs container recreate + WORKFLOW_EXECUTION_TRIGGER)
+- Next: recreate backend container, one real approval end to end, Nikhil adds the ERP POST alias, remaining rows, then /done.
+- Blockers: Nikhil ERP POST alias + DDP fix for N-08; git missing; SG_PP_Django holds the real Django key (clear after demo).
+- Models used: advisor sonnet 5.5; builder subagent x1 (resumed several times).
