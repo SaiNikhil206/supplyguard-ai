@@ -314,6 +314,7 @@ Template:
 - Next: Nikhil adds the ERP POST alias in mock-erp and N-20, repoint SG_HTTP_MockERP after N-20, rerun the ERP rows against the real ERP, then /done.
 - Blockers: Nikhil ERP POST alias + DDP fix for N-08; SG_PP_Django holds the real Django key as its default (clear after demo, revoke key 1).
 - Models used: advisor sonnet 5.5; builder subagent x1 (resumed several times).
+- Addendum (later 2026-12-23): remaining U-10 rows run (ERP 500, TC-08 timeout, retry replay, ERP unreachable, in-flight, unknown PO, unsupported option, Django unreachable, gateway auth); two process fixes deployed (ERP read timeout 30 s on SG_HTTP_MockERP, status -1 timeout vs refused classification). Licence finding: Standard (Test) had no free slot for N-08 while U-10 was deployed (3 used); undeployed U-10 from SG-Gateway-Test for Nikhil's N-08 retry test, then redeployed it (package d1223.170640). Documented in docs/BOOMI_ENV.md section 8. Nikhil's own pushes may follow on this branch.
 
 ## 2026-12-04 - roop - December enhancement plan (R-26)
 - Review-only research and BRD V2 package in `docs/proposals/2026-12-enhancement/` (20 docs, screenshots, research notes). Baseline `collaboration` 325a7f3.
