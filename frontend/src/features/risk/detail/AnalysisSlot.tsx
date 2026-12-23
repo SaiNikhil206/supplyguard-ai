@@ -1,5 +1,6 @@
 import { Sparkles } from 'lucide-react';
 import type { RiskAnalysis, RiskCaseState } from '@/api/types';
+import { Card } from '@/components/ui';
 import { AnalysisPanel } from '@/features/risk/analysis';
 
 export interface AnalysisSlotProps {
@@ -10,23 +11,19 @@ export interface AnalysisSlotProps {
 
 export function AnalysisSlot({ status, analysis }: AnalysisSlotProps) {
   return (
-    <div data-tour="ai-analysis" className="rounded-2xl bg-border p-px">
-      <section aria-labelledby="analysis-heading" className="rounded-[15px] bg-card p-5">
+    <Card data-tour="ai-analysis">
+      <section aria-labelledby="analysis-heading" className="p-5">
         <div className="mb-4 flex items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-foreground/5 text-muted">
-            <Sparkles aria-hidden="true" className="h-4 w-4" />
-          </span>
+          <Sparkles aria-hidden="true" className="h-4 w-4 text-primary" />
           <h2 id="analysis-heading" className="text-base font-semibold">
             AI risk analysis
           </h2>
-          <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary ring-1 ring-primary/20">
-            AI
-          </span>
+          <span className="rounded-full border border-primary/30 px-2 text-xs font-semibold text-primary">AI</span>
         </div>
         <div data-testid="analysis-slot">
           <AnalysisPanel analysis={analysis} status={status} />
         </div>
       </section>
-    </div>
+    </Card>
   );
 }

@@ -1,7 +1,7 @@
 import clsx from 'clsx';
 import type { RiskCaseState, TimelineEntry } from '@/api/types';
 import { Card, CardBody, CardHeader, CardTitle } from '@/components/ui';
-import { actionLabel, formatDateTime, STATE_LABELS, stepperSteps } from './format';
+import { actionLabel, actorName, formatDateTime, STATE_LABELS, stepperSteps, timelineDetail } from './format';
 
 const isDanger = (s: RiskCaseState) => s === 'REJECTED' || s === 'EXECUTION_FAILED';
 
@@ -37,7 +37,7 @@ export function StatusStepper({ status }: { status: RiskCaseState }) {
 export function StatusTimeline({ status, timeline }: { status: RiskCaseState; timeline: TimelineEntry[] }) {
   const sorted = [...timeline].sort((a, b) => a.at.localeCompare(b.at));
   return (
-    <Card className="overflow-hidden rounded-lg border-border bg-card" role="region" aria-labelledby="timeline-heading">
+    <Card role="region" aria-labelledby="timeline-heading">
       <CardHeader>
         <CardTitle id="timeline-heading">Status timeline</CardTitle>
       </CardHeader>
@@ -58,14 +58,12 @@ export function StatusTimeline({ status, timeline }: { status: RiskCaseState; ti
                       current ? (isDanger(status) ? 'bg-danger ring-4 ring-danger/20' : 'bg-primary ring-4 ring-primary/20') : 'bg-border',
                     )}
                   />
-                  <time dateTime={t.at} className="block text-xs text-muted">
-                    {formatDateTime(t.at)}
-                  </time>
-                  <p className={clsx('font-medium', current ? 'text-text' : 'text-text/90')}>
-                    {actionLabel(t.action)}
-                    <span className="font-normal text-muted"> · {t.actor}</span>
+                  <p className="font-medium">{actionLabel(t.action)}</p>
+                  {t.detail && <p className="text-muted">{timelineDetail(t.detail)}</p>}
+                  <p className="flex flex-wrap gap-x-3 text-13 text-muted">
+                    <span>{actorName(t.actor)}</span>
+                    <time dateTime={t.at}>{formatDateTime(t.at)}</time>
                   </p>
-                  {t.detail && <p className="text-muted">{t.detail}</p>}
                 </li>
               );
             })}

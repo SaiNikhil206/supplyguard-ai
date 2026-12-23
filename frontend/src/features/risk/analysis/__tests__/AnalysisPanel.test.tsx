@@ -29,7 +29,7 @@ describe('AnalysisPanel', () => {
     expect(group('Missing data')).toHaveTextContent('Missing data (2)');
     expect(group('Missing data').querySelectorAll('[data-evidence="MISSING_DATA"]')).toHaveLength(2);
     expect(screen.getByRole('meter')).toHaveAttribute('aria-valuenow', '92');
-    expect(screen.getByText(/Confidence: MEDIUM/)).toBeInTheDocument();
+    expect(screen.getByText('Medium confidence')).toBeInTheDocument();
   });
 
   it('shows Basis on estimates', () => {

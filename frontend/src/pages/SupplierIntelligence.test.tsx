@@ -77,7 +77,7 @@ describe('SupplierIntelligence list', () => {
     await screen.findByRole('link', { name: PUNE });
     await userEvent.type(screen.getByLabelText('Search'), 'zzz');
     expect(await screen.findByText('No suppliers match these filters')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
     expect(await screen.findByRole('link', { name: PUNE })).toBeInTheDocument();
     expect(query(r).has('search')).toBe(false);
     expect(screen.getByLabelText('Search')).toHaveValue('');

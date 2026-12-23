@@ -7,17 +7,16 @@ import { useRiskCases } from '@/api/queries';
 import { useClampPage } from '@/api/useClampPage';
 import type { RiskCaseState, Severity } from '@/api/types';
 import { useAuth } from '@/auth/AuthProvider';
-import { Card, EmptyState, ErrorState, PageHeader, Skeleton, toast } from '@/components/ui';
+import { EmptyState, ErrorState, PageHeader, Skeleton, toast } from '@/components/ui';
 import { CaseFilters } from './CaseFilters';
 import { SEVERITIES, STATES } from './filterOptions';
 import { CaseCardList } from './CaseCardList';
 import { CaseTable } from './CaseTable';
 import { clockTime } from './format';
-import { Pagination } from '@/components/ui/Pagination';
 import { SeveritySummary } from './SeveritySummary';
 import { SimulateDisruption } from './SimulateDisruption';
-import { useIsNarrow } from './useMediaQuery';
-import { cn } from '@/lib/utils';
+import { ListCard } from '@/components/patterns/ListCard';
+import { useIsNarrow } from '@/lib/useMediaQuery';
 import { useNewCases } from './useNewCases';
 
 export const POLL_MS = 3000;
@@ -146,30 +145,13 @@ export function RiskInbox() {
       />
     );
   } else {
-    body = (
-      <>
-        <div aria-busy={isPlaceholderData || undefined} className={cn('transition-opacity', isPlaceholderData && 'opacity-60')}>
-          {narrow ? (
-            <CaseCardList items={data.results} fresh={fresh} now={now} />
-          ) : (
-            <CaseTable items={data.results} fresh={fresh} now={now} />
-          )}
-        </div>
-        {!filtered && data.count <= 3 && (
-          <p className="border-t border-border px-5 py-4 text-center text-13 text-muted">
-            New disruptions appear here as soon as they are detected.
-          </p>
-        )}
-        <Pagination
-          page={page}
-          pageSize={PAGE_SIZE}
-          total={data.count}
-          onPageChange={setPage}
-          className="border-t border-border px-5 py-3"
-        />
-      </>
+    body = narrow ? (
+      <CaseCardList items={data.results} fresh={fresh} now={now} />
+    ) : (
+      <CaseTable items={data.results} fresh={fresh} now={now} />
     );
   }
+  const listed = !loading && data && data.count > 0 ? data : undefined;
 
   return (
     <section className="space-y-5">
@@ -203,19 +185,24 @@ export function RiskInbox() {
         {announcement}
       </p>
 
-      <Card className="overflow-hidden p-0">
-        <div className="flex flex-wrap items-center gap-2 border-b border-border px-5 py-3">
-          <CaseFilters status={status} onStatus={(s) => setFilter('status', s)} onClear={filtered ? clearFilters : undefined} />
-          {note && (
-            <p role="status" className="ml-auto flex items-center gap-2 text-13 text-muted">
+      <ListCard
+        filters={<CaseFilters status={status} onStatus={(s) => setFilter('status', s)} />}
+        onClearFilters={filtered ? clearFilters : undefined}
+        aside={
+          note && (
+            <p role="status" className="flex items-center gap-2 text-13 text-muted">
               {waiting && <LoaderCircle aria-hidden="true" className="h-3.5 w-3.5 shrink-0 animate-spin motion-reduce:animate-none" />}
               {note.message}
               {waiting && ' The new case appears below in a moment.'}
             </p>
-          )}
-        </div>
+          )
+        }
+        stale={!!listed && isPlaceholderData}
+        hint={listed && !filtered ? 'New disruptions appear here as soon as they are detected.' : undefined}
+        pagination={listed && { page, pageSize: PAGE_SIZE, total: listed.count, onPageChange: setPage }}
+      >
         {body}
-      </Card>
+      </ListCard>
     </section>
   );
 }

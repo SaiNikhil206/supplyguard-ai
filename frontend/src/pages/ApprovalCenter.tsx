@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Clock, MousePointerClick, Search, ShieldCheck, Wallet } from "lucide-react";
 import { useApprovalQueue } from "@/api/approvals";
@@ -30,7 +30,14 @@ export default function ApprovalCenter() {
     }
   }, [isLoading, error, selectedId, firstPending, setParams]);
 
-  const select = (id: string) => setParams({ case: id }, { replace: true });
+  const panelRef = useRef<HTMLDivElement>(null);
+  const select = (id: string) => {
+    setParams({ case: id }, { replace: true });
+    // Below 1280 px the decision sits under the list: bring it into view.
+    if (window.matchMedia?.("(max-width: 1279px)").matches) {
+      panelRef.current?.scrollIntoView?.({ block: "start" });
+    }
+  };
   const canDecide = hasRole("PROCUREMENT_MANAGER");
   const [query, setQuery] = useState("");
   const needle = query.trim().toLowerCase();
@@ -47,22 +54,10 @@ export default function ApprovalCenter() {
   const currency = pending[0]?.exposure.currency ?? "INR";
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-5">
       <PageHeader
         title="Approval Center"
         description="Review AI recommendations, decide, and watch the approved change execute."
-        meta={
-          !isLoading && !error ? (
-            <>
-              <p>
-                <strong>{pending.length}</strong> waiting
-              </p>
-              <p>
-                <strong>{decided.length}</strong> decided
-              </p>
-            </>
-          ) : undefined
-        }
       >
         {!isLoading && !error && (
           <StatStrip
@@ -93,13 +88,13 @@ export default function ApprovalCenter() {
         <div
           role="status"
           aria-label="Loading approvals"
-          className="grid gap-6 lg:grid-cols-[minmax(20rem,24rem)_minmax(0,1fr)]"
+          className="grid gap-5 xl:grid-cols-[minmax(22rem,26rem)_minmax(0,1fr)]"
         >
           <div className="space-y-3">
-            <Skeleton className="h-32 rounded-2xl" />
-            <Skeleton className="h-32 rounded-2xl" />
+            <Skeleton className="h-32 rounded-lg" />
+            <Skeleton className="h-32 rounded-lg" />
           </div>
-          <Skeleton className="h-96 rounded-2xl" />
+          <Skeleton className="h-96 rounded-lg" />
         </div>
       ) : error ? (
         <div className={panel}>
@@ -118,11 +113,12 @@ export default function ApprovalCenter() {
           />
         </div>
       ) : (
-        <div className="space-y-6">
-          <div className="grid items-start gap-6 lg:grid-cols-[minmax(20rem,24rem)_minmax(0,1fr)]">
+        <>
+          {/* Read order: waiting list, decision, history. From 1280 px the decision takes the right column. */}
+          <div className="grid items-start gap-5 xl:grid-cols-[minmax(22rem,26rem)_minmax(0,1fr)] xl:grid-rows-[auto_1fr]">
             <aside
               aria-label="Approval queue"
-              className={`${panel} flex flex-col overflow-hidden lg:sticky lg:top-4 lg:max-h-[calc(100vh-7rem)]`}
+              className={`${panel} flex min-w-0 flex-col overflow-hidden xl:col-start-1 xl:row-start-1`}
             >
               <div className="space-y-3 border-b border-border/60 p-4">
                 <h2 className="text-sm font-semibold">
@@ -140,18 +136,16 @@ export default function ApprovalCenter() {
                   />
                 </div>
               </div>
-              <div className="min-h-0 flex-1 overflow-y-auto p-3">
-                <QueueTable items={visible} selectedId={selectedId} onSelect={select} />
+              <div className="max-h-[32rem] overflow-y-auto p-3">
+                <QueueTable items={visible} noMatch={pending.length > 0 && visible.length === 0} selectedId={selectedId} onSelect={select} />
               </div>
-              <p className="border-t border-border/60 px-4 py-2.5 text-center text-xs text-muted">
-                {pending.length === 0
-                  ? "Queue is empty"
-                  : visible.length === 0
-                    ? "No cases match your search"
-                    : "No more items"}
-              </p>
+              {(pending.length === 0 || visible.length > 0) && (
+                <p className="border-t border-border/60 px-4 py-2.5 text-center text-xs text-muted">
+                  {pending.length === 0 ? "Queue is empty" : "No more items"}
+                </p>
+              )}
             </aside>
-            <div className="lg:sticky lg:top-4">
+            <div ref={panelRef} className="min-w-0 scroll-mt-20 xl:col-start-2 xl:row-span-2 xl:row-start-1">
               {selectedId ? (
                 <CasePanel
                   caseId={selectedId}
@@ -182,18 +176,18 @@ export default function ApprovalCenter() {
                 </div>
               )}
             </div>
+            <div className={`${panel} min-w-0 overflow-hidden xl:col-start-1 xl:row-start-2`}>
+              <h2 className="border-b border-border px-5 py-3.5 text-sm font-semibold">
+                Decision history ({decided.length})
+              </h2>
+              <HistoryTable
+                rows={decided}
+                selectedId={selectedId}
+                onSelect={select}
+              />
+            </div>
           </div>
-          <div className={`${panel} overflow-hidden`}>
-            <h2 className="border-b border-border px-5 py-3.5 text-sm font-semibold">
-              Decision history
-            </h2>
-            <HistoryTable
-              rows={decided}
-              selectedId={selectedId}
-              onSelect={select}
-            />
-          </div>
-        </div>
+        </>
       )}
     </section>
   );

@@ -1,12 +1,9 @@
-import { OctagonAlert, TriangleAlert, CircleAlert, CircleCheck } from 'lucide-react';
 import { useRiskCases } from '@/api/queries';
 import type { Severity } from '@/api/types';
 import { StatStrip } from '@/components/patterns/StatStrip';
+import { SeverityIcon } from '@/components/ui';
 import { SEV_META } from '../ui';
 
-const ICON = { CRITICAL: OctagonAlert, HIGH: TriangleAlert, MEDIUM: CircleAlert, LOW: CircleCheck } as const;
-// No `tone` on the strip: that would draw a coloured tile. Only the 16 px icon carries the colour.
-const ICON_COLOUR: Record<Severity, string> = { CRITICAL: 'text-danger', HIGH: 'text-high', MEDIUM: 'text-warning', LOW: 'text-success' };
 const ORDER: Severity[] = ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'];
 
 function useSeverityCount(severity: Severity, pollMs: number) {
@@ -35,13 +32,12 @@ export function SeveritySummary({
       aria-label="Severity"
       loading={ORDER.some((s) => counts[s].isPending) ? ORDER.length : undefined}
       items={ORDER.map((s) => {
-        const Icon = ICON[s];
         const label = SEV_META[s].label;
         return {
           id: s,
           label,
           value: counts[s].count ?? '-',
-          icon: <Icon className={ICON_COLOUR[s]} />,
+          icon: <SeverityIcon severity={s} />,
           pressed: severity === s,
           ariaLabel: label,
           onClick: () => onSeverity(severity === s ? undefined : s),

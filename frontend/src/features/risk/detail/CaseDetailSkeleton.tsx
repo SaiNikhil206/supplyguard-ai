@@ -2,24 +2,22 @@ import { Skeleton } from '@/components/ui';
 
 export function CaseDetailSkeleton() {
   return (
-    <div role="status" aria-label="Loading risk case" className="space-y-6">
-      <div className="space-y-4 rounded-lg border border-border bg-card p-6">
-        <Skeleton className="h-4 w-32" />
-        <Skeleton className="h-9 w-64" />
+    <div role="status" aria-label="Loading risk case" aria-busy="true" className="space-y-5">
+      <div className="space-y-3 rounded-lg border border-border bg-card p-5 lg:px-6">
+        <Skeleton className="h-6 w-32" />
+        <Skeleton className="h-9 w-2/3" />
         <Skeleton className="h-4 w-96 max-w-full" />
-        <div className="flex gap-6 pt-2">
-          {Array.from({ length: 6 }, (_, i) => (
-            <Skeleton key={i} className="h-10 w-24 rounded-full" />
-          ))}
-        </div>
+        <Skeleton className="h-14 w-full" />
       </div>
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
-          <Skeleton className="h-40 rounded-2xl" />
-          <Skeleton className="h-48 rounded-2xl" />
-          <Skeleton className="h-64 rounded-2xl" />
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_23rem] 2xl:grid-cols-[minmax(0,1fr)_26rem]">
+        <div className="space-y-5">
+          <Skeleton className="h-96 rounded-lg" />
+          <Skeleton className="h-64 rounded-lg" />
         </div>
-        <Skeleton className="h-96 rounded-2xl" />
+        <div className="space-y-5">
+          <Skeleton className="h-48 rounded-lg" />
+          <Skeleton className="h-64 rounded-lg" />
+        </div>
       </div>
     </div>
   );

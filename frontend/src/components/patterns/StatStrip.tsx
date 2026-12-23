@@ -50,14 +50,6 @@ const ICON_TONE: Record<StatStripTone, string> = {
   success: 'text-success',
   info: 'text-info',
 };
-const TILE_TONE: Record<StatStripTone, string> = {
-  neutral: 'bg-surface-2 text-muted',
-  danger: 'bg-danger-soft text-danger',
-  high: 'bg-high-soft text-high',
-  warning: 'bg-warning-soft text-warning',
-  success: 'bg-success-soft text-success',
-  info: 'bg-info-soft text-info',
-};
 function Value({ value }: { value: ReactNode }) {
   return <>{typeof value === 'number' ? <CountUp value={value} /> : value}</>;
 }
@@ -70,19 +62,12 @@ const icon16 = '[&_svg]:h-4 [&_svg]:w-4';
 
 /** Body of a link or button cell; spans only, since a button cannot hold a `<dl>`. */
 function CellBody({ item }: { item: StatItem }) {
-  const tone = item.tone ?? 'neutral';
-  const tile = item.icon != null && tone !== 'neutral';
   return (
     <>
-      {tile && (
-        <span aria-hidden="true" className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-md [&_svg]:h-[18px] [&_svg]:w-[18px]', TILE_TONE[tone])}>
-          {item.icon}
-        </span>
-      )}
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-2 text-13 text-muted">
-          {!tile && item.icon != null && (
-            <span aria-hidden="true" className={icon16}>
+          {item.icon != null && (
+            <span aria-hidden="true" className={cn(icon16, ICON_TONE[item.tone ?? 'neutral'])}>
               {item.icon}
             </span>
           )}

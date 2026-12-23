@@ -6,3 +6,4 @@ export * from './CountUp';
 export * from './BarList';
 export * from './StageRail';
 export * from './StatStrip';
+export * from './ListCard';

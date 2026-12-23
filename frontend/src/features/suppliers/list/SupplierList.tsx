@@ -1,5 +1,4 @@
-import { Link } from 'react-router-dom';
-import { ChevronRight } from 'lucide-react';
+import { RowLink } from '@/components/patterns/ListCard';
 import type { Supplier } from '@/api/types';
 import { Skeleton } from '@/components/ui';
 import { cn } from '@/lib/utils';
@@ -26,14 +25,11 @@ export function SupplierList({ suppliers, loading }: { suppliers?: Supplier[]; l
             <li key={s.id} className={`group ${ROW} transition-colors hover:bg-surface-2/60`}>
               <div className="min-w-0 flex-1">
                 <div className="flex items-start justify-between gap-3">
-                  <Link
-                    to={`/suppliers/${s.id}`}
-                    className="block min-w-0 font-medium leading-6 after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring"
-                  >
+                  <RowLink to={`/suppliers/${s.id}`} className="block min-w-0 font-medium leading-6">
                     <span title={s.name} className="line-clamp-2 break-words">
                       {s.name}
                     </span>
-                  </Link>
+                  </RowLink>
                   <span
                     className={cn(
                       'shrink-0 text-13 leading-6 tabular-nums text-muted',
@@ -61,7 +57,6 @@ export function SupplierList({ suppliers, loading }: { suppliers?: Supplier[]; l
                   <span>{`${s.open_po_count} open ${s.open_po_count === 1 ? 'PO' : 'POs'}`}</span>
                 </div>
               </div>
-              <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 self-center text-muted" />
             </li>
           ))}
     </ul>

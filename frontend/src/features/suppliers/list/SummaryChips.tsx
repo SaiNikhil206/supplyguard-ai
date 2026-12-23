@@ -1,12 +1,12 @@
-import { CircleAlert, CircleCheck, OctagonAlert, TriangleAlert } from 'lucide-react';
 import type { RiskLevel } from '@/api/types';
 import { StatStrip } from '@/components/patterns/StatStrip';
+import { SeverityIcon } from '@/components/ui';
 
 const LEVELS = [
-  { value: 'CRITICAL', label: 'Critical', icon: <OctagonAlert className="text-danger" /> },
-  { value: 'HIGH', label: 'High', icon: <TriangleAlert className="text-high" /> },
-  { value: 'MEDIUM', label: 'Medium', icon: <CircleAlert className="text-warning" /> },
-  { value: 'LOW', label: 'Low', icon: <CircleCheck className="text-success" /> },
+  { value: 'CRITICAL', label: 'Critical' },
+  { value: 'HIGH', label: 'High' },
+  { value: 'MEDIUM', label: 'Medium' },
+  { value: 'LOW', label: 'Low' },
 ] as const;
 
 /** Suppliers per risk level; each count doubles as a filter (click again to clear). */
@@ -28,7 +28,7 @@ export function SummaryChips({
       items={LEVELS.map((l) => ({
         id: l.value,
         label: l.label,
-        icon: l.icon,
+        icon: <SeverityIcon severity={l.value} />,
         value: counts ? counts[l.value] : '–',
         pressed: active === l.value,
         onClick: () => onSelect(active === l.value ? undefined : l.value),

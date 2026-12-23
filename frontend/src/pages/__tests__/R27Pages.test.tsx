@@ -15,7 +15,7 @@ async function expectNoSeriousViolations() {
 const realMatchMedia = window.matchMedia;
 function mockNarrow(narrow: boolean) {
   window.matchMedia = ((query: string) => ({
-    matches: narrow && query.includes('max-width: 639px'),
+    matches: narrow && query.includes('max-width: 767px'),
     media: query,
     onchange: null,
     addEventListener: () => {},
@@ -63,14 +63,14 @@ describe('Risk Command Center (#3)', () => {
     expect(link.className).toContain('after:absolute');
   });
 
-  it('below 640px renders one link card per case instead of the table', async () => {
+  it('below 768px renders one linked row per case instead of the table', async () => {
     mockNarrow(true);
     renderWithProviders({ path: '/risk' });
     const list = await screen.findByRole('list', { name: 'Risk cases' });
     expect(screen.queryByRole('table', { name: 'Risk cases' })).not.toBeInTheDocument();
     const card = await within(list).findByRole('link', { name: /RC-000045/ });
     expect(card).toHaveAttribute('href', '/risk/RC-000045');
-    expect(card).toHaveTextContent('₹');
+    expect(card.closest('li')).toHaveTextContent('₹');
     await expectNoSeriousViolations();
   });
 });
@@ -80,7 +80,7 @@ describe('Case detail (#7)', () => {
     await loginAs('manager');
   });
 
-  it('has a sticky action bar, a compact stepper and bottom scroll padding', async () => {
+  it('has a sticky action bar, the stage rail and bottom scroll padding', async () => {
     const { unmount } = renderWithProviders({ path: '/risk/RC-000045' });
     const bar = await screen.findByTestId('case-action-bar');
     expect(bar).toHaveClass('sticky', 'bottom-0');
@@ -89,7 +89,7 @@ describe('Case detail (#7)', () => {
       'href',
       expect.stringContaining('case=RC-000045'),
     );
-    expect(screen.getByTestId('compact-stepper')).toHaveClass('sm:hidden');
+    expect(within(screen.getByTestId('compact-stepper')).getByRole('list', { name: 'Case progress' })).toHaveClass('sm:grid-cols-5');
     expect(document.documentElement.style.scrollPaddingBottom).toBe(ACTION_BAR_SCROLL_PADDING);
     await expectNoSeriousViolations();
     act(() => unmount());

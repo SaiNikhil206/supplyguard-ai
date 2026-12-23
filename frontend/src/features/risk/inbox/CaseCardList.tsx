@@ -1,9 +1,10 @@
-import { Link } from 'react-router-dom';
 import type { RiskCaseListItem } from '@/api/types';
+import { RowLink } from '@/components/patterns/ListCard';
 import { StageRail } from '@/components/patterns/StageRail';
 import { Money, SeverityBadge } from '@/components/ui';
+import { caseName, eventTypeLabel } from '@/lib/caseText';
 import { cn } from '@/lib/utils';
-import { caseName, eventTypeLabel, relativeTime } from './format';
+import { relativeTime } from './format';
 import { NewMark } from './NewMark';
 
 interface Props {
@@ -20,6 +21,7 @@ export function CaseCardList({ items, fresh, now }: Props) {
         const isNew = fresh.has(c.id);
         const name = caseName(c);
         const nameId = `case-name-${c.id}`;
+        const supplier = c.supplier_name ?? c.supplier_id;
         return (
           <li
             key={c.id}
@@ -35,17 +37,17 @@ export function CaseCardList({ items, fresh, now }: Props) {
               <Money value={c.exposure} className="shrink-0 font-semibold" />
             </div>
             <p className="mt-0.5 text-13 text-muted">
-              <Link
-                to={`/risk/${c.id}`}
-                aria-describedby={nameId}
-                className="num font-medium text-primary after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring"
-              >
+              <RowLink to={`/risk/${c.id}`} aria-describedby={nameId} className="num font-medium text-primary">
                 {c.id}
-              </Link>
+              </RowLink>
               {', '}
               <span>{eventTypeLabel(c.event_type)}</span>
-              {', '}
-              <span>{c.supplier_name ?? c.supplier_id}</span>
+              {!name.includes(supplier) && (
+                <>
+                  {', '}
+                  <span>{supplier}</span>
+                </>
+              )}
               {', '}
               <time dateTime={c.created_at} className="whitespace-nowrap">{relativeTime(c.created_at, now)}</time>
             </p>

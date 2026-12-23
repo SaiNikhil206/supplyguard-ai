@@ -28,7 +28,7 @@ describe('Impact chain card (R-23)', () => {
     expect(within(tree).getAllByRole('treeitem')[0]).toHaveAttribute('aria-level', '1');
     expect(within(tree).getByRole('treeitem', { name: /Pune Forge/ })).toBeInTheDocument();
     for (const po of ['PO-1001', 'PO-1002', 'PO-1003']) expect(within(tree).getByText(po)).toBeInTheDocument();
-    expect(within(region).getByTestId('chain-total')).toHaveTextContent('₹12,50,000');
+    expect(within(region).getByTestId('chain-total')).toHaveTextContent(/^₹12,50,000$/);
     expect(within(region).queryByTestId('chain-gap')).not.toBeInTheDocument();
     const summary = document.getElementById(tree.getAttribute('aria-describedby') as string) as HTMLElement;
     expect(summary).toHaveClass('sr-only');
@@ -177,7 +177,7 @@ describe('Impact chain card (R-23)', () => {
     const { region, tree } = await openCard();
     for (const po of ['PO-1167', 'PO-1274']) expect(within(tree).getByText(po)).toBeInTheDocument();
     expect(within(tree).getByRole('link', { name: /Orion Forgings/ })).toHaveAttribute('href', '/suppliers/SUP-1002');
-    expect(within(region).getByTestId('chain-total')).toHaveTextContent('₹33,58,568.50');
+    expect(within(region).getByTestId('chain-total')).toHaveTextContent(/^₹33,58,568\.50$/);
     expect(within(region).queryByTestId('chain-gap')).not.toBeInTheDocument();
     expect(within(tree).getByRole('treeitem', { name: /Customer orders/ })).toHaveTextContent('Not in ERP data');
     // unknown location exposure is stated, with the server's reason
