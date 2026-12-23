@@ -371,10 +371,9 @@ Checks of revision 38 so far: Test mode only, on the `BIMBA-OPCUA-Test` runtime 
 
 Known limits:
 
-- Statuses other than `-1`, 429, 502, 503 and 504 (for example 401, 422, 500) end the run green, so a refused case looks successful. A fix is to be proposed after Uday's move; not decided. **Not reconciled:** 4.4 *As built* says "Django accepted?" raises `SG_DJANGO_POST_FAILED` for any status outside 200/201/409, and the 400 and 404 test-mode runs stopped; check this in Boomi after the move.
 - An unknown supplier stops the run with an error instead of sending `supplier:null`, so Django does not get to flag the event.
 - Only the supplier read failure was exercised; the PO, inventory and alternates failure paths were checked in the component XML only.
-- Still not tested: real 429/5xx answers, timeouts, 401/403, another tenant's key, subscriber hand-off, redelivery.
+- Still not tested: real 401/403/422/500 answers from Django on the POST (400 and 404 were seen in Test mode), real 429/502/503/504 answers, timeouts, another tenant's key, subscriber hand-off, redelivery.
 
 ## Appendix: option (a), in case the team chooses it later
 
