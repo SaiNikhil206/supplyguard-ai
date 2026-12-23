@@ -3,12 +3,14 @@ import { Segmented } from '@/components/ui/Segmented';
 import { Pagination } from '@/components/ui/Pagination';
 import { useSearchParams } from 'react-router-dom';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { SearchX, Search, X } from 'lucide-react';
+import { Building2, SearchX, Search, X } from 'lucide-react';
 import { listSuppliers } from '@/api/endpoints';
 import { useClampPage } from '@/api/useClampPage';
 import { queryKeys } from '@/api/queries';
 import { ApiError } from '@/api/client';
 import { Button, Card, EmptyState, ErrorState, Input, PageHeader, Select } from '@/components/ui';
+import { useMediaQuery } from '@/features/risk/inbox/useMediaQuery';
+import { SupplierList } from '@/features/suppliers/list/SupplierList';
 import { SupplierTable } from '@/features/suppliers/list/SupplierTable';
 import { SummaryChips } from '@/features/suppliers/list/SummaryChips';
 import { countByLevel } from '@/features/suppliers/list/risk';
@@ -25,6 +27,8 @@ export default function SupplierIntelligence() {
   // Always send page_size: the backend default (25) differs from this page's 10.
   const filters = { ...parsed, page_size: pageSize };
 
+  const narrow = useMediaQuery('(max-width: 767px)');
+  const searchRef = useRef<HTMLInputElement>(null);
   const [searchText, setSearchText] = useState(params.get('search') ?? '');
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -54,6 +58,8 @@ export default function SupplierIntelligence() {
     clearTimeout(timer.current);
     setSearchText('');
     update({ search: undefined, status: undefined, risk_level: undefined });
+    // The button that was clicked goes away with the filters.
+    searchRef.current?.focus();
   };
 
   const { data, isPending, isError, error, refetch, isPlaceholderData } = useQuery({
@@ -77,8 +83,10 @@ export default function SupplierIntelligence() {
 
   const hasFilters = !!(filters.search || filters.status || filters.risk_level || searchText);
 
+  const Rows = narrow ? SupplierList : SupplierTable;
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <PageHeader
         title="Supplier Intelligence"
         description="Risk, reliability and disruption exposure across your supplier base."
@@ -99,22 +107,23 @@ export default function SupplierIntelligence() {
         }
       />
 
-      <SummaryChips counts={counts} active={filters.risk_level} onSelect={(lvl) => update({ risk_level: lvl })} />
+      <SummaryChips counts={counts} loading={all.isPending} active={filters.risk_level} onSelect={(lvl) => update({ risk_level: lvl })} />
 
-      <Card className="overflow-hidden rounded-lg border-border bg-card shadow-soft">
+      <Card className="overflow-hidden p-0">
         <form
           role="search"
           aria-label="Supplier filters"
           onSubmit={(e) => e.preventDefault()}
-          className="flex flex-wrap items-center gap-3 border-b border-border/60 p-4"
+          className="flex flex-wrap items-center gap-2 border-b border-border px-5 py-3"
         >
-          <div className="relative min-w-[14rem] flex-1">
+          <div className="relative w-full sm:w-72">
             <label htmlFor="supplier-search" className="sr-only">
               Search
             </label>
             <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
             <Input
               id="supplier-search"
+              ref={searchRef}
               type="search"
               placeholder="Search by name or ID"
               className="pl-9"
@@ -148,14 +157,16 @@ export default function SupplierIntelligence() {
             </Select>
           </div>
 
-          <Button variant="ghost" onClick={clear} disabled={!hasFilters}>
-            <X aria-hidden="true" className="mr-1 h-4 w-4" />
-            Clear filters
-          </Button>
+          {hasFilters && (
+            <Button variant="ghost" onClick={clear}>
+              <X aria-hidden="true" className="h-4 w-4" />
+              Clear filters
+            </Button>
+          )}
         </form>
 
         {clamping ? (
-          <SupplierTable loading />
+          <Rows loading />
         ) : isError ? (
           <ErrorState
             message={error instanceof ApiError ? error.message : 'Could not load suppliers.'}
@@ -163,21 +174,36 @@ export default function SupplierIntelligence() {
             onRetry={() => void refetch()}
           />
         ) : isPending ? (
-          <SupplierTable loading />
+          <Rows loading />
         ) : data.results.length === 0 ? (
-          <EmptyState
-            icon={<SearchX />}
-            title="No suppliers match these filters"
-            description="Try a different search or clear the filters."
-            action={
-              <Button variant="secondary" size="sm" onClick={clear}>
-                Clear
-              </Button>
-            }
-          />
+          hasFilters ? (
+            <EmptyState
+              icon={<SearchX />}
+              title="No suppliers match these filters"
+              description="Try a different search or clear the filters."
+              action={
+                <Button variant="secondary" size="sm" onClick={clear}>
+                  Clear
+                </Button>
+              }
+            />
+          ) : (
+            <EmptyState
+              icon={<Building2 />}
+              title="No suppliers yet"
+              description="Suppliers appear here once they are synced from your ERP."
+            />
+          )
         ) : (
           <div className={isPlaceholderData ? 'opacity-60 transition-opacity' : undefined}>
-            <SupplierTable suppliers={data.results} />
+            <Rows suppliers={data.results} />
+            {data.count <= 3 && (
+              <p className="border-t border-border px-5 py-4 text-center text-13 text-muted">
+                {hasFilters
+                  ? 'Clear the filters to see every supplier.'
+                  : 'More suppliers appear here as they are added in your ERP.'}
+              </p>
+            )}
           </div>
         )}
 
@@ -188,7 +214,7 @@ export default function SupplierIntelligence() {
             total={data.count}
             previousLabel="Prev"
             onPageChange={(p) => update({ page: String(p) }, true)}
-            className="border-t border-border px-4 py-3"
+            className="border-t border-border px-5 py-3"
           />
         )}
       </Card>
