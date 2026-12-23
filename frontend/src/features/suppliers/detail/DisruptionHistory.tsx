@@ -1,64 +1,69 @@
 import { Link } from 'react-router-dom';
-import { History } from 'lucide-react';
-import { EmptyState, SeverityBadge } from '@/components/ui';
-import { SectionTitle } from '@/components/patterns';
-import type { Severity, SupplierDisruption } from '@/api/types';
-import { formatDateTime } from '@/lib/format';
-import { cn } from '@/lib/utils';
+import { useRiskCases } from '@/api/queries';
+import type { SupplierDisruption } from '@/api/types';
+import { StageRail } from '@/components/patterns';
+import { Card, EmptyState, SeverityBadge } from '@/components/ui';
+import { dayTimeLabel } from './dates';
 import { eventTypeLabel } from './format';
 
-const DOT: Record<Severity, string> = {
-  LOW: 'bg-success-fill ring-success-line',
-  MEDIUM: 'bg-warning-fill ring-warning-line',
-  HIGH: 'bg-high-fill ring-high-line',
-  CRITICAL: 'bg-danger-fill ring-danger-line',
-};
+function Rows({ items }: { items: SupplierDisruption[] }) {
+  // The history carries no case status, so it is looked up in the case list. No match, no rail.
+  const cases = useRiskCases({ page_size: 100 }).data?.results;
+  return (
+    <ul aria-label="Disruption history" className="divide-y divide-border border-t border-border">
+      {items.map((d) => {
+        const status = cases?.find((c) => c.id === d.risk_case_id)?.status;
+        return (
+          <li key={d.event_id} className="space-y-2 px-5 py-3">
+            <div className="flex items-center justify-between gap-3">
+              <span className="font-medium">{eventTypeLabel(d.event_type)}</span>
+              <SeverityBadge severity={d.severity} />
+            </div>
+            <p className="text-13 text-muted">
+              <span>{d.description}</span>
+              <time dateTime={d.event_time} className="block">
+                {dayTimeLabel(d.event_time)}
+              </time>
+            </p>
+            <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-2">
+              <span>{status && <StageRail status={status} />}</span>
+              {d.risk_case_id ? (
+                <Link
+                  className="inline-flex min-h-6 items-center rounded-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  to={`/risk?case=${encodeURIComponent(d.risk_case_id)}`}
+                >
+                  View case {d.risk_case_id}
+                </Link>
+              ) : (
+                <span className="text-13 text-muted">No case</span>
+              )}
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
 
-/** Vertical timeline: severity dot, connector line, case link. */
+/** Disruptions of one supplier, newest first, each with how far its case is. */
 export function DisruptionHistory({ items }: { items: SupplierDisruption[] }) {
   const sorted = [...items].sort((a, b) => new Date(b.event_time).getTime() - new Date(a.event_time).getTime());
   return (
-    <section className="rounded-lg border border-border bg-card p-5 shadow-soft">
-      <SectionTitle title="Disruption history" description="Most recent first" icon={<History />} />
+    <Card className="flex flex-1 flex-col overflow-hidden">
+      <div className="px-5 pb-3 pt-4">
+        <h2 className="text-base font-semibold">Disruption history</h2>
+        <p className="text-13 text-muted">Most recent first</p>
+      </div>
       {sorted.length === 0 ? (
-        <EmptyState title="No disruptions recorded" description="No disruption events have been logged for this supplier." />
+        <EmptyState
+          compact
+          title="No disruptions recorded"
+          description="No disruption events have been logged for this supplier."
+          className="flex-1 border-t border-border"
+        />
       ) : (
-        <ul aria-label="Disruption history" className="mt-5">
-          {sorted.map((d, i) => (
-            <li key={d.event_id} className="relative flex gap-4 pb-6 last:pb-0">
-              {i < sorted.length - 1 && (
-                <span aria-hidden="true" className="absolute bottom-0 left-[7px] top-4 w-px bg-border" />
-              )}
-              <span
-                aria-hidden="true"
-                className={cn('relative mt-1.5 h-4 w-4 shrink-0 rounded-full ring-4', DOT[d.severity])}
-              />
-              <div className="min-w-0 flex-1 rounded-xl border border-border/60 bg-card p-4 transition hover:shadow-sm">
-                <div className="flex flex-wrap items-center gap-2">
-                  <SeverityBadge severity={d.severity} />
-                  <span className="text-sm font-semibold text-foreground">{eventTypeLabel(d.event_type)}</span>
-                  <time dateTime={d.event_time} className="ml-auto text-xs text-muted">
-                    {formatDateTime(d.event_time)}
-                  </time>
-                </div>
-                <p className="mt-2 text-sm text-muted">{d.description}</p>
-                <div className="mt-3 text-sm">
-                  {d.risk_case_id ? (
-                    <Link
-                      className="rounded-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                      to={`/risk?case=${encodeURIComponent(d.risk_case_id)}`}
-                    >
-                      View case {d.risk_case_id}
-                    </Link>
-                  ) : (
-                    <span className="text-muted">No case</span>
-                  )}
-                </div>
-              </div>
-            </li>
-          ))}
-        </ul>
+        <Rows items={sorted} />
       )}
-    </section>
+    </Card>
   );
 }

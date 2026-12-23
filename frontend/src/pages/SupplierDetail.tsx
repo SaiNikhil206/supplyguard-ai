@@ -1,66 +1,68 @@
 import { Link, useParams } from 'react-router-dom';
-import { Activity, Clock, Mail, PackageSearch, ShieldCheck, Timer, Wallet } from 'lucide-react';
+import { Activity, Clock, PackageSearch, ShieldCheck, Timer, Wallet } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { useSupplier } from '@/api/queries';
 import { ApiError } from '@/api/client';
 import { useCrumbLabel } from '@/layout/crumbLabel';
 import type { SupplierDetail as SupplierDetailData } from '@/api/types';
-import { GradientRing, StatStrip } from '@/components/patterns';
-import { Badge, Button, EmptyState, ErrorState, Money, SeverityBadge, Skeleton } from '@/components/ui';
+import { StatStrip } from '@/components/patterns';
+import { Badge, Button, Card, EmptyState, ErrorState, Money, PageHeader, Skeleton } from '@/components/ui';
 import { DisruptionHistory } from '@/features/suppliers/detail/DisruptionHistory';
 import { RiskScorePanel } from '@/features/suppliers/riskScore/RiskScorePanel';
-import { RiskGauge } from '@/features/suppliers/detail/RiskGauge';
-import { SupplierMonogram } from '@/features/suppliers/list/parts';
-import { flagFor } from '@/features/suppliers/list/risk';
+import { countryName } from '@/features/suppliers/list/risk';
 import { SUPPLIER_STATUS } from '@/features/suppliers/status';
 
 function LoadingView() {
   return (
-    <div aria-busy="true" data-testid="supplier-skeleton" className="space-y-6">
-      <Skeleton className="h-48 w-full rounded-2xl" />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-        {Array.from({ length: 5 }, (_, i) => (
-          <Skeleton key={i} className="h-28 rounded-2xl" />
-        ))}
+    <div aria-busy="true" data-testid="supplier-skeleton" className="space-y-5">
+      <div className="space-y-2">
+        <Skeleton className="h-9 w-72 max-w-full" />
+        <Skeleton className="h-5 w-96 max-w-full" />
       </div>
-      <Skeleton className="h-64 rounded-2xl" />
+      <Skeleton className="h-24 rounded-lg" />
+      <div className="grid gap-5 xl:grid-cols-12">
+        <Skeleton className="h-96 rounded-lg xl:col-span-7" />
+        <Skeleton className="h-96 rounded-lg xl:col-span-5" />
+      </div>
     </div>
   );
 }
 
-function Hero({ s }: { s: SupplierDetailData }) {
-  const status = SUPPLIER_STATUS[s.status];
+/** A missing number is a sentence in normal size, never in the size of a number. */
+const Missing = () => <span className="text-sm font-normal tracking-normal text-muted">Not available</span>;
+
+function Profile({ s }: { s: SupplierDetailData }) {
+  const facts: [string, ReactNode][] = [
+    ['Supplier number', s.id],
+    ['Category', s.category],
+    ['Country', countryName(s.country)],
+    ['Open purchase orders', s.open_po_count],
+    [
+      'Contact',
+      s.contact_email ? (
+        <a
+          className="inline-flex min-h-6 max-w-full items-center break-all rounded-sm text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          href={`mailto:${s.contact_email}`}
+        >
+          {s.contact_email}
+        </a>
+      ) : (
+        <span className="text-muted">No contact email on file</span>
+      ),
+    ],
+  ];
   return (
-    <GradientRing>
-      <div className="flex flex-wrap items-center justify-between gap-6 rounded-[15px] bg-card p-6 duration-200 animate-in fade-in">
-        <div className="flex min-w-0 items-center gap-5">
-          <GradientRing radius="rounded-2xl">
-            <SupplierMonogram name={s.name} level={s.risk_level} className="h-16 w-16 rounded-[15px] text-xl" />
-          </GradientRing>
-          <div className="min-w-0 space-y-2">
-            <h1 className="break-words text-3xl font-semibold tracking-tight">{s.name}</h1>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
-              <span className="font-mono text-muted">{s.id}</span>
-              <span aria-hidden="true">{flagFor(s.country)}</span>
-              <span className="text-muted">
-                {s.country} · {s.category}
-              </span>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge tone={status.tone}>{status.label}</Badge>
-              <SeverityBadge severity={s.risk_level} />
-              <a
-                className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline"
-                href={`mailto:${s.contact_email}`}
-              >
-                <Mail aria-hidden="true" className="h-3.5 w-3.5" />
-                {s.contact_email}
-              </a>
-            </div>
+    <Card>
+      <h2 className="px-5 pb-2 pt-4 text-base font-semibold">Profile</h2>
+      <dl className="divide-y divide-border px-5 pb-2">
+        {facts.map(([term, value]) => (
+          <div key={term} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2.5">
+            <dt className="text-13 text-muted">{term}</dt>
+            <dd className="min-w-0 text-right font-medium">{value}</dd>
           </div>
-        </div>
-        <RiskGauge score={s.risk_score} level={s.risk_level} />
-      </div>
-    </GradientRing>
+        ))}
+      </dl>
+    </Card>
   );
 }
 
@@ -109,29 +111,43 @@ export default function SupplierDetail() {
 
   const s = q.data;
   const k = s.kpis;
+  const status = SUPPLIER_STATUS[s.status];
   return (
-    <section className="space-y-6">
-      <Hero s={s} />
-      <section aria-label="Supplier performance" className="space-y-3">
-        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 border-b border-border/50 pb-2">
-          <h2 className="text-base font-semibold tracking-tight">Performance</h2>
-          <p className="text-sm text-muted">Delivery, quality and open commitments over the last 12 months.</p>
-        </div>
+    <section className="space-y-5">
+      <PageHeader
+        title={s.name}
+        description="Risk, performance and disruption history of this supplier."
+        meta={<Badge tone={s.status === 'ON_HOLD' ? 'warning' : 'neutral'}>{status?.label ?? s.status}</Badge>}
+      />
+      <section aria-label="Supplier performance">
+        <h2 className="sr-only">Delivery, quality and open commitments over the last 12 months</h2>
         <StatStrip
           items={[
             { label: 'On-time delivery', value: `${k.on_time_delivery_pct}%`, icon: <Clock /> },
-            { label: 'Quality pass', value: k.quality_pass_pct == null ? 'Not available' : `${k.quality_pass_pct}%`, icon: <ShieldCheck /> },
-            { label: 'Avg lead time', value: k.avg_lead_time_days == null ? 'Not available' : `${k.avg_lead_time_days} days`, icon: <Timer /> },
+            {
+              label: 'Quality pass',
+              value: k.quality_pass_pct == null ? <Missing /> : `${k.quality_pass_pct}%`,
+              hint: k.quality_pass_pct == null ? 'No quality data yet' : undefined,
+              icon: <ShieldCheck />,
+            },
+            {
+              label: 'Avg lead time',
+              value:
+                k.avg_lead_time_days == null ? <Missing /> : `${k.avg_lead_time_days} ${k.avg_lead_time_days === 1 ? 'day' : 'days'}`,
+              hint: k.avg_lead_time_days == null ? 'No purchase orders yet' : undefined,
+              icon: <Timer />,
+            },
             { label: 'Open PO value', value: <Money value={k.open_po_value} />, icon: <Wallet /> },
             { label: 'Disruptions (12 months)', value: k.disruptions_last_12m, icon: <Activity /> },
           ]}
         />
       </section>
-      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-3">
-        <div className="min-w-0 xl:col-span-2">
-          <RiskScorePanel supplierId={s.id} />
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
+        <div className="min-w-0 xl:col-span-7">
+          <RiskScorePanel supplierId={s.id} level={s.risk_level} />
         </div>
-        <div className="min-w-0 xl:sticky xl:top-4">
+        <div className="flex min-w-0 flex-col gap-5 xl:col-span-5">
+          <Profile s={s} />
           <DisruptionHistory items={s.disruption_history} />
         </div>
       </div>

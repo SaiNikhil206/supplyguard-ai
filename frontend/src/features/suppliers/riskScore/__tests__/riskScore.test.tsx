@@ -31,11 +31,11 @@ describe('RiskScorePanel', () => {
     const { container } = renderWithProviders({ routes: panelRoutes('SUP-1008') });
     expect(await screen.findByTestId('risk-score-value')).toHaveTextContent(/^\d+$/);
     expect(screen.getByTestId('formula-version')).toHaveTextContent('rs-1');
-    const table = screen.getByRole('table', { name: 'Risk score factors' });
+    const table = screen.getByRole('list', { name: 'Risk score factors' });
     for (const name of ['Delivery performance', 'Disruption history', 'Single-source concentration', 'Geography', 'Quality']) {
       expect(within(table).getByText(name)).toBeInTheDocument();
     }
-    expect(within(table).getByText('30%')).toBeInTheDocument();
+    expect(within(table).getByText(/^Weight 30%/)).toBeInTheDocument();
     expect(await screen.findByTestId('risk-sparkline')).toHaveAccessibleName(/Score history/);
     expect(screen.getByText('Single source')).toBeInTheDocument();
     expect((await axe(container, { rules: { 'color-contrast': { enabled: false } } })).violations).toEqual([]);
@@ -45,7 +45,7 @@ describe('RiskScorePanel', () => {
     const { container } = renderWithProviders({ routes: panelRoutes('SUP-1007') });
     const box = await screen.findByTestId('insufficient-evidence');
     expect(box).toHaveTextContent('Insufficient evidence');
-    expect(within(box).getByText('quality pass pct')).toBeInTheDocument();
+    expect(within(box).getByText('quality pass rate')).toBeInTheDocument();
     expect(screen.queryByTestId('risk-score-value')).toBeNull();
     expect((await axe(container, { rules: { 'color-contrast': { enabled: false } } })).violations).toEqual([]);
   });
