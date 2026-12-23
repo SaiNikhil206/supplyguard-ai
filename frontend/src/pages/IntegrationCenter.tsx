@@ -118,7 +118,7 @@ export default function IntegrationCenter() {
         />
       )}
 
-      {data && data.connections.length === 0 && (
+      {data && !q.isError && data.connections.length === 0 && (
         <>
           <ErpCard />
           <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-border bg-card/40 px-6 py-16 text-center">
@@ -133,7 +133,7 @@ export default function IntegrationCenter() {
         </>
       )}
 
-      {data && data.connections.length > 0 && (
+      {data && !q.isError && data.connections.length > 0 && (
         <>
           {erp.isPending ? (
             <Skeleton className="h-20 w-full rounded-lg" />

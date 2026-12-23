@@ -14,11 +14,13 @@ export function ConnectionCard({ connection: c }: { connection: Connection }) {
   return (
     <SystemCard
       data-testid={`connection-${c.id}`}
-      title={c.name}
+      title="Boomi connection"
       description="Where disruption events are published"
       badge={<StateBadge tone={meta.tone} label={meta.label} />}
     >
       <Facts>
+        <Fact label="Name">{c.name}</Fact>
+        <Fact label="Type">boomi</Fact>
         <Fact label="Latency">{c.latency_ms === null ? 'Not measured' : `${c.latency_ms} ms`}</Fact>
         <Fact label="Last sync">
           <Ago iso={c.last_success_at} />

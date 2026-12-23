@@ -127,4 +127,21 @@ describe('IntegrationCenter (real wire shape)', () => {
     renderWithProviders({ path: '/integrations' });
     expect(await screen.findByText('Both connections are down')).toBeInTheDocument();
   });
+
+  it('drops the healthy sentence when a later refresh fails', async () => {
+    renderWithProviders({ path: '/integrations' });
+    await screen.findByText('Both connections are healthy');
+    server.use(
+      http.get(URL, () =>
+        HttpResponse.json(
+          { error: { code: 'DOWNSTREAM_ERROR', message: 'Status service unavailable.', details: {}, correlation_id: 'cid-3' } },
+          { status: 502 },
+        ),
+      ),
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Refresh' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Status service unavailable.');
+    expect(screen.queryByText('Both connections are healthy')).not.toBeInTheDocument();
+    expect(screen.getAllByTestId('erp-card')).toHaveLength(1);
+  });
 });

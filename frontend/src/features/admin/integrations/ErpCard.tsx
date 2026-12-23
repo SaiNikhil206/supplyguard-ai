@@ -16,11 +16,11 @@ export function ErpCard({ className }: { className?: string }) {
       className={className}
       title="ERP connection"
       description="Where approved changes are written"
-      badge={data && <StateBadge tone={TONE[data.status]} label={ERP_STATUS_META[data.status].label} />}
+      badge={data && !isError && <StateBadge tone={TONE[data.status]} label={ERP_STATUS_META[data.status].label} />}
     >
       {isPending && <Skeleton className="h-24 w-full" />}
       {isError && <p className="text-sm text-muted">ERP status unknown.</p>}
-      {data && (
+      {data && !isError && (
         <Facts>
           <Fact label="Name">{data.display_name}</Fact>
           <Fact label="Type">{data.erp_type}</Fact>
