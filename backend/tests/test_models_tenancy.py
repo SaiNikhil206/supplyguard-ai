@@ -49,6 +49,7 @@ def test_the_tenant_owned_set_is_what_the_spec_lists():
         "Supplier", "PurchaseOrder", "PurchaseOrderLine", "Inventory", "Shipment",
         "DisruptionEvent", "RiskCase", "AgentRun", "AffectedPO", "Recommendation",
         "Approval", "Execution", "AiLimits", "AiCapabilityState",
+        "AlternateSupplier", "ErpIdempotencyKey",
     }
 
 

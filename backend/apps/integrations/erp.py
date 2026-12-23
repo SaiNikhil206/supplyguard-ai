@@ -1,14 +1,21 @@
 """Single ERP adapter (S-06 b): the only module in the backend that talks to the ERP.
 
-what-if reads (`fetch_snapshot`) and the ERP health probe (`erp_health`, used by
-GET /integrations/erp-status) both go through here, so a later switch from the mock ERP to
-Boomi is a change in this file only.
+what-if reads (`fetch_snapshot`), reconciliation reads and the ERP health probe (`erp_health`,
+used by GET /integrations/erp-status) all go through here.
+
+Provider (settings.ERP_PROVIDER, N-20):
+  django (default)  the ERP is Django's own tables. `make_http_client` then returns an in-process
+                    client with the same `get()` as httpx that calls `erp_store` directly: no HTTP
+                    request, not even to ourselves, and the reads are the same code Boomi gets
+                    under /api/v1/erp/.
+  http              today's behaviour: httpx against ERP_BASE_URL (a real ERP, or mock-erp).
 Read-only. The API key is sent as X-Api-Key and is never logged, returned or put in an error text.
 """
 
 from __future__ import annotations
 
 import logging
+import re
 import time
 from datetime import UTC, datetime
 
@@ -19,8 +26,8 @@ from apps.intelligence import impact
 
 logger = logging.getLogger(__name__)
 
-ERP_TYPE = "mock"
-DISPLAY_NAME = "Mock ERP"
+DEFAULT_DISPLAY_NAMES = {"django": "SupplyGuard ERP (built-in)", "http": "External ERP"}
+DEFAULT_TARGET_SYSTEMS = {"django": "supplyguard-erp", "http": "external-erp"}
 HEALTH_TIMEOUT_SECONDS = 2.0
 DEGRADED_LATENCY_MS = 1500
 
@@ -41,7 +48,92 @@ class ErpUnavailable(ErpError):
     pass
 
 
-def make_http_client(base_url: str, api_key: str, timeout: float) -> httpx.Client:
+def provider() -> str:
+    return settings.ERP_PROVIDER
+
+
+def display_name() -> str:
+    return settings.ERP_DISPLAY_NAME or DEFAULT_DISPLAY_NAMES[provider()]
+
+
+def target_system() -> str:
+    """Value stored in Execution.target_system: where the approved change is written."""
+    return settings.ERP_TARGET_SYSTEM or DEFAULT_TARGET_SYSTEMS[provider()]
+
+
+class _LocalResponse:
+    """The part of an httpx response the adapter reads."""
+
+    def __init__(self, status_code: int, payload):
+        self.status_code = status_code
+        self._payload = payload
+
+    def json(self):
+        return self._payload
+
+
+_LOCAL_ROUTES = (
+    (re.compile(r"^/erp/suppliers/([^/]+)$"), "supplier"),
+    (re.compile(r"^/erp/purchase-orders$"), "pos"),
+    (re.compile(r"^/erp/purchase-orders/([^/]+)$"), "po"),
+    (re.compile(r"^/erp/inventory$"), "inventory"),
+    (re.compile(r"^/erp/alternate-suppliers$"), "alternates"),
+    (re.compile(r"^/erp/shipments$"), "shipments"),
+)
+
+
+class DjangoErpClient:
+    """In-process stand-in for `httpx.Client` (ERP_PROVIDER=django): `get(path, params, headers)`
+    answers from the database through `erp_store`, with the status codes of the HTTP API."""
+
+    def get(self, path, params=None, headers=None, timeout=None):
+        from . import erp_store as store
+
+        params = {k: v for k, v in (params or {}).items() if v is not None}
+        tenant_id = (headers or {}).get("X-Tenant-ID")
+        try:
+            if not tenant_id:
+                raise store.ErpApiError("VALIDATION_ERROR", "X-Tenant-ID header is required")
+            store.check_tenant(tenant_id)
+            for pattern, name in _LOCAL_ROUTES:
+                match = pattern.match(path)
+                if match:
+                    return _LocalResponse(200, self._read(store, name, match, tenant_id, params))
+            raise store.ErpApiError("NOT_FOUND", f"no such ERP path {path}")
+        except store.ErpApiError as exc:
+            return _LocalResponse(exc.status_code, exc.body(None))
+
+    @staticmethod
+    def _read(store, name, match, tenant_id, params):
+        if name == "supplier":
+            return store.get_supplier(tenant_id, match.group(1))
+        if name == "po":
+            return store.get_po(tenant_id, match.group(1))
+        if name == "pos":
+            return store.page(
+                store.list_pos(tenant_id, params.get("supplier_id"), params.get("status"))
+            )
+        if name == "inventory":
+            return store.page(
+                store.list_inventory(tenant_id, params.get("item_id"), params.get("location_id"))
+            )
+        if name == "alternates":
+            qualified = params.get("qualified")
+            if isinstance(qualified, str):
+                qualified = qualified.lower() == "true"
+            return store.page(store.list_alternates(tenant_id, params.get("item_id"), qualified))
+        shipments = store.list_shipments(tenant_id, params.get("po_id"), params.get("status"))
+        return store.page(shipments)
+
+    def close(self):
+        pass
+
+
+def make_http_client(base_url: str, api_key: str, timeout: float):
+    """The ERP client for the configured provider (kept under its old name: callers and tests
+    use it). `http` -> httpx client; `django` -> in-process client, base_url/api_key unused."""
+    if provider() == "django":
+        return DjangoErpClient()
     headers = {"X-Api-Key": api_key} if api_key else {}
     return httpx.Client(base_url=base_url, headers=headers, timeout=timeout)
 
@@ -170,19 +262,49 @@ def fetch_purchase_orders_of_supplier(
 # --------------------------------------------------------------------------- health
 
 
+def _django_health(clock) -> dict:
+    """The built-in ERP is up when its tables answer."""
+    from django.db import DatabaseError
+
+    from apps.core.models import PurchaseOrder
+
+    body = {
+        "erp_type": "django",
+        "display_name": display_name(),
+        "status": "down",
+        "last_sync_at": None,
+        "last_error": None,
+        "latency_ms": None,
+    }
+    started = clock()
+    try:
+        PurchaseOrder.objects.values_list("pk", flat=True)[:1].exists()
+    except DatabaseError:
+        body["last_error"] = "ERP database is not reachable"
+        return body
+    body["latency_ms"] = round((clock() - started) * 1000)
+    body["last_sync_at"] = datetime.now(UTC).isoformat().replace("+00:00", "Z")
+    body["status"] = "degraded" if body["latency_ms"] > DEGRADED_LATENCY_MS else "connected"
+    if body["status"] == "degraded":
+        body["last_error"] = "ERP answered slowly"
+    return body
+
+
 def erp_health(*, client=None, clock=time.monotonic) -> dict:
     """Probe ERP `/health`. Returns the erp-status body; never raises, never includes secrets.
 
     connected = 200 and fast; degraded = 200 but slow, or the ERP says it is in a chaos/degraded
     mode; down = unreachable, timeout or a non-200 answer.
     """
+    if client is None and provider() == "django":
+        return _django_health(clock)
     timeout = min(settings.ERP_TIMEOUT_SECONDS, HEALTH_TIMEOUT_SECONDS)
     own = client is None
     if own:
         client = make_http_client(settings.ERP_BASE_URL, settings.ERP_API_KEY, timeout)
     body = {
-        "erp_type": ERP_TYPE,
-        "display_name": DISPLAY_NAME,
+        "erp_type": provider(),
+        "display_name": display_name(),
         "status": "down",
         "last_sync_at": None,
         "last_error": None,

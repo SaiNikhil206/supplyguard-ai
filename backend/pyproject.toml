@@ -25,5 +25,14 @@ env = [
     # Pinned high so the suite is unthrottled; dedicated tests lower them.
     "EVENTS_THROTTLE_RATE=100000/min",
     "SIMULATE_THROTTLE_RATE=100000/min",
+    # Pinned (N-20) so a demo `.env` (real agents, offline correlation, another ERP or execution
+    # trigger) cannot change what the suite tests. Tests that need another value override them.
+    "AGENT_BACKEND=none",
+    "OFFLINE_CORRELATION=0",
+    "ERP_PROVIDER=django",
+    "ERP_DISPLAY_NAME=",
+    "ERP_TARGET_SYSTEM=",
+    "WORKFLOW_EXECUTION_TRIGGER=apps.workflow.hooks.StubExecutionTrigger",
+    "WORKFLOW_ANALYSIS_TRIGGER=apps.intelligence.agents.orchestrator.AgentAnalysisTrigger",
     "D:DATABASE_URL=sqlite:///:memory:",
 ]
