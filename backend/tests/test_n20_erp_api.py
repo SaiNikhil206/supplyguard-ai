@@ -157,7 +157,10 @@ def test_role_matrix_entries():
     from apps.accounts.permissions import ROLE_MATRIX, SYSTEM
 
     assert ROLE_MATRIX["erp.read"].methods == {"GET": frozenset({SYSTEM})}
-    assert ROLE_MATRIX["erp.write"].methods == {"PATCH": frozenset({SYSTEM})}
+    assert ROLE_MATRIX["erp.write"].methods == {
+        "PATCH": frozenset({SYSTEM}),
+        "POST": frozenset({SYSTEM}),
+    }
 
 
 # --- approval gate ---------------------------------------------------------------------------

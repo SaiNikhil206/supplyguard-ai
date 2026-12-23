@@ -12,12 +12,14 @@ tenant id and filters by it: a row of another tenant is "not found", never an er
 from __future__ import annotations
 
 import hashlib
+import io
 import json
 import re
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from decimal import Decimal
 
+from django.core.management import call_command
 from django.db import IntegrityError, transaction
 from rest_framework.exceptions import APIException
 
@@ -25,7 +27,9 @@ from apps.audit import record
 from apps.core.models import (
     AlternateSupplier,
     Approval,
+    ErpChaosState,
     ErpIdempotencyKey,
+    ErpRequestLog,
     Inventory,
     PurchaseOrder,
     PurchaseOrderLine,
@@ -40,6 +44,8 @@ PO_ID_RE = re.compile(r"^PO-[0-9]+$")
 TENANT_ID_RE = re.compile(r"^TEN-[A-Z0-9]+$")
 PO_STATUSES = ("OPEN", "RECEIVED", "CANCELLED")
 CHANGE_FIELDS = ("expected_date", "supplier_id", "qty", "item_id")
+REQUEST_LOG_MAX = 10_000
+CHAOS_DEFAULT_DELAY = 35.0
 
 _HTTP_STATUS = {
     "VALIDATION_ERROR": 400,
@@ -593,3 +599,80 @@ def apply_change(
         "a request with this Idempotency-Key is still in progress; retry later",
         {"reason": "IN_FLIGHT", "idempotency_key": idempotency_key},
     )
+
+
+# ---------------------------------------------------------------------------- test controls
+# Only reachable when settings.ERP_TEST_ENDPOINTS is on (erp_views). Always one tenant.
+
+
+def get_chaos(tenant: Tenant) -> tuple[str, float | None]:
+    state = ErpChaosState.objects.filter(tenant=tenant).first()
+    return (state.mode, state.delay_seconds) if state else ("off", None)
+
+
+def set_chaos(tenant: Tenant, mode: str, delay_seconds: float | None) -> None:
+    ErpChaosState.objects.update_or_create(
+        tenant=tenant, defaults={"mode": mode, "delay_seconds": delay_seconds}
+    )
+
+
+def log_request(tenant: Tenant, **fields) -> None:
+    ErpRequestLog.objects.create(tenant=tenant, **fields)
+    if ErpRequestLog.objects.filter(tenant=tenant).count() > REQUEST_LOG_MAX:
+        old = list(
+            ErpRequestLog.objects.filter(tenant=tenant)
+            .order_by("-id")
+            .values_list("id", flat=True)[REQUEST_LOG_MAX:]
+        )
+        ErpRequestLog.objects.filter(pk__in=old).delete()
+
+
+def list_requests(tenant_id: str, method=None, po_id=None, path_contains=None) -> list[dict]:
+    qs = ErpRequestLog.objects.filter(tenant_id=tenant_id).order_by("id")
+    if method:
+        qs = qs.filter(method=method.upper())
+    if po_id:
+        qs = qs.filter(po_id=po_id) | qs.filter(path__endswith="/" + po_id)
+    if path_contains:
+        qs = qs.filter(path__contains=path_contains)
+    rows = []
+    for r in qs.order_by("id"):
+        row = {
+            "time": r.created_at.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%S.%fZ"),
+            "method": r.method,
+            "path": r.path,
+            "query": r.query,
+            "tenant_id": r.tenant_id,
+            "correlation_id": r.correlation_id,
+            "idempotency_key": r.idempotency_key or None,
+            "status": r.status,
+            "write_applied": r.write_applied,
+        }
+        if r.po_id:
+            row["po_id"] = r.po_id
+        if r.body is not None:
+            row["body"] = r.body
+        if r.replayed:
+            row["replayed"] = True
+        rows.append(row)
+    return rows
+
+
+def reset_tenant(tenant: Tenant) -> dict:
+    """Put the ERP tables of ONE tenant back to the seed: POs created by splits are removed,
+    changed POs / suppliers / lines / inventory / alternates / shipments reloaded, idempotency
+    keys, request log and chaos cleared. Cases, approvals, executions, audit rows, users, keys
+    and other tenants are not touched."""
+    with transaction.atomic():
+        PurchaseOrder.objects.filter(tenant=tenant).exclude(split_from_po_id="").delete()
+        PurchaseOrder.objects.filter(tenant=tenant).update(last_change=None, split_from_po_id="")
+        for model in (ErpIdempotencyKey, ErpRequestLog, ErpChaosState):
+            model.objects.filter(tenant=tenant).delete()
+        call_command("load_seed", tenant=tenant.pk, stdout=io.StringIO())
+    return {
+        "suppliers": Supplier.objects.filter(tenant=tenant).count(),
+        "purchase_orders": PurchaseOrder.objects.filter(tenant=tenant).count(),
+        "inventory": Inventory.objects.filter(tenant=tenant).count(),
+        "alternate_suppliers": AlternateSupplier.objects.filter(tenant=tenant).count(),
+        "shipments": Shipment.objects.filter(tenant=tenant).count(),
+    }
