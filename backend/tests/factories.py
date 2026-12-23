@@ -11,8 +11,10 @@ from django.utils import timezone
 from apps.core.models import (
     AffectedPO,
     AgentRun,
+    AlternateSupplier,
     Approval,
     DisruptionEvent,
+    ErpIdempotencyKey,
     Execution,
     Inventory,
     PurchaseOrder,
@@ -163,7 +165,27 @@ def make_ai_capability_state(tenant, **kw):
 
 
 # Builder per tenant-owned model (tests assert this covers every TenantOwned subclass).
+def make_alternate(tenant, **kw):
+    kw.setdefault("item_id", "ITEM-1")
+    kw.setdefault("supplier_erp_id", f"SUP-{next(_n)}")
+    kw.setdefault("lead_time_days", 3)
+    kw.setdefault("unit_price", Decimal("12.0000"))
+    kw.setdefault("currency", tenant.currency)
+    return AlternateSupplier.objects.create(tenant=tenant, **kw)
+
+
+def make_erp_idempotency_key(tenant, **kw):
+    kw.setdefault("key", f"KEY-{next(_n)}")
+    kw.setdefault("fingerprint", "0" * 64)
+    kw.setdefault("po_erp_id", "PO-1")
+    kw.setdefault("status_code", 200)
+    kw.setdefault("body", {})
+    return ErpIdempotencyKey.objects.create(tenant=tenant, **kw)
+
+
 BUILDERS = {
+    "AlternateSupplier": make_alternate,
+    "ErpIdempotencyKey": make_erp_idempotency_key,
     "Supplier": make_supplier,
     "PurchaseOrder": make_po,
     "PurchaseOrderLine": make_line,

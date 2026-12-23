@@ -97,6 +97,8 @@ EXPECTED = {
     "ai-limits.write": {"PUT": {"ADMIN"}},
     "ai-capabilities.write": {"POST": {"ADMIN"}},
     "erp.status.read": {"GET": {"ADMIN"}},
+    "erp.read": {"GET": {"SYSTEM"}},
+    "erp.write": {"PATCH": {"SYSTEM"}},
     "me.update": {"PATCH": _ALL4},
     "executions.reconciliation.read": {"GET": {"ADMIN", "PROCUREMENT_MANAGER"}},
     "executions.reconciliation.run": {"POST": {"ADMIN", "PROCUREMENT_MANAGER"}},
@@ -105,7 +107,7 @@ EXPECTED = {
 EXPECTED_ROUTED = {
     "me.read", "settings.read", "settings.write", "users.read", "users.write", "audit.read",
     "events.create", "demo.simulate", "integrations.status", "erp.status.read",
-    "executions.retry", "me.update",
+    "executions.retry", "me.update", "erp.read", "erp.write",
     "executions.reconciliation.read", "executions.reconciliation.run",
     "internal.risk-cases", "internal.execution-result",
     "recommendations.decision", "what-if", "internal.analysis",
@@ -137,6 +139,9 @@ ROUTES = {
     "demo.simulate": (API + "demo/simulate-disruption", lambda: {"scenario": "demo"}),
     "integrations.status": (API + "integrations/status", None),
     "erp.status.read": (API + "integrations/erp-status", None),
+    # SYSTEM reaches the view but has no X-Tenant-ID here -> 400 (see EXTRA_OK); N-20 tests the rest
+    "erp.read": (API + "erp/purchase-orders", None),
+    "erp.write": (API + "erp/purchase-orders/PO-NONE", lambda: {"expected_date": "2027-01-01"}),
     "executions.retry": (API + "executions/EXE-NONE/retry", None),
     "internal.risk-cases": (API + "internal/risk-cases", _risk_case_body),
     "suppliers.read": (API + "suppliers", None),
@@ -174,6 +179,8 @@ ROUTES = {
 }
 # allowed role + unknown id
 EXTRA_OK = {
+    "erp.read": {400},
+    "erp.write": {400},
     "recommendations.decision": {404},
     "internal.analysis": {404},
     "lifecycle.write": {404},
@@ -375,12 +382,13 @@ def test_matrix_shape_and_roles():
         for method, roles in rule.methods.items():
             assert method in {"GET", "POST", "PATCH", "PUT", "DELETE"}, (key, method)
             assert roles and set(roles) <= ALL_ROLES, (key, roles)
-    # SYSTEM appears only on event intake and the Boomi callbacks
+    # SYSTEM appears only on event intake, the Boomi callbacks and the ERP API (N-20)
     system_keys = {
         k for k, r in ROLE_MATRIX.items() if any("SYSTEM" in v for v in r.methods.values())
     }
     assert system_keys == {
         "events.create", "internal.risk-cases", "internal.analysis", "internal.execution-result",
+        "erp.read", "erp.write",
     }
 
 

@@ -449,10 +449,10 @@ def test_erp_id_reuse_across_tenants_is_legal(tmp_path):
 
 
 @pytest.mark.django_db
-def test_disruption_history_ignored_and_data_dir_option(mini):
+def test_disruption_history_stored_and_data_dir_option(mini):
     out, _ = run(data_dir=mini)
     assert table(out)["suppliers"]["created"] == 2
-    assert not hasattr(Supplier.objects.first(), "disruption_history")
+    assert Supplier.objects.get(erp_id="SUP-1").disruption_history == [{"date": "2026-01-01"}]
     assert str(mini) in out
 
 

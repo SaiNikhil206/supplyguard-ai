@@ -79,6 +79,13 @@ def _refresh_caller(case, locked):
         case.refresh_from_db(fields=_CASE_FIELDS)
 
 
+def _erp_target_system() -> str:
+    """Where an approved change is written (the configured ERP provider)."""
+    from apps.integrations import erp  # local import: erp imports the impact engine
+
+    return erp.target_system()
+
+
 def _after_commit(fn, *args):
     """Run `fn(*args)` after the outermost commit. A failure is logged, never raised: the
     decision / transition is already saved (a PENDING execution is picked up later by
@@ -316,7 +323,7 @@ def record_decision(recommendation, decision, comments, *, user) -> DecisionResu
                 tenant_id=case.tenant_id,
                 approval=approval,
                 status=Execution.Status.PENDING,
-                target_system="mock-erp",
+                target_system=_erp_target_system(),
                 request_payload=rec.proposed_action,
             )
             _after_commit(start_execution, execution.pk, case.tenant_id, case.correlation_id)

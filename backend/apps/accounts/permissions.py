@@ -61,6 +61,9 @@ ROLE_MATRIX: dict[str, Rule] = {
     "demo.simulate": _rule({"POST": (ADMIN,)}),
     "internal.risk-cases": _rule({"POST": (SYSTEM,)}),
     "internal.execution-result": _rule({"POST": (SYSTEM,)}),
+    # --- N-20: the ERP inside Django (/api/v1/erp/*), Boomi only (SYSTEM + X-Tenant-ID) ---
+    "erp.read": _rule({"GET": (SYSTEM,)}),
+    "erp.write": _rule({"PATCH": (SYSTEM,)}),
     "integrations.status": _rule({"GET": (ADMIN,)}),
     # --- routed by N-17 (supplier lifecycle, FR-09; writes: ADMIN + PROCUREMENT_MANAGER) ---
     "lifecycle.read": _rule({"GET": _READERS}),
