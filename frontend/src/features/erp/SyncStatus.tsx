@@ -18,7 +18,7 @@ export function SyncStatus({
     return (
       <Badge tone="success" data-testid="erp-sync" data-sync-state="synced">
         <CheckCircle2 aria-hidden="true" />
-        Synced to ERP{s.synced_at ? ` · ${formatTime(s.synced_at)}` : ''}
+        Synced to ERP{s.synced_at ? ` at ${formatTime(s.synced_at)}` : ''}
       </Badge>
     );
   }

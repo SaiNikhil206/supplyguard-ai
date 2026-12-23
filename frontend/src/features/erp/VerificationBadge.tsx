@@ -30,7 +30,7 @@ export function VerificationBadge({
         <Badge tone={meta.tone}>
           <Icon aria-hidden="true" />
           {meta.label}
-          {status === 'VERIFIED' && execution.verified_at ? ` · ${formatTime(execution.verified_at)}` : ''}
+          {status === 'VERIFIED' && execution.verified_at ? ` at ${formatTime(execution.verified_at)}` : ''}
         </Badge>
         {status === 'MISMATCH' && (
           <button

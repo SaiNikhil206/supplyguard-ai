@@ -80,7 +80,7 @@ describe('Case detail (#7)', () => {
     await loginAs('manager');
   });
 
-  it('has a sticky action bar, a compact stepper and bottom scroll padding', async () => {
+  it('has a sticky action bar, the stage rail and bottom scroll padding', async () => {
     const { unmount } = renderWithProviders({ path: '/risk/RC-000045' });
     const bar = await screen.findByTestId('case-action-bar');
     expect(bar).toHaveClass('sticky', 'bottom-0');
@@ -89,7 +89,7 @@ describe('Case detail (#7)', () => {
       'href',
       expect.stringContaining('case=RC-000045'),
     );
-    expect(screen.getByTestId('compact-stepper')).toHaveClass('sm:hidden');
+    expect(within(screen.getByTestId('compact-stepper')).getByRole('list', { name: 'Case progress' })).toHaveClass('sm:grid-cols-5');
     expect(document.documentElement.style.scrollPaddingBottom).toBe(ACTION_BAR_SCROLL_PADDING);
     await expectNoSeriousViolations();
     act(() => unmount());

@@ -138,7 +138,7 @@ describe('Sync status in the case detail', () => {
     const region = await screen.findByRole('region', { name: 'Executions' });
     const states = within(region).getAllByTestId('erp-sync').map((n) => n.getAttribute('data-sync-state'));
     expect(states).toEqual(['synced', 'failed']);
-    expect(within(region).getByText(/Synced to ERP · /)).toBeInTheDocument();
+    expect(within(region).getByText(/Synced to ERP at /)).toBeInTheDocument();
     expect(within(region).getByText('PO creation rejected by ERP')).toBeInTheDocument();
   });
 });
@@ -152,7 +152,7 @@ describe('Sync status on executions', () => {
         <SyncStatus execution={{ status: 'FAILED', finished_at: '2026-11-26T13:00:40Z', error: 'ERP timeout' }} />
       </>,
     );
-    expect(screen.getByText(/Synced to ERP · /)).toBeInTheDocument();
+    expect(screen.getByText(/Synced to ERP at /)).toBeInTheDocument();
     expect(screen.getByText('Pending sync')).toBeInTheDocument();
     expect(screen.getByText('Sync failed')).toBeInTheDocument();
     expect(screen.getByText('ERP timeout')).toBeInTheDocument();
@@ -173,6 +173,6 @@ describe('Sync status on executions', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Approve' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Confirm approval' }));
     expect(await screen.findByText('Pending sync')).toBeInTheDocument();
-    expect(await screen.findByText(/Synced to ERP · /, undefined, { timeout: 6000 })).toBeInTheDocument();
+    expect(await screen.findByText(/Synced to ERP at /, undefined, { timeout: 6000 })).toBeInTheDocument();
   });
 });

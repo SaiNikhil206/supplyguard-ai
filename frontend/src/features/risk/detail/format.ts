@@ -1,4 +1,5 @@
 import type { RiskCaseState } from '@/api/types';
+import { plainText } from '@/lib/caseText';
 
 export { eventTypeLabel } from '@/lib/caseText';
 
@@ -73,3 +74,21 @@ export function stepperSteps(status: RiskCaseState): RiskCaseState[] {
   if (status === 'EXECUTION_FAILED') return [...STATE_PATH.slice(0, 6), 'EXECUTION_FAILED'];
   return STATE_PATH;
 }
+
+/** Date and time without the year, for the narrow places under the stage rail. */
+export function formatShortDateTime(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });
+}
+
+/** The line under a timeline entry: state changes in words, other backend text without code words. */
+export function timelineDetail(detail: string): string {
+  const change = /^([A-Z_]+) -> ([A-Z_]+)$/.exec(detail);
+  const from = change && STATE_LABELS[change[1] as RiskCaseState];
+  const to = change && STATE_LABELS[change[2] as RiskCaseState];
+  if (from && to) return `From ${from.toLowerCase()} to ${to.toLowerCase()}`;
+  return plainText(detail);
+}
+
+export const actorName = (actor: string): string => (actor === 'SYSTEM' ? 'System' : actor);

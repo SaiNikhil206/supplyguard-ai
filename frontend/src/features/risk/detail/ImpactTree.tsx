@@ -4,6 +4,7 @@ import { ChevronRight } from 'lucide-react';
 import type { ImpactChain, ImpactNodeStatus } from '@/api/types';
 import { formatMoney } from '@/components/ui/Money';
 import { cn } from '@/lib/utils';
+import { formatDate } from './format';
 import { LEVEL_LABEL, allNodes, buildTree, type TreeNode } from './impactChainModel';
 
 const STATUS_LABEL: Record<ImpactNodeStatus, string> = { SHORTAGE: 'Shortage', AT_RISK: 'At risk', OK: 'OK', UNKNOWN: 'Unknown' };
@@ -152,13 +153,13 @@ export function ImpactTree({ chain, describedBy }: { chain: ImpactChain; describ
       >
         <div
           id={labelId}
-          className="row flex min-h-[44px] flex-wrap items-center gap-x-3 gap-y-1 rounded-md px-2 py-1.5 hover:bg-surface-2"
+          className="row flex min-h-[44px] flex-wrap items-center gap-x-3 gap-y-1 rounded-md px-1 py-1.5 sm:px-2 hover:bg-surface-2"
           onClick={() => hasKids && toggle(row.key, !isOpen)}
         >
           <span className={cn('flex h-6 w-6 shrink-0 items-center justify-center text-muted', !hasKids && 'invisible')} aria-hidden="true">
             <ChevronRight className={cn('h-4 w-4 transition-transform', isOpen && 'rotate-90')} />
           </span>
-          <span className="min-w-0 flex-1">
+          <span className="min-w-0 flex-1 basis-32">
             <span className="block text-xs text-muted">{n ? LEVEL_LABEL[n.level] : row.label}</span>
             <span className="block break-words text-sm font-medium text-text">
               {n ? (
@@ -184,13 +185,15 @@ export function ImpactTree({ chain, describedBy }: { chain: ImpactChain; describ
             {!n && row.note && <span className="block text-xs text-muted">{row.note}</span>}
             {n?.meta.due_date != null && (
               <span className="block text-xs text-muted">
-                Due {String(n.meta.due_date)}
-                {Number(n.meta.estimated_delay_days) > 0 ? `, ${Number(n.meta.estimated_delay_days)} d late` : ''}
+                Due {formatDate(String(n.meta.due_date))}
+                {Number(n.meta.estimated_delay_days) > 0
+                  ? `, ${Number(n.meta.estimated_delay_days)} day${Number(n.meta.estimated_delay_days) === 1 ? '' : 's'} late`
+                  : ''}
               </span>
             )}
           </span>
           {n && (
-            <span className="flex shrink-0 items-center gap-2">
+            <span className="flex shrink-0 flex-wrap items-center gap-2 max-sm:w-full max-sm:pl-9">
               {STATUS_CLASS[n.status] && (
                 <span className={cn('rounded-full border px-2 py-0.5 text-xs font-medium', STATUS_CLASS[n.status])}>{STATUS_LABEL[n.status]}</span>
               )}
@@ -201,7 +204,7 @@ export function ImpactTree({ chain, describedBy }: { chain: ImpactChain; describ
           )}
         </div>
         {childRows.length > 0 && (
-          <ul role="group" className="ml-5 border-l border-border pl-2">
+          <ul role="group" className="ml-3 border-l border-border pl-1 sm:ml-5 sm:pl-2">
             {childRows.map(renderRow)}
           </ul>
         )}

@@ -15,7 +15,7 @@ describe('Risk case detail /risk/:id', () => {
 
   it('renders header, event, PO rows and total exposure', async () => {
     renderWithProviders({ path: '/risk/RC-000045' });
-    expect(await screen.findByRole('heading', { level: 1, name: 'RC-000045' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: riskCaseDetail45.title })).toBeInTheDocument();
     const crumb = screen.getByRole('navigation', { name: 'Location' });
     expect(within(crumb).getByRole('link', { name: 'Risk Command Center' })).toHaveAttribute('href', '/risk');
     const header = screen.getByRole('heading', { level: 1 }).closest('header') as HTMLElement;
@@ -34,7 +34,7 @@ describe('Risk case detail /risk/:id', () => {
     const table = screen.getByRole('table', { name: /Affected purchase orders/ });
     for (const po of ['PO-1001', 'PO-1002', 'PO-1003']) expect(within(table).getByText(po)).toBeInTheDocument();
     expect(within(table).getByText('BLDC Motor 24V')).toBeInTheDocument();
-    expect(screen.getByTestId('total-exposure')).toHaveTextContent('₹12,50,000');
+    expect(screen.getByTestId('total-exposure')).toHaveTextContent(/^₹12,50,000$/);
   });
 
   it('links to the supplier page', async () => {
@@ -57,7 +57,7 @@ describe('Risk case detail /risk/:id', () => {
     const items = within(within(region).getByRole('list', { name: 'Timeline' })).getAllByRole('listitem');
     expect(items).toHaveLength(5);
     expect(items[0]).toHaveTextContent('Event received');
-    expect(items[4]).toHaveTextContent('RECOMMENDATION_READY -> PENDING_APPROVAL');
+    expect(items[4]).toHaveTextContent('From recommendation ready to pending approval');
     expect(items[4]).toHaveAttribute('data-current', 'true');
     expect(items[0]).not.toHaveAttribute('data-current');
     const step = within(region).getByText('Pending approval', { selector: 'li' });
@@ -100,6 +100,60 @@ describe('Risk case detail /risk/:id', () => {
     expect(screen.getByText('4 recovery options proposed')).toBeInTheDocument();
   });
 
+  it('shows one decision card and no placeholder numbers while a case is being analysed', async () => {
+    const d = {
+      ...riskCaseDetail45,
+      status: 'ANALYZING' as const,
+      analysis: null,
+      affected_pos: [],
+      recommendations: [],
+      approvals: [],
+      executions: [],
+      timeline: [],
+      exposure: { amount: '0.00', currency: 'INR' },
+    };
+    server.use(http.get(URL, () => HttpResponse.json(d)));
+    renderWithProviders({ path: '/risk/RC-000045' });
+    const card = await screen.findByRole('region', { name: 'Recovery and decision' });
+    expect(card).toHaveTextContent('No recovery options, approvals or executions yet.');
+    for (const name of ['Approvals', 'Executions', 'Status timeline']) {
+      expect(screen.queryByRole('region', { name })).not.toBeInTheDocument();
+    }
+    expect(screen.getByTestId('header-exposure')).toHaveTextContent(/^Not known yet$/);
+    expect(screen.getByRole('region', { name: /Affected purchase orders/ })).not.toHaveTextContent('₹');
+    expect(screen.queryByRole('link', { name: /Review and decide|View approval/ })).not.toBeInTheDocument();
+  });
+
+  it('names a case by event and supplier when the title is the generated one', async () => {
+    const d = { ...riskCaseDetail45, title: 'Pune Forge & Motors: FACTORY_OUTAGE affects 3 open PO(s)' };
+    server.use(http.get(URL, () => HttpResponse.json(d)));
+    renderWithProviders({ path: '/risk/RC-000045' });
+    expect(await screen.findByRole('heading', { level: 1, name: 'Factory outage at Pune Forge & Motors' })).toBeInTheDocument();
+  });
+
+  it('shows a dollar case in dollars only', async () => {
+    const usd = (amount: string) => ({ amount, currency: 'USD' });
+    const d = {
+      ...riskCaseDetail45,
+      exposure: usd('15000.00'),
+      affected_pos: [{ ...riskCaseDetail45.affected_pos[0], value: usd('15000.00') }],
+      recommendations: riskCaseDetail45.recommendations.map((r) => ({ ...r, estimated_cost_delta: usd('500.00') })),
+    };
+    server.use(http.get(URL, () => HttpResponse.json(d)));
+    renderWithProviders({ path: '/risk/RC-000045' });
+    expect(await screen.findByTestId('header-exposure')).toHaveTextContent(/^\$15,000$/);
+    expect(screen.getByTestId('total-exposure')).toHaveTextContent(/^\$15,000$/);
+    expect(screen.getByRole('region', { name: 'Recommendations' })).not.toHaveTextContent('₹');
+  });
+
+  it('lets a viewer read the approval but offers no decision', async () => {
+    await loginAs('viewer');
+    renderWithProviders({ path: '/risk/RC-000045' });
+    const bar = await screen.findByTestId('case-action-bar');
+    expect(within(bar).getByRole('link', { name: 'View approval' })).toHaveAttribute('href', '/approvals?case=RC-000045');
+    expect(within(bar).queryByRole('link', { name: 'Review and decide' })).not.toBeInTheDocument();
+  });
+
   it('shows not found for an unknown case', async () => {
     renderWithProviders({ path: '/risk/RC-999999' });
     expect(await screen.findByText('Risk case not found')).toBeInTheDocument();
@@ -124,6 +178,6 @@ describe('Risk case detail /risk/:id', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Backend exploded');
     expect(screen.getByText(/cid-500/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
-    expect(await screen.findByRole('heading', { level: 1, name: 'RC-000045' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: riskCaseDetail45.title })).toBeInTheDocument();
   });
 });
