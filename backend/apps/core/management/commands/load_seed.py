@@ -196,6 +196,12 @@ class Command(BaseCommand):
             "--data-dir", default=None, help="Seed folder (default: settings.SEED_DATA_DIR)"
         )
         parser.add_argument(
+            "--tenant",
+            default=None,
+            help="Load only this tenant's rows and leave the tenant row itself as it is "
+            "(used by the ERP test reset)",
+        )
+        parser.add_argument(
             "--demo-users", action="store_true", help="Create admin/procurement/viewer per tenant"
         )
 
@@ -234,6 +240,7 @@ class Command(BaseCommand):
                 ) from None
 
         started = time.perf_counter()
+        self.only_tenant = options.get("tenant")
         self.stats = Stats()
         # alternate_suppliers.json is optional (a seed folder from before N-20 has none): then the
         # alternates already in the database are left as they are.
@@ -243,6 +250,12 @@ class Command(BaseCommand):
             if key != "alternate_suppliers" or (self.data_dir / fname).exists()
         }
         manifest = self._read(MANIFEST)
+        if self.only_tenant:
+            data = {
+                k: [r for r in v if r.get("tenant_id") == self.only_tenant] for k, v in data.items()
+            }
+            if not data["tenants"]:
+                raise CommandError(f"tenant {self.only_tenant!r} is not in tenants.json")
         with transaction.atomic():
             self._tenants(data["tenants"])
             self._suppliers(data["suppliers"])
@@ -251,7 +264,8 @@ class Command(BaseCommand):
             if "alternate_suppliers" in data:
                 self._alternates(data["alternate_suppliers"])
             self._shipments(data["shipments"])
-            self._manifest(manifest, data)
+            if not self.only_tenant:
+                self._manifest(manifest, data)
             if password:
                 self._users(password)
         self.stdout.write(self.stats.table())
@@ -286,13 +300,16 @@ class Command(BaseCommand):
                     "settings": r["settings"],
                     "created_at": _aware(r["created_at"], "created_at"),
                 }
-                _apply(
-                    existing.get(tid) or Tenant(id=tid),
-                    values,
-                    self.stats,
-                    "tenants",
-                    is_new=tid not in existing,
-                )
+                if self.only_tenant and tid in existing:
+                    self.stats.add("tenants", "unchanged")  # the tenant row stays as it is
+                else:
+                    _apply(
+                        existing.get(tid) or Tenant(id=tid),
+                        values,
+                        self.stats,
+                        "tenants",
+                        is_new=tid not in existing,
+                    )
             self.tenants[tid] = Tenant.objects.get(pk=tid)
 
     def _tenant(self, f, rec, r):

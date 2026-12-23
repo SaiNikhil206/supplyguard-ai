@@ -63,7 +63,11 @@ ROLE_MATRIX: dict[str, Rule] = {
     "internal.execution-result": _rule({"POST": (SYSTEM,)}),
     # --- N-20: the ERP inside Django (/api/v1/erp/*), Boomi only (SYSTEM + X-Tenant-ID) ---
     "erp.read": _rule({"GET": (SYSTEM,)}),
-    "erp.write": _rule({"PATCH": (SYSTEM,)}),
+    # POST is the same change for clients without PATCH (Boomi HTTP Client): same code path.
+    "erp.write": _rule({"PATCH": (SYSTEM,), "POST": (SYSTEM,)}),
+    # Test controls, 404 unless ERP_TEST_ENDPOINTS=true.
+    "erp.test.read": _rule({"GET": (SYSTEM,)}),
+    "erp.test.write": _rule({"POST": (SYSTEM,)}),
     "integrations.status": _rule({"GET": (ADMIN,)}),
     # --- routed by N-17 (supplier lifecycle, FR-09; writes: ADMIN + PROCUREMENT_MANAGER) ---
     "lifecycle.read": _rule({"GET": _READERS}),

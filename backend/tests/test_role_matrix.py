@@ -98,7 +98,9 @@ EXPECTED = {
     "ai-capabilities.write": {"POST": {"ADMIN"}},
     "erp.status.read": {"GET": {"ADMIN"}},
     "erp.read": {"GET": {"SYSTEM"}},
-    "erp.write": {"PATCH": {"SYSTEM"}},
+    "erp.write": {"PATCH": {"SYSTEM"}, "POST": {"SYSTEM"}},
+    "erp.test.read": {"GET": {"SYSTEM"}},
+    "erp.test.write": {"POST": {"SYSTEM"}},
     "me.update": {"PATCH": _ALL4},
     "executions.reconciliation.read": {"GET": {"ADMIN", "PROCUREMENT_MANAGER"}},
     "executions.reconciliation.run": {"POST": {"ADMIN", "PROCUREMENT_MANAGER"}},
@@ -107,7 +109,7 @@ EXPECTED = {
 EXPECTED_ROUTED = {
     "me.read", "settings.read", "settings.write", "users.read", "users.write", "audit.read",
     "events.create", "demo.simulate", "integrations.status", "erp.status.read",
-    "executions.retry", "me.update", "erp.read", "erp.write",
+    "executions.retry", "me.update", "erp.read", "erp.write", "erp.test.read", "erp.test.write",
     "executions.reconciliation.read", "executions.reconciliation.run",
     "internal.risk-cases", "internal.execution-result",
     "recommendations.decision", "what-if", "internal.analysis",
@@ -142,6 +144,8 @@ ROUTES = {
     # SYSTEM reaches the view but has no X-Tenant-ID here -> 400 (see EXTRA_OK); N-20 tests the rest
     "erp.read": (API + "erp/purchase-orders", None),
     "erp.write": (API + "erp/purchase-orders/PO-NONE", lambda: {"expected_date": "2027-01-01"}),
+    "erp.test.read": (API + "erp/_requests", None),  # 404 while ERP_TEST_ENDPOINTS is off
+    "erp.test.write": (API + "erp/_reset", None),
     "executions.retry": (API + "executions/EXE-NONE/retry", None),
     "internal.risk-cases": (API + "internal/risk-cases", _risk_case_body),
     "suppliers.read": (API + "suppliers", None),
@@ -181,6 +185,8 @@ ROUTES = {
 EXTRA_OK = {
     "erp.read": {400},
     "erp.write": {400},
+    "erp.test.read": {404},
+    "erp.test.write": {404},
     "recommendations.decision": {404},
     "internal.analysis": {404},
     "lifecycle.write": {404},
@@ -388,7 +394,7 @@ def test_matrix_shape_and_roles():
     }
     assert system_keys == {
         "events.create", "internal.risk-cases", "internal.analysis", "internal.execution-result",
-        "erp.read", "erp.write",
+        "erp.read", "erp.write", "erp.test.read", "erp.test.write",
     }
 
 
