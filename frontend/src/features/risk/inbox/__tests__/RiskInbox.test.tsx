@@ -4,6 +4,7 @@ import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { RouteObject } from 'react-router-dom';
 import { useAuth } from '@/auth/AuthProvider';
+import type { RiskCaseListItem } from '@/api/types';
 import RiskCommandCenter from '@/pages/RiskCommandCenter';
 import { server } from '@/mocks/server';
 import { addSimulatedCase } from '@/mocks/fixtures';
@@ -51,7 +52,7 @@ describe('Risk Command Center inbox', () => {
       expect(r).toHaveLength(6);
       expect(within(r[0]).getByText('Pune Forge & Motors')).toBeInTheDocument();
       expect(within(r[0]).getByText('Factory outage')).toBeInTheDocument();
-      expect(screen.getByTestId('live-indicator')).toHaveTextContent(/Live · updated \d\d:\d\d:\d\d/);
+      expect(screen.getByTestId('live-indicator')).toHaveTextContent(/Live, updated \d\d:\d\d/);
     });
 
     it('severity filter writes the URL and narrows the list, and resets the page', async () => {
@@ -94,6 +95,110 @@ describe('Risk Command Center inbox', () => {
       server.resetHandlers();
       await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
       expect(await screen.findByRole('link', { name: 'RC-000045' })).toBeInTheDocument();
+    });
+
+    const row = (over: Partial<RiskCaseListItem> = {}): RiskCaseListItem => ({
+      id: 'RC-000101',
+      status: 'PENDING_APPROVAL',
+      severity: 'HIGH',
+      supplier_id: 'SUP-1008',
+      supplier_name: 'Meridian Electronics Pvt Ltd',
+      event_type: 'FACTORY_OUTAGE',
+      title: 'Line 2 fire halts production',
+      risk_score: 82,
+      affected_po_count: 3,
+      exposure: { amount: '420000.00', currency: 'INR' },
+      created_at: '2026-12-02T09:14:00Z',
+      updated_at: '2026-12-02T09:14:00Z',
+      ...over,
+    });
+    const serve = (results: RiskCaseListItem[]) =>
+      server.use(
+        http.get('*/api/v1/risk-cases', () =>
+          HttpResponse.json({ count: results.length, next: null, previous: null, results }),
+        ),
+      );
+
+    it('names a case without a title by event type and supplier', async () => {
+      serve([row({ title: '' })]);
+      open();
+      const link = await screen.findByRole('link', { name: 'RC-000101' });
+      expect(link).toHaveAccessibleDescription('Factory outage at Meridian Electronics Pvt Ltd');
+    });
+
+    it('shows one USD case with a line about what comes next', async () => {
+      serve([row({ exposure: { amount: '96500.00', currency: 'USD' } })]);
+      open();
+      await screen.findByRole('link', { name: 'RC-000101' });
+      expect(rows()).toHaveLength(1);
+      expect(within(rows()[0]).getByText('$96,500')).toBeInTheDocument();
+      expect(screen.getByText('New disruptions appear here as soon as they are detected.')).toBeInTheDocument();
+      expect(screen.getByRole('navigation', { name: 'Pagination' })).toHaveTextContent('1 to 1 of 1');
+    });
+
+    it('says when there is no case at all, without a clear button', async () => {
+      serve([]);
+      open();
+      expect(await screen.findByText('No risk cases yet')).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Clear filters' })).not.toBeInTheDocument();
+    });
+
+    it('shows loading rows until the first answer', async () => {
+      open();
+      expect(screen.getByLabelText('Loading risk cases')).toHaveAttribute('aria-busy', 'true');
+      await screen.findByRole('link', { name: 'RC-000045' });
+      expect(screen.queryByLabelText('Loading risk cases')).not.toBeInTheDocument();
+    });
+
+    it('keeps keyboard focus on a case link across a poll', async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      open();
+      const link = await screen.findByRole('link', { name: 'RC-000045' });
+      link.focus();
+      addSimulatedCase(SCENARIOS[2]);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(3100);
+      });
+      await screen.findByText('New');
+      expect(document.activeElement).toBe(link);
+    });
+
+    it('says the case is on its way only until it is listed', async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      // The event is accepted, but the case is not there yet.
+      server.use(http.post('*/api/v1/demo/simulate-disruption', () => HttpResponse.json({ event_id: 'EVT-1' }, { status: 202 })));
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      open();
+      await screen.findByRole('link', { name: 'RC-000045' });
+      await user.click(await screen.findByRole('button', { name: 'Simulate Supplier Disruption' }));
+      await user.click(screen.getByRole('button', { name: 'Run simulation' }));
+      expect(await screen.findByRole('status')).toHaveTextContent('The new case appears below in a moment.');
+
+      addSimulatedCase(SCENARIOS[2]);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(3100);
+      });
+      await screen.findByText('New');
+      expect(screen.getByRole('status')).not.toHaveTextContent('in a moment');
+      expect(screen.getByRole('status')).toHaveTextContent('accepted.');
+    });
+
+    it('lists the cases as rows with the same link names below 768 px', async () => {
+      vi.stubGlobal('matchMedia', (query: string) => ({
+        matches: query === '(max-width: 767px)',
+        media: query,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+        addListener: () => {},
+        removeListener: () => {},
+      }));
+      serve([row()]);
+      open();
+      const link = await screen.findByRole('link', { name: 'RC-000101' });
+      expect(link).toHaveAccessibleDescription('Line 2 fire halts production');
+      expect(screen.getByRole('list', { name: 'Risk cases' })).toContainElement(link);
+      expect(screen.queryByRole('table')).not.toBeInTheDocument();
+      vi.unstubAllGlobals();
     });
 
     it('redirects ?case=RC-... to the case detail', async () => {

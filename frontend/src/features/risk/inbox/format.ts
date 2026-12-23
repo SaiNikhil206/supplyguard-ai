@@ -1,4 +1,4 @@
-import type { EventType } from '@/api/types';
+import type { EventType, RiskCaseListItem } from '@/api/types';
 
 const EVENT_LABELS: Record<EventType, string> = {
   FACTORY_OUTAGE: 'Factory outage',
@@ -23,9 +23,12 @@ export function relativeTime(iso: string, now: number = Date.now()): string {
   return `${Math.floor(h / 24)} d ago`;
 }
 
-/** hh:mm:ss in 24h local time. */
+/** hh:mm in 24h local time, as the Overview shows it. */
 export function clockTime(ms: number): string {
-  const d = new Date(ms);
-  const p = (n: number) => String(n).padStart(2, '0');
-  return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+  return new Date(ms).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+}
+
+/** What a case is about: its title, or event type and supplier when the title is empty. */
+export function caseName(c: Pick<RiskCaseListItem, 'title' | 'event_type' | 'supplier_id' | 'supplier_name'>): string {
+  return c.title?.trim() || `${eventTypeLabel(c.event_type)} at ${c.supplier_name ?? c.supplier_id}`;
 }
