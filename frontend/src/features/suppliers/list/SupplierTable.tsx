@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { RowLink } from '@/components/patterns/ListCard';
 import { ChevronRight } from 'lucide-react';
 import type { Supplier } from '@/api/types';
 import { Skeleton, TBody, TD, TH, THead, TR, Table } from '@/components/ui';
@@ -67,14 +67,11 @@ export function SupplierTable({ suppliers, loading }: { suppliers?: Supplier[]; 
                     <SupplierMonogram name={s.name} level={s.risk_level} className="hidden lg:flex" />
                     <div className="min-w-0">
                       {/* The link covers the whole row. */}
-                      <Link
-                        to={`/suppliers/${s.id}`}
-                        className="block font-medium leading-6 text-foreground after:absolute after:inset-0 group-hover:text-primary focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring"
-                      >
+                      <RowLink to={`/suppliers/${s.id}`} className="block font-medium leading-6 text-foreground group-hover:text-primary">
                         <span title={s.name} className="line-clamp-2 break-words">
                           {s.name}
                         </span>
-                      </Link>
+                      </RowLink>
                       {/* Wraps on tablets, where cutting it off would hide the country. */}
                       <span className="block text-13 text-muted lg:truncate">
                         <SupplierFacts supplier={s} countryClassName="xl:hidden" />

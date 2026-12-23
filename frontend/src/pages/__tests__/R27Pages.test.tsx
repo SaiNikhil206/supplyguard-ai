@@ -15,7 +15,7 @@ async function expectNoSeriousViolations() {
 const realMatchMedia = window.matchMedia;
 function mockNarrow(narrow: boolean) {
   window.matchMedia = ((query: string) => ({
-    matches: narrow && query.includes('max-width: 639px'),
+    matches: narrow && query.includes('max-width: 767px'),
     media: query,
     onchange: null,
     addEventListener: () => {},
@@ -63,14 +63,14 @@ describe('Risk Command Center (#3)', () => {
     expect(link.className).toContain('after:absolute');
   });
 
-  it('below 640px renders one link card per case instead of the table', async () => {
+  it('below 768px renders one linked row per case instead of the table', async () => {
     mockNarrow(true);
     renderWithProviders({ path: '/risk' });
     const list = await screen.findByRole('list', { name: 'Risk cases' });
     expect(screen.queryByRole('table', { name: 'Risk cases' })).not.toBeInTheDocument();
     const card = await within(list).findByRole('link', { name: /RC-000045/ });
     expect(card).toHaveAttribute('href', '/risk/RC-000045');
-    expect(card).toHaveTextContent('₹');
+    expect(card.closest('li')).toHaveTextContent('₹');
     await expectNoSeriousViolations();
   });
 });

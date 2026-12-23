@@ -1,14 +1,6 @@
-import type { EventType, RiskCaseState } from '@/api/types';
+import type { RiskCaseState } from '@/api/types';
 
-const EVENT_LABELS: Record<EventType, string> = {
-  FACTORY_OUTAGE: 'Factory outage',
-  SHIPMENT_DELAY: 'Shipment delay',
-  QUALITY_HOLD: 'Quality hold',
-  CAPACITY_REDUCTION: 'Capacity reduction',
-  LOGISTICS_DISRUPTION: 'Logistics disruption',
-};
-
-export const eventTypeLabel = (t: EventType): string => EVENT_LABELS[t] ?? t;
+export { eventTypeLabel } from '@/lib/caseText';
 
 export function formatDateTime(iso: string): string {
   const d = new Date(iso);

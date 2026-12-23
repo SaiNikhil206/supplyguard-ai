@@ -23,6 +23,19 @@ const sizes: Record<BadgeSize, string> = {
   md: 'h-6 gap-1 px-2 text-xs [&_svg]:h-3.5 [&_svg]:w-3.5',
 };
 
+const colours: Record<Severity, string> = {
+  LOW: 'text-success',
+  MEDIUM: 'text-warning',
+  HIGH: 'text-high',
+  CRITICAL: 'text-danger',
+};
+
+/** Severity as a 16 px icon in its colour. Decorative: the caller says the severity in text. */
+export function SeverityIcon({ severity, className }: { severity: Severity; className?: string }) {
+  const Icon = icons[severity];
+  return <Icon aria-hidden="true" className={cn('h-4 w-4 shrink-0', colours[severity], className)} />;
+}
+
 export interface SeverityBadgeProps extends HTMLAttributes<HTMLSpanElement> {
   severity: Severity;
   size?: BadgeSize;

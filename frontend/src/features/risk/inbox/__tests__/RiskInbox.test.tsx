@@ -50,7 +50,9 @@ describe('Risk Command Center inbox', () => {
       expect(await screen.findByRole('link', { name: 'RC-000045' })).toHaveAttribute('href', '/risk/RC-000045');
       const r = rows();
       expect(r).toHaveLength(6);
-      expect(within(r[0]).getByText('Pune Forge & Motors')).toBeInTheDocument();
+      // The title names the supplier, so the muted line does not repeat it.
+      expect(within(r[0]).getByText(/halts production at Pune Forge & Motors/)).toBeInTheDocument();
+      expect(within(r[0]).queryByText('Pune Forge & Motors')).not.toBeInTheDocument();
       expect(within(r[0]).getByText('Factory outage')).toBeInTheDocument();
       expect(screen.getByTestId('live-indicator')).toHaveTextContent(/Live, updated \d\d:\d\d/);
     });

@@ -1,12 +1,13 @@
 import { ChevronRight } from 'lucide-react';
-import { Link } from 'react-router-dom';
 import type { RiskCaseListItem } from '@/api/types';
+import { RowLink } from '@/components/patterns/ListCard';
 import { StageRail } from '@/components/patterns/StageRail';
 import { Money, SeverityBadge, Table, TBody, TD, TH, THead, TR } from '@/components/ui';
+import { caseName, eventTypeLabel } from '@/lib/caseText';
+import { useMediaQuery } from '@/lib/useMediaQuery';
 import { cn } from '@/lib/utils';
-import { caseName, eventTypeLabel, relativeTime } from './format';
+import { relativeTime } from './format';
 import { NewMark } from './NewMark';
-import { useMediaQuery } from './useMediaQuery';
 
 interface Props {
   items: RiskCaseListItem[];
@@ -43,6 +44,8 @@ export function CaseTable({ items, fresh, now }: Props) {
           const name = caseName(c);
           const supplier = c.supplier_name ?? c.supplier_id;
           const nameId = `case-name-${c.id}`;
+          // The muted line names the supplier only where neither a column nor the title does.
+          const showSupplier = !wide && !name.includes(supplier);
           const age = (
             <time dateTime={c.created_at} title={new Date(c.created_at).toLocaleString()}>
               {relativeTime(c.created_at, now)}
@@ -58,25 +61,21 @@ export function CaseTable({ items, fresh, now }: Props) {
             >
               <TD className={cn('max-w-0 py-2', wide ? 'w-[40%] 2xl:w-[34%]' : 'w-[48%]')}>
                 <span className="flex items-center gap-2">
-                  <span id={nameId} title={name} className="min-w-0 truncate font-medium">
+                  <span id={nameId} title={name} className="line-clamp-2 min-w-0 break-words font-medium">
                     {name}
                   </span>
                   {isNew && <NewMark />}
                 </span>
                 <span
-                  title={[c.id, eventTypeLabel(c.event_type), ...(wide ? [] : [supplier])].join(', ')}
+                  title={[c.id, eventTypeLabel(c.event_type), ...(showSupplier ? [supplier] : [])].join(', ')}
                   className="block truncate text-13 text-muted"
                 >
-                  <Link
-                    to={`/risk/${c.id}`}
-                    aria-describedby={nameId}
-                    className="num font-medium text-primary after:absolute after:inset-0 hover:underline focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring"
-                  >
+                  <RowLink to={`/risk/${c.id}`} aria-describedby={nameId} className="num font-medium text-primary hover:underline">
                     {c.id}
-                  </Link>
+                  </RowLink>
                   {', '}
                   <span>{eventTypeLabel(c.event_type)}</span>
-                  {!wide && (
+                  {showSupplier && (
                     <>
                       {', '}
                       <span>{supplier}</span>
