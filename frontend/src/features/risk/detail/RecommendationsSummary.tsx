@@ -17,9 +17,13 @@ export function AiRecommendationsLink({ caseId }: { caseId: string }) {
 
 export function RecommendationsSummary({ detail }: { detail: RiskCaseDetail }) {
   const n = detail.recommendations.length;
-  const sorted = sortedRecommendations(detail);
-  const top = sorted[0]?.rank === 1 && !unsupportedReason(sorted[0]) ? sorted[0] : null;
-  const ready = sorted.filter((r) => !unsupportedReason(r)).length;
+  // The API returns every round: only the latest one is still on offer.
+  const round = Math.max(1, ...detail.recommendations.map((r) => r.round ?? 1));
+  const open = sortedRecommendations(detail).filter(
+    (r) => (r.round ?? 1) === round && r.status !== 'REJECTED' && r.status !== 'CHANGES_REQUESTED',
+  );
+  const top = open[0]?.rank === 1 && !unsupportedReason(open[0]) ? open[0] : null;
+  const ready = open.filter((r) => !unsupportedReason(r)).length;
   const days = top?.estimated_lead_time_days;
   return (
     <Card role="region" aria-labelledby="recs-heading">

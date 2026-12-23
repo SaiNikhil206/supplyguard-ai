@@ -5,6 +5,7 @@ import { server } from '@/mocks/server';
 import { riskCaseDetail45 } from '@/mocks/fixtures';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { loginAs } from '@/test/loginAs';
+import { timelineDetail } from '../format';
 
 const URL = '*/api/v1/risk-cases/:id';
 
@@ -153,6 +154,28 @@ describe('Risk case detail /risk/:id', () => {
     const bar = await screen.findByTestId('case-action-bar');
     expect(within(bar).getByRole('link', { name: 'View approval' })).toHaveAttribute('href', '/approvals?case=RC-000045');
     expect(within(bar).queryByRole('link', { name: 'Review and decide' })).not.toBeInTheDocument();
+  });
+
+  it('recommends only from the latest round', async () => {
+    const [first] = riskCaseDetail45.recommendations;
+    const d = {
+      ...riskCaseDetail45,
+      recommendations: [
+        { ...first, id: 'REC-OLD', round: 1, status: 'CHANGES_REQUESTED' as const },
+        { ...first, id: 'REC-NEW', round: 2, option_type: 'SPLIT_ORDER' as const },
+      ],
+    };
+    server.use(http.get(URL, () => HttpResponse.json(d)));
+    renderWithProviders({ path: '/risk/RC-000045' });
+    const card = await screen.findByRole('region', { name: 'Recommendations' });
+    expect(card).toHaveTextContent('Split order');
+    expect(card).toHaveTextContent('1 ready to approve');
+  });
+
+  it('writes the backend timeline details in words', () => {
+    expect(timelineDetail('RECEIVED -> ANALYZING')).toBe('From received to analyzing');
+    expect(timelineDetail('APPROVED -> EXECUTING (retry)')).toBe('From approved to executing (retry)');
+    expect(timelineDetail('decision: REQUEST_CHANGES')).toBe('Decision: request changes');
   });
 
   it('shows not found for an unknown case', async () => {
