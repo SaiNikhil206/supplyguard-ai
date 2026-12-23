@@ -12,13 +12,6 @@ export function initials(name: string): string {
   return ((parts[0]?.[0] ?? '?') + (parts[1]?.[0] ?? '')).toUpperCase();
 }
 
-const FLAGS: Record<string, string> = {
-  india: '🇮🇳', china: '🇨🇳', germany: '🇩🇪', usa: '🇺🇸', 'united states': '🇺🇸', japan: '🇯🇵', vietnam: '🇻🇳',
-  taiwan: '🇹🇼', 'south korea': '🇰🇷', mexico: '🇲🇽', 'united kingdom': '🇬🇧', uk: '🇬🇧', france: '🇫🇷', italy: '🇮🇹',
-  thailand: '🇹🇭', indonesia: '🇮🇩', brazil: '🇧🇷', turkey: '🇹🇷', poland: '🇵🇱', singapore: '🇸🇬', malaysia: '🇲🇾',
-};
-
-export const flagFor = (country: string): string => FLAGS[country.trim().toLowerCase()] ?? '🌐';
 
 const regions = new Intl.DisplayNames(['en'], { type: 'region' });
 
