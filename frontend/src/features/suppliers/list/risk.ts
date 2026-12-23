@@ -7,13 +7,6 @@ export const LEVEL_BAR: Record<RiskLevel, string> = {
   CRITICAL: 'bg-danger-fill',
 };
 
-export const LEVEL_SOFT: Record<RiskLevel, string> = {
-  LOW: 'bg-success-soft text-success ring-success-line',
-  MEDIUM: 'bg-warning-soft text-warning ring-warning-line',
-  HIGH: 'bg-high-soft text-high ring-high-line',
-  CRITICAL: 'bg-danger-soft text-danger ring-danger-line',
-};
-
 export function initials(name: string): string {
   const parts = name.replace(/[^A-Za-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean);
   return ((parts[0]?.[0] ?? '?') + (parts[1]?.[0] ?? '')).toUpperCase();
@@ -26,6 +19,14 @@ const FLAGS: Record<string, string> = {
 };
 
 export const flagFor = (country: string): string => FLAGS[country.trim().toLowerCase()] ?? '🌐';
+
+const regions = new Intl.DisplayNames(['en'], { type: 'region' });
+
+/** "IN" -> "India". Anything that is not a two-letter code is shown as it came. */
+export function countryName(country: string): string {
+  if (!/^[A-Za-z]{2}$/.test(country)) return country;
+  return regions.of(country.toUpperCase()) ?? country;
+}
 
 /** Count of suppliers per risk level. */
 export function countByLevel(suppliers: Supplier[] | undefined): Record<RiskLevel, number> {
