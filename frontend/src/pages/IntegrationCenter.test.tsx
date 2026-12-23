@@ -5,6 +5,7 @@ import { server } from '@/mocks/server';
 import { integrationStatusFixture } from '@/mocks/admin/integrations';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { loginAs } from '@/test/loginAs';
+import { setErpStatusMock } from '@/mocks/handlers/erpStatus';
 
 const URL = '*/api/v1/integrations/status';
 
@@ -19,7 +20,7 @@ describe('IntegrationCenter (real wire shape)', () => {
     const card = await screen.findByTestId('connection-CON-BOOMI-INT');
     expect(within(card).getByText('Up')).toBeInTheDocument();
     expect(within(card).getByText('182 ms')).toBeInTheDocument();
-    expect(await screen.findByText('2 of 2 healthy')).toBeInTheDocument();
+    expect(await screen.findByText('Both connections are healthy')).toBeInTheDocument();
     expect(within(screen.getByTestId('events-published')).getByText('12')).toBeInTheDocument();
     expect(within(screen.getByTestId('events-publish-failed')).getByText('1')).toBeInTheDocument();
     expect(within(screen.getByTestId('events-needs-correction')).getByText('2')).toBeInTheDocument();
@@ -55,7 +56,7 @@ describe('IntegrationCenter (real wire shape)', () => {
       }),
     );
     renderWithProviders({ path: '/integrations' });
-    await screen.findByText('2 of 2 healthy');
+    await screen.findByText('Both connections are healthy');
     expect(calls).toBe(1);
     await userEvent.click(screen.getByRole('button', { name: 'Refresh' }));
     await waitFor(() => expect(calls).toBe(2));
@@ -77,7 +78,7 @@ describe('IntegrationCenter (real wire shape)', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Status service unavailable.');
     fail = false;
     await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
-    expect(await screen.findByText('2 of 2 healthy')).toBeInTheDocument();
+    expect(await screen.findByText('Both connections are healthy')).toBeInTheDocument();
   });
 
   it('403 shows an access message without Retry', async () => {
@@ -100,5 +101,30 @@ describe('IntegrationCenter (real wire shape)', () => {
     for (const c of cells) expect(c).toHaveClass('grow', 'basis-full', 'min-w-0');
     expect(grid.outerHTML).not.toMatch(/repeat\(60|min-w-\[/);
     expect(within(grid).getByTestId('erp-card')).toBeInTheDocument();
+  });
+
+  it('names the one connection that is down first', async () => {
+    setErpStatusMock({ status: 'down', last_error: 'ERP is not reachable', latency_ms: null, last_sync_at: null });
+    renderWithProviders({ path: '/integrations' });
+    expect(await screen.findByText('The ERP is down and Boomi is healthy')).toBeInTheDocument();
+    expect(within(screen.getByTestId('erp-card')).getByText('ERP is not reachable')).toBeInTheDocument();
+  });
+
+  it('stays true when Boomi is not configured and the ERP is down', async () => {
+    setErpStatusMock({ status: 'down', last_error: 'ERP is not reachable', latency_ms: null, last_sync_at: null });
+    server.use(
+      http.get(URL, () =>
+        HttpResponse.json(integrationStatusFixture({ status: 'NOT_CONFIGURED', configured: false, reachable: null, latency_ms: null, checked_at: null, host: '' })),
+      ),
+    );
+    renderWithProviders({ path: '/integrations' });
+    expect(await screen.findByText('The ERP is down and Boomi is not configured')).toBeInTheDocument();
+  });
+
+  it('says both are down when both probes fail', async () => {
+    setErpStatusMock({ status: 'down' });
+    server.use(http.get(URL, () => HttpResponse.json(integrationStatusFixture({ status: 'UNREACHABLE', reachable: false, latency_ms: null }))));
+    renderWithProviders({ path: '/integrations' });
+    expect(await screen.findByText('Both connections are down')).toBeInTheDocument();
   });
 });
