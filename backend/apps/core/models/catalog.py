@@ -179,3 +179,33 @@ class ErpIdempotencyKey(TenantOwned):
         constraints = [
             models.UniqueConstraint(fields=["tenant", "key"], name="uniq_erp_idem_tenant_key"),
         ]
+
+
+class ErpRequestLog(TenantOwned):
+    """Log of the ERP API calls of one tenant, written only while ERP_TEST_ENDPOINTS is on
+    (GET /erp/_requests, for TC-06 / TC-07). Never holds headers or keys."""
+
+    method = models.CharField(max_length=8)
+    path = models.CharField(max_length=200)
+    query = models.JSONField(default=dict, blank=True)
+    correlation_id = models.CharField(max_length=64, blank=True)
+    idempotency_key = models.CharField(max_length=200, blank=True)
+    status = models.PositiveSmallIntegerField(null=True)
+    po_id = models.CharField(max_length=40, blank=True)
+    body = models.JSONField(null=True, blank=True)
+    write_applied = models.BooleanField(default=False)
+    replayed = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["id"]
+        indexes = [models.Index(fields=["tenant", "id"], name="erp_reqlog_tenant_idx")]
+
+
+class ErpChaosState(TenantOwned):
+    """Test control (ERP_TEST_ENDPOINTS): make the ERP write of one tenant slow or fail."""
+
+    mode = models.CharField(max_length=10, default="off")  # timeout | 500 | off
+    delay_seconds = models.FloatField(null=True, blank=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["tenant"], name="uniq_erp_chaos_tenant")]

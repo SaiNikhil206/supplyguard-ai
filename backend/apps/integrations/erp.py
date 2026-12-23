@@ -236,9 +236,7 @@ def new_budget(per_call: float, total: float, clock=time.monotonic) -> _Budget:
 
 def fetch_purchase_order(client, po_id: str, tenant_id: str, correlation_id, budget: _Budget):
     """One PO as the ERP holds it now. Raises `ErpNotFound` when the ERP has no such PO."""
-    return _get(
-        client, f"/erp/purchase-orders/{po_id}", tenant_id, correlation_id, budget
-    )
+    return _get(client, f"/erp/purchase-orders/{po_id}", tenant_id, correlation_id, budget)
 
 
 def fetch_purchase_orders_of_supplier(
@@ -327,7 +325,8 @@ def erp_health(*, client=None, clock=time.monotonic) -> dict:
         if chaos not in (None, "", "none", "off", "normal") or latency > DEGRADED_LATENCY_MS:
             body["status"] = "degraded"
             body["last_error"] = (
-                "ERP is in a degraded mode" if chaos not in (None, "", "none", "off", "normal")
+                "ERP is in a degraded mode"
+                if chaos not in (None, "", "none", "off", "normal")
                 else "ERP answered slowly"
             )
         else:
