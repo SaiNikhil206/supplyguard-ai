@@ -347,7 +347,7 @@ def test_request_log_supports_tc06_assertion(client):
     client.get("/erp/purchase-orders/PO-1001", headers={"X-Correlation-ID": "corr-6"})
     log = client.get("/erp/_requests", params={"po_id": "PO-1001"}).json()["results"]
     assert len(log) == 1 and log[0]["method"] == "GET" and log[0]["correlation_id"] == "corr-6"
-    assert not [e for e in log if e["method"] == "PATCH"]
+    assert not [e for e in log if e["method"] in ("PATCH", "POST")]  # POST is a write too
     patch(client, "PO-1001", {"expected_date": "2026-12-05"}, key="EXE-L")
     entry = client.get("/erp/_requests", params={"method": "PATCH"}).json()["results"][0]
     assert entry["idempotency_key"] == "EXE-L" and entry["write_applied"] and entry["status"] == 200
@@ -383,3 +383,87 @@ def test_api_key_enforced_when_configured(client, monkeypatch):
     assert client.post("/erp/_reset").status_code == 401
     assert client.post("/erp/_chaos", json={"mode": "500"}).status_code == 401
     assert client.post("/erp/_reset", headers={"X-Api-Key": "test-key"}).status_code == 200
+
+
+# ---------------------------------------------------------------- POST = PATCH (Boomi HTTP Client has no PATCH)
+
+def post(client, po_id, body, key="EXE-1", headers=None):
+    return client.post(f"/erp/purchase-orders/{po_id}", json=body, headers={**ACME, "Idempotency-Key": key, **(headers or {})})
+
+
+def _norm(body):
+    body = dict(body)
+    for po in (body.get("po"), body.get("created_po")):
+        if po and po.get("last_change"):
+            po["last_change"].pop("changed_at", None)
+    return body
+
+
+def test_post_behaves_like_patch_for_every_outcome(client):
+    cases = [
+        ("PO-1001", {"expected_date": "2026-12-05", "approval_id": "APR-1", "reason": "r"}, 200),
+        ("PO-1002", {"expected_date": "2000-01-01"}, 422),
+        ("PO-1003", {"qty": 5}, 400),
+        ("PO-1003", {"bogus": 1}, 400),
+        ("PO-999999", {"expected_date": "2026-12-05"}, 404),
+        ("PO-1004", {"supplier_id": "SUP-2001", "qty": 100}, None),
+    ]
+    for n, (po_id, body, status) in enumerate(cases):
+        a = patch(client, po_id, body, key=f"A-{n}")
+        b = post(client, po_id, body, key=f"B-{n}")
+        if a.status_code == 200:
+            assert b.status_code in (200, 422)  # the PO already changed by the PATCH above
+        else:
+            assert b.status_code == a.status_code, (po_id, body)
+            ea, eb = a.json()["error"], b.json()["error"]
+            assert (ea["code"], ea["message"], ea["details"]) == (eb["code"], eb["message"], eb["details"])
+        if status is not None:
+            assert a.status_code == status
+
+
+def test_post_alone_gives_the_same_answer_as_patch_on_a_fresh_store(client):
+    body = {"expected_date": "2026-12-05", "approval_id": "APR-9", "reason": "x"}
+    a = _norm(patch(client, "PO-1001", body, key="K").json())
+    store.reset()
+    r = post(client, "PO-1001", body, key="K")
+    assert r.status_code == 200 and _norm(r.json()) == a
+    assert client.get("/erp/purchase-orders/PO-1001").json()["last_change"]["approval_id"] == "APR-9"
+
+
+def test_post_replay_and_key_reuse_work_across_methods(client):
+    body = {"supplier_id": "SUP-2001", "qty": 1000}
+    first = post(client, "PO-1001", body, key="EXE-X")
+    again = post(client, "PO-1001", body, key="EXE-X")
+    via_patch = patch(client, "PO-1001", body, key="EXE-X")  # same key + same request = same change
+    assert first.status_code == again.status_code == via_patch.status_code == 200
+    assert again.headers["Idempotent-Replayed"] == via_patch.headers["Idempotent-Replayed"] == "true"
+    assert again.json() == first.json() == via_patch.json()
+    assert client.get("/erp/purchase-orders/PO-1001").json()["lines"][0]["qty"] == 3000
+    other = post(client, "PO-1001", {"supplier_id": "SUP-2001", "qty": 5}, key="EXE-X")
+    assert other.status_code == 409 and other.json()["error"]["details"]["reason"] == "KEY_REUSED"
+
+
+def test_post_needs_the_same_headers(client):
+    r = client.post("/erp/purchase-orders/PO-1001", json={"expected_date": "2026-12-05"}, headers=ACME)
+    assert r.status_code == 400  # Idempotency-Key
+    r = client.post("/erp/purchase-orders/PO-1001", json={"expected_date": "2026-12-05"}, headers={"Idempotency-Key": "k"})
+    assert r.status_code == 400  # X-Tenant-ID
+
+
+def test_chaos_applies_to_post_and_the_log_records_post(client):
+    client.post("/erp/_chaos", json={"mode": "500"})
+    r = post(client, "PO-1001", {"expected_date": "2026-12-05"}, key="EXE-C")
+    assert r.status_code == 500
+    client.post("/erp/_chaos", json={"mode": "off"})
+    assert post(client, "PO-1001", {"expected_date": "2026-12-05"}, key="EXE-C").status_code == 200
+    log = client.get("/erp/_requests", params={"method": "POST", "po_id": "PO-1001"}).json()["results"]
+    assert [(e["method"], e["status"], e["write_applied"]) for e in log] == [("POST", 500, False), ("POST", 200, True)]
+    # the controls keep their own behaviour: POST _chaos / _reset are not PO writes
+    assert client.post("/erp/_reset").json()["status"] == "reset"
+
+
+def test_openapi_has_both_operations_without_collision():
+    paths = app.openapi()["paths"]["/erp/purchase-orders/{po_id}"]
+    assert {"get", "patch", "post"} <= set(paths)
+    ids = [op["operationId"] for op in paths.values()]
+    assert len(ids) == len(set(ids))
