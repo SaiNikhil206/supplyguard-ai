@@ -115,6 +115,10 @@
 
 | Date | Commit | Member | Task | Status | Subject |
 |---|---|---|---|---|---|
+| 2026-12-23 | aaff36a | nikhil | N-20 | review | feat(erp): POST for the PO change, opt-in ERP test controls (N-20) |
+| 2026-12-23 | ac72d08 | nikhil | N-20 | review | merge: N-20 ERP inside Django (no mock-erp at runtime) (auto-merge) |
+| 2026-12-23 | 16ff02d | roop | R-34 | in-progress | feat(frontend): shared list parts for both R-34 list pages |
+| 2026-12-23 | 2fec773 | roop | R-34 | in-progress | feat(frontend): restyle Supplier detail around one honest risk panel |
 | 2026-12-23 | 640307a | nikhil | N-20 | review | feat(erp): ERP inside Django, no mock-erp needed at runtime (N-20) |
 | 2026-12-23 | 1957c27 | nikhil | N-20 | review | merge: N-20 ERP inside Django (no mock-erp at runtime) (auto-merge) |
 | 2026-12-23 | 757acf8 | roop | R-34 | in-progress | docs(design): round 1 decisions and shared list parts for the R-34 page pieces |
@@ -131,7 +135,3 @@
 | 2026-12-23 | 80e3341 | roop | R-34 | in-progress | fix(frontend): currency in the hero, route error page, ERP pill by role and six small fixes |
 | 2026-12-23 | 09d9155 | roop | R-34 | in-progress | chore(tasks): handoff R-34 - pilot ready for approval |
 | 2026-12-23 | 41f6d81 | roop | R-34 | in-progress | docs(design): what real seed data showed, for the R-34 page pieces |
-| 2026-12-23 | ebe773f | roop | R-34 | in-progress | docs(design): shared list parts, few-rows rule and large screens in the R-34 brief |
-| 2026-12-23 | 774c563 | roop | R-34 | in-progress | merge: R-34 pilot round 4 (no case, few cases) |
-| 2026-12-23 | b037cda | roop | R-34 | in-progress | fix(frontend): steady Overview while loading, whole hero bar label |
-| 2026-12-23 | 3b9110d | roop | R-34 | in-progress | feat(frontend): finished Overview with no case and with one or two |
