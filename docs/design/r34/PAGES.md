@@ -6,15 +6,35 @@ This is polish of working screens, not a redesign. Every button, link, filter, f
 
 ## 0. Rounds
 
-Build one round, commit and push page by page, report (section 4) and end your turn. The next round starts when the advisor writes to you: the other piece often needs the same correction, and shared parts are changed only between rounds, while both sessions rest.
+Build one round, commit and push page by page, report (section 4) and end your turn. Read the notes of a page again right before you start it. The next round starts when the advisor writes to you: the other piece often needs the same correction, and shared parts are changed only between rounds, while both sessions rest.
 
 | Round | `--risk` | `--suppliers-admin` |
 |---|---|---|
-| 1 | Risk Command Center | Suppliers |
-| 2 | Case detail, Approval Center, Recommendations, What-if | Supplier detail, Login, Integration Center, Audit Center, Lifecycle |
-| 3 | Reconciliation, Profile, 404 | AI Usage and Billing, Settings |
+| 1, done | Risk Command Center | Suppliers |
+| 2 | Shared list parts (below), Case detail, Approval Center | Supplier detail, Login, Integration Center |
+| 3 | Recommendations, What-if, Reconciliation, Profile, 404 | Audit Center, Lifecycle, AI Usage and Billing, Settings |
 
-The order inside a round follows the demo script. Round 1 is the same kind of page in both pieces and sets the pattern for every other table, so follow "List pages" in section 1 to the letter.
+The order inside a round follows the demo script.
+
+### Shared list parts (first step of round 2, `--risk` only)
+
+Both list pages of round 1 are good and stay as they look. What they have in common becomes shared code before more lists are built. `--risk` does this on its own branch `roop/R-34-visual-excellence--shared`, cut from the task branch, pushes it, merges it into `--risk` and goes on. `--suppliers-admin` merges it as soon as it is on GitHub, at the latest before its first page with a table, and until then does not touch `src/features/suppliers/list` or `src/pages/SupplierIntelligence.tsx`. Only on this branch, `src/components`, `src/lib` and `src/features/overview` may be changed, and only for these points:
+
+1. `patterns/ListCard.tsx`, with a test:
+   - `ListCard`: `filters`, `filtersLabel` (with it the row is a form with `role="search"`), `onClearFilters` (shows "Clear filters" with an X at the end of the row; afterwards focus goes to the first control of the row, because the clicked button disappears), `aside` (right end of the row), `stale` (old rows at 60%, `aria-busy`), `hint` (one quiet line under a list of up to three rows), `pagination` (the props of `ui/Pagination`), `children` (table, phone rows, skeleton, empty or error state).
+   - `RowLink`: the link that covers its row and draws the focus ring around it.
+2. `lib/useMediaQuery.ts`: `useMediaQuery` and `useIsNarrow`, moved from `features/risk/inbox`.
+3. `lib/caseText.ts`, with a test:
+   - `eventTypeLabel`: one map instead of the four in `risk/detail/format.ts`, `risk/inbox/format.ts`, `suppliers/detail/format.ts` and `whatif/labels.ts`.
+   - `caseName(case)`: the title; for an empty title, and for the title the live backend generates (`Meridian Electronics Pvt Ltd: FACTORY_OUTAGE affects 3 open PO(s)`, `backend/apps/intelligence/services.py:119`), "Factory outage at Meridian Electronics Pvt Ltd".
+   - `plainText(text)`: for sentences the backend writes: code words become words (`FACTORY_OUTAGE`, `HIGH`), "1 open PO(s)" becomes "1 open PO" and "3 open PO(s)" becomes "3 open POs", "INR 1250000.00" becomes the formatted amount with every digit kept. Numbers such as `SUP-2001` and field names stay untouched.
+   - Use them on both lists and in the Overview (`LatestCases`, `PendingApprovals`).
+4. `SeverityIcon` in `ui/SeverityBadge.tsx` (16 px, severity colour), used by both rows of numbers and by `SeverityTile`. `StatStrip` loses the tile it draws for `tone` on clickable cells: `tone` colours the 16 px icon everywhere.
+5. Both list pages use the parts above, plus these corrections:
+   - Names and titles wrap to two lines at every width instead of being cut after one. With live data the case titles are cut even at 1440 px today.
+   - The muted line of a case leaves the supplier out when the title already names it.
+   - One "Clear filters" per page, in the filter row. The empty state says what to do and has no second button.
+   - Phone rows have no chevron. The risk level select is as wide as the search field on phones.
 
 ## 1. Rules for both pieces
 
@@ -35,11 +55,13 @@ The order inside a round follows the demo script. Round 1 is the same kind of pa
 | Chart in a card | `patterns/ChartCard`, colours from `lib/chartTheme` |
 | View or range switch in a card | `ui/Segmented` |
 | Page tabs, with counts | `ui/Tabs`, `TabsTrigger count={n}` |
+| List with filters, table and pages | `patterns/ListCard`, `RowLink` |
 | Table | `ui/Table` with `THead`, `TBody`, `TR`, `TH`, `TD` (`numeric`, `truncate`, `stickyHeader`) |
 | Pages of a table | `ui/Pagination`, in the footer of the table card |
 | Label, control, hint, error | `ui/Field` |
 | Notes, empty, error | `ui/Alert`, `ui/EmptyState`, `ui/ErrorState` |
-| Severity as an icon in a list | `SeverityTile` from `@/features/overview/SeverityTile` |
+| Severity as an icon | `SeverityIcon` (16 px, in `StatStrip`), `SeverityTile` from `@/features/overview/SeverityTile` (lists without a severity column) |
+| Case title, event type, sentences from the backend | `caseName`, `eventTypeLabel`, `plainText` from `@/lib/caseText` |
 | Card with title, one line, link on the right, own loading, empty and error state | `Widget`, `WidgetLink` from `@/features/overview/Widget` |
 
 The last two live in the Overview folder. Import them, do not copy them. If one does not fit your case, build the card from `ui/Card` and mention it in the report.
@@ -64,11 +86,11 @@ The last two live in the Overview folder. Import them, do not copy them. If one 
 **List pages** (Risk Command Center, Suppliers, later Audit and Reconciliation) are built the same way:
 1. `PageHeader`: title, one line, live status or count, actions on the right.
 2. `StatStrip` that filters (`onClick`, `pressed`): a 16 px icon in the severity colour beside the label, no tile, no coloured chip.
-3. One `Card` without inner padding (`overflow-hidden p-0`) that holds everything else:
+3. One `ListCard` that holds everything else:
    - filter row, `flex flex-wrap items-center gap-2 border-b border-border px-5 py-3`: search first (`w-full sm:w-72`), then the other filters, then "Clear filters" as a ghost button that appears only when a filter is on. Every control keeps its label for screen readers.
    - the `Table`, comfortable density, no zebra.
    - `Pagination` with `border-t border-border px-5 py-3`.
-4. A row is 56 px. First column: the name in `font-medium` over one muted `text-13` line with the number and one or two facts, separated by commas. One chip per row at most (severity). Status is `StageRail variant="mini"`. Numbers on the right, a muted chevron at the end. The link covers the whole row (`after:absolute after:inset-0`, as in `CaseTable.tsx` today) and the row shows hover and keyboard focus.
+4. A row is 56 px, higher only where a name needs its second line. First column: the name in `font-medium` over one muted `text-13` line with the number and one or two facts, separated by commas. One chip per row at most (severity). Status is `StageRail variant="mini"`. Numbers on the right, a muted chevron at the end. The link covers the whole row (`after:absolute after:inset-0`, as in `CaseTable.tsx` today) and the row shows hover and keyboard focus.
 5. Below 768 px the rows stay in the same card, as a list with hairlines: name and amount in the first line, muted facts in the second, severity and rail in the third. No separate box per row.
 6. Loading rows have the height of real rows. While another page or filter loads, the old rows stay visible at 60% opacity. Empty, filtered to nothing and error appear inside the card, below the filter row, so the filters never jump.
 
@@ -95,7 +117,7 @@ Today: the severity counts already filter (`StatStrip`, `?severity=`), but each 
 ### Case detail (`/risk/:id`), target `case-light.png`
 Today: 3,200 px long, right column half empty, 8-step stepper with raw state names, tinted boxes inside boxes, a muddy "flags" box, a sticky bar that covers content; on phones the exposure is cut off and the impact tree is squeezed.
 - Header: title, severity, supplier, one line of facts (case number, created, updated), then `StageRail variant="full"` with times.
-- The `h1` becomes the case title (event type and supplier if the title is empty). The case number stays in the breadcrumb and in the facts line. Tests that look for the case number as the `h1` may look for the title instead.
+- The `h1` becomes `caseName(case)`. The case number stays in the breadcrumb and in the facts line. Tests that look for the case number as the `h1` may look for the title instead.
 - Two columns from 1024 px: left the story (what happened, AI analysis with evidence, impact chain, affected purchase orders), right the decision (exposure, risk score, recommendation, approvals and executions, history). Both columns end at about the same height; move a card if they do not.
 - While a case is still being analysed, the right column is three cards with one line each ("No activity yet", "No approvals yet", "No executions yet"). Show one card until there is something to tell.
 - The button in the action bar says "Review and decide" only for PROCUREMENT_MANAGER; other roles read "View approval", as on the Overview.
@@ -138,6 +160,8 @@ Today: risk cell in three lines (97 px rows), globe emoji plus country code, sta
 Today: the score 82 as a large ring and again as a number below it, "Not available" in number size, a history card inside a card, columns of different height.
 - One risk panel: score, level, the factors as a `BarList`, when it was calculated. A missing value is a normal sentence that says why.
 - Without a score the panel falls apart today: at 375 px the grey note is 30 px wide with one word per line and content sticks out 80 px past the card; at 1440 px two thirds of the panel are empty and "Score history" is a heading without content. Make it one full-width note, the missing inputs as readable words ("defect rate", not `defect ppm`), the coverage as a bar, and no heading without content.
+- The level (Low to Critical) is a rating stored with the supplier; the score is calculated and often missing. With a level but no score say both facts: "Rated High in the supplier data. No calculated score yet, because ...". Never show the level as if it were the result of a calculation.
+- Country as a word, no flag. `flagFor` can go once nothing uses it.
 - Profile facts as a definition list, disruption history with mini stage rails, linked cases.
 
 ### Supplier Lifecycle (`/lifecycle`)

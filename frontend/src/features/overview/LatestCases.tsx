@@ -2,6 +2,7 @@ import { ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { RiskCaseListItem } from '@/api/types';
 import { StageRail } from '@/components/patterns';
+import { caseName } from '@/lib/caseText';
 import { shortDate } from '@/lib/format';
 import { humanize } from '@/lib/overviewStats';
 import { cn } from '@/lib/utils';
@@ -23,7 +24,7 @@ export function LatestCasesFeed({ cases }: { cases: RiskCaseListItem[] }) {
             >
               <SeverityTile severity={c.severity} />
               <span className="min-w-0">
-                <span title={c.title} className="line-clamp-2 font-medium">{c.title}</span>
+                <span title={caseName(c)} className="line-clamp-2 font-medium">{caseName(c)}</span>
                 <span className="block text-13 text-muted sm:truncate">
                   {`${humanize(c.severity)} severity, ${c.supplier_name ?? c.supplier_id}, ${shortDate(c.created_at.slice(0, 10)).replace(/ /g, '\u00a0')}`}
                 </span>
