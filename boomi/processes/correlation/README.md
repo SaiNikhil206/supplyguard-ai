@@ -2,7 +2,7 @@
 
 Task N-08: Boomi process `SG_Disruption_Correlate`. Event (from Uday's `SG_Subscribe_Disruption` via a Process Call) -> 4 ERP reads (Process Calls to Uday's `SG_Sub_Get_*` Data Passthrough sub-processes) -> assemble the ERP snapshot -> `POST /api/v1/internal/risk-cases` -> done. Django then creates the case, computes impact and runs the agents.
 
-**Status 2026-12-23: N-08 is built in Boomi, its POST retries passed in a short deployed run, then it was undeployed; not ready for the real deployment (spec section 12).** History: on 2026-12-01 the spec was verified against Uday's four `SG_Sub_Get_*` exports (spec section 1c), before the N-08 build.
+**Status 2026-12-23: N-08 is built in Boomi and its POST retries passed in short deployed runs. The clean version (revision 38) is saved but not packaged or deployed; package 2.0 (with the test event) is still deployed on `SG-Gateway-Test` until Uday's move (spec section 12).** History: on 2026-12-01 the spec was verified against Uday's four `SG_Sub_Get_*` exports (spec section 1c), before the N-08 build.
 
 | File | What |
 |---|---|
@@ -10,8 +10,8 @@ Task N-08: Boomi process `SG_Disruption_Correlate`. Event (from Uday's `SG_Subsc
 | `export/` | (after building) exported component XML. The API key is in `SG_PP_Django` (settled, spec 4.4): never export, commit or paste `SG_PP_Django` with the key filled in; leave that component out of any export. Uday's U-10 spec uses the same component, so do not change it without Uday |
 
 ## Decisions (details in the spec)
-- **Option (c) + connection option B, agreed with Uday 2026-12-01:** N-08 is built in Uday's account, folder `SupplyGuard/Correlation` only, on his runtime ESI-PC28 (env `BIMBA-OPCUA-Test`). Never edit his `SG_*` components.
-- **One connection slot:** the single free Standard (Test) slot goes to `SG_HTTP_Django` (POST `/api/v1/internal/risk-cases`, SYSTEM `X-Api-Key` of TEN-ACME, typed by the user into `SG_PP_Django`, never in chat, git or spec). No `SG_HTTP_ERPRead`. That slot is not free for N-08 while Uday's U-10 is deployed in SG-Gateway-Test (spec section 12, item 5).
+- **Option (c) + connection option B, agreed with Uday 2026-12-01:** N-08 is built in Uday's account, folder `SupplyGuard/Correlation` only, on his runtime ESI-PC28 (env `BIMBA-OPCUA-Test`). Never edit his `SG_*` components. Plan of 2026-12-23: Uday moves the subscriber, with the clean N-08 embedded, to `SG-Gateway-Test`; nobody edits N-08 until he says that is done.
+- **One connection slot:** the single free Standard (Test) slot goes to `SG_HTTP_Django` (POST `/api/v1/internal/risk-cases`, SYSTEM `X-Api-Key` of TEN-ACME, typed by the user into `SG_PP_Django`, never in chat, git or spec). No `SG_HTTP_ERPRead`. Processes in the same environment that use the same connection share the slot, so N-08 and Uday's U-10 can be deployed together on `SG-Gateway-Test` (spec section 12, item 5).
 - **ERP reads = Process Calls** to `SG_Sub_Get_Supplier`, `SG_Sub_Get_Open_POs_By_Supplier`, `SG_Sub_Get_Inventory`, `SG_Sub_Get_Alternate_Suppliers` (reuse `SG_HTTP_MockERP`, no slot). Inventory and alternates once per distinct item. Errors are `error` documents; the real wrapper is `{correlation_id, <key>:{count,results}}`.
 - **Hand-off:** Uday adds a Process Call "Correlate" to `SG_Subscribe_Disruption`; N-08 uses Data Passthrough start and reuses `SG_JSON_Event_Disruption` (no own start profile). Uday's gateway (8077) is not used.
 - **Agents:** Django runs them and already queues them when `/internal/risk-cases` creates a case. `AGENT_BACKEND` decides which agents run (`mock` / `claude` / `boomi`); the default `none` does nothing. Boomi only creates the case.

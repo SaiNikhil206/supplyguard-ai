@@ -1,6 +1,6 @@
 # SG_Disruption_Correlate - BUILD SPEC (N-08)
 
-Status: **N-08 is built in Boomi, was tested in a short deployed run on 2026-12-23 and then undeployed; it is not ready for the real deployment (section 12). The error classes, dead-letter path and `outcome` values (4.5 and section 6) are planned and not in the as-built flow.** History: spec verified against the four `SG_Sub_Get_*` exports on 2026-12-01 (section 1c), when N-08 was not yet built. First written 2026-11-27; **revised 2026-12-01 (spec-b)** after the decision with Uday: option (c) one account + connection option B (section 0). Written against Uday's real exports on `personal/uday/U-10-execution` (`boomi/processes/export/`), the U-06 Django code (`backend/apps/integrations`) and `docs/CONTRACTS.md`. Items marked **(verify)** come from memory of the Boomi UI; if the UI differs, change the step, not the contract. Naming follows Uday's build: `SG_` prefix, dynamic process properties in **lower case** (`dpp_cid`, as in his `SG_Get_*`), Notify lines with `cid=` first.
+Status: **N-08 is built in Boomi and was tested in short deployed runs on 2026-12-23 (package 2.0). The clean version (revision 38, saved 2026-12-23 17:46:41) is not packaged and not deployed; see section 12 for what is open and the known limits. The error classes, dead-letter path and `outcome` values (4.5 and section 6) are planned and not in the as-built flow.** History: spec verified against the four `SG_Sub_Get_*` exports on 2026-12-01 (section 1c), when N-08 was not yet built. First written 2026-11-27; **revised 2026-12-01 (spec-b)** after the decision with Uday: option (c) one account + connection option B (section 0). Written against Uday's real exports on `personal/uday/U-10-execution` (`boomi/processes/export/`), the U-06 Django code (`backend/apps/integrations`) and `docs/CONTRACTS.md`. Items marked **(verify)** come from memory of the Boomi UI; if the UI differs, change the step, not the contract. Naming follows Uday's build: `SG_` prefix, dynamic process properties in **lower case** (`dpp_cid`, as in his `SG_Get_*`), Notify lines with `cid=` first.
 
 Pipeline analogy: this process is one ETL job. Extract = four reads from the ERP (one per source table, each a sub-process call); Transform = assemble one JSON "snapshot" (the staging record); Load = one POST that makes Django compute impact and create the case. Everything after the load (the agents) is a separate job, see section 5.
 
@@ -8,7 +8,7 @@ Pipeline analogy: this process is one ETL job. Extract = four reads from the ERP
 
 | # | Decision | Why |
 |---|---|---|
-| D0 | **Option (c), one account, plus connection option B (agreed with Uday 2026-12-01).** N-08 is built in Uday's training account, folder `SupplyGuard/Correlation` only, and runs on his runtime ESI-PC28 (environment `BIMBA-OPCUA-Test`). Nobody edits his `SG_*` components; N-08 only adds components in its own folder. | One account, one runtime, no network hop between the subscriber and N-08. |
+| D0 | **Option (c), one account, plus connection option B (agreed with Uday 2026-12-01).** N-08 is built in Uday's training account, folder `SupplyGuard/Correlation` only, and runs on his runtime ESI-PC28 (environment `BIMBA-OPCUA-Test`). Nobody edits his `SG_*` components; N-08 only adds components in its own folder. | One account, one runtime, no network hop between the subscriber and N-08. **2026-12-23:** plan agreed with Uday: he moves `SG_Subscribe_Disruption` to `SG-Gateway-Test` with a package that embeds the clean N-08 (section 12; move not reported done). |
 | D1 | **Agents are run by Django (option b)**, not by Boomi Agent Steps. N-08 only creates the case. | The agents need the case's own `impact` and `analysis_round`, both held by Django; re-analysis after a rejection starts inside Django; an Agent Step needs an Agent Control Tower account nobody has; it keeps the 5 s demo path free of LLM latency. Detail in section 5. |
 | D2 | **Entry = Data Passthrough start**, called by a Process Call in Uday's `SG_Subscribe_Disruption`. Uday makes that edit (section 1b). An optional listener wrapper `SG_Disruption_Correlate_Entry` (no connection needed) exposes the same process for tests and the `SG_Disruption_Direct` fallback. | Same runtime, no HTTP hop. |
 | D3 | **The four ERP reads are Process Call shapes** to Uday's four Data Passthrough sub-processes `SG_Sub_Get_Supplier`, `SG_Sub_Get_Open_POs_By_Supplier`, `SG_Sub_Get_Inventory`, `SG_Sub_Get_Alternate_Suppliers`. They reuse his existing `SG_HTTP_MockERP` connection, so they cost **no** connection slot (verified 2026-12-01: all four operations point at connection id `b7da0424-...` = `SG_HTTP_MockERP`). **Built and exported by Uday (v2, 2026-12-01 06:49-06:52 UTC, branch `uday/U-10-execution`); the export does not prove the deployment, see 1c.** | The account has exactly ONE free Standard (Test) connection slot, and N-08 needs it for Django. |
@@ -46,7 +46,7 @@ Today: `shape1` Start (Event Streams Listen, operation `SG_ES_Listen_Disruption`
 Change (Uday, UI):
 1. Between `shape2` and `shape3` add a **Process Call** shape, label "Correlate". Process = `SupplyGuard/Correlation/SG_Disruption_Correlate`. Settings **(verify)**: *Wait for process to complete* ON; *Abort if process fails* ON (so a failed correlation fails the listener execution and the message is not acknowledged, see section 6 path D); return documents irrelevant (the subscriber ends in Stop). Input = the event document as received (no Message/Map in between). No parameters.
 2. Edit the Notify text: replace "hand-off to the correlation process is a placeholder until the N-08 decision" with "handed to SG_Disruption_Correlate". Keep `cid=` first.
-3. Deploy order: N-08 (`SG_Disruption_Correlate` plus everything it references: the four `SG_Sub_Get_*` and `SG_HTTP_Django`, attached to `BIMBA-OPCUA-Test`) **first**, then redeploy `SG_Subscribe_Disruption`.
+3. Deploy order: N-08 (`SG_Disruption_Correlate` plus everything it references: the four `SG_Sub_Get_*` and `SG_HTTP_Django`, attached to `BIMBA-OPCUA-Test`) **first**, then redeploy `SG_Subscribe_Disruption`. (Superseded 2026-12-23: see section 12, item 4.)
 
 **Does N-08 need its own start profile?** No. A Data Passthrough start carries no profile; downstream shapes (Notify, Set Properties, Decision) reference the event fields through Uday's existing **`SG_JSON_Event_Disruption`** profile (id `8db744eb-e05c-4706-bdca-77174386914e`; fields `event_id, tenant_id, supplier_id, event_type, severity, event_time, expected_duration_hours, description, source_system, correlation_id`), in the same account: reuse it, create no copy. Same for requests: reuse `SG_JSON_Get_Request`.
 
@@ -97,15 +97,15 @@ Dynamic Process Properties (DPPs, execution-scoped variables): `dpp_cid`, `dpp_t
 | 1 | **Start** (Data Passthrough) | Input = the event JSON (CONTRACTS s3), as published on topic `supplier.disruption`. |
 | 2 | **Set Properties "Init"** | `dpp_cid` = event `correlation_id` (empty: keep an inherited `dpp_cid` if any; still empty: Unique Id and log a WARN; only the publisher may invent one). `dpp_tenant_id`, `dpp_event_id`, `dpp_supplier_id` from the event (profile `SG_JSON_Event_Disruption`). `dpp_t0` = now in ms. |
 | 3 | **Notify** INFO | `SG_Disruption_Correlate start cid=<dpp_cid> tenant=<dpp_tenant_id> event=<dpp_event_id>`. Never the body or a key. |
-| 4 | **Decision "Event valid?"** (comparison *regex*, as Uday's `Tenant valid?`) | three checks (use a Data Process Groovy step if one Decision per field is too clumsy): `event_id ^EVT-[0-9]+$`, `tenant_id ^TEN-[A-Z0-9]+$`, `supplier_id ^SUP-[0-9]+$`. False -> error E3 (section 6), no outbound call. |
+| 4 | **Decision "Event valid?"** (comparison *regex*, as Uday's `Tenant valid?`) | three checks (use a Data Process Groovy step if one Decision per field is too clumsy): `event_id ^EVT-[0-9]+$`, `tenant_id ^TEN-[A-Z0-9]+$`, `supplier_id ^SUP-[0-9]+$`. False -> error E3 (section 6), no outbound call. **As built (revision 38):** a missing or invalid body, `event_id`, `tenant_id` or `supplier_id` is ignored with the log text `SG_EVENT_INVALID`; no E3 error is returned. |
 | 5 | **Try/Catch** (outer) | wraps shapes 6-23. Catch -> section 6 path C. |
 | 6 | **Message "read request: supplier"** | `{"correlation_id":"{1}","tenant_id":"{2}","supplier_id":"{3}"}`, `{1}`=`dpp_cid`, `{2}`=`dpp_tenant_id`, `{3}`=`dpp_supplier_id` (this is `SG_JSON_Get_Request` without `item_id`). Literal braces are written `'{'` in Boomi Messages. |
 | 7 | **Process Call** -> `SG_Sub_Get_Supplier` | *Wait for process to complete* ON, *Abort if process fails* ON **(verify the checkbox labels)**; returned documents continue down the line. Output: 1 document. |
-| 8 | **Data Process (Groovy) "Classify" + Decision "Has error key?"** | top-level `error` present -> `dpp_err_code` = `error.code`. True and `NOT_FOUND` -> **supplier-missing branch**: `dpp_supplier_json` = `null`, `dpp_pos_json` = `[]`, jump to shape 17 (Django flags the event and returns `{risk_case_id:null, flagged:true}`). True and any other code -> path A. False -> continue. |
+| 8 | **Data Process (Groovy) "Classify" + Decision "Has error key?"** | top-level `error` present -> `dpp_err_code` = `error.code`. True and `NOT_FOUND` -> **supplier-missing branch**: `dpp_supplier_json` = `null`, `dpp_pos_json` = `[]`, jump to shape 17 (Django flags the event and returns `{risk_case_id:null, flagged:true}`). True and any other code -> path A. False -> continue. **As built (revision 38):** a failed supplier read, including `NOT_FOUND`, goes to the Exception `SG_ERP_READ_FAILED`; there is no supplier-missing branch. |
 | 9 | **Set Properties** | `dpp_supplier_json` = the `supplier` object only (Groovy extracts `.supplier`; ~1 KB, fine in a DPP). |
 | 10 | **Message "read request: POs"** | same body as shape 6. |
 | 11 | **Process Call** -> `SG_Sub_Get_Open_POs_By_Supplier` | same settings as shape 7. |
-| 12 | **Classify + Decision "Has error key?"** | any error -> path A. |
+| 12 | **Classify + Decision "Has error key?"** | any error -> path A. **As built (revision 38):** Exception `SG_ERP_READ_FAILED`. |
 | 13 | **Decision "count = 0?"** | on `purchase_orders.count`. True: `dpp_pos_json` = `[]`, `dpp_item_count` = 0, jump to shape 17 (Django answers `{risk_case_id:null, no_impact:true}`: a normal end). False: continue. |
 | 14 | **Set Properties** | `dpp_pos_json` = the `purchase_orders.results` array (Groovy). Demo (3 POs) and TC-03 (6 POs, ~6-10 KB) are fine in a DPP. |
 | 15 | **Data Process (Groovy) "Item ids"** | from `results[].lines[].item_id` emit **one document per distinct `item_id`**, body `{"correlation_id":"<cid>","tenant_id":"<tenant>","item_id":"<id>"}` (values from the DPPs); set `dpp_item_count`; if the count exceeds 25 raise error class VALIDATION. Use all open-PO lines, not only those Django will call "affected": Django decides that from the outage window, N-08 does not duplicate the logic. |
@@ -186,7 +186,14 @@ Body sample (illustrative values; the real ones come from the ERP at run time, t
 - **Waits are fixed by Boomi's Try/Catch.** Retry 1 is immediate, retry 2 comes after about 10 s (measured about 11 s). They cannot be set to 1 s and 2 s; this is an accepted deviation. A run with Django down takes 13 s in total.
 - **Test mode does not perform Try/Catch retries**; only a deployed run shows them.
 
-**Where the key goes (settled, as built).** The key is stored in the shared Process Property component `SG_PP_Django` (property `django_api_key`), not as a fixed value in the operation. The step "Set POST headers" copies it at run time into dynamic document properties, and `SG_HTTP_POST_RiskCase_v2` only has a replacement variable for `X-Api-Key`. **Never export, commit or paste `SG_PP_Django` with the key filled in; leave that component out of any export.** Uday's U-10 spec uses the same component, so do not change it without Uday.
+**Clean version (revision 38, not packaged or deployed).**
+
+- A missing or invalid body, `event_id`, `tenant_id` or `supplier_id` is ignored with the log text `SG_EVENT_INVALID`.
+- A failed read of supplier, POs, inventory or alternates goes to an Exception titled `SG_ERP_READ_FAILED`, which stops the whole process; nothing is sent to Django.
+- The gave-up text is `SG_POST_GAVE_UP: 3 tries failed (no answer from Django, or status 429/502/503/504). {1}`.
+- The test-only event EVT-900002 is removed.
+
+**Where the key goes (settled, as built). The key is stored in the shared Process Property component `SG_PP_Django` (property `django_api_key`), not as a fixed value in the operation. The step "Set POST headers" copies it at run time into dynamic document properties, and `SG_HTTP_POST_RiskCase_v2` only has a replacement variable for `X-Api-Key`. **Never export, commit or paste `SG_PP_Django` with the key filled in; leave that component out of any export.** Uday's U-10 spec uses the same component, so do not change it without Uday.
 
 ### 4.5 Django responses and what N-08 does (re-checked 2026-12-01 against merged `risk_cases.py` and `views.py`: 201 new case, 200 existing / `no_impact` / `flagged`, 400 range or snapshot, 409 flagged event, 404 unknown or foreign event, all unchanged)
 
@@ -236,8 +243,8 @@ Correlation id: `dpp_cid` comes from the event and goes on every outbound call: 
 
 | Path | Trigger | Action |
 |---|---|---|
-| E3 (validation) | shape 4 false | Message `{"error":{"code":"VALIDATION_ERROR","message":"event invalid","details":{"field":"<f>"},"correlation_id":"{1}"}}`; Notify; end. No retry and no dead letter (it can never succeed), only a log row. |
-| A (ERP read failed) | an `error` document from any `SG_Sub_Get_*` (section 1), or an exception on a Process Call | `dpp_err_class` from the code: `VALIDATION_ERROR` -> VALIDATION, `DOWNSTREAM_ERROR` -> DOWNSTREAM, `DOWNSTREAM_TIMEOUT` -> TRANSIENT; build E1/E2 (Uday's `boomi/processes/README.md`); go to D. |
+| E3 (validation) | shape 4 false | Message `{"error":{"code":"VALIDATION_ERROR","message":"event invalid","details":{"field":"<f>"},"correlation_id":"{1}"}}`; Notify; end. No retry and no dead letter (it can never succeed), only a log row. **As built:** ignored with log text `SG_EVENT_INVALID` (4.4). |
+| A (ERP read failed) | an `error` document from any `SG_Sub_Get_*` (section 1), or an exception on a Process Call | `dpp_err_class` from the code: `VALIDATION_ERROR` -> VALIDATION, `DOWNSTREAM_ERROR` -> DOWNSTREAM, `DOWNSTREAM_TIMEOUT` -> TRANSIENT; build E1/E2 (Uday's `boomi/processes/README.md`); go to D. **As built:** Exception `SG_ERP_READ_FAILED` stops the process, nothing is sent to Django; the classes and D are planned. |
 | B (Django rejected) | failures in table 4.5 | error document with Django's `error.code`; go to D. As built for the POST (4.4): temporary answers (`-1`, 429, 502, 503, 504) are retried first; any status other than 200, 201 or 409 then raises `SG_DJANGO_POST_FAILED`, which stops the process. |
 | C (Catch) | outer Try/Catch: any other exception (script bug, runtime) | `dpp_err_class` = DOWNSTREAM; message sanitised (first 200 chars, never the body); go to D. |
 | D (dead letter, U-11) | A, B, C | Route the **original event document**, `dpp_err_class`, `dpp_cid`, `dpp_tenant_id`, `dpp_event_id` to U-11's error process (name from U-11, **(verify)** with Uday; extension `dead_letter_process`). Until U-11 exists: **Throw Exception** carrying `cid` and class, so the U-08 subscriber's Catch does not acknowledge the message and Event Streams redelivers; this is safe because `/internal/risk-cases` is idempotent. Retryable classes: TRANSIENT, DOWNSTREAM. Non-retryable (VALIDATION, AUTH, NOT_FOUND): dead letter at once, no redelivery loop. |
@@ -297,17 +304,17 @@ Add these rows to `boomi/TEST_LOG.md` (columns: date, who, process, scenario, re
 | SG_Disruption_Correlate | Simulate -> case < 5 s | simulate click or `POST /demo/simulate-disruption` | case visible in `/risk-cases` within 5 s (section 7 decision rule); record the three timings (publish, subscriber start, case created) |
 | SG_Disruption_Correlate | Subscriber hand-off | publish an event on the topic | `SG_Subscribe_Disruption` Notify line followed by the N-08 `start`/`done` lines with the same `cid=` |
 | SG_Disruption_Correlate | Duplicate event | same event twice (`tc09_duplicate_event`) | 2nd run HTTP 200, same `risk_case_id`, `CASE_EXISTS`, one case |
-| SG_Disruption_Correlate | Unknown supplier (TC-02) | `tc02_unknown_supplier.json` | Django does not publish (no Boomi call); if sent straight to the entry listener: supplier read returns `error.code NOT_FOUND` -> `supplier:null` -> `{risk_case_id:null, flagged:true}`, a repeat gives 409; no case |
+| SG_Disruption_Correlate | Unknown supplier (TC-02) | `tc02_unknown_supplier.json` | Django does not publish (no Boomi call); if sent straight to the entry listener: supplier read returns `error.code NOT_FOUND` -> `supplier:null` -> `{risk_case_id:null, flagged:true}`, a repeat gives 409; no case **As built (revision 38):** the run stops with `SG_ERP_READ_FAILED` and nothing is sent to Django |
 | SG_Disruption_Correlate | No impact | event whose POs are all outside the window | 200 `no_impact:true`, `NO_IMPACT`, no case |
 | SG_Disruption_Correlate | No alternates (input side of TC-05) | `tc05_no_alternates.json` | `alternate_suppliers` empty in the snapshot, case created, data-quality flag present |
 | SG_Disruption_Correlate | Inventory sufficient (input side of TC-04) | `tc04_inventory_sufficient.json` | case created, shortage false per engine |
-| SG_Disruption_Correlate | ERP down / timeout (TC-08 side) | stop the mock ERP | a sub-process returns an `error` document or throws: path A, class DOWNSTREAM or TRANSIENT, no Django call, message not acknowledged or dead-letter row, correct `cid` in the log |
+| SG_Disruption_Correlate | ERP down / timeout (TC-08 side) | stop the mock ERP | a sub-process returns an `error` document or throws: path A, class DOWNSTREAM or TRANSIENT, no Django call, message not acknowledged or dead-letter row, correct `cid` in the log (as built: Exception `SG_ERP_READ_FAILED`; only the supplier read failure has been exercised) |
 | SG_Disruption_Correlate | Django down / 5xx | stop Django (deployed run; test mode does not retry) | 3 tries (retry 1 immediate, retry 2 after about 10 s), each `-1`, then `SG_POST_GAVE_UP: 3 tries failed` and the process stops with an error after about 13 s; after Django returns, redelivery yields exactly one case (redelivery not tested yet) |
 | SG_Disruption_Correlate | Wrong or missing API key | bad `X-Api-Key` | 401, no retry, class AUTH, no key in any log line |
 | SG_Disruption_Correlate | Key of another tenant | key of `TEN-OTHER` | 404, no retry, NOT_FOUND, nothing created (`tenant_isolation.json`) |
 | SG_Disruption_Correlate | Snapshot invalid | doctored sub-process reply with a duplicate PO | 400 VALIDATION, no retry, dead letter |
 | SG_Disruption_Correlate | correlation id end to end | any run | same `cid` in the event, the four `SG_Sub_Get_*` log lines, N-08 lines, Django `X-Correlation-ID` and audit rows |
-| SG_Disruption_Correlate | Malformed event | `tenant_id` = `acme` | E3, no outbound call |
+| SG_Disruption_Correlate | Malformed event | `tenant_id` = `acme` | E3, no outbound call (as built: ignored, log text `SG_EVENT_INVALID`) |
 | SG_Disruption_Correlate_Entry | Entry listener round trip (optional) | POST the `demo.json` event | `{correlation_id, risk_case_id, case_status:"ANALYZING", outcome:"CASE_CREATED"}` |
 
 Tick the N-08 acceptance boxes from the first two rows only.
@@ -336,7 +343,7 @@ Components, in this order:
    1. Start: Data Passthrough.
    2. Set Properties "Init" (`dpp_cid`, `dpp_tenant_id`, `dpp_event_id`, `dpp_supplier_id`, `dpp_t0`).
    3. Notify INFO (start line).
-   4. Decision "Event valid?" -> False: E3 Message + Return Documents.
+   4. Decision "Event valid?" -> False: E3 Message + Return Documents. (as built: invalid events are ignored with `SG_EVENT_INVALID`, 4.4)
    5. Try/Catch (outer; not the POST retry, see 6.11) -> Try path continues; Catch path: Message (path C error) + Stop for now.
    6. Message "read request: supplier" -> Process Call `SG_Sub_Get_Supplier` (Wait ON, Abort on fail ON) -> Data Process "Classify" -> Decision "Has error key?" -> Set Properties `dpp_supplier_json`.
    7. Message "read request: POs" -> Process Call `SG_Sub_Get_Open_POs_By_Supplier` -> Classify -> Decision "Has error key?" -> Decision "count = 0?" -> Set Properties `dpp_pos_json`.
@@ -344,7 +351,7 @@ Components, in this order:
    9. Path 1: Process Call `SG_Sub_Get_Inventory` -> Data Process "Collect inventory" -> Stop.
    10. Path 2: Process Call `SG_Sub_Get_Alternate_Suppliers` -> Data Process "Collect alternates" -> Stop.
    11. Path 3: Message "resume" -> Data Process "Build snapshot" -> Notify (counts) -> Set Properties "Set POST headers" -> POST with retry and status check as in 4.4 *As built* (Branch; Try/Catch Retry Count 2 around `SG_HTTP_Django` / `SG_HTTP_POST_RiskCase_v2`; Decision "Temporary error?"; Decision "Django accepted?").
-   12. Wire the jumps: supplier `NOT_FOUND` and `count = 0` go to the "resume" Message; errors go to path A (E1/E2 Message then dead-letter / Throw Exception, section 6).
+   12. Wire the jumps: supplier `NOT_FOUND` and `count = 0` go to the "resume" Message; errors go to path A (E1/E2 Message then dead-letter / Throw Exception, section 6). As built (revision 38) every failed ERP read, supplier `NOT_FOUND` included, goes to the `SG_ERP_READ_FAILED` Exception instead (4.4).
 7. **Test run** (Test Mode) with the `demo.json` event as the input document: expect the Notify lines, one Process Call per read, `http=201` and `outcome=CASE_CREATED` (Django must be running and the event must already exist in Django).
 8. **Optional**: Process `SG_Disruption_Correlate_Entry` (WSS listener, Process Call to #6, Return Documents).
 9. **Ask Uday** to attach `SG_HTTP_Django` to `BIMBA-OPCUA-Test`, create a package of `SG_Disruption_Correlate`, deploy it, then edit and redeploy `SG_Subscribe_Disruption` (section 1b).
@@ -354,11 +361,20 @@ Components, in this order:
 
 ## 12. Before the real deployment
 
-1. Remove the test-only fallback event (EVT-900002) in the first step "Init and supplier read request". Packages 1.0 and 2.0 both contain it and must not be used for the real deployment.
-2. The "gave up" / temporary error message text names only 429, 502, 503 or 504; it should also say "no answer" (`-1`).
-3. The run should stop with an error if an ERP read fails.
-4. Uday connects `SG_Subscribe_Disruption` to N-08 (section 1b).
-5. Connection licences: the account has 3 Standard (Test) slots, which appear to be counted per connection per environment (inferred from the Licensing page). `SG_Execute_Approved_Action` (U-10) in SG-Gateway-Test and N-08 in BIMBA-OPCUA-Test each need one for `SG_HTTP_Django`, and the ERP connection already uses two (one per environment), so N-08 and U-10 cannot both stay deployed as they are now. To be agreed with Uday.
+1. Done in revision 38: the test-only event (EVT-900002) is removed. Packages 1.0 and 2.0 both contain it and must not be used for the real deployment.
+2. Done in revision 38: the gave-up text now says "no answer from Django, or status 429/502/503/504".
+3. Done in revision 38: a failed ERP read stops the run (`SG_ERP_READ_FAILED`).
+4. Open: Uday moves `SG_Subscribe_Disruption` to `SG-Gateway-Test` with a package that embeds the clean N-08. **Nobody edits N-08 until Uday says the move is done** (not reported done). The standalone package 2.0 (contains the test event, no schedule) is still deployed on `SG-Gateway-Test`, to be undeployed after the move.
+5. Connection slots: on 2026-12-23 package 2.0 ran on `SG-Gateway-Test` next to `SG_Execute_Approved_Action` (U-10) and the Licensing page stayed at 3 used / 0 free. Processes in the same environment that use the same connection share the slot, so N-08 and U-10 can be deployed together on `SG-Gateway-Test`.
+
+Checks of revision 38 so far: Test mode only, on the `BIMBA-OPCUA-Test` runtime (`boomi/TEST_LOG.md`).
+
+Known limits:
+
+- Statuses other than `-1`, 429, 502, 503 and 504 (for example 401, 422, 500) end the run green, so a refused case looks successful. A fix is to be proposed after Uday's move; not decided. **Not reconciled:** 4.4 *As built* says "Django accepted?" raises `SG_DJANGO_POST_FAILED` for any status outside 200/201/409, and the 400 and 404 test-mode runs stopped; check this in Boomi after the move.
+- An unknown supplier stops the run with an error instead of sending `supplier:null`, so Django does not get to flag the event.
+- Only the supplier read failure was exercised; the PO, inventory and alternates failure paths were checked in the component XML only.
+- Still not tested: real 429/5xx answers, timeouts, 401/403, another tenant's key, subscriber hand-off, redelivery.
 
 ## Appendix: option (a), in case the team chooses it later
 
