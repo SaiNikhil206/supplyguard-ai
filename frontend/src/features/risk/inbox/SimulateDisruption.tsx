@@ -15,31 +15,37 @@ import {
   SeverityBadge,
 } from '@/components/ui';
 import { cn } from '@/lib/utils';
-import { EVENT_ICON, SEV_META } from '../ui';
+import { EVENT_ICON } from '../ui';
 import { SCENARIO_CHOICES } from './scenarios';
 
+interface Props {
+  /** The dialog was opened again: an earlier success message no longer applies. */
+  onStart: () => void;
+  /** The backend took the event; the page says so and waits for the case. */
+  onAccepted: (message: string) => void;
+}
+
 /** Admin-only trigger: pick a scenario card in a dialog, POST it, show pending / error / event id. */
-export function SimulateDisruption() {
+export function SimulateDisruption({ onStart, onAccepted }: Props) {
   const [open, setOpen] = useState(false);
   const [scenario, setScenario] = useState(SCENARIO_CHOICES[0].name);
-  const [note, setNote] = useState<string | null>(null);
   const mutation = useSimulateDisruption();
 
   const onOpenChange = (next: boolean) => {
     setOpen(next);
     if (next) {
-      setNote(null);
+      onStart();
       mutation.reset();
     }
   };
 
   const run = () => {
-    setNote(null);
+    onStart();
     mutation.mutate(scenario, {
       onSuccess: (res) => {
         setOpen(false);
         const id = simulatedEventId(res);
-        setNote(`Disruption event${id ? ` ${id}` : ''} accepted. The new case appears below in a moment.`);
+        onAccepted(`Disruption event${id ? ` ${id}` : ''} accepted. The new case appears below in a moment.`);
       },
     });
   };
@@ -52,8 +58,7 @@ export function SimulateDisruption() {
         : null;
 
   return (
-    <div className="flex flex-col items-end gap-1">
-      <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogTrigger asChild>
           <Button data-tour="simulate-disruption">
             <Zap aria-hidden="true" className="h-4 w-4" />
@@ -63,21 +68,20 @@ export function SimulateDisruption() {
         <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle>Simulate a supplier disruption</DialogTitle>
-            <DialogDescription>Pick a scenario. SupplyGuard detects it, analyses impact and recommends recovery.</DialogDescription>
+            <DialogDescription>SupplyGuard opens a new case for the scenario you pick, finds the affected purchase orders and recommends a recovery for you to approve.</DialogDescription>
           </DialogHeader>
-          <fieldset className="grid gap-3 sm:grid-cols-2">
-            <legend className="sr-only">Choose a scenario</legend>
+          <fieldset className="grid gap-2 sm:grid-cols-2">
+            <legend className="mb-1.5 text-13 font-medium text-foreground">Scenario</legend>
             {SCENARIO_CHOICES.map((s) => {
               const Icon = EVENT_ICON[s.event_type];
               const selected = scenario === s.name;
-              const m = SEV_META[s.severity];
               return (
                 <label
                   key={s.name}
                   className={cn(
-                    'relative flex cursor-pointer gap-3 rounded-xl border p-4 transition hover:shadow-md',
+                    'relative flex cursor-pointer gap-3 rounded-lg border p-3 transition-colors',
                     'focus-within:ring-2 focus-within:ring-ring',
-                    selected ? 'border-primary bg-primary/5 ring-1 ring-primary/40' : 'border-border/70 bg-card',
+                    selected ? 'border-primary bg-accent' : 'border-border bg-card hover:bg-surface-2/60',
                   )}
                 >
                   <input
@@ -88,12 +92,10 @@ export function SimulateDisruption() {
                     onChange={() => setScenario(s.name)}
                     className="sr-only"
                   />
-                  <span className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-xl', m.tint, m.text)}>
-                    <Icon aria-hidden="true" className="h-5 w-5" />
-                  </span>
-                  <span className="min-w-0 space-y-1">
+                  <Icon aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-muted" />
+                  <span className="min-w-0 space-y-1.5 pr-5">
                     <span className="block text-sm font-semibold">{s.label}</span>
-                    <span className="block text-xs text-muted">{s.description}</span>
+                    <span className="block text-13 text-muted">{s.description}</span>
                     <SeverityBadge severity={s.severity} />
                   </span>
                   {selected && <Check aria-hidden="true" className="absolute right-3 top-3 h-4 w-4 text-primary" />}
@@ -115,12 +117,6 @@ export function SimulateDisruption() {
             </Button>
           </DialogFooter>
         </DialogContent>
-      </Dialog>
-      {note && (
-        <p role="status" className="text-xs text-muted">
-          {note}
-        </p>
-      )}
-    </div>
+    </Dialog>
   );
 }

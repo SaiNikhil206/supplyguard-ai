@@ -1,13 +1,13 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { BellRing, ShieldCheck } from 'lucide-react';
+import { BellRing, LoaderCircle, ShieldCheck } from 'lucide-react';
 import { ApiError } from '@/api/client';
 import { listRiskCases } from '@/api/endpoints';
 import { useRiskCases } from '@/api/queries';
 import { useClampPage } from '@/api/useClampPage';
 import type { RiskCaseState, Severity } from '@/api/types';
 import { useAuth } from '@/auth/AuthProvider';
-import { Button, EmptyState, ErrorState, PageHeader, Skeleton, toast } from '@/components/ui';
+import { Card, EmptyState, ErrorState, PageHeader, Skeleton, toast } from '@/components/ui';
 import { CaseFilters } from './CaseFilters';
 import { SEVERITIES, STATES } from './filterOptions';
 import { CaseCardList } from './CaseCardList';
@@ -17,10 +17,13 @@ import { Pagination } from '@/components/ui/Pagination';
 import { SeveritySummary } from './SeveritySummary';
 import { SimulateDisruption } from './SimulateDisruption';
 import { useIsNarrow } from './useMediaQuery';
+import { cn } from '@/lib/utils';
 import { useNewCases } from './useNewCases';
 
 export const POLL_MS = 3000;
 const PAGE_SIZE = 10;
+/** The "waiting" spinner stops here even if the new case is not in the current view. */
+const ARRIVAL_WAIT_MS = 15000;
 
 export function RiskInbox() {
   const narrow = useIsNarrow();
@@ -69,21 +72,40 @@ export function RiskInbox() {
     if (announcement) toast.info(announcement, { icon: <BellRing className="h-4 w-4" aria-hidden="true" /> });
   }, [announcement]);
 
+  // Success message of a simulation, with a spinner until the new case shows up.
+  const [note, setNote] = useState<{ message: string; seen: string; gaveUp: boolean } | null>(null);
+  const waiting = !!note && !note.gaveUp && note.seen === announcement;
+  const message = note?.message;
+  useEffect(() => {
+    if (!message) return;
+    const timer = setTimeout(() => setNote((n) => n && { ...n, gaveUp: true }), ARRIVAL_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, [message]);
+
   const filtered = !!(severity || status);
+  const clearFilters = () => {
+    const next = new URLSearchParams(params);
+    ['severity', 'status', 'page'].forEach((k) => next.delete(k));
+    setParams(next);
+  };
   const now = dataUpdatedAt; // relative times refresh with every poll
 
+  // Old rows of an empty result would read "No risk cases yet" while the next view loads.
+  const loading = isPending || clamping || (isPlaceholderData && data?.count === 0);
+
   let body;
-  if (isPending || clamping) {
+  if (loading) {
     body = (
-      <div
-        className="space-y-2 rounded-lg border border-border bg-card p-4"
-        aria-busy="true"
-        aria-label="Loading risk cases"
-      >
+      <div aria-busy="true" aria-label="Loading risk cases" className="divide-y divide-border">
         {Array.from({ length: 5 }, (_, i) => (
-          <div key={i} className="flex items-center gap-3">
-            <Skeleton className="h-9 w-9 rounded-xl" />
-            <Skeleton className="h-12 flex-1" />
+          <div key={i} className="flex h-14 items-center gap-6 px-5">
+            <div className="flex-1 space-y-2">
+              <Skeleton className="h-3.5 w-2/5" />
+              <Skeleton className="h-3 w-1/4" />
+            </div>
+            <Skeleton className="h-6 w-16 rounded-full" />
+            <Skeleton className="hidden h-6 w-28 md:block" />
+            <Skeleton className="hidden h-4 w-20 md:block" />
           </div>
         ))}
       </div>
@@ -98,82 +120,85 @@ export function RiskInbox() {
       />
     );
   } else if (data.count === 0) {
-    body = (
-      <div className="rounded-lg border border-dashed border-border bg-card">
-        {filtered ? (
-          <EmptyState
-            title="No cases match these filters"
-            description="Try a different severity or status."
-            action={
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => {
-                  const next = new URLSearchParams(params);
-                  ['severity', 'status', 'page'].forEach((k) => next.delete(k));
-                  setParams(next);
-                }}
-              >
-                Clear filters
-              </Button>
-            }
-          />
-        ) : (
-          <EmptyState
-            icon={<ShieldCheck />}
-            title="No risk cases yet"
-            description="Cases appear here when a supplier disruption is detected."
-          />
-        )}
-      </div>
+    body = filtered ? (
+      <EmptyState title="No cases match these filters" description="Try a different severity or status, or clear the filters." />
+    ) : (
+      <EmptyState
+        icon={<ShieldCheck />}
+        title="No risk cases yet"
+        description="Cases appear here when a supplier disruption is detected."
+      />
     );
   } else {
     body = (
-      <div className="space-y-3">
-        {narrow ? (
-          <CaseCardList items={data.results} fresh={fresh} now={now} />
-        ) : (
-          <CaseTable items={data.results} fresh={fresh} now={now} />
+      <>
+        <div aria-busy={isPlaceholderData || undefined} className={cn('transition-opacity', isPlaceholderData && 'opacity-60')}>
+          {narrow ? (
+            <CaseCardList items={data.results} fresh={fresh} now={now} />
+          ) : (
+            <CaseTable items={data.results} fresh={fresh} now={now} />
+          )}
+        </div>
+        {!filtered && data.count <= 3 && (
+          <p className="border-t border-border px-5 py-4 text-center text-13 text-muted">
+            New disruptions appear here as soon as they are detected.
+          </p>
         )}
-        <Pagination page={page} pageSize={PAGE_SIZE} total={data.count} onPageChange={setPage} />
-      </div>
+        <Pagination
+          page={page}
+          pageSize={PAGE_SIZE}
+          total={data.count}
+          onPageChange={setPage}
+          className="border-t border-border px-5 py-3"
+        />
+      </>
     );
   }
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-5">
       <PageHeader
         title="Risk Command Center"
-        description="Every disruption case across your suppliers, newest first, with exposure and status."
+        description="Every disruption across your suppliers, newest first."
         meta={
-          <span data-testid="live-indicator" className="inline-flex items-center gap-2 text-sm">
+          <span data-testid="live-indicator" className="inline-flex items-center gap-2">
             {isError && data ? (
-              'Update failed - retrying'
+              'Update failed, retrying'
             ) : (
               <>
-                <span aria-hidden="true" className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-75 motion-reduce:animate-none" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-success" />
+                <span aria-hidden="true" className="h-2 w-2 rounded-full bg-success-fill ring-4 ring-success-fill/15" />
+                <span className="tabular-nums">
+                  Live<span className={dataUpdatedAt ? undefined : 'invisible'}>, updated {dataUpdatedAt ? clockTime(dataUpdatedAt) : '00:00'}</span>
                 </span>
-                Live · updated {dataUpdatedAt ? clockTime(dataUpdatedAt) : '--:--:--'}
               </>
             )}
           </span>
         }
-        actions={hasRole('ADMIN') ? <SimulateDisruption /> : undefined}
+        actions={
+          hasRole('ADMIN') ? (
+            <SimulateDisruption onStart={() => setNote(null)} onAccepted={(message) => setNote({ message, seen: announcement, gaveUp: false })} />
+          ) : undefined
+        }
       />
 
       <SeveritySummary severity={severity} onSeverity={(s) => setFilter('severity', s)} pollMs={POLL_MS} />
-
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <CaseFilters status={status} onStatus={(s) => setFilter('status', s)} />
-      </div>
 
       <p aria-live="polite" className="sr-only">
         {announcement}
       </p>
 
-      {body}
+      <Card className="overflow-hidden p-0">
+        <div className="flex flex-wrap items-center gap-2 border-b border-border px-5 py-3">
+          <CaseFilters status={status} onStatus={(s) => setFilter('status', s)} onClear={filtered ? clearFilters : undefined} />
+          {note && (
+            <p role="status" className="ml-auto flex items-center gap-2 text-13 text-muted">
+              {waiting && <LoaderCircle aria-hidden="true" className="h-3.5 w-3.5 shrink-0 animate-spin motion-reduce:animate-none" />}
+              {note.message}
+            </p>
+          )}
+        </div>
+        {body}
+      </Card>
     </section>
   );
 }

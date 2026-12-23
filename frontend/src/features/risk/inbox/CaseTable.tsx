@@ -1,8 +1,12 @@
+import { ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { RiskCaseListItem } from '@/api/types';
-import { Money, SeverityBadge, StatusBadge, Table, TBody, TD, TH, THead, TR } from '@/components/ui';
+import { StageRail } from '@/components/patterns/StageRail';
+import { Money, SeverityBadge, Table, TBody, TD, TH, THead, TR } from '@/components/ui';
 import { cn } from '@/lib/utils';
-import { eventTypeLabel, relativeTime } from './format';
+import { caseName, eventTypeLabel, relativeTime } from './format';
+import { NewMark } from './NewMark';
+import { useMediaQuery } from './useMediaQuery';
 
 interface Props {
   items: RiskCaseListItem[];
@@ -11,68 +15,107 @@ interface Props {
 }
 
 export function CaseTable({ items, fresh, now }: Props) {
+  // From 1280 px the supplier has its own column, below that it is part of the muted line.
+  const wide = useMediaQuery('(min-width: 1280px)');
+  // On a tablet the title needs the room: POs and age move under the exposure.
+  const tablet = useMediaQuery('(max-width: 1023px)');
   return (
-    <div className="overflow-hidden rounded-lg border border-border bg-card shadow-soft [&_td]:px-3 [&_th]:px-3">
-      <Table aria-label="Risk cases">
-        <THead>
-          <tr>
-            <TH>Case</TH>
-            <TH>Supplier</TH>
-            <TH className="hidden xl:table-cell">Event</TH>
-            <TH>Severity</TH>
-            <TH>Status</TH>
-            <TH numeric>POs</TH>
-            <TH numeric>Exposure</TH>
-            <TH>Created</TH>
-          </tr>
-        </THead>
-        <TBody>
-          {items.map((c) => {
-            const isNew = fresh.has(c.id);
-            return (
-              <TR
-                key={c.id}
-                className={cn(
-                  'relative h-16 animate-in fade-in-0 duration-300',
-                  isNew && 'slide-in-from-left-4 bg-primary/10 ring-2 ring-inset ring-primary',
-                )}
-              >
-                <TD className="whitespace-nowrap">
-                  <Link to={`/risk/${c.id}`} className="rounded-sm font-mono font-medium text-primary after:absolute after:inset-0 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+    <Table aria-label="Risk cases">
+      <THead>
+        <tr>
+          <TH>Case</TH>
+          {wide && <TH>Supplier</TH>}
+          <TH>Severity</TH>
+          <TH>Status</TH>
+          {!tablet && <TH numeric>POs</TH>}
+          <TH numeric>Exposure</TH>
+          {!tablet && (
+            <>
+              <TH>Created</TH>
+              <TH aria-hidden="true" />
+            </>
+          )}
+        </tr>
+      </THead>
+      <TBody>
+        {items.map((c) => {
+          const isNew = fresh.has(c.id);
+          const name = caseName(c);
+          const supplier = c.supplier_name ?? c.supplier_id;
+          const nameId = `case-name-${c.id}`;
+          const age = (
+            <time dateTime={c.created_at} title={new Date(c.created_at).toLocaleString()}>
+              {relativeTime(c.created_at, now)}
+            </time>
+          );
+          return (
+            <TR
+              key={c.id}
+              className={cn(
+                'group relative h-14',
+                isNew && 'animate-in fade-in-0 duration-300 bg-accent ring-2 ring-inset ring-primary hover:bg-accent',
+              )}
+            >
+              <TD className={cn('max-w-0 py-2', wide ? 'w-[44%] 2xl:w-[34%]' : 'w-[48%]')}>
+                <span id={nameId} title={name} className="line-clamp-2 font-medium">
+                  {name}
+                </span>
+                <span className="line-clamp-2 text-13 text-muted">
+                  <Link
+                    to={`/risk/${c.id}`}
+                    aria-describedby={nameId}
+                    className="num font-medium text-primary after:absolute after:inset-0 hover:underline focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring"
+                  >
                     {c.id}
                   </Link>
-                  {isNew && (
-                    <span className="ml-2 rounded-full bg-primary px-1.5 py-0.5 text-xs font-semibold text-primary-foreground">
-                      New
-                    </span>
+                  {isNew && <NewMark />}
+                  {', '}
+                  <span>{eventTypeLabel(c.event_type)}</span>
+                  {!wide && (
+                    <>
+                      {', '}
+                      <span>{supplier}</span>
+                    </>
                   )}
+                </span>
+              </TD>
+              {wide && (
+                <TD className="w-[17%] max-w-0 py-2 2xl:w-[22%]">
+                  <span title={supplier} className="line-clamp-2">
+                    {supplier}
+                  </span>
                 </TD>
-                <TD truncate maxWidth="18rem" className="font-medium">{c.supplier_name ?? c.supplier_id}</TD>
-                <TD className="hidden whitespace-nowrap xl:table-cell">{eventTypeLabel(c.event_type)}</TD>
-                <TD className="whitespace-nowrap">
-                  <SeverityBadge severity={c.severity} />
-                </TD>
-                <TD className="whitespace-nowrap">
-                  <StatusBadge status={c.status} />
-                </TD>
-                <TD numeric>{c.affected_po_count}</TD>
-                <TD numeric className="whitespace-nowrap font-medium">
-                  <Money value={c.exposure} />
-                </TD>
-                <TD className="whitespace-nowrap text-muted">
-                  <time
-                    dateTime={c.created_at}
-                    title={new Date(c.created_at).toLocaleString()}
-                    className="inline-flex items-center gap-1"
-                  >
-                    {relativeTime(c.created_at, now)}
-                  </time>
-                </TD>
-              </TR>
-            );
-          })}
-        </TBody>
-      </Table>
-    </div>
+              )}
+              <TD className="whitespace-nowrap py-2">
+                <SeverityBadge severity={c.severity} />
+              </TD>
+              <TD className="whitespace-nowrap py-2">
+                <StageRail status={c.status} />
+              </TD>
+              {!tablet && <TD numeric className="py-2">{c.affected_po_count}</TD>}
+              <TD numeric className="whitespace-nowrap py-2 font-medium">
+                <Money value={c.exposure} />
+                {tablet && (
+                  <span className="block text-13 font-normal text-muted">
+                    {c.affected_po_count} {c.affected_po_count === 1 ? 'PO' : 'POs'}, {age}
+                  </span>
+                )}
+              </TD>
+              {!tablet && (
+                <>
+                  <TD className="whitespace-nowrap py-2 text-muted">{age}</TD>
+                  <TD className="w-px py-2">
+                    <ChevronRight
+                      aria-hidden="true"
+                      className="h-4 w-4 text-muted transition group-hover:translate-x-0.5 group-hover:text-primary"
+                    />
+                  </TD>
+                </>
+              )}
+            </TR>
+          );
+        })}
+      </TBody>
+    </Table>
   );
 }

@@ -1,4 +1,4 @@
-import { Select } from '@/components/ui';
+import { Button, Select } from '@/components/ui';
 import { STATUS_META } from '@/components/ui/StatusBadge';
 import type { RiskCaseState } from '@/api/types';
 import { STATES } from './filterOptions';
@@ -6,19 +6,21 @@ import { STATES } from './filterOptions';
 interface Props {
   status: RiskCaseState | undefined;
   onStatus: (s: RiskCaseState | undefined) => void;
+  /** Set while any filter is on; shows "Clear filters". */
+  onClear?: () => void;
 }
 
-export function CaseFilters({ status, onStatus }: Props) {
+export function CaseFilters({ status, onStatus, onClear }: Props) {
   return (
-    <div className="flex items-center gap-2">
-      <label htmlFor="risk-status-filter" className="text-sm font-medium">
+    <>
+      <label htmlFor="risk-status-filter" className="sr-only">
         Status
       </label>
       <Select
         id="risk-status-filter"
         value={status ?? ''}
         onChange={(e) => onStatus((e.target.value || undefined) as RiskCaseState | undefined)}
-        className="w-52"
+        className="w-full sm:w-56"
       >
         <option value="">All statuses</option>
         {STATES.map((s) => (
@@ -27,6 +29,11 @@ export function CaseFilters({ status, onStatus }: Props) {
           </option>
         ))}
       </Select>
-    </div>
+      {onClear && (
+        <Button variant="ghost" onClick={onClear}>
+          Clear filters
+        </Button>
+      )}
+    </>
   );
 }
