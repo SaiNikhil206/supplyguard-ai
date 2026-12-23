@@ -17,5 +17,5 @@ export function useMediaQuery(query: string): boolean {
   return matches;
 }
 
-/** Below Tailwind's `md` breakpoint the list is rows, not a table. */
+/** Below Tailwind's `md` breakpoint a list is rows, not a table. */
 export const useIsNarrow = () => useMediaQuery('(max-width: 767px)');

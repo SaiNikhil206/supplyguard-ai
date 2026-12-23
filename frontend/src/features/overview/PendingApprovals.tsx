@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '@/auth/AuthProvider';
 import type { RiskCaseListItem } from '@/api/types';
 import { Button, SeverityBadge, formatMoney } from '@/components/ui';
+import { caseName } from '@/lib/caseText';
 import { humanize } from '@/lib/overviewStats';
 import { CompactMoney } from './money';
 import { SeverityTile } from './SeverityTile';
@@ -41,7 +42,7 @@ export function PendingApprovals({ cases }: { cases: RiskCaseListItem[] }) {
       </div>
       <p className="mt-3 text-lg font-semibold leading-snug tracking-[-0.01em]">
         <Link to={caseHref(first.id)} className="rounded-sm hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          {first.title}
+          {caseName(first)}
         </Link>
       </p>
       <p className="mt-1 text-sm text-muted">{first.supplier_name ?? first.supplier_id}</p>
@@ -66,7 +67,7 @@ export function PendingApprovals({ cases }: { cases: RiskCaseListItem[] }) {
                 <SeverityTile severity={c.severity} />
                 <span className="sr-only">{`${humanize(c.severity)} severity`}</span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate">{c.title}</span>
+                  <span className="block truncate">{caseName(c)}</span>
                   <span className="block truncate text-13 text-muted">{c.supplier_name ?? c.supplier_id}</span>
                 </span>
                 <span className="shrink-0 font-semibold">
