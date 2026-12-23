@@ -49,7 +49,9 @@ function ScoreMeter({ score }: { score: number }) {
         aria-valuetext={`${pct} out of 100`}
         className="relative h-28 w-28 shrink-0"
       >
-        <svg viewBox="0 0 100 100" className="h-full w-full -rotate-[225deg]" aria-hidden="true">
+        <svg viewBox="0 0 100 100" className="h-full w-full" aria-hidden="true">
+          {/* Rotate inside the drawing: a rotated <svg> box sticks out of the card. */}
+          <g transform="rotate(135 50 50)">
           <circle cx="50" cy="50" r={R} fill="none" strokeWidth="9" strokeLinecap="round" className="stroke-border" strokeDasharray={`${arc} ${C}`} />
           <circle
             cx="50"
@@ -61,6 +63,7 @@ function ScoreMeter({ score }: { score: number }) {
             className={clsx(color, 'transition-all duration-700 ease-out motion-reduce:transition-none')}
             strokeDasharray={`${(arc * pct) / 100} ${C}`}
           />
+          </g>
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
           <span className="text-2xl font-semibold tabular-nums leading-none">{score}</span>
