@@ -17,73 +17,81 @@ import { AiUsagePage } from '@/features/admin/ai-usage/AiUsagePage';
 import { ProfilePage } from '@/features/profile/ProfilePage';
 import { LegacyAgentRedirect } from '@/routes/legacyRedirects';
 import NotFound from '@/pages/NotFound';
+import RouteError from '@/pages/RouteError';
 import Login from '@/pages/Login';
 import { ProtectedRoute } from '@/auth/ProtectedRoute';
 import { ROUTE_ROLES } from '@/auth/routeRoles';
 
 export const routes: RouteObject[] = [
-  { path: '/login', element: <Login /> },
+  { path: '/login', element: <Login />, errorElement: <RouteError fullPage /> },
   {
     path: '/',
+    errorElement: <RouteError fullPage />,
     element: (
       <ProtectedRoute>
         <AppShell />
       </ProtectedRoute>
     ),
     children: [
-      { index: true, element: <ExecutiveOverview /> },
-      { path: 'agents', element: <LegacyAgentRedirect /> },
-      { path: 'agents/*', element: <LegacyAgentRedirect /> },
-      { path: 'suppliers', element: <SupplierIntelligence /> },
-      { path: 'suppliers/:id', element: <SupplierDetail /> },
-      { path: 'risk', element: <RiskCommandCenter /> },
-      { path: 'risk/:id', element: <RiskCaseDetail /> },
-      { path: 'recommendations', element: <AiRecommendations /> },
-      { path: 'approvals', element: <ApprovalCenter /> },
-      { path: 'what-if', element: <WhatIfSimulator /> },
-      { path: 'lifecycle', element: <LifecyclePage /> },
       {
-        path: 'integrations',
-        element: (
-          <ProtectedRoute roles={[...ROUTE_ROLES.integrations]}>
-            <IntegrationCenter />
-          </ProtectedRoute>
-        ),
+        // Pathless: a page that throws is replaced inside the shell, so navigation keeps working.
+        errorElement: <RouteError />,
+        children: [
+          { index: true, element: <ExecutiveOverview /> },
+          { path: 'agents', element: <LegacyAgentRedirect /> },
+          { path: 'agents/*', element: <LegacyAgentRedirect /> },
+          { path: 'suppliers', element: <SupplierIntelligence /> },
+          { path: 'suppliers/:id', element: <SupplierDetail /> },
+          { path: 'risk', element: <RiskCommandCenter /> },
+          { path: 'risk/:id', element: <RiskCaseDetail /> },
+          { path: 'recommendations', element: <AiRecommendations /> },
+          { path: 'approvals', element: <ApprovalCenter /> },
+          { path: 'what-if', element: <WhatIfSimulator /> },
+          { path: 'lifecycle', element: <LifecyclePage /> },
+          {
+            path: 'integrations',
+            element: (
+              <ProtectedRoute roles={[...ROUTE_ROLES.integrations]}>
+                <IntegrationCenter />
+              </ProtectedRoute>
+            ),
+          },
+          {
+            path: 'audit',
+            element: (
+              <ProtectedRoute roles={[...ROUTE_ROLES.audit]}>
+                <AuditCenter />
+              </ProtectedRoute>
+            ),
+          },
+          {
+            path: 'reconciliation',
+            element: (
+              <ProtectedRoute roles={[...ROUTE_ROLES.reconciliation]}>
+                <ReconciliationPage />
+              </ProtectedRoute>
+            ),
+          },
+          {
+            path: 'admin/ai-usage',
+            element: (
+              <ProtectedRoute roles={['ADMIN']}>
+                <AiUsagePage />
+              </ProtectedRoute>
+            ),
+          },
+          { path: 'profile', element: <ProfilePage /> },
+          {
+            path: 'settings',
+            element: (
+              <ProtectedRoute roles={['ADMIN']}>
+                <TenantSettings />
+              </ProtectedRoute>
+            ),
+          },
+          { path: '*', element: <NotFound /> },
+        ],
       },
-      {
-        path: 'audit',
-        element: (
-          <ProtectedRoute roles={[...ROUTE_ROLES.audit]}>
-            <AuditCenter />
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: 'reconciliation',
-        element: (
-          <ProtectedRoute roles={[...ROUTE_ROLES.reconciliation]}>
-            <ReconciliationPage />
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: 'admin/ai-usage',
-        element: (
-          <ProtectedRoute roles={['ADMIN']}>
-            <AiUsagePage />
-          </ProtectedRoute>
-        ),
-      },
-      { path: 'profile', element: <ProfilePage /> },
-      {
-        path: 'settings',
-        element: (
-          <ProtectedRoute roles={['ADMIN']}>
-            <TenantSettings />
-          </ProtectedRoute>
-        ),
-      },
-      { path: '*', element: <NotFound /> },
     ],
   },
 ];

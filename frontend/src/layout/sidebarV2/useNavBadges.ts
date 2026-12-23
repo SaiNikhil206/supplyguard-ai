@@ -42,9 +42,9 @@ export function useNavBadges(): Record<string, NavBadge> {
   const stages = useStageRequests();
 
   const out: Record<string, NavBadge> = {};
-  if (approvals.data) out['/approvals'] = { count: approvals.data, noun: 'waiting for approval' };
-  if (canReconcile && drifts.data) out['/reconciliation'] = { count: drifts.data, noun: 'open drifts' };
-  if (stages.data) {
+  if (!approvals.isError && approvals.data) out['/approvals'] = { count: approvals.data, noun: 'waiting for approval' };
+  if (canReconcile && !drifts.isError && drifts.data) out['/reconciliation'] = { count: drifts.data, noun: 'open drifts' };
+  if (!stages.isError && stages.data) {
     out['/lifecycle'] = { count: stages.data.filter((s) => s.status === 'PENDING').length, noun: 'pending stage requests' };
   }
   for (const k of Object.keys(out)) if (out[k].count <= 0) delete out[k];

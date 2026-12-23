@@ -1,5 +1,7 @@
 import { http, HttpResponse, type HttpHandler } from 'msw';
-import type { ErpStatus } from '@/features/erp/api';
+import type { ErrorCode } from '@/api/types';
+import { INTEGRATION_PAGE_ROLES, type ErpStatus } from '@/features/erp/api';
+import type { MockUser } from '../fixtures';
 
 /** PROVISIONAL (R-18): GET /api/v1/integrations/erp-status until S-06 a/h lands. Name comes from the API ("Mock ERP" now, SAP later). */
 const API = '*/api/v1';
@@ -23,6 +25,20 @@ export function resetErpStatusMock() {
   current = defaults();
 }
 
-export const erpStatusHandlers: HttpHandler[] = [
-  http.get(`${API}/integrations/erp-status`, () => HttpResponse.json(current)),
+type Args = { request: Request; params: Record<string, string | readonly string[] | undefined> };
+interface Deps {
+  protectedRoute: (fn: (ctx: Args & { user: MockUser; url: URL }) => Response | Promise<Response>) => (args: Args) => Response | Promise<Response>;
+  errorResponse: (status: number, code: ErrorCode, message: string, request: Request) => Response;
+}
+
+/** Like the backend: only the roles of the Integration Center may read it. */
+export const createErpStatusHandlers = ({ protectedRoute, errorResponse }: Deps): HttpHandler[] => [
+  http.get(
+    `${API}/integrations/erp-status`,
+    protectedRoute(({ request, user }) =>
+      (INTEGRATION_PAGE_ROLES as readonly string[]).includes(user.role)
+        ? HttpResponse.json(current)
+        : errorResponse(403, 'FORBIDDEN', 'Admin role required.', request),
+    ),
+  ),
 ];

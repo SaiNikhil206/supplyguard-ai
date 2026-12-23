@@ -1,5 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
+import { server } from '@/mocks/server';
 import { axe } from 'vitest-axe';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { loginAs } from '@/test/loginAs';
@@ -141,6 +143,14 @@ describe('SidebarNavV2 (R-33 beta)', () => {
     await waitFor(() => expect(within(nav).getAllByTestId('nav-badge').length).toBeGreaterThan(0));
     const approvals = within(nav).getByRole('link', { name: /^Approvals, \d+ waiting for approval/ });
     expect(approvals).toBeInTheDocument();
+  });
+
+  it('drops a badge whose refresh failed', async () => {
+    const { nav, client } = await shellV2();
+    await within(nav).findByRole('link', { name: /^Approvals, \d+ waiting for approval/ });
+    server.use(http.get('*/api/v1/risk-cases', () => HttpResponse.json({}, { status: 500 })));
+    await client.refetchQueries({ queryKey: ['risk-cases', 'nav-badge'] });
+    await waitFor(() => expect(within(nav).queryByRole('link', { name: /waiting for approval/ })).not.toBeInTheDocument());
   });
 
   it('collapsed rail: group fly-out opens on focus and works with the keyboard', async () => {

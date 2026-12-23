@@ -55,12 +55,32 @@ describe('ERP status pill (header)', () => {
     expect(await screen.findByTestId('erp-pill')).toHaveAttribute('href', '/integrations');
   });
 
-  it('is not a link for viewer', async () => {
-    await loginAs('viewer');
+  it.each(['viewer', 'manager'])('%s: no pill and no request', async (user) => {
+    let requests = 0;
+    server.use(
+      http.get('*/api/v1/integrations/erp-status', () => {
+        requests += 1;
+        return HttpResponse.json({}, { status: 403 });
+      }),
+    );
+    await loginAs(user);
     renderWithProviders({ path: '/' });
-    const plain = await screen.findByTestId('erp-pill');
-    expect(plain).not.toHaveAttribute('href');
-    expect(plain.closest('a')).toBeNull();
+    await screen.findByTestId('exposure-hero');
+    expect(screen.queryByTestId('erp-pill')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('erp-pill-loading')).not.toBeInTheDocument();
+    expect(requests).toBe(0);
+  });
+
+  it.each([
+    ['degraded', 1],
+    ['down', 1],
+    ['connected', 0],
+  ] as const)('%s: %i problem icon(s) for phones', async (status, icons) => {
+    setErpStatusMock({ status });
+    await loginAs('admin');
+    renderWithProviders({ path: '/' });
+    const pill = await screen.findByTestId('erp-pill');
+    expect(within(pill).queryAllByTestId('erp-problem-icon')).toHaveLength(icons);
   });
 });
 

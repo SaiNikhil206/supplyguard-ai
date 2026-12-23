@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { submitDecision } from '@/api/approvals';
-import { getRiskCase } from '@/api/endpoints';
+import { getDashboardSummary, getRiskCase, listRiskCases } from '@/api/endpoints';
 import { loginAs } from '@/test/loginAs';
 import { setExecutionDelay } from '@/mocks/approvals';
 import { auditEvents } from '@/mocks/admin/audit';
@@ -91,5 +91,28 @@ describe('simulated case progression (demo mode)', () => {
     expect(after.status).toBe('RECOVERED');
     expect(after.executions[0].status).toBe('SUCCEEDED');
     expect(after.approvals).toHaveLength(1);
+  });
+});
+
+describe('mock dashboard summary', () => {
+  const OPEN = (s: string) => !['RECOVERED', 'CLOSED', 'REJECTED'].includes(s);
+
+  it('agrees with the case list after a decision and a simulated disruption', async () => {
+    await loginAs('manager');
+    const listed = async () => (await listRiskCases({ page_size: 100 })).results.filter((c) => OPEN(c.status)).length;
+    const before = await getDashboardSummary();
+    expect(before.open_cases).toBe(await listed());
+
+    addSimulatedCase(SCENARIOS[0]);
+    const added = await getDashboardSummary();
+    expect(added.open_cases).toBe(before.open_cases + 1);
+    expect(added.open_cases).toBe(await listed());
+    expect(Number(added.exposure.amount)).toBeGreaterThan(Number(before.exposure.amount));
+    expect(added.cases_trend[29].value).toBeGreaterThan(0);
+
+    await submitDecision('REC-000101', { decision: 'REJECT', comments: 'Not this one' });
+    const decided = await getDashboardSummary();
+    expect(decided.open_cases).toBe(added.open_cases - 1);
+    expect(decided.open_cases).toBe(await listed());
   });
 });

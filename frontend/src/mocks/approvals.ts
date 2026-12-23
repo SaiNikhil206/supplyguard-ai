@@ -189,6 +189,12 @@ function findRecommendation(recId: string): { rec: Recommendation; caseId: strin
   return undefined;
 }
 
+/** The cases as GET /risk-cases shows them now, decisions and executions included. */
+export function currentCases(): RiskCaseListItem[] {
+  settle();
+  return listView();
+}
+
 /** Same rule the UI applies: no estimate means the data does not support the option. */
 export function unsupportedReason(rec: Recommendation): string | null {
   if (rec.estimated_lead_time_days === null || rec.estimated_cost_delta === null) {
