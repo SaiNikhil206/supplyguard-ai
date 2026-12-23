@@ -34,7 +34,11 @@ export function RiskInbox() {
   const status = STATES.find((s) => s === params.get('status'));
   const page = Math.max(1, Number(params.get('page')) || 1);
 
+  // Success message of a simulation. Another view resets the announcement, so the note goes with it.
+  const [note, setNote] = useState<{ message: string; seen: string; gaveUp: boolean } | null>(null);
+
   const setFilter = (key: 'severity' | 'status', value: Severity | RiskCaseState | undefined) => {
+    setNote(null);
     const next = new URLSearchParams(params);
     if (value) next.set(key, value);
     else next.delete(key);
@@ -42,6 +46,7 @@ export function RiskInbox() {
     setParams(next);
   };
   const setPage = (p: number) => {
+    setNote(null);
     const next = new URLSearchParams(params);
     if (p > 1) next.set('page', String(p));
     else next.delete('page');
@@ -72,8 +77,7 @@ export function RiskInbox() {
     if (announcement) toast.info(announcement, { icon: <BellRing className="h-4 w-4" aria-hidden="true" /> });
   }, [announcement]);
 
-  // Success message of a simulation, with a spinner until the new case shows up.
-  const [note, setNote] = useState<{ message: string; seen: string; gaveUp: boolean } | null>(null);
+  // A spinner and "in a moment" until the new case shows up.
   const waiting = !!note && !note.gaveUp && note.seen === announcement;
   const message = note?.message;
   useEffect(() => {
@@ -84,6 +88,7 @@ export function RiskInbox() {
 
   const filtered = !!(severity || status);
   const clearFilters = () => {
+    setNote(null);
     const next = new URLSearchParams(params);
     ['severity', 'status', 'page'].forEach((k) => next.delete(k));
     setParams(next);
@@ -95,7 +100,18 @@ export function RiskInbox() {
 
   let body;
   if (loading) {
-    body = (
+    // Rows as high as the real ones: two lines in the table, three on phones.
+    body = narrow ? (
+      <div aria-busy="true" aria-label="Loading risk cases" className="divide-y divide-border">
+        {Array.from({ length: 4 }, (_, i) => (
+          <div key={i} className="flex h-[8.5rem] flex-col justify-center gap-3 px-5">
+            <Skeleton className="h-4 w-4/5" />
+            <Skeleton className="h-3 w-3/5" />
+            <Skeleton className="h-6 w-20 rounded-full" />
+          </div>
+        ))}
+      </div>
+    ) : (
       <div aria-busy="true" aria-label="Loading risk cases" className="divide-y divide-border">
         {Array.from({ length: 5 }, (_, i) => (
           <div key={i} className="flex h-14 items-center gap-6 px-5">
@@ -194,6 +210,7 @@ export function RiskInbox() {
             <p role="status" className="ml-auto flex items-center gap-2 text-13 text-muted">
               {waiting && <LoaderCircle aria-hidden="true" className="h-3.5 w-3.5 shrink-0 animate-spin motion-reduce:animate-none" />}
               {note.message}
+              {waiting && ' The new case appears below in a moment.'}
             </p>
           )}
         </div>

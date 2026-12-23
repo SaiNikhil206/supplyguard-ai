@@ -45,7 +45,7 @@ export function SimulateDisruption({ onStart, onAccepted }: Props) {
       onSuccess: (res) => {
         setOpen(false);
         const id = simulatedEventId(res);
-        onAccepted(`Disruption event${id ? ` ${id}` : ''} accepted. The new case appears below in a moment.`);
+        onAccepted(`Disruption event${id ? ` ${id}` : ''} accepted.`);
       },
     });
   };
@@ -68,7 +68,7 @@ export function SimulateDisruption({ onStart, onAccepted }: Props) {
         <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle>Simulate a supplier disruption</DialogTitle>
-            <DialogDescription>SupplyGuard opens a new case for the scenario you pick, finds the affected purchase orders and recommends a recovery for you to approve.</DialogDescription>
+            <DialogDescription>SupplyGuard opens a new case for the scenario you pick, finds the affected purchase orders and recommends a recovery for a procurement manager to approve.</DialogDescription>
           </DialogHeader>
           <fieldset className="grid gap-2 sm:grid-cols-2">
             <legend className="mb-1.5 text-13 font-medium text-foreground">Scenario</legend>
@@ -109,7 +109,7 @@ export function SimulateDisruption({ onStart, onAccepted }: Props) {
             </p>
           )}
           <DialogFooter>
-            <Button variant="secondary" onClick={() => onOpenChange(false)}>
+            <Button variant="ghost" onClick={() => onOpenChange(false)}>
               Cancel
             </Button>
             <Button onClick={run} loading={mutation.isPending}>

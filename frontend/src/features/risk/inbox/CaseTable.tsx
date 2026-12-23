@@ -32,9 +32,9 @@ export function CaseTable({ items, fresh, now }: Props) {
           {!tablet && (
             <>
               <TH>Created</TH>
-              <TH aria-hidden="true" />
             </>
           )}
+          <TH aria-hidden="true" />
         </tr>
       </THead>
       <TBody>
@@ -56,11 +56,17 @@ export function CaseTable({ items, fresh, now }: Props) {
                 isNew && 'animate-in fade-in-0 duration-300 bg-accent ring-2 ring-inset ring-primary hover:bg-accent',
               )}
             >
-              <TD className={cn('max-w-0 py-2', wide ? 'w-[44%] 2xl:w-[34%]' : 'w-[48%]')}>
-                <span id={nameId} title={name} className="line-clamp-2 font-medium">
-                  {name}
+              <TD className={cn('max-w-0 py-2', wide ? 'w-[40%] 2xl:w-[34%]' : 'w-[48%]')}>
+                <span className="flex items-center gap-2">
+                  <span id={nameId} title={name} className="min-w-0 truncate font-medium">
+                    {name}
+                  </span>
+                  {isNew && <NewMark />}
                 </span>
-                <span className="line-clamp-2 text-13 text-muted">
+                <span
+                  title={[c.id, eventTypeLabel(c.event_type), ...(wide ? [] : [supplier])].join(', ')}
+                  className="block truncate text-13 text-muted"
+                >
                   <Link
                     to={`/risk/${c.id}`}
                     aria-describedby={nameId}
@@ -68,7 +74,6 @@ export function CaseTable({ items, fresh, now }: Props) {
                   >
                     {c.id}
                   </Link>
-                  {isNew && <NewMark />}
                   {', '}
                   <span>{eventTypeLabel(c.event_type)}</span>
                   {!wide && (
@@ -80,7 +85,7 @@ export function CaseTable({ items, fresh, now }: Props) {
                 </span>
               </TD>
               {wide && (
-                <TD className="w-[17%] max-w-0 py-2 2xl:w-[22%]">
+                <TD className="w-[20%] max-w-0 py-1.5 2xl:w-[22%]">
                   <span title={supplier} className="line-clamp-2">
                     {supplier}
                   </span>
@@ -101,17 +106,13 @@ export function CaseTable({ items, fresh, now }: Props) {
                   </span>
                 )}
               </TD>
-              {!tablet && (
-                <>
-                  <TD className="whitespace-nowrap py-2 text-muted">{age}</TD>
-                  <TD className="w-px py-2">
-                    <ChevronRight
-                      aria-hidden="true"
-                      className="h-4 w-4 text-muted transition group-hover:translate-x-0.5 group-hover:text-primary"
-                    />
-                  </TD>
-                </>
-              )}
+              {!tablet && <TD className="whitespace-nowrap py-2 text-muted">{age}</TD>}
+              <TD className="w-px py-2">
+                <ChevronRight
+                  aria-hidden="true"
+                  className="h-4 w-4 text-muted transition group-hover:translate-x-0.5 group-hover:text-primary"
+                />
+              </TD>
             </TR>
           );
         })}

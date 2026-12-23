@@ -26,8 +26,11 @@ export function CaseCardList({ items, fresh, now }: Props) {
             className={cn('relative px-5 py-3 hover:bg-surface-2/60', isNew && 'bg-accent ring-2 ring-inset ring-primary')}
           >
             <div className="flex items-start justify-between gap-3">
-              <span id={nameId} title={name} className="line-clamp-2 min-w-0 font-medium">
-                {name}
+              <span className="flex min-w-0 items-start gap-2">
+                <span id={nameId} title={name} className="line-clamp-2 min-w-0 font-medium">
+                  {name}
+                </span>
+                {isNew && <NewMark />}
               </span>
               <Money value={c.exposure} className="shrink-0 font-semibold" />
             </div>
@@ -39,13 +42,12 @@ export function CaseCardList({ items, fresh, now }: Props) {
               >
                 {c.id}
               </Link>
-              {isNew && <NewMark />}
               {', '}
               <span>{eventTypeLabel(c.event_type)}</span>
               {', '}
               <span>{c.supplier_name ?? c.supplier_id}</span>
               {', '}
-              <time dateTime={c.created_at}>{relativeTime(c.created_at, now)}</time>
+              <time dateTime={c.created_at} className="whitespace-nowrap">{relativeTime(c.created_at, now)}</time>
             </p>
             <div className="mt-2 flex items-end justify-between gap-3">
               <SeverityBadge severity={c.severity} />

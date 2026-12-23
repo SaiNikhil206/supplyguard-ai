@@ -163,6 +163,26 @@ describe('Risk Command Center inbox', () => {
       expect(document.activeElement).toBe(link);
     });
 
+    it('says the case is on its way only until it is listed', async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      // The event is accepted, but the case is not there yet.
+      server.use(http.post('*/api/v1/demo/simulate-disruption', () => HttpResponse.json({ event_id: 'EVT-1' }, { status: 202 })));
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      open();
+      await screen.findByRole('link', { name: 'RC-000045' });
+      await user.click(await screen.findByRole('button', { name: 'Simulate Supplier Disruption' }));
+      await user.click(screen.getByRole('button', { name: 'Run simulation' }));
+      expect(await screen.findByRole('status')).toHaveTextContent('The new case appears below in a moment.');
+
+      addSimulatedCase(SCENARIOS[2]);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(3100);
+      });
+      await screen.findByText('New');
+      expect(screen.getByRole('status')).not.toHaveTextContent('in a moment');
+      expect(screen.getByRole('status')).toHaveTextContent('accepted.');
+    });
+
     it('lists the cases as rows with the same link names below 768 px', async () => {
       vi.stubGlobal('matchMedia', (query: string) => ({
         matches: query === '(max-width: 767px)',
