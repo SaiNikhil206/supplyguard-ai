@@ -90,6 +90,13 @@ class TestRetryRoute:
         assert exe.retry_count == 0
 
 
+@pytest.fixture(autouse=True)
+def _http_erp_provider(settings):
+    """These tests inject fake HTTP ERP clients, i.e. the `http` provider (N-20 default: django)."""
+    settings.ERP_PROVIDER = "http"
+    settings.ERP_DISPLAY_NAME = "Mock ERP"
+
+
 # --- erp-status ------------------------------------------------------------------------------
 ERP_URL = "/api/v1/integrations/erp-status"
 
@@ -120,7 +127,7 @@ class _Client:
 
 def test_health_connected():
     out = erp.erp_health(client=_Client(_Resp(200, {"status": "ok", "chaos": "none"})))
-    assert out["status"] == "connected" and out["erp_type"] == "mock"
+    assert out["status"] == "connected" and out["erp_type"] == "http"
     assert out["display_name"] == "Mock ERP" and out["last_error"] is None
     assert isinstance(out["latency_ms"], int) and out["last_sync_at"].endswith("Z")
 

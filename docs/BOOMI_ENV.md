@@ -136,3 +136,19 @@ Each member builds in their own training account, so these facts are per account
 - **U-08** topics and the U-09 gateway live in Uday's account.
 
 Options: (a) Nikhil imports Uday's `boomi/processes/` exports into his account and runs them on his runtime against the mock ERP (needs the mock ERP reachable from his runtime); (b) the accounts talk over HTTPS only (Uday's API Management endpoints, Django API) and each side keeps its own process set; (c) one member builds the whole Boomi chain in one account. Exports under `boomi/` in git are the hand-off format in every option.
+
+## 10. ERP inside Django: what changes in Boomi (N-20)
+
+The ERP APIs of `mock-erp` now exist in Django under `/api/v1/erp/` (`docs/CONTRACTS.md` section 5), so the app and Boomi no longer need anything on `:8081`. Boomi only changes the ERP connection settings; no process, map or profile changes (same paths, query parameters, bodies, status codes and error `reason`s).
+
+| Setting | Was (mock-erp) | Now (Django) |
+|---|---|---|
+| Connection `SG_HTTP_MockERP`, extension `URL` | `http://localhost:8081` | `<django>/api/v1`, e.g. `http://localhost:8000/api/v1` (no trailing slash). The operations keep their `/erp/...` paths. No new connection, so no extra licence slot. |
+| `X-Api-Key` (Process Property `SG_PP_MockERP.erp_api_key`) | the mock ERP key | the Django **SYSTEM** key of the tenant, the same kind of key as `DJANGO_SYSTEM_API_KEY_FOR_BOOMI` (`manage.py create_api_key --tenant TEN-...`). A key belongs to one tenant: one key per tenant. |
+| `X-Tenant-ID` | optional on reads, required on writes | **required on every call, reads included**, and it must be the tenant of the key (another tenant: 403, missing: 400). |
+| `Idempotency-Key` on `PATCH` | required | required, unchanged (the execution id). Stored in Django's database; same key + same request replays with `Idempotent-Replayed: true`, same key + another request is 409 `KEY_REUSED`. |
+| `approval_id` in the PATCH body | sent, only stored | **required**: an `APPROVE` approval of that tenant whose recommendation is `APPROVED` and about that PO, and the change must be the approved one; else 422 `details.reason` = `APPROVAL_REQUIRED` / `APPROVAL_NOT_VALID` / `CHANGE_NOT_APPROVED`. Boomi already sends the verified `approval_id`. |
+| `/erp/_chaos`, `/erp/_reset`, `/erp/_requests` | test controls | **do not exist** in Django. TC-06 ("no ERP write for a rejected PO") is checked in Django's audit log: no `erp.purchase_order.changed` for the PO (`GET /api/v1/audit`). TC-08 (timeout + retry) is covered by the stored idempotency key. |
+| ERP health probe | `GET /health` on the mock ERP | not an ERP call; use `GET /api/health` (Django) or `GET /api/v1/integrations/erp-status`. |
+
+Boomi can keep using mock-erp (`ERP_PROVIDER=http` on the Django side) for tests: nothing else changes.
