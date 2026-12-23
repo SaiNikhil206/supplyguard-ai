@@ -3,8 +3,8 @@ import { useRiskCases } from '@/api/queries';
 import type { SupplierDisruption } from '@/api/types';
 import { StageRail } from '@/components/patterns';
 import { Card, EmptyState, SeverityBadge } from '@/components/ui';
+import { eventTypeLabel, plainText } from '@/lib/caseText';
 import { dayTimeLabel } from './dates';
-import { eventTypeLabel } from './format';
 
 function Rows({ items }: { items: SupplierDisruption[] }) {
   // The history carries no case status, so it is looked up in the case list. No match, no rail.
@@ -20,7 +20,7 @@ function Rows({ items }: { items: SupplierDisruption[] }) {
               <SeverityBadge severity={d.severity} />
             </div>
             <p className="text-13 text-muted">
-              <span>{d.description}</span>
+              <span>{plainText(d.description)}</span>
               <time dateTime={d.event_time} className="block">
                 {dayTimeLabel(d.event_time)}
               </time>

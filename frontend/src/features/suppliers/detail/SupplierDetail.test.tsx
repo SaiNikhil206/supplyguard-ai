@@ -5,7 +5,7 @@ import { server } from '@/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { loginAs } from '@/test/loginAs';
 import { supplierDetail } from '@/mocks/fixtures';
-import { eventTypeLabel } from './format';
+import { eventTypeLabel } from '@/lib/caseText';
 import type { RiskScoreRow, SupplierRiskScore } from '@/features/suppliers/riskScore/api';
 
 describe('SupplierDetail page', () => {
