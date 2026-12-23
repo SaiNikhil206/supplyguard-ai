@@ -1,9 +1,9 @@
 """`manage.py load_seed [--data-dir PATH] [--demo-users]` (docs/CONTRACTS.md section 10).
 
 Loads the synthetic ERP seed (data/seed) in one transaction: tenants, suppliers, purchase orders
-with lines, inventory, shipments. Idempotent (rows are found by tenant + erp_id or natural key and
-updated in place), strict (any rule violation aborts everything with a CommandError naming the
-file, the record and the rule). Skips `disruption_history` and `alternate_suppliers.json`.
+with lines, inventory, alternate suppliers, shipments. Idempotent (rows are found by tenant +
+erp_id or natural key and updated in place), strict (any rule violation aborts everything with
+a CommandError naming the file, the record and the rule).
 """
 
 import json
@@ -22,7 +22,14 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils.dateparse import parse_date, parse_datetime
 
-from apps.core.models import Inventory, PurchaseOrder, PurchaseOrderLine, Shipment, Supplier
+from apps.core.models import (
+    AlternateSupplier,
+    Inventory,
+    PurchaseOrder,
+    PurchaseOrderLine,
+    Shipment,
+    Supplier,
+)
 from apps.tenants.models import Tenant
 
 DEMO_ROLES = (
@@ -35,10 +42,20 @@ FILES = {
     "suppliers": "suppliers.json",
     "purchase_orders": "purchase_orders.json",
     "inventory": "inventory.json",
+    "alternate_suppliers": "alternate_suppliers.json",
     "shipments": "shipments.json",
 }
 MANIFEST = "manifest.json"
-MODELS = ("tenants", "suppliers", "purchase_orders", "po_lines", "inventory", "shipments", "users")
+MODELS = (
+    "tenants",
+    "suppliers",
+    "purchase_orders",
+    "po_lines",
+    "inventory",
+    "alternate_suppliers",
+    "shipments",
+    "users",
+)
 
 
 class Stats:
@@ -121,6 +138,12 @@ def _int(value, what, minimum=0):
 def _choice(value, choices, what):
     if value not in choices.values:
         raise ValueError(f"{what} {value!r} not one of {', '.join(choices.values)}")
+    return value
+
+
+def _history(value):
+    if not isinstance(value, list) or not all(isinstance(x, dict) for x in value):
+        raise ValueError("disruption_history must be a list of objects")
     return value
 
 
@@ -212,13 +235,21 @@ class Command(BaseCommand):
 
         started = time.perf_counter()
         self.stats = Stats()
-        data = {key: self._read(fname) for key, fname in FILES.items()}
+        # alternate_suppliers.json is optional (a seed folder from before N-20 has none): then the
+        # alternates already in the database are left as they are.
+        data = {
+            key: self._read(fname)
+            for key, fname in FILES.items()
+            if key != "alternate_suppliers" or (self.data_dir / fname).exists()
+        }
         manifest = self._read(MANIFEST)
         with transaction.atomic():
             self._tenants(data["tenants"])
             self._suppliers(data["suppliers"])
             self._purchase_orders(data["purchase_orders"])
             self._inventory(data["inventory"])
+            if "alternate_suppliers" in data:
+                self._alternates(data["alternate_suppliers"])
             self._shipments(data["shipments"])
             self._manifest(manifest, data)
             if password:
@@ -301,6 +332,7 @@ class Command(BaseCommand):
                     "quality_score": _fit(Decimal(str(r["quality_score"])), 1, "quality_score"),
                     "capacity_per_week": None if cap is None else _int(cap, "capacity_per_week"),
                     "contact_email": r["contact_email"],
+                    "disruption_history": _history(r.get("disruption_history", [])),
                 }
                 obj = existing.get(key) or Supplier(tenant=tenant, erp_id=rec)
                 _apply(obj, values, self.stats, "suppliers")
@@ -430,6 +462,40 @@ class Command(BaseCommand):
                 )
                 _apply(obj, values, self.stats, "inventory")
 
+    # ---- alternate suppliers -------------------------------------------------------------------
+    def _alternates(self, records):
+        f = FILES["alternate_suppliers"]
+        existing = {
+            (a.tenant_id, a.item_id, a.supplier_erp_id): a
+            for a in AlternateSupplier.objects.filter(tenant__in=self.tenants.values())
+        }
+        seen = set()
+        for r in records:
+            rec = f"{r.get('tenant_id')}/{r.get('item_id')}/{r.get('supplier_id')}"
+            with _record(f, rec):
+                tenant = self._tenant(f, rec, r)
+                key = (tenant.pk, r["item_id"], r["supplier_id"])
+                if key in seen:
+                    _fail(f, rec, "duplicate tenant + item_id + supplier_id")
+                seen.add(key)
+                price, currency = _money(r["unit_price"], "unit_price")
+                if currency != tenant.currency:
+                    _fail(f, rec, f"currency {currency} != tenant currency {tenant.currency}")
+                if not isinstance(r["qualified"], bool):
+                    raise ValueError("qualified must be a boolean")
+                cap = r["capacity"]
+                values = {
+                    "qualified": r["qualified"],
+                    "lead_time_days": _int(r["lead_time_days"], "lead_time_days"),
+                    "unit_price": _fit(price, 4, "unit_price"),
+                    "currency": currency,
+                    "capacity": None if cap is None else _int(cap, "capacity"),
+                }
+                obj = existing.get(key) or AlternateSupplier(
+                    tenant=tenant, item_id=r["item_id"], supplier_erp_id=r["supplier_id"]
+                )
+                _apply(obj, values, self.stats, "alternate_suppliers")
+
     # ---- shipments -----------------------------------------------------------------------------
     def _shipments(self, records):
         f = FILES["shipments"]
@@ -477,7 +543,7 @@ class Command(BaseCommand):
         counts = manifest.get("counts") if isinstance(manifest, dict) else None
         if not isinstance(counts, dict):
             _fail(MANIFEST, "counts", "missing")
-        for key in FILES:
+        for key in data:
             if counts.get(key) != len(data[key]):
                 _fail(
                     MANIFEST,

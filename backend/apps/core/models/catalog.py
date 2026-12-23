@@ -29,6 +29,8 @@ class Supplier(TenantOwned):
     quality_score = models.DecimalField(max_digits=3, decimal_places=1)  # scale 0-5
     capacity_per_week = models.PositiveIntegerField(null=True, blank=True)  # null = unknown
     contact_email = models.CharField(max_length=254, blank=True)
+    # ERP API field (GET /erp/suppliers/{id}): list of {date, event_type, delay_days}.
+    disruption_history = models.JSONField(default=list, blank=True)
 
     class Meta:
         ordering = ["erp_id"]
@@ -56,6 +58,9 @@ class PurchaseOrder(TenantOwned):
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.OPEN)
     amount = models.DecimalField(max_digits=14, decimal_places=2)
     currency = models.CharField(max_length=3)
+    # Set by the ERP API (PATCH /erp/purchase-orders/{id}); both are exposed in the ERP body.
+    split_from_po_id = models.CharField(max_length=40, blank=True, default="")
+    last_change = models.JSONField(null=True, blank=True)
 
     class Meta:
         ordering = ["erp_id"]
@@ -134,3 +139,43 @@ class Shipment(TenantOwned):
 
     def __str__(self):
         return self.erp_id
+
+
+class AlternateSupplier(TenantOwned):
+    """A supplier that can supply an item, with its price and qualification (ERP alternates)."""
+
+    item_id = models.CharField(max_length=40)
+    supplier_erp_id = models.CharField(max_length=40)
+    qualified = models.BooleanField(default=False)
+    lead_time_days = models.PositiveIntegerField()
+    unit_price = models.DecimalField(max_digits=14, decimal_places=4)
+    currency = models.CharField(max_length=3)
+    capacity = models.PositiveIntegerField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["tenant", "item_id", "supplier_erp_id"],
+                name="uniq_alternate_tenant_item_sup",
+            ),
+        ]
+        indexes = [models.Index(fields=["tenant", "item_id"], name="alternate_tenant_item_idx")]
+
+    def __str__(self):
+        return f"{self.item_id} <- {self.supplier_erp_id}"
+
+
+class ErpIdempotencyKey(TenantOwned):
+    """Result of one ERP write, stored by (tenant, Idempotency-Key) so a retry replays it."""
+
+    key = models.CharField(max_length=200)
+    fingerprint = models.CharField(max_length=64)
+    po_erp_id = models.CharField(max_length=40)
+    status_code = models.PositiveSmallIntegerField()
+    body = models.JSONField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["tenant", "key"], name="uniq_erp_idem_tenant_key"),
+        ]

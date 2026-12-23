@@ -3,8 +3,10 @@ from django.contrib import admin
 from .models import (
     AffectedPO,
     AgentRun,
+    AlternateSupplier,
     Approval,
     DisruptionEvent,
+    ErpIdempotencyKey,
     Execution,
     IdSequence,
     Inventory,
@@ -63,6 +65,20 @@ class ShipmentAdmin(admin.ModelAdmin):
     list_display = ("erp_id", "tenant", "po", "status", "eta", "carrier")
     list_filter = ("tenant", "status")
     search_fields = ("erp_id", "po__erp_id")
+
+
+@admin.register(AlternateSupplier)
+class AlternateSupplierAdmin(admin.ModelAdmin):
+    list_display = ("item_id", "supplier_erp_id", "tenant", "qualified", "unit_price", "currency")
+    list_filter = ("tenant", "qualified")
+    search_fields = ("item_id", "supplier_erp_id")
+
+
+@admin.register(ErpIdempotencyKey)
+class ErpIdempotencyKeyAdmin(ReadOnlyAdmin):
+    list_display = ("key", "tenant", "po_erp_id", "status_code", "created_at")
+    list_filter = ("tenant", "status_code")
+    search_fields = ("key", "po_erp_id")
 
 
 @admin.register(DisruptionEvent)

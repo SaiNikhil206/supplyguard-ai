@@ -1,5 +1,6 @@
 from django.urls import path
 
+from . import erp_views
 from .views import (
     ErpStatusView,
     EventIntakeView,
@@ -10,6 +11,19 @@ from .views import (
 )
 
 urlpatterns = [
+    # ERP inside Django (N-20): same paths as mock-erp below /erp.
+    path("erp/suppliers/<str:supplier_id>", erp_views.SupplierView.as_view(), name="erp-supplier"),
+    path("erp/purchase-orders", erp_views.PurchaseOrderListView.as_view(), name="erp-pos"),
+    path(
+        "erp/purchase-orders/<str:po_id>", erp_views.PurchaseOrderView.as_view(), name="erp-po"
+    ),
+    path("erp/inventory", erp_views.InventoryView.as_view(), name="erp-inventory"),
+    path(
+        "erp/alternate-suppliers",
+        erp_views.AlternateSupplierView.as_view(),
+        name="erp-alternate-suppliers",
+    ),
+    path("erp/shipments", erp_views.ShipmentView.as_view(), name="erp-shipments"),
     path("events/disruptions", EventIntakeView.as_view(), name="events-disruptions"),
     path("demo/simulate-disruption", SimulateDisruptionView.as_view(), name="demo-simulate"),
     path("integrations/erp-status", ErpStatusView.as_view(), name="integrations-erp-status"),

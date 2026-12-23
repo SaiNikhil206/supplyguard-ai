@@ -17,6 +17,18 @@
 - **Blockers:** U-07, U-10, U-11.
 ---
 
+### N-20: ERP inside Django (no mock-erp at runtime)
+- **Status:** review
+- **Branch:** `nikhil/N-20-erp-in-django`
+- **Deliverables:** `AlternateSupplier` + `ErpIdempotencyKey` models, `Supplier.disruption_history`, `PurchaseOrder.last_change` / `split_from_po_id` (migration `core/0005_erp_in_django`, `load_seed` loads `alternate_suppliers.json`); `/api/v1/erp/*` (`apps/integrations/erp_store.py`, `erp_views.py`); `ERP_PROVIDER` (`django` default / `http`) in `integrations/erp.py`, `ERP_DISPLAY_NAME`, `ERP_TARGET_SYSTEM`; opt-in `apps.integrations.erp_execution.DjangoErpExecutionTrigger`; pytest env pins; parity test against in-process mock-erp; `docs/CONTRACTS.md` s5, `.env.example`, `docs/BOOMI_ENV.md` s10.
+- **Acceptance:**
+  - [x] With `ERP_PROVIDER=django` what-if, reconciliation, erp-status and execution work with nothing on `:8081`
+  - [x] `/api/v1/erp/*` answers like mock-erp (parity test), tenant required, approval-gated, idempotent PATCH stored in the database, audited
+  - [x] Opt-in trigger finishes an approved case without Boomi; INVENTORY_TRANSFER fails clearly
+  - [ ] Boomi: Uday changes the ERP connection URL and key (BOOMI_ENV.md s10)
+- **Done in:** -
+- **Notes:** Default execution trigger is unchanged (Uday's `BoomiExecutionTrigger` is the production path). `docs/CONTRACTS.md` s5 changed (changelog 0.5): Roop and Uday to confirm. mock-erp is kept for tests and `ERP_PROVIDER=http`.
+
 ### N-01: Agent I/O JSON schemas + fixtures
 - **Status:** done
 - **Sprint:** S0 (19-20 Nov) | **Est:** 1d | **Depends:** -
