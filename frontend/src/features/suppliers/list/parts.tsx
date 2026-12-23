@@ -21,11 +21,22 @@ export function SupplierMonogram({ name, level, className }: { name: string; lev
 }
 
 /** Level chip, then the score with a thin bar. Without a score only the chip: nothing is made up. */
-export function RiskLevelScore({ supplier, barClassName }: { supplier: Supplier; barClassName?: string }) {
+export function RiskLevelScore({
+  supplier,
+  chipClassName,
+  barClassName,
+}: {
+  supplier: Supplier;
+  /** A fixed slot for the chip lines the scores up in a column. */
+  chipClassName?: string;
+  barClassName?: string;
+}) {
   const { risk_level: level, risk_score: score } = supplier;
   return (
     <span className="flex items-center gap-2">
-      <SeverityBadge severity={level} />
+      <span className={cn('shrink-0', chipClassName)}>
+        <SeverityBadge severity={level} />
+      </span>
       {score != null && (
         <>
           <span className="w-6 text-right text-13 font-medium tabular-nums">{score}</span>
@@ -41,18 +52,18 @@ export function RiskLevelScore({ supplier, barClassName }: { supplier: Supplier;
   );
 }
 
-/** Supplier number, category and (where there is no column for it) country; status only when not Active. */
+/** Status (only when not Active, first so it is never cut off), number, category and, where there is no column for it, country. */
 export function SupplierFacts({ supplier: s, countryClassName }: { supplier: Supplier; countryClassName?: string }) {
   return (
     <>
-      {`${s.id}, ${s.category}`}
-      <span className={countryClassName}>{`, ${countryName(s.country)}`}</span>
       {s.status !== 'ACTIVE' && (
         <>
-          {', '}
           <span className="font-medium text-foreground">{SUPPLIER_STATUS[s.status]?.label ?? s.status}</span>
+          {', '}
         </>
       )}
+      {`${s.id}, ${s.category}`}
+      <span className={countryClassName}>{`, ${countryName(s.country)}`}</span>
     </>
   );
 }

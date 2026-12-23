@@ -10,10 +10,10 @@ import { byRisk } from './sort';
 // Fixed narrow columns on small desktops and tablets; from xl shares, so a large screen spreads the space.
 const COLUMNS = [
   { label: 'Supplier', className: '' },
-  { label: 'Country', className: 'hidden w-[15%] xl:table-cell' },
-  { label: 'Risk', className: 'w-44 xl:w-[23%]' },
-  { label: 'Open POs', className: 'w-24 xl:w-[11%]', numeric: true },
-  { label: 'On-time %', className: 'w-24 xl:w-[11%]', numeric: true },
+  { label: 'Country', className: 'hidden w-[12%] xl:table-cell' },
+  { label: 'Risk', className: 'w-44 lg:w-52 xl:w-[21%]' },
+  { label: 'Open POs', className: 'w-24 xl:w-[9%]', numeric: true },
+  { label: 'On-time %', className: 'w-24 xl:w-[10%]', numeric: true },
 ];
 const COUNTRY = 'hidden xl:table-cell';
 
@@ -75,7 +75,8 @@ export function SupplierTable({ suppliers, loading }: { suppliers?: Supplier[]; 
                           {s.name}
                         </span>
                       </Link>
-                      <span className="block truncate text-13 text-muted">
+                      {/* Wraps on tablets, where cutting it off would hide the country. */}
+                      <span className="block text-13 text-muted lg:truncate">
                         <SupplierFacts supplier={s} countryClassName="xl:hidden" />
                       </span>
                     </div>
@@ -85,7 +86,7 @@ export function SupplierTable({ suppliers, loading }: { suppliers?: Supplier[]; 
                   {countryName(s.country)}
                 </TD>
                 <TD className="py-1.5">
-                  <RiskLevelScore supplier={s} barClassName="hidden lg:block" />
+                  <RiskLevelScore supplier={s} chipClassName="w-[5.5rem]" barClassName="hidden lg:block" />
                   {(s.single_source || s.risk_rising) && (
                     <span className="mt-0.5 block text-13 text-muted">
                       {s.single_source && <span>Single source</span>}
