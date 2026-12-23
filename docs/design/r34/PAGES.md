@@ -4,9 +4,23 @@ Temporary, like the rest of this folder (it is deleted before R-34 is done). Rea
 
 This is polish of working screens, not a redesign. Every button, link, filter, field, column, message and role rule that exists today still exists afterwards.
 
+## 0. Rounds
+
+Build one round, commit and push page by page, report (section 4) and end your turn. The next round starts when the advisor writes to you: the other piece often needs the same correction, and shared parts are changed only between rounds, while both sessions rest.
+
+| Round | `--risk` | `--suppliers-admin` |
+|---|---|---|
+| 1 | Risk Command Center | Suppliers |
+| 2 | Case detail, Approval Center, Recommendations, What-if | Supplier detail, Login, Integration Center, Audit Center, Lifecycle |
+| 3 | Reconciliation, Profile, 404 | AI Usage and Billing, Settings |
+
+The order inside a round follows the demo script. Round 1 is the same kind of page in both pieces and sets the pattern for every other table, so follow "List pages" in section 1 to the letter.
+
 ## 1. Rules for both pieces
 
 **Stay in your folders** (listed per piece). Do not edit `src/components/ui`, `src/components/patterns`, `src/layout`, `src/lib`, `src/mocks`, `src/index.css`, `tailwind.config.js` or `package.json`: both pieces and the Overview share them. If a page cannot be built without a change there, finish the rest and report the change you need in one line.
+
+**Code both pieces use:** `src/features/erp/SyncStatus.tsx` and `VerificationBadge.tsx` belong to `--risk`; `src/features/erp/api.ts` is frozen. `formatTime` (`features/approvals/format`), `formatDateTime` (`features/risk/detail/format`) and `IconTile` (`features/admin/ui/StatCard`) are imported by the other piece: keep name, parameters and output. What-if stops using `IconTile` in round 2; it can be deleted in round 3 if nothing imports it any more.
 
 **Keep:** routes, roles, API calls, query keys, URL parameters, polling, `data-testid`, `data-tour`, `data-status`, accessible names, reasons shown on disabled buttons. Tests may change only where they check looks (class names, old wording of a purely visual label); say which ones in the report.
 
@@ -21,6 +35,7 @@ This is polish of working screens, not a redesign. Every button, link, filter, f
 | Chart in a card | `patterns/ChartCard`, colours from `lib/chartTheme` |
 | View or range switch in a card | `ui/Segmented` |
 | Page tabs, with counts | `ui/Tabs`, `TabsTrigger count={n}` |
+| Table | `ui/Table` with `THead`, `TBody`, `TR`, `TH`, `TD` (`numeric`, `truncate`, `stickyHeader`) |
 | Pages of a table | `ui/Pagination`, in the footer of the table card |
 | Label, control, hint, error | `ui/Field` |
 | Notes, empty, error | `ui/Alert`, `ui/EmptyState`, `ui/ErrorState` |
@@ -46,27 +61,41 @@ The last two live in the Overview folder. Import them, do not copy them. If one 
 
 **Tables:** filter row on top of the card, header row 40 px, rows 52 to 58 px with at most two lines (name, muted detail), numbers right-aligned, pagination in the card footer. On phones the secondary columns become the second line; the table never makes the page scroll sideways.
 
+**List pages** (Risk Command Center, Suppliers, later Audit and Reconciliation) are built the same way:
+1. `PageHeader`: title, one line, live status or count, actions on the right.
+2. `StatStrip` that filters (`onClick`, `pressed`): a 16 px icon in the severity colour beside the label, no tile, no coloured chip.
+3. One `Card` without inner padding (`overflow-hidden p-0`) that holds everything else:
+   - filter row, `flex flex-wrap items-center gap-2 border-b border-border px-5 py-3`: search first (`w-full sm:w-72`), then the other filters, then "Clear filters" as a ghost button that appears only when a filter is on. Every control keeps its label for screen readers.
+   - the `Table`, comfortable density, no zebra.
+   - `Pagination` with `border-t border-border px-5 py-3`.
+4. A row is 56 px. First column: the name in `font-medium` over one muted `text-13` line with the number and one or two facts, separated by commas. One chip per row at most (severity). Status is `StageRail variant="mini"`. Numbers on the right, a muted chevron at the end. The link covers the whole row (`after:absolute after:inset-0`, as in `CaseTable.tsx` today) and the row shows hover and keyboard focus.
+5. Below 768 px the rows stay in the same card, as a list with hairlines: name and amount in the first line, muted facts in the second, severity and rail in the third. No separate box per row.
+6. Loading rows have the height of real rows. While another page or filter loads, the old rows stay visible at 60% opacity. Empty, filtered to nothing and error appear inside the card, below the filter row, so the filters never jump.
+
 **Motion** only as an answer to an action (v4.4), and none with reduced motion.
 
-**Check with your eyes and with the script.** Build once with `VITE_API_MOCK=true VITE_DEMO_HINT=true npx vite build --outDir <temp dir>`, then run the screenshot script named in your brief at 1920x1080, 1440x900, 1280x720, 768x1024 and 375x812, light, plus 1440x900 dark, and once at 2560x1440: Roop checks on large screens and dislikes gaps there. `over` must be 0, and `OUT=` (content past its card) and `FLATCHART=` must be empty. Look at every picture and fix what looks unbalanced before you report.
+**Check with your eyes and with the script.** Build once with `VITE_API_MOCK=true VITE_DEMO_HINT=true npx vite build --outDir <temp dir>`, then run the picture script named in your brief with `W=1` and your own output folder. Do not edit the script and do not start a dev server. Sizes: 1920x1080, 1440x900, 1280x720, 768x1024 and 375x812, light, plus 1440x900 dark, and once at 2560x1440: Roop checks on large screens and dislikes gaps there. `over` must be 0; `OUT=` (content past its card), `FLATCHART=` and `small=` (targets under 24 px) must be empty. The only exception for `small=` is a link inside a running sentence. Look at every picture and fix what looks unbalanced before you report.
 
-**Tests:** run the test files of the page you just finished, not the whole suite. At the end: typecheck, lint, build and the full Vitest run once, with `--maxWorkers=2` (another session works on this computer at the same time).
+**Tests:** run the test files of the pages you changed, then typecheck, lint and build. Not the full Vitest run: the advisor does that after merging. New data shapes go into tests with `server.use(...)`, because `src/mocks` is off limits. Never run tests and pictures at the same time; the computer is short of memory and another session is working on it.
 
-**Git:** one commit per page with the trailers `Task: R-34`, `Status: in-progress`, `Member: roop`; push after each page, so nothing is lost. Never force-push, no PR.
+**Git:** one commit per page with the trailers `Task: R-34`, `Status: in-progress`, `Member: roop`; push after each page, so nothing is lost. Approval Center gets a commit of its own. Never force-push, no PR.
 
 ## 2. Piece `--risk`
 
-Folders: `src/features/risk`, `src/features/approvals`, `src/features/recommendations`, `src/features/whatif`, and `src/pages/` `RiskCommandCenter`, `RiskCaseDetail`, `AiRecommendations`, `ApprovalCenter`, `WhatIfSimulator`.
+Folders: `src/features/risk`, `src/features/approvals`, `src/features/recommendations`, `src/features/whatif`, `src/features/reconciliation`, `src/features/profile`, `src/features/erp/SyncStatus.tsx`, `src/features/erp/VerificationBadge.tsx`, and `src/pages/` `RiskCommandCenter`, `RiskCaseDetail`, `AiRecommendations`, `ApprovalCenter`, `WhatIfSimulator`, `NotFound`, `PagePlaceholder`. The notes for Reconciliation, Profile and 404 are in section 3.
 
 ### Risk Command Center (`/risk`)
 Today: the severity counts already filter (`StatStrip`, `?severity=`), but each has a large coloured tile; the status filter and the pagination float outside the table card; 64 px rows with one line of text; status as a second chip in every row.
 - Severity counts: small icon in the severity colour beside the label, no tile. The selected one is clear at a glance, and "Clear" appears when a filter is on.
-- One card: status filter on top, table, pagination in the footer. Row in two lines: supplier over case number and event type, severity chip, mini stage rail, purchase orders, exposure, age. Case numbers in Outfit, not mono.
+- One card: status filter on top, table, pagination in the footer. Columns: case, supplier (its own column from 1280 px, below that part of the muted line), severity chip, mini stage rail, purchase orders, exposure, age.
+- The case column leads with `title` ("Line 2 fire halts production at ..."), as on the Overview; if it is empty, event type and supplier ("Factory outage at Meridian Electronics"). The muted line holds the case number and the event type. The link stays the case number (tests and the demo script use that name) and gets the title through `aria-describedby`. Case numbers in Outfit, not mono.
+- New cases keep their highlight and the word "New". The table refreshes every 3 seconds: nothing may flicker or lose focus.
 - "Simulate disruption" stays where the tour expects it (`data-tour="simulate-disruption"`). Its dialog uses `Field`, explains in one sentence what will happen, and shows progress until the new case opens.
 
 ### Case detail (`/risk/:id`), target `case-light.png`
 Today: 3,200 px long, right column half empty, 8-step stepper with raw state names, tinted boxes inside boxes, a muddy "flags" box, a sticky bar that covers content; on phones the exposure is cut off and the impact tree is squeezed.
 - Header: title, severity, supplier, one line of facts (case number, created, updated), then `StageRail variant="full"` with times.
+- The `h1` becomes the case title (event type and supplier if the title is empty). The case number stays in the breadcrumb and in the facts line. Tests that look for the case number as the `h1` may look for the title instead.
 - Two columns from 1024 px: left the story (what happened, AI analysis with evidence, impact chain, affected purchase orders), right the decision (exposure, risk score, recommendation, approvals and executions, history). Both columns end at about the same height; move a card if they do not.
 - While a case is still being analysed, the right column is three cards with one line each ("No activity yet", "No approvals yet", "No executions yet"). Show one card until there is something to tell.
 - The button in the action bar says "Review and decide" only for PROCUREMENT_MANAGER; other roles read "View approval", as on the Overview.
@@ -98,12 +127,12 @@ Today: five event tiles as 2 + 2 + 1, the empty results side shows a drawing plu
 
 ## 3. Piece `--suppliers-admin`
 
-Folders: `src/features/suppliers`, `src/features/lifecycle`, `src/features/admin`, `src/features/reconciliation`, `src/features/profile`, `src/features/erp`, and `src/pages/` `SupplierIntelligence`, `SupplierDetail`, `IntegrationCenter`, `AuditCenter`, `TenantSettings`, `Login`, `NotFound`, `PagePlaceholder`.
+Folders: `src/features/suppliers`, `src/features/lifecycle`, `src/features/admin`, and `src/pages/` `SupplierIntelligence`, `SupplierDetail`, `IntegrationCenter`, `AuditCenter`, `TenantSettings`, `Login`. Not: Reconciliation, Profile and 404, which `--risk` builds in round 3.
 
 ### Suppliers (`/suppliers`)
 Today: risk cell in three lines (97 px rows), globe emoji plus country code, status chip "Active" in every row, and on phones only the first two columns are visible.
 - The coloured count chips become the same filtering `StatStrip` as on the risk page. One card with filters, table, pagination.
-- Row: name over supplier number and category, country as a word, risk score with a thin bar and its level, "Single source" as muted text, open purchase orders, on-time rate. Status only when it is not "Active". Two lines at most. On phones each supplier is two or three lines, like the case cards.
+- Row: neutral monogram, name over supplier number and category, country as a word (`Intl.DisplayNames`), level as the one chip with the score and a thin bar only if there is a score, "Single source" as muted text, open purchase orders, on-time rate. Status only when it is not "Active". Two lines at most. On phones each supplier is two or three lines, like the case cards.
 
 ### Supplier detail (`/suppliers/:id`)
 Today: the score 82 as a large ring and again as a number below it, "Not available" in number size, a history card inside a card, columns of different height.
@@ -146,4 +175,4 @@ Today: fine in structure; fields are wider than their content and the page ends 
 Roop called the old login "very basic". Left panel is the `hero-surface` with the full logo on its white chip, the headline, the three points and a quiet drawing of the stage rail; right side a calm form (`Field`, 44 px controls, show password, "Remember me", "Forgot password?"). The demo hint and the footer lose their mono and middle dots; demo users show their role in words ("Admin", "Procurement manager", "Viewer"). On phones the panel shrinks to logo and headline. Errors stay where they are announced today.
 
 ## 4. Report (under 25 lines)
-Branch and last commit; per page one line with what changed; test, typecheck, lint and build results; the script's `over`, `OUT`, `FLATCHART` values; tests you changed and why; changes you need in shared files; anything you are unsure about.
+Branch and last commit; per page one line with what changed; test, typecheck, lint and build results; the script's `over`, `OUT`, `FLATCHART`, `small` values and the folder with your pictures; tests you changed and why; changes you need in shared files; anything you are unsure about.
