@@ -9,7 +9,7 @@ from django.utils import timezone
 from django.utils.dateparse import parse_date, parse_datetime
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import mixins
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import NotFound, ValidationError
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -26,7 +26,9 @@ from apps.core.models import (
 )
 from apps.core.tenancy import TenantScopedMixin, TenantScopedViewSet
 
+from .impact_chain import build_impact_chain
 from .serializers import (
+    ImpactChainSerializer,
     RiskCaseDetailSerializer,
     RiskCaseListSerializer,
     SupplierDetailSerializer,
@@ -259,3 +261,30 @@ class DashboardSummaryView(TenantScopedMixin, APIView):
                 ],
             }
         )
+
+
+@extend_schema(tags=TAG, responses=ImpactChainSerializer)
+class ImpactChainView(TenantScopedMixin, APIView):
+    """GET /risk-cases/{id}/impact-chain (FR-03, R-23). Read-only, computed on read.
+
+    PROPOSED: docs/proposals/2026-12-enhancement/API_CONTRACT_CHANGES.md section A, pending
+    Nikhil + Uday sign-off. Reuses the `risk-cases.read` permission key (all 4 user roles).
+    Customer orders are always `available: false` (no model); nothing is invented.
+    """
+
+    permission_classes = [RolePermission]
+    permission_key = "risk-cases.read"
+    lookup_field = "pk"  # used by _audit_if_foreign
+
+    def get(self, request, pk):
+        tenant = self.get_request_tenant()
+        case = (
+            RiskCase.objects.filter(tenant=tenant, pk=pk)
+            .select_related("event", "supplier")
+            .prefetch_related("affected_pos")
+            .first()
+        )
+        if case is None:
+            self._audit_if_foreign(RiskCase, pk)
+            raise NotFound()
+        return Response(ImpactChainSerializer(build_impact_chain(case)).data)

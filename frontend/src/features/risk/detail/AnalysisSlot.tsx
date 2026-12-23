@@ -10,7 +10,7 @@ export interface AnalysisSlotProps {
 
 export function AnalysisSlot({ status, analysis }: AnalysisSlotProps) {
   return (
-    <div className="rounded-2xl bg-border p-px">
+    <div data-tour="ai-analysis" className="rounded-2xl bg-border p-px">
       <section aria-labelledby="analysis-heading" className="rounded-[15px] bg-card p-5">
         <div className="mb-4 flex items-center gap-2">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-foreground/5 text-muted">

@@ -1,6 +1,7 @@
 import type { Approval, Execution } from '@/api/types';
 import { Badge, Card, CardBody, CardHeader, CardTitle, type BadgeTone } from '@/components/ui';
 import { SyncStatus } from '@/features/erp/SyncStatus';
+import { VerificationBadge } from '@/features/erp/VerificationBadge';
 import { formatDateTime } from './format';
 
 const DECISION_TONE: Record<Approval['decision'], BadgeTone> = { APPROVE: 'success', REJECT: 'danger', REQUEST_CHANGES: 'warning' };
@@ -34,7 +35,7 @@ export function ApprovalsExecutions({ approvals, executions }: { approvals: Appr
           )}
         </CardBody>
       </Card>
-      <Card className="overflow-hidden rounded-2xl border-border/60 bg-card/80 backdrop-blur" role="region" aria-labelledby="executions-heading">
+      <Card data-tour="executions" className="overflow-hidden rounded-2xl border-border/60 bg-card/80 backdrop-blur" role="region" aria-labelledby="executions-heading">
         <CardHeader>
           <CardTitle id="executions-heading">Executions</CardTitle>
         </CardHeader>
@@ -65,6 +66,9 @@ export function ApprovalsExecutions({ approvals, executions }: { approvals: Appr
                   </p>
                   <div className="mt-1">
                     <SyncStatus execution={e} />
+                  </div>
+                  <div className="mt-1">
+                    <VerificationBadge execution={e} />
                   </div>
                 </li>
               ))}

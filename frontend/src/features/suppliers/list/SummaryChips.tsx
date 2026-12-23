@@ -28,7 +28,7 @@ export function SummaryChips({ counts, active, onSelect }: SummaryChipsProps) {
             aria-pressed={on}
             onClick={() => onSelect(on ? undefined : l.value)}
             className={cn(
-              'inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-medium ring-1 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+              'inline-flex min-h-6 items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-medium ring-1 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
               LEVEL_SOFT[l.value],
               on ? 'shadow-md ring-2' : 'opacity-90 hover:opacity-100 hover:shadow-sm',
             )}

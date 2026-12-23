@@ -87,3 +87,47 @@ export interface StartOffboardingInput {
 
 /** Roles allowed to start an offboarding and tick checklist items (others are read-only). */
 export const OFFBOARDING_ROLES: Role[] = ['ADMIN', 'PROCUREMENT_MANAGER'];
+
+// ---- Stage requests (R-28, FR-09 minimal; API_CONTRACT_CHANGES section J, PROPOSED) ----
+// "Qualified" in the BRD is the existing `QUALIFICATION` stage.
+export type StageRequestStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED';
+
+export interface StageRequest {
+  id: string; // SRQ-000001
+  supplier_id: string;
+  supplier_name: string;
+  from_stage: LifecycleStage;
+  to_stage: LifecycleStage;
+  status: StageRequestStatus;
+  requested_by: string; // user id
+  requested_by_name: string;
+  requested_at: string;
+  decided_by: string | null;
+  decided_at: string | null;
+  reason: string;
+  comment: string | null;
+}
+
+export interface CreateStageRequestInput {
+  supplier_id: string;
+  to_stage: LifecycleStage;
+  reason: string;
+}
+
+export interface DecideStageRequestInput {
+  id: string;
+  decision: 'approve' | 'reject';
+  comment: string;
+}
+
+/** Documents a supplier must hold (valid, not expiring) before it can be qualified or activated. */
+export const REQUIRED_DOCUMENT_TYPES: DocumentType[] = ['ISO_9001', 'INSURANCE', 'TAX_CERT', 'NDA'];
+
+/** Roles that may request a stage move and decide one (the decider must differ from the requester). */
+export const STAGE_ROLES: Role[] = ['ADMIN', 'PROCUREMENT_MANAGER'];
+
+export interface DocumentCheckItem {
+  type: DocumentType;
+  status: DocumentStatus;
+  expires_on: string | null;
+}

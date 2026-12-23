@@ -2,7 +2,7 @@ import { NavLink } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui';
 import { useAuth } from '@/auth/AuthProvider';
-import { navGroups, navItems, toneTile, type NavItem } from './nav';
+import { navGroups, navItems, navIconTile, navIconTileActive, type NavItem } from './nav';
 
 export interface SidebarNavProps {
   collapsed?: boolean;
@@ -12,7 +12,7 @@ export interface SidebarNavProps {
 
 /**
  * One static nav: every group is always rendered, only the active highlight moves.
- * `collapsed` = icon tiles only (coloured, with tooltips). Role-gated items are hidden for other roles.
+ * `collapsed` = icon tiles only (neutral, with tooltips). Role-gated items are hidden for other roles.
  */
 export function SidebarNav({ collapsed = false, label = 'Main', onNavigate }: SidebarNavProps) {
   const { hasRole } = useAuth();
@@ -32,23 +32,25 @@ export function SidebarNav({ collapsed = false, label = 'Main', onNavigate }: Si
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
             collapsed && 'justify-center px-1.5',
             isActive
-              ? 'bg-violet-100/80 text-violet-700 dark:bg-violet-400/15 dark:text-violet-200'
-              : 'text-sidebar-fg hover:bg-violet-50 hover:text-foreground dark:hover:bg-white/5',
+              ? 'bg-accent text-accent-foreground'
+              : 'text-sidebar-fg hover:bg-surface-2 hover:text-foreground',
           )
         }
       >
-        <>
+        {({ isActive }) => (
+          <>
             <span
               aria-hidden="true"
               className={cn(
-                'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-transform group-hover:scale-105',
-                toneTile[item.tone],
+                'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors',
+                isActive ? navIconTileActive : navIconTile,
               )}
             >
               <Icon className="h-[1.05rem] w-[1.05rem]" />
             </span>
             <span className={cn('truncate', collapsed && 'sr-only')}>{item.label}</span>
-        </>
+          </>
+        )}
       </NavLink>
     );
     if (!collapsed) return link;

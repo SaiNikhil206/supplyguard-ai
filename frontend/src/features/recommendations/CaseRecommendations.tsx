@@ -14,9 +14,9 @@ export function CaseRecommendations({ caseId }: { caseId: string }) {
     return (
       <div role="status" aria-label="Loading recommendations" className="space-y-4">
         <Skeleton className="h-56 rounded-2xl" />
-        <div className="grid gap-4 lg:grid-cols-2">
-          <Skeleton className="h-80 rounded-2xl" />
-          <Skeleton className="h-80 rounded-2xl" />
+        <div className="grid gap-4">
+          <Skeleton className="h-60 rounded-2xl" />
+          <Skeleton className="h-60 rounded-2xl" />
         </div>
       </div>
     );
@@ -67,7 +67,7 @@ export function CaseRecommendations({ caseId }: { caseId: string }) {
               <ComparisonTable recs={recs} />
             </div>
           </section>
-          <div className="grid items-start gap-5 lg:grid-cols-2">
+          <div className="grid gap-5">
             {recs.map((r) => (
               <OptionCard key={r.id} rec={r} />
             ))}

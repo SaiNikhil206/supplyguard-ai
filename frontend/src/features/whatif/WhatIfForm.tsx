@@ -12,12 +12,16 @@ import {
 import type { EventType, Supplier } from "@/api/types";
 import type { WhatIfRequest } from "@/api/whatif";
 import { Button, Field, Input, Select } from "@/components/ui";
+import { GRID_FILL, fillSpan } from "@/features/admin/ui/gridFill";
 import { cn } from "@/lib/utils";
 import {
   EVENT_LABELS,
   PRESETS,
   type Preset,
 } from "./labels";
+
+// 5 event types: 2 -> 3 columns; fillSpan spreads the short last row (no orphan tile).
+const EVENT_COLS = { base: 2, sm: 3 } as const;
 
 const EVENT_ICONS: Record<EventType, typeof Factory> = {
   FACTORY_OUTAGE: Factory,
@@ -135,8 +139,8 @@ export function WhatIfForm({
 
       <div role="radiogroup" aria-label="Event type" className="space-y-2">
         <p className="text-sm font-medium">Event type</p>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {(Object.keys(EVENT_LABELS) as EventType[]).map((t) => {
+        <div data-testid="event-type-grid" className={GRID_FILL}>
+          {(Object.keys(EVENT_LABELS) as EventType[]).map((t, i, all) => {
             const Icon = EVENT_ICONS[t];
             const on = values.event_type === t;
             return (
@@ -147,7 +151,8 @@ export function WhatIfForm({
                 aria-checked={on}
                 onClick={() => set({ event_type: t })}
                 className={cn(
-                  "flex flex-col items-center gap-1.5 rounded-xl border p-3 text-center text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  fillSpan(i, all.length, EVENT_COLS),
+                  "flex flex-col items-center justify-center gap-1.5 rounded-xl border p-3 text-center text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   on
                     ? "border-primary bg-primary/10 text-primary shadow-sm"
                     : "border-border/60 bg-card text-muted hover:border-primary/40 hover:text-foreground",
@@ -174,6 +179,25 @@ export function WhatIfForm({
             {days}
           </span>
         </label>
+        {/* WCAG 2.5.7: non-drag alternative to the slider */}
+        <div className="flex items-center gap-2 text-sm">
+          <label htmlFor={`${sliderId}-num`} className="text-muted">
+            Duration in days
+          </label>
+          <input
+            id={`${sliderId}-num`}
+            type="number"
+            min={1}
+            max={30}
+            step={1}
+            value={values.duration_days}
+            onChange={(e) => {
+              const n = Math.round(Number(e.target.value));
+              if (Number.isFinite(n) && n >= 1 && n <= 30) set({ duration_days: n });
+            }}
+            className="h-8 w-20 rounded-md border border-input bg-card px-2 tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          />
+        </div>
         <input
           id={sliderId}
           type="range"
@@ -186,7 +210,7 @@ export function WhatIfForm({
           style={{
             background: `linear-gradient(to right, hsl(var(--primary)) ${pct}%, hsl(var(--border)) ${pct}%)`,
           }}
-          className="h-2 w-full cursor-pointer appearance-none rounded-full accent-primary"
+          className="h-2 w-full cursor-pointer appearance-none rounded-full accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         />
         <div
           aria-hidden="true"

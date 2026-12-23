@@ -3,7 +3,6 @@ import {
   Activity,
   AlertTriangle,
   ArrowRight,
-  Banknote,
   Boxes,
   Building2,
   CheckCheck,
@@ -14,9 +13,8 @@ import { useDashboardSummary, useRiskCases, useSuppliers } from '@/api/queries';
 import { ApiError } from '@/api/client';
 import { useAuth } from '@/auth/AuthProvider';
 import { PageHeader } from '@/components/patterns';
-import { Button, Card, ErrorState, Money } from '@/components/ui';
-import { Skeleton } from '@/components/ui/Spinner';
-import { ChartCard } from '@/components/patterns';
+import { Button, Card, ErrorState, formatMoney, type MoneyValue } from '@/components/ui';
+import { compactInr } from '@/lib/format';
 import { ExposureBars } from '@/features/overview/charts/ExposureBars';
 import { PipelineBars } from '@/features/overview/charts/PipelineBars';
 import { RecoveryRadial } from '@/features/overview/charts/RecoveryRadial';
@@ -25,8 +23,9 @@ import { RiskLevelStack, SupplierMixChart } from '@/features/overview/charts/Sup
 import { LatestCasesFeed, PendingApprovalList } from '@/features/overview/CaseLists';
 import { KpiCard } from '@/features/overview/KpiCard';
 import { CasesTrendChart, ExposureTrendChart } from '@/features/overview/TrendCharts';
+import { OverviewSection } from '@/features/overview/OverviewSection';
 import { Widget } from '@/features/overview/Widget';
-import { greeting, hasTrend, trendDelta } from '@/features/overview/format';
+import { deltaLabel, greeting, hasTrend, trendDelta } from '@/features/overview/format';
 import {
   groupSuppliers,
   isOpenCase,
@@ -40,13 +39,25 @@ import {
 } from '@/lib/overviewStats';
 
 const KPI_LABELS = [
-  'Suppliers',
-  'Open POs',
-  'Active shipments',
   'Exposure',
   'Open risk cases',
   'Recovered value',
+  'Suppliers',
+  'Open POs',
+  'Active shipments',
 ] as const;
+
+/** Compact currency (₹44.75L style) that never touches the tile edge; the full value is in the tooltip and read by screen readers. */
+function CompactMoney({ value }: { value: MoneyValue }) {
+  const full = formatMoney(value);
+  const n = Number(value.amount);
+  return (
+    <span title={full} className="tabular-nums">
+      <span aria-hidden="true">{value.currency === 'INR' && Number.isFinite(n) ? compactInr(n) : full}</span>
+      <span className="sr-only">{full}</span>
+    </span>
+  );
+}
 
 const KPI_GRID = 'grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6';
 
@@ -55,7 +66,7 @@ function LivePulse({ updatedAt }: { updatedAt: number }) {
     ? new Date(updatedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
     : '—';
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-medium text-emerald-600 ring-1 ring-emerald-500/20 dark:text-emerald-400">
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-medium text-emerald-700 ring-1 ring-emerald-500/20 dark:text-emerald-400">
       <span className="relative flex h-2 w-2">
         <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60 motion-reduce:animate-none" />
         <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
@@ -65,16 +76,16 @@ function LivePulse({ updatedAt }: { updatedAt: number }) {
   );
 }
 
+const toChip = (d: NonNullable<ReturnType<typeof trendDelta>>) => ({
+  value: deltaLabel(d),
+  direction: d.up ? ('up' as const) : ('down' as const),
+  tone: d.up ? ('bad' as const) : ('good' as const),
+});
+
 const viewAll = (to: string, label: string) => (
-  <Link to={to} className="text-xs font-medium text-primary hover:underline">
+  <Link to={to} className="text-xs font-medium text-primary hover:underline rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
     {label}
   </Link>
-);
-
-const chip = (icon: React.ReactNode, text: string, cls: string) => (
-  <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ${cls}`}>
-    {icon} {text}
-  </span>
 );
 
 export default function ExecutiveOverview() {
@@ -131,159 +142,157 @@ export default function ExecutiveOverview() {
         </Card>
       ) : (
         <>
-          <section aria-label="Key metrics" className={KPI_GRID}>
+          <section aria-label="Key metrics" data-tour="overview-kpis" className={KPI_GRID}>
             {isPending || !data ? (
               KPI_LABELS.map((l) => <KpiCard key={l} label={l} value={null} icon={null} tone="violet" loading />)
             ) : (
               <>
-                <KpiCard label="Suppliers" value={data.suppliers} icon={<Building2 />} tone="violet" hint="In your network" />
-                <KpiCard label="Open POs" value={data.open_pos} icon={<Boxes />} tone="sky" hint="Awaiting delivery" />
-                <KpiCard label="Active shipments" value={data.active_shipments} icon={<Truck />} tone="indigo" hint="In transit" />
                 <KpiCard
                   label="Exposure"
-                  value={<Money value={data.exposure} />}
+                  value={<CompactMoney value={data.exposure} />}
                   icon={<AlertTriangle />}
                   tone="rose"
-                  trend={data.exposure_trend}
-                  delta={
-                    expDelta
-                      ? { value: `${expDelta.pct}%`, direction: expDelta.up ? 'up' : 'down', tone: expDelta.up ? 'bad' : 'good' }
-                      : undefined
-                  }
-                  hint={expDelta ? 'vs. period start' : undefined}
+                  to="/risk"
+                  delta={expDelta ? toChip(expDelta) : undefined}
+                  hint={expDelta ? 'vs. period start' : 'View risk cases'}
                 />
                 <KpiCard
                   label="Open risk cases"
-                  value={
-                    <Link to="/risk" className="text-primary hover:underline">
-                      {data.open_cases}
-                    </Link>
-                  }
+                  value={data.open_cases}
                   icon={<Activity />}
                   tone="amber"
-                  trend={data.cases_trend}
-                  delta={
-                    caseDelta
-                      ? { value: `${caseDelta.pct}%`, direction: caseDelta.up ? 'up' : 'down', tone: caseDelta.up ? 'bad' : 'good' }
-                      : undefined
-                  }
+                  to="/risk"
+                  delta={caseDelta ? toChip(caseDelta) : undefined}
                   hint={caseDelta ? 'vs. period start' : 'View risk cases'}
                 />
                 <KpiCard
                   label="Recovered value"
-                  value={<Money value={data.recovered_value} />}
+                  value={<CompactMoney value={data.recovered_value} />}
                   icon={<ShieldCheck />}
                   tone="emerald"
-                  hint={rate != null ? `${rate}% recovery rate` : undefined}
+                  to="/risk?status=RECOVERED"
+                  hint={rate != null ? `${rate}% recovery rate` : 'View recovered cases'}
                 />
+                <KpiCard label="Suppliers" value={data.suppliers} icon={<Building2 />} tone="violet" to="/suppliers" hint="In your network" />
+                <KpiCard label="Open POs" value={data.open_pos} icon={<Boxes />} tone="sky" hint="Awaiting delivery" />
+                <KpiCard label="Active shipments" value={data.active_shipments} icon={<Truck />} tone="indigo" hint="In transit" />
               </>
             )}
           </section>
 
-          <section aria-label="Trends" className="grid grid-cols-1 gap-4 lg:grid-cols-5">
-            <ChartCard
-              title="Exposure trend"
-              description="Value of purchase orders exposed to open disruptions"
-              className="lg:col-span-3"
-              legend={chip(<Banknote aria-hidden="true" className="h-3 w-3" />, 'Exposure', 'bg-primary/10 text-primary')}
+          <OverviewSection
+            title="Risk posture"
+            description="Where open cases stand today and how the caseload is moving."
+            gridClass="md:grid-cols-2 2xl:grid-cols-4"
+          >
+            <Widget
+              title="Open cases by severity"
+              description={sample(casesPartial, caseRows.length, cases.data?.count) ?? 'Cases that still need action'}
+              footer={viewAll('/risk', 'View open cases')}
+              isPending={cases.isPending}
+              isError={cases.isError}
+              onRetry={() => void cases.refetch()}
+              empty={openCases.length === 0 ? { title: 'No open cases', description: 'Nothing needs action right now.' } : null}
+              skeleton="h-64"
             >
-              {isPending || !data ? (
-                <div data-testid="chart-skeleton">
-                  <Skeleton className="h-72 w-full rounded-xl" />
-                </div>
-              ) : emptyTrends || !hasTrend(data.exposure_trend) ? (
-                <EmptyTrend text="Exposure history will appear once disruptions are tracked." />
-              ) : (
-                <ExposureTrendChart data={data.exposure_trend} />
-              )}
-            </ChartCard>
-            <ChartCard
+              <SeverityDonut data={sev} />
+            </Widget>
+            <Widget
+              title="Cases by status"
+              description="Pipeline from detection to recovery"
+              footer={viewAll('/risk', 'Open Risk Command Center')}
+              isPending={cases.isPending}
+              isError={cases.isError}
+              onRetry={() => void cases.refetch()}
+              empty={caseRows.length === 0 ? { title: 'No risk cases yet', description: 'Cases appear when a disruption is detected.' } : null}
+              skeleton="h-64"
+            >
+              <PipelineBars data={pipelineCounts(caseRows)} />
+            </Widget>
+            <Widget
               title="Risk cases trend"
               description="Open cases over time"
-              className="lg:col-span-2"
-              legend={chip(
-                <Activity aria-hidden="true" className="h-3 w-3" />,
-                'Cases',
-                'bg-amber-500/10 text-amber-600 dark:text-amber-400',
-              )}
+              skeletonTestId="chart-skeleton"
+              isPending={isPending || !data}
+              isError={false}
+              empty={
+                data && (emptyTrends || !hasTrend(data.cases_trend))
+                  ? { title: 'No trend data yet', description: 'Case history will appear once risk cases are opened.' }
+                  : null
+              }
+              skeleton="h-64"
             >
-              {isPending || !data ? (
-                <div data-testid="chart-skeleton">
-                  <Skeleton className="h-72 w-full rounded-xl" />
-                </div>
-              ) : emptyTrends || !hasTrend(data.cases_trend) ? (
-                <EmptyTrend text="Case history will appear once risk cases are opened." />
-              ) : (
-                <CasesTrendChart data={data.cases_trend} />
+              {data && <CasesTrendChart data={data.cases_trend} />}
+            </Widget>
+            <Widget
+              title="Recovery rate"
+              description="Recovered value vs. value still exposed"
+              footer={viewAll('/risk?status=RECOVERED', 'View recovered cases')}
+              isPending={isPending}
+              isError={false}
+              empty={rate == null ? { title: 'No recovery data yet', description: 'Shown once exposure or recovered value is recorded.' } : null}
+              skeleton="h-64"
+            >
+              {data && rate != null && (
+                <RecoveryRadial pct={rate} recovered={Number(data.recovered_value.amount)} exposed={Number(data.exposure.amount)} />
               )}
-            </ChartCard>
-          </section>
+            </Widget>
+          </OverviewSection>
+
+          <OverviewSection
+            title="Recovery and exposure"
+            description="Value at risk over time and the suppliers that carry it."
+            gridClass="md:grid-cols-2 lg:grid-cols-4"
+          >
+            <Widget
+              title="Exposure trend"
+              description="Value of purchase orders exposed to open disruptions"
+              className="md:col-span-2"
+              skeletonTestId="chart-skeleton"
+              isPending={isPending || !data}
+              isError={false}
+              empty={
+                data && (emptyTrends || !hasTrend(data.exposure_trend))
+                  ? { title: 'No trend data yet', description: 'Exposure history will appear once disruptions are tracked.' }
+                  : null
+              }
+              skeleton="h-72"
+            >
+              {data && <ExposureTrendChart data={data.exposure_trend} />}
+            </Widget>
+            <Widget
+              title="Top suppliers by exposure"
+              description="Open cases only"
+              footer={viewAll('/suppliers', 'All suppliers')}
+              isPending={cases.isPending}
+              isError={cases.isError}
+              onRetry={() => void cases.refetch()}
+              empty={topSuppliersByExposure(caseRows).length === 0 ? { title: 'No exposed suppliers', description: 'No open cases carry exposure.' } : null}
+              skeleton="h-56"
+            >
+              <ExposureBars data={topSuppliersByExposure(caseRows)} />
+            </Widget>
+            <Widget
+              title="Suppliers by risk level"
+              description={sample(suppliersPartial, supplierRows.length, suppliers.data?.count) ?? 'Current risk rating'}
+              footer={viewAll('/suppliers', 'Browse suppliers')}
+              isPending={suppliers.isPending}
+              isError={suppliers.isError}
+              onRetry={() => void suppliers.refetch()}
+              empty={supplierRows.length === 0 ? { title: 'No suppliers yet' } : null}
+              skeleton="h-56"
+            >
+              <RiskLevelStack data={riskLevelCounts(supplierRows)} />
+            </Widget>
+          </OverviewSection>
         </>
       )}
 
-      <section aria-label="Case insights" className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-        <Widget
-          title="Open cases by severity"
-          description={sample(casesPartial, caseRows.length, cases.data?.count) ?? 'Cases that still need action'}
-          isPending={cases.isPending}
-          isError={cases.isError}
-          onRetry={() => void cases.refetch()}
-          empty={openCases.length === 0 ? { title: 'No open cases', description: 'Nothing needs action right now.' } : null}
-          skeleton="h-64"
-        >
-          <SeverityDonut data={sev} />
-        </Widget>
-        <Widget
-          title="Cases by status"
-          description="Pipeline from detection to recovery"
-          className="xl:col-span-1"
-          isPending={cases.isPending}
-          isError={cases.isError}
-          onRetry={() => void cases.refetch()}
-          empty={caseRows.length === 0 ? { title: 'No risk cases yet', description: 'Cases appear when a disruption is detected.' } : null}
-          skeleton="h-64"
-        >
-          <PipelineBars data={pipelineCounts(caseRows)} />
-        </Widget>
-        <Widget
-          title="Recovery rate"
-          description="Recovered value vs. value still exposed"
-          className="md:col-span-2 xl:col-span-1"
-          isPending={isPending}
-          isError={false}
-          empty={rate == null ? { title: 'No recovery data yet', description: 'Shown once exposure or recovered value is recorded.' } : null}
-          skeleton="h-64"
-        >
-          {data && rate != null && (
-            <RecoveryRadial pct={rate} recovered={Number(data.recovered_value.amount)} exposed={Number(data.exposure.amount)} />
-          )}
-        </Widget>
-      </section>
-
-      <section aria-label="Supplier insights" className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-        <Widget
-          title="Top suppliers by exposure"
-          description="Open cases only"
-          isPending={cases.isPending}
-          isError={cases.isError}
-          onRetry={() => void cases.refetch()}
-          legend={viewAll('/suppliers', 'All suppliers')}
-          empty={topSuppliersByExposure(caseRows).length === 0 ? { title: 'No exposed suppliers', description: 'No open cases carry exposure.' } : null}
-          skeleton="h-56"
-        >
-          <ExposureBars data={topSuppliersByExposure(caseRows)} />
-        </Widget>
-        <Widget
-          title="Suppliers by risk level"
-          description={sample(suppliersPartial, supplierRows.length, suppliers.data?.count) ?? 'Current risk rating'}
-          isPending={suppliers.isPending}
-          isError={suppliers.isError}
-          onRetry={() => void suppliers.refetch()}
-          empty={supplierRows.length === 0 ? { title: 'No suppliers yet' } : null}
-          skeleton="h-56"
-        >
-          <RiskLevelStack data={riskLevelCounts(supplierRows)} />
-        </Widget>
+      <OverviewSection
+        title="Network and activity"
+        description="Where the supplier base is concentrated and what needs a decision."
+        gridClass="items-start md:grid-cols-2 xl:grid-cols-3"
+      >
         <Widget
           title="Suppliers by category / region"
           description="Where the network is concentrated"
@@ -296,19 +305,16 @@ export default function ExecutiveOverview() {
         >
           <SupplierMixChart byCategory={groupSuppliers(supplierRows, 'category')} byCountry={groupSuppliers(supplierRows, 'country')} />
         </Widget>
-      </section>
-
-      <section aria-label="Activity" className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Widget
           title="Pending approvals"
           description={cases.data ? `${pending.length} awaiting a decision` : 'Recommendations awaiting a decision'}
-          legend={viewAll('/approvals', 'Open approvals')}
+          footer={viewAll('/approvals', 'Open approvals')}
           isPending={cases.isPending}
           isError={cases.isError}
           onRetry={() => void cases.refetch()}
           skeleton="h-56"
         >
-          <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-violet-500/10 px-3 py-1 text-sm font-semibold text-violet-600 dark:text-violet-400">
+          <div className="mb-3 inline-flex items-center gap-2 self-start rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-primary">
             <CheckCheck aria-hidden="true" className="h-4 w-4" />
             <span data-testid="pending-count">{pending.length}</span>
             <span className="font-normal">pending</span>
@@ -318,24 +324,15 @@ export default function ExecutiveOverview() {
         <Widget
           title="Latest disruptions"
           description="Most recent risk cases"
-          legend={viewAll('/risk', 'View all')}
+          footer={viewAll('/risk', 'View all')}
           isPending={cases.isPending}
           isError={cases.isError}
           onRetry={() => void cases.refetch()}
           skeleton="h-56"
         >
-          <LatestCasesFeed cases={latestCases(caseRows)} />
+          <LatestCasesFeed cases={latestCases(caseRows, 5)} />
         </Widget>
-      </section>
-    </div>
-  );
-}
-
-function EmptyTrend({ text }: { text: string }) {
-  return (
-    <div className="flex h-72 flex-col items-center justify-center gap-1 text-center">
-      <h3 className="text-base font-semibold">No trend data yet</h3>
-      <p className="max-w-sm text-sm text-muted">{text}</p>
+      </OverviewSection>
     </div>
   );
 }

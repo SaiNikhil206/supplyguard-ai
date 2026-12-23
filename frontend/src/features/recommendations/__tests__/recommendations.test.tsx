@@ -58,11 +58,13 @@ describe('AI Recommendations', () => {
     expect(screen.queryByRole('article')).not.toBeInTheDocument();
   });
 
-  it('lists pickable cases without ?case', async () => {
-    renderWithProviders({ path: '/recommendations' });
-    const link = await screen.findByRole('link', { name: /View options for RC-000045/ });
-    expect(link).toHaveAttribute('href', '/recommendations?case=RC-000045');
-    expect(screen.queryByText(/RC-000044/)).not.toBeInTheDocument();
+  it('opens with the first pickable case selected when ?case is missing', async () => {
+    const { router } = renderWithProviders({ path: '/recommendations' });
+    expect(await screen.findByRole('link', { name: 'Go to approval' })).toHaveAttribute(
+      'href',
+      '/approvals?case=RC-000045',
+    );
+    expect(router.state.location.search).toBe('?case=RC-000045');
   });
 
   it('shows an error state for an unknown case', async () => {

@@ -24,8 +24,8 @@ describe('SupplierDetail page', () => {
     expect(screen.getByText('SUP-1008')).toBeInTheDocument();
     expect(screen.getByText(`${detail.country} · ${detail.category}`)).toBeInTheDocument();
     expect(screen.getByText('Active')).toBeInTheDocument();
-    // Supplier has no stored risk score: the meter is hidden, the risk level badge stays.
-    expect(screen.queryByRole('meter', { name: 'Risk score' })).not.toBeInTheDocument();
+    // Section E (R-28) fills risk_score, so the meter shows the computed score.
+    expect(screen.getByRole('meter', { name: 'Risk score' })).toHaveAttribute('aria-valuenow');
     expect(screen.getByRole('link', { name: detail.contact_email })).toHaveAttribute(
       'href',
       `mailto:${detail.contact_email}`,

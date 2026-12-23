@@ -20,6 +20,9 @@ import {
   Skeleton,
   toast,
 } from '@/components/ui';
+import { cn } from '@/lib/utils';
+import { GRID_FILL, fillSpan } from '@/features/admin/ui/gridFill';
+import { LIST_COLS } from './layout';
 import { useLifecycleSuppliers, useOffboardings, useSetChecklistItem, useStartOffboarding } from './api';
 import { canManageOffboarding, checklistProgress } from './logic';
 import type { Offboarding } from './types';
@@ -100,11 +103,11 @@ function StartDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: 
   );
 }
 
-function OffboardingCard({ o, canEdit }: { o: Offboarding; canEdit: boolean }) {
+function OffboardingCard({ o, canEdit, className }: { o: Offboarding; canEdit: boolean; className?: string }) {
   const toggle = useSetChecklistItem();
   const { done, total, pct } = checklistProgress(o);
   return (
-    <li className="space-y-3 rounded-2xl border border-border/60 bg-card p-4 shadow-soft" data-testid="offboarding">
+    <li className={cn(className, "space-y-3 rounded-2xl border border-border/60 bg-card p-4 shadow-soft")} data-testid="offboarding">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h3 className="text-sm font-semibold text-foreground">{o.supplier_name}</h3>
@@ -127,10 +130,10 @@ function OffboardingCard({ o, canEdit }: { o: Offboarding; canEdit: boolean }) {
       <ul className="space-y-1.5">
         {o.checklist.map((c) => (
           <li key={c.key}>
-            <label className="flex items-center gap-2 text-sm text-foreground">
+            <label className="flex min-h-6 items-center gap-2 text-sm text-foreground">
               <input
                 type="checkbox"
-                className="h-4 w-4 accent-[hsl(var(--primary))]"
+                className="h-4 w-4 accent-[hsl(var(--primary))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 checked={c.done}
                 disabled={!canEdit || toggle.isPending}
                 onChange={(e) => toggle.mutate({ id: o.id, key: c.key, done: e.target.checked }, { onError: () => toast.error('Could not update the checklist.') })}
@@ -165,11 +168,11 @@ export function OffboardingTab() {
         )}
       </div>
       {q.data.length === 0 ? (
-        <EmptyState title="No offboardings" description="Nobody is being offboarded right now." />
+        <EmptyState icon={<LogOut />} title="No offboardings" description="Nobody is being offboarded right now." />
       ) : (
-        <ul className="grid gap-4 lg:grid-cols-2">
-          {q.data.map((o) => (
-            <OffboardingCard key={o.id} o={o} canEdit={canEdit} />
+        <ul className={GRID_FILL}>
+          {q.data.map((o, i) => (
+            <OffboardingCard key={o.id} o={o} canEdit={canEdit} className={fillSpan(i, q.data.length, LIST_COLS)} />
           ))}
         </ul>
       )}

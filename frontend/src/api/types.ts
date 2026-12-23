@@ -94,6 +94,10 @@ export interface Supplier {
   risk_level: RiskLevel;
   /** No such column on Supplier: only present if the API computes one. UI falls back to risk_level. */
   risk_score?: number | null; // 0-100
+  /** FR-04/05/06 additive fields (API_CONTRACT_CHANGES.md E, PROPOSED). null band = score hidden or never computed. */
+  risk_band?: RiskLevel | null;
+  risk_rising?: boolean;
+  single_source?: boolean;
   open_po_count: number; // annotation: OPEN purchase orders
   on_time_delivery_pct: number; // 0-100
 }
@@ -126,6 +130,8 @@ export interface SupplierDetail extends Supplier {
 export interface SupplierFilters {
   status?: SupplierStatus;
   risk_level?: RiskLevel;
+  risk_rising?: boolean;
+  single_source?: boolean;
   search?: string;
   page?: number;
   page_size?: number;
@@ -323,6 +329,18 @@ export interface Execution {
   finished_at: string | null;
   error: string | null;
   retryable: boolean; // Execution.retryable property
+  /** API contract change K (FR-21, PROPOSED): write-back verification, set after the ERP sync. Absent on older payloads. */
+  verification_status?: VerificationStatus;
+  verified_at?: string | null; // null while PENDING
+  mismatch_details?: MismatchDetail[] | null; // only when MISMATCH
+}
+
+export type VerificationStatus = 'PENDING' | 'VERIFIED' | 'MISMATCH';
+
+export interface MismatchDetail {
+  field: string;
+  expected: string;
+  actual: string;
 }
 
 /** From `audit.AuditEvent` rows for the case: at=timestamp, actor, action, detail=summary of `data`. */
@@ -382,4 +400,45 @@ export interface AgentSummary {
   description: string;
   status: AgentStatus;
   status_reason?: string | null;
+}
+
+// ---- Impact chain (FR-03, R-23). PROPOSED: API_CONTRACT_CHANGES.md section A ----
+export type ImpactLevel = 'EVENT' | 'SUPPLIER' | 'PURCHASE_ORDER' | 'ITEM' | 'LOCATION' | 'CUSTOMER_ORDER';
+export type ImpactNodeStatus = 'SHORTAGE' | 'AT_RISK' | 'OK' | 'UNKNOWN';
+
+export interface ImpactChainNode {
+  id: string;
+  level: ImpactLevel;
+  label: string;
+  /** Record id to link to (supplier id for SUPPLIER); equals id today. */
+  link_id: string | null;
+  parent_ids: string[];
+  /** null = unknown data, never 0; the reason is in `missing`. */
+  exposure: Money | null;
+  status: ImpactNodeStatus;
+  /** Named gaps for this node, e.g. "exposure (not apportioned by location)". */
+  missing: string[];
+  /** Real API sends decimals as strings ("35.00") and some counts as numbers. */
+  meta: Record<string, string | number | null | undefined>;
+}
+
+export interface ImpactChainLevel {
+  level: ImpactLevel;
+  available: boolean;
+  unavailable_reason: string | null;
+  nodes: ImpactChainNode[];
+}
+
+export interface ImpactExposureCheck {
+  matches: boolean;
+  node_sum: Money;
+  gap: Money;
+}
+
+export interface ImpactChain {
+  case_id: string;
+  generated_at: string;
+  total_exposure: Money;
+  exposure_check: ImpactExposureCheck;
+  levels: ImpactChainLevel[];
 }

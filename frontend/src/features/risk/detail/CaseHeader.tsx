@@ -14,7 +14,25 @@ function HeroStepper({ status }: { status: RiskCaseDetail['status'] }) {
   const steps = stepperSteps(status);
   const current = steps.indexOf(status);
   return (
-    <ol aria-hidden="true" className="flex w-full items-start">
+    <>
+    <div aria-hidden="true" data-testid="compact-stepper" className="space-y-1.5 sm:hidden">
+      <p className="text-xs text-muted">
+        Step {current + 1} of {steps.length}
+        <span className="font-semibold text-foreground"> · {STATE_LABELS[status]}</span>
+      </p>
+      <div className="flex gap-1">
+        {steps.map((s, i) => (
+          <span
+            key={s}
+            className={clsx(
+              'h-1.5 flex-1 rounded-full',
+              i < current ? 'bg-success' : i === current ? (isDanger(s) ? 'bg-danger' : 'bg-primary') : 'bg-border',
+            )}
+          />
+        ))}
+      </div>
+    </div>
+    <ol aria-hidden="true" className="hidden w-full items-start sm:flex">
       {steps.map((s, i) => {
         const done = i < current;
         const isCurrent = i === current;
@@ -49,6 +67,7 @@ function HeroStepper({ status }: { status: RiskCaseDetail['status'] }) {
         );
       })}
     </ol>
+    </>
   );
 }
 
@@ -80,7 +99,7 @@ export function CaseHeader({ detail }: { detail: RiskCaseDetail }) {
               <dt className="text-xs uppercase tracking-wide text-muted">Supplier</dt>
               <dd className="mt-1 flex items-center gap-2">
                 <Monogram name={detail.supplier_name ?? detail.supplier_id} className="h-8 w-8" />
-                <Link className="font-medium text-primary hover:underline" to={`/suppliers/${detail.supplier_id}`}>
+                <Link className="font-medium text-primary hover:underline rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" to={`/suppliers/${detail.supplier_id}`}>
                   {detail.supplier_name ?? detail.supplier_id}
                 </Link>
               </dd>
@@ -91,11 +110,11 @@ export function CaseHeader({ detail }: { detail: RiskCaseDetail }) {
                 <Money value={detail.exposure} />
               </dd>
             </div>
-            <div className="col-span-2 text-xs text-muted">
-              Created <time dateTime={detail.created_at}>{formatDateTime(detail.created_at)}</time>
-              {' · '}Updated <time dateTime={detail.updated_at}>{formatDateTime(detail.updated_at)}</time>
-            </div>
           </dl>
+          <p className="text-xs text-muted">
+            Created <time dateTime={detail.created_at}>{formatDateTime(detail.created_at)}</time>
+            {' · '}Updated <time dateTime={detail.updated_at}>{formatDateTime(detail.updated_at)}</time>
+          </p>
         </div>
         <HeroStepper status={detail.status} />
       </div>

@@ -1,4 +1,5 @@
-import { LogOut, Moon, Settings, Sun, UserRound } from 'lucide-react';
+import { Check, CircleHelp, LogOut, Moon, PanelLeft, Settings, Sun, UserRound } from 'lucide-react';
+import { useSidebarV2 } from './sidebarV2/prefs';
 import { useNavigate } from 'react-router-dom';
 import {
   DropdownMenu,
@@ -12,11 +13,14 @@ import { UserBadge } from './UserBadge';
 import { roleLabel } from './roleLabel';
 import { useAuth } from '@/auth/AuthProvider';
 import { useTheme } from '@/theme/ThemeProvider';
+import { useTour } from '@/features/tour/context';
 
 export function UserMenu() {
   const { me, signOut, hasRole } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
+  const { start } = useTour();
+  const [sidebarV2, setSidebarV2] = useSidebarV2();
   const role = me ? roleLabel(me.role) : undefined;
   return (
     <DropdownMenu>
@@ -46,6 +50,17 @@ export function UserMenu() {
         <DropdownMenuItem onSelect={toggleTheme}>
           {theme === 'dark' ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
           {theme === 'dark' ? 'Light theme' : 'Dark theme'}
+        </DropdownMenuItem>
+        <DropdownMenuItem role="menuitemcheckbox" aria-checked={sidebarV2} onSelect={() => setSidebarV2(!sidebarV2)}>
+          <PanelLeft aria-hidden="true" />
+          <span className="flex-1">Try new sidebar (beta)</span>
+          {sidebarV2 && <Check aria-hidden="true" className="text-primary" />}
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuLabel className="text-xs font-semibold text-muted">Help</DropdownMenuLabel>
+        <DropdownMenuItem onSelect={() => window.setTimeout(start, 0)}>
+          <CircleHelp aria-hidden="true" />
+          Restart tour
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem destructive onSelect={signOut}>

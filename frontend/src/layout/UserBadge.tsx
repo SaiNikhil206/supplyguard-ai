@@ -12,7 +12,7 @@ export function UserBadge({ name, tenant, role }: UserBadgeProps) {
   return (
     <div className="flex items-center gap-2.5" data-testid="user-badge">
       <Avatar className="h-9 w-9 shadow-glow">
-        <AvatarFallback aria-hidden="true" className="bg-brand-gradient text-xs font-bold text-white">
+        <AvatarFallback aria-hidden="true" className="bg-primary text-xs font-bold text-white">
           {initialsOf(name)}
         </AvatarFallback>
       </Avatar>

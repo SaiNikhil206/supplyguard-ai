@@ -17,7 +17,7 @@ export function RecommendationsSummary({ detail }: { detail: RiskCaseDetail }) {
             {detail.no_viable_option_reason}
           </p>
         )}
-        <Link className="font-medium text-primary hover:underline" to={`/recommendations?case=${encodeURIComponent(detail.id)}`}>
+        <Link className="font-medium text-primary hover:underline rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" to={`/recommendations?case=${encodeURIComponent(detail.id)}`}>
           Review in AI Recommendations <span aria-hidden="true">→</span>
         </Link>
       </CardBody>

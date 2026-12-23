@@ -5,6 +5,7 @@ import { ApiError } from '@/api/client';
 import { Badge, Button, Spinner, type BadgeTone } from '@/components/ui';
 import { cn } from '@/lib/utils';
 import { SyncStatus } from '@/features/erp/SyncStatus';
+import { VerificationBadge } from '@/features/erp/VerificationBadge';
 import { EXECUTION_LABEL, formatTime } from './format';
 
 const TONE: Record<Execution['status'], BadgeTone> = {
@@ -95,6 +96,7 @@ export function ExecutionPanel({ execution, canRetry, onNotice }: ExecutionPanel
         {execution.finished_at ? `, finished ${formatTime(execution.finished_at)}` : ''}
       </p>
       <SyncStatus execution={execution} showError={false} />
+      <VerificationBadge execution={execution} />
       {execution.error && (
         <p role="alert" className="rounded-lg bg-danger/10 p-2 text-sm text-danger">
           {execution.error}

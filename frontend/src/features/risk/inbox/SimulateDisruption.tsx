@@ -55,7 +55,7 @@ export function SimulateDisruption() {
     <div className="flex flex-col items-end gap-1">
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogTrigger asChild>
-          <Button>
+          <Button data-tour="simulate-disruption">
             <Zap aria-hidden="true" className="h-4 w-4" />
             Simulate Supplier Disruption
           </Button>

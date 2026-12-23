@@ -13,9 +13,9 @@ import {
   Input,
   Select,
   Skeleton,
+  PageHeader,
 } from "@/components/ui";
 import { AdminError } from "@/features/admin/ui/AdminError";
-import { PageHeader } from "@/features/admin/ui/PageHeader";
 import { AUDIT_ACTIONS, AUDIT_ENTITY_TYPES, actionLabel, isUuid, useAudit } from "@/api/admin/audit";
 import { AuditTable } from "@/features/admin/audit/AuditTable";
 import { TraceView } from "@/features/admin/audit/TraceView";

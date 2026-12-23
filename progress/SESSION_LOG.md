@@ -307,10 +307,15 @@ Template:
 - Addendum 2026-12-03: final test run on 26a69ed passed: execution/role files 103 passed; full backend suite (excl test_agents) 1313 passed, 0 failed, 6 skipped (Postgres row locks), SQLite only. Mock ERP started locally on 127.0.0.1:8081 for Nikhil's N-08 test.
 
 ## 2026-12-23 - uday - U-10
-- Branch: uday/U-10-execution (nothing committed or pushed this session: git is not installed on this PC)
+- Branch: uday/U-10-execution (committed and pushed at the end of the session after reinstalling Git for Windows)
 - Did: built the Boomi side of U-10 (4 HTTP ops, `SG_ES_Publish_RecoveryStatus`, `SG_PP_MockERP`, process `SG_Execute_Approved_Action`, `SG_API_Execute`), deployed API and process packages to SG-Gateway-Test, subscription six; process built through the Platform API with PowerShell scripts (a builder subagent wrote them, the advisor ran them); found that HTTP Client POST/PUT send an empty body when values come from the step Parameters tab (fix: Dynamic Document Properties upstream); gateway is a separate Windows service that needed a restart.
-- Tests (via gateway, real RUNNING executions): TC-07 core, supplier switch, split order and 11 verify/reject rows PASS with zero unintended ERP writes; ERP 422 business rule handled; all logged in boomi/TEST_LOG.md. NOT RUN: wrong Django key, Django unreachable, ERP in-flight/chaos, unsupported option, idempotent re-send.
-- Status now: in-progress (Django to Boomi leg not run end to end; needs container recreate + WORKFLOW_EXECUTION_TRIGGER)
-- Next: recreate backend container, one real approval end to end, Nikhil adds the ERP POST alias, remaining rows, then /done.
-- Blockers: Nikhil ERP POST alias + DDP fix for N-08; git missing; SG_PP_Django holds the real Django key (clear after demo).
+- Tests (via gateway, real RUNNING executions): TC-07 core, supplier switch, split order, 11 verify/reject rows, ERP 500 / timeout (TC-08) / unreachable / unknown PO / 422, in-flight, retry replay, unsupported option, Django unreachable at verify, gateway auth all PASS with zero unintended ERP writes; one real Django approval -> Boomi -> ERP -> RECOVERED run (backend container recreated with the trigger + key); all logged in boomi/TEST_LOG.md. Fixes found by the tests: ERP read timeout 30 s on `SG_HTTP_MockERP`, status -1 classification (timeout TRANSIENT vs refused DOWNSTREAM via elapsed time). NOT RUN: wrong Django key, Django down at result time, stale attempt, Event Streams down, ERP verification mismatch.
+- Status now: in-progress (needs Nikhil's ERP POST alias, then /done)
+- Next: Nikhil adds the ERP POST alias in mock-erp and N-20, repoint SG_HTTP_MockERP after N-20, rerun the ERP rows against the real ERP, then /done.
+- Blockers: Nikhil ERP POST alias + DDP fix for N-08; SG_PP_Django holds the real Django key as its default (clear after demo, revoke key 1).
 - Models used: advisor sonnet 5.5; builder subagent x1 (resumed several times).
+
+## 2026-12-04 - roop - December enhancement plan (R-26)
+- Review-only research and BRD V2 package in `docs/proposals/2026-12-enhancement/` (20 docs, screenshots, research notes). Baseline `collaboration` 325a7f3.
+- Key finding: ERP execution is stubbed at baseline. Verdict: feasible with cuts (about 246 of 486 h).
+- Roop approved V2 on 4 Dec. Added R-23, R-24, R-25, R-26 to ROOP.md. Cross-team items wait for Nikhil and Uday.

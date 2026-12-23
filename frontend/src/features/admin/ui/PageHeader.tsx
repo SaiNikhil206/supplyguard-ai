@@ -15,7 +15,7 @@ export function PageHeader({
   children?: ReactNode;
 }) {
   return (
-    <header className="space-y-5 animate-in fade-in slide-in-from-bottom-1 duration-200">
+    <header data-tour="page-header" className="space-y-5 animate-in fade-in slide-in-from-bottom-1 duration-200">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-1">
           <p className="text-xs font-semibold uppercase tracking-wider text-primary">

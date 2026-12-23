@@ -6,7 +6,9 @@ import { AffectedPosTable } from '@/features/risk/detail/AffectedPosTable';
 import { AnalysisSlot } from '@/features/risk/detail/AnalysisSlot';
 import { ApprovalsExecutions } from '@/features/risk/detail/ApprovalsExecutions';
 import { CaseDetailSkeleton } from '@/features/risk/detail/CaseDetailSkeleton';
+import { CaseActionBar } from '@/features/risk/detail/CaseActionBar';
 import { CaseHeader } from '@/features/risk/detail/CaseHeader';
+import { ImpactChainCard } from '@/features/risk/detail/ImpactChainCard';
 import { EventCard } from '@/features/risk/detail/EventCard';
 import { RecommendationsSummary } from '@/features/risk/detail/RecommendationsSummary';
 import { StatusTimeline } from '@/features/risk/detail/StatusTimeline';
@@ -17,7 +19,7 @@ export default function RiskCaseDetail() {
 
   const crumb = (
     <nav aria-label="Breadcrumb" className="mb-4 text-sm text-muted">
-      <Link className="hover:underline" to="/risk">
+      <Link className="hover:underline rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" to="/risk">
         Risk Command Center
       </Link>
       <span aria-hidden="true"> / </span>
@@ -44,7 +46,7 @@ export default function RiskCaseDetail() {
           {crumb}
           <ErrorState title="Risk case not found" message={`No risk case with id ${id} exists for your tenant.`} />
           <p className="text-center">
-            <Link className="text-primary hover:underline" to="/risk">
+            <Link className="text-primary hover:underline rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" to="/risk">
               ← Back to Risk Command Center
             </Link>
           </p>
@@ -70,8 +72,9 @@ export default function RiskCaseDetail() {
         {crumb}
         <CaseHeader detail={d} />
       </div>
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="min-w-0 space-y-6 lg:col-span-2">
+      <div className="grid gap-6 lg:grid-cols-3 2xl:grid-cols-[minmax(0,1fr)_26rem]">
+        <div className="min-w-0 space-y-6 lg:col-span-2 2xl:col-span-1">
+          <ImpactChainCard caseId={d.id} />
           <AnalysisSlot caseId={d.id} status={d.status} analysis={d.analysis} />
           <AffectedPosTable pos={d.affected_pos} />
           {d.data_quality_flags && d.data_quality_flags.length > 0 && (
@@ -92,6 +95,7 @@ export default function RiskCaseDetail() {
           <ApprovalsExecutions approvals={d.approvals} executions={d.executions} />
         </div>
       </div>
+      <CaseActionBar detail={d} />
     </div>
   );
 }

@@ -1,7 +1,10 @@
 import type { Role } from '@/api/types';
 import {
   OFFBOARDING_ROLES,
+  REQUIRED_DOCUMENT_TYPES,
   STAGES,
+  STAGE_ROLES,
+  type DocumentCheckItem,
   type DocumentStatus,
   type LifecycleStage,
   type LifecycleSupplier,
@@ -89,3 +92,29 @@ export function computeKpis(
     avgScore: scores.length ? String(Math.round(scores.reduce((a, b) => a + b, 0) / scores.length)) : '-',
   };
 }
+
+/** Legal moves for a stage request: Prospect/Onboarding -> Qualified -> Active. Anything else is not requestable. */
+export function nextStageFor(stage: LifecycleStage): LifecycleStage | null {
+  if (stage === 'PROSPECT' || stage === 'ONBOARDING') return 'QUALIFICATION';
+  if (stage === 'QUALIFICATION') return 'ACTIVE';
+  return null;
+}
+
+export function requestActionLabel(stage: LifecycleStage): string | null {
+  const next = nextStageFor(stage);
+  return next === 'QUALIFICATION' ? 'Request qualification' : next === 'ACTIVE' ? 'Request activation' : null;
+}
+
+export function canRequestStage(role: Role | undefined): boolean {
+  return !!role && STAGE_ROLES.includes(role);
+}
+
+/** One row per required document type; a type with no record counts as MISSING. */
+export function documentCheck(docs: SupplierDocument[], supplierId: string): DocumentCheckItem[] {
+  return REQUIRED_DOCUMENT_TYPES.map((type) => {
+    const d = docs.find((x) => x.supplier_id === supplierId && x.type === type);
+    return { type, status: d?.status ?? 'MISSING', expires_on: d?.expires_on ?? null };
+  });
+}
+
+export const failingDocuments = (items: DocumentCheckItem[]) => items.filter((i) => i.status !== 'VALID');

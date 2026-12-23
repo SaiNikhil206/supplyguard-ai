@@ -38,12 +38,12 @@ const label = (r: string) =>
     .join(" ");
 
 const ROLE_STYLE: Record<string, string> = {
-  ADMIN: "bg-rose-500/10 text-rose-600 ring-rose-500/20 dark:text-rose-400",
+  ADMIN: "bg-rose-500/10 text-rose-700 ring-rose-500/20 dark:text-rose-300",
   PROCUREMENT_MANAGER:
-    "bg-violet-500/10 text-violet-600 ring-violet-500/20 dark:text-violet-400",
-  OPS_MANAGER: "bg-sky-500/10 text-sky-600 ring-sky-500/20 dark:text-sky-400",
+    "bg-primary/10 text-primary ring-primary/20 dark:text-primary",
+  OPS_MANAGER: "bg-slate-500/10 text-slate-700 ring-slate-500/20 dark:text-slate-300",
   VIEWER:
-    "bg-slate-500/10 text-slate-600 ring-slate-500/20 dark:text-slate-300",
+    "bg-slate-500/10 text-slate-700 ring-slate-500/20 dark:text-slate-300",
 };
 
 const initials = (name: string) =>

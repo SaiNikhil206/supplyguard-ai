@@ -7,21 +7,23 @@ import { useRiskCases } from '@/api/queries';
 import { useClampPage } from '@/api/useClampPage';
 import type { RiskCaseState, Severity } from '@/api/types';
 import { useAuth } from '@/auth/AuthProvider';
-import { Button, EmptyState, ErrorState, Skeleton, toast } from '@/components/ui';
-import { PageHeader } from '../ui';
+import { Button, EmptyState, ErrorState, PageHeader, Skeleton, toast } from '@/components/ui';
 import { CaseFilters } from './CaseFilters';
 import { SEVERITIES, STATES } from './filterOptions';
+import { CaseCardList } from './CaseCardList';
 import { CaseTable } from './CaseTable';
 import { clockTime } from './format';
 import { Pagination } from './Pagination';
 import { SeveritySummary } from './SeveritySummary';
 import { SimulateDisruption } from './SimulateDisruption';
+import { useIsNarrow } from './useMediaQuery';
 import { useNewCases } from './useNewCases';
 
 export const POLL_MS = 3000;
 const PAGE_SIZE = 10;
 
 export function RiskInbox() {
+  const narrow = useIsNarrow();
   const [params, setParams] = useSearchParams();
   const { hasRole } = useAuth();
 
@@ -128,7 +130,11 @@ export function RiskInbox() {
   } else {
     body = (
       <div className="space-y-3">
-        <CaseTable items={data.results} fresh={fresh} now={now} />
+        {narrow ? (
+          <CaseCardList items={data.results} fresh={fresh} now={now} />
+        ) : (
+          <CaseTable items={data.results} fresh={fresh} now={now} />
+        )}
         <Pagination page={page} pageSize={PAGE_SIZE} count={data.count} onPage={setPage} />
       </div>
     );
@@ -139,7 +145,8 @@ export function RiskInbox() {
       <PageHeader
         eyebrow="Risk operations"
         title="Risk Command Center"
-        description={
+        description="Every disruption case across your suppliers, newest first, with exposure and status."
+        meta={
           <span data-testid="live-indicator" className="inline-flex items-center gap-2 text-sm">
             {isError && data ? (
               'Update failed - retrying'

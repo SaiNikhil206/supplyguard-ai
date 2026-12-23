@@ -53,7 +53,7 @@ function List({ title, items, ordered }: { title: string; items: string[]; order
   );
 }
 
-const MEDAL = ['', 'bg-amber-400/20 text-amber-600', 'bg-slate-400/20 text-slate-500', 'bg-orange-700/15 text-orange-700'];
+const MEDAL = ['', 'bg-primary/15 text-primary', 'bg-slate-400/20 text-slate-600 dark:text-slate-300', 'bg-slate-400/15 text-slate-600 dark:text-slate-300'];
 
 export function OptionCard({ rec }: { rec: Recommendation }) {
   const unsupported = isUnsupported(rec);

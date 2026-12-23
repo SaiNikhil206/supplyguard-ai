@@ -259,3 +259,191 @@
 - **Done in:** cfa147b
 - **Notes:** Added 2026-12-01 at Roop's request (nothing is hosted; U-12 backend hosting is Uday's). Plan: piece | runs as | model / effort | branch -- vercel config + docs + prod-build check | nested session | sonnet / medium | `roop/R-19-vercel-frontend--config`.
 
+### R-20: Calm color pass + keyboard accessibility
+- **Status:** done
+- **Sprint:** S5 (1-7 Dec) | **Est:** 1d | **Depends:** R-14
+- **Branch:** `roop/R-20-calm-a11y`
+- **Model hint:** sonnet / medium
+- **Deliverables:** neutral UI chrome (sidebar icons, KPI tile icons, cards, tabs) with one brand accent; color reserved for meaning (severity, status, ERP state, deltas, blocked/failed); charts single-hue except severity/status charts; full keyboard use: skip-to-content link, visible focus rings everywhere, logical tab order, Escape closes dialogs/menus, arrow keys in tabs/menus, keyboard-operable lifecycle board/checklist and capability controls, no keyboard traps; WCAG 2.1 AA contrast.
+- **Acceptance:**
+  - [x] Non-semantic decoration uses neutral tones; color appears only where the user must notice something (severity, status, alerts) - `nav.ts` per-item tones removed, `SidebarNav` neutral tiles with one indigo accent, semantic severity/status tokens in `index.css`; reviewer-lite APPROVE (3 Dec); preview checked
+  - [x] Every interactive element is reachable and operable by keyboard with a visible focus ring; skip link works - skip link to `<main id="main">` in `AppShell.tsx`, `RouteAnnouncer.tsx`; tests "tab order starts: skip link -> nav -> header controls -> main", "skip link moves focus to main"; no positive tabIndex (asserted)
+  - [x] Dialogs trap focus and return it on close; Escape closes dialogs and menus - Radix Dialog/Sheet; tests "dialog traps focus, closes on Escape and returns focus to its trigger", "user menu opens with Enter and closes with Escape"
+  - [x] Vitest keyboard tests (tab order on shell, skip link, dialog focus) and an axe check on main pages; build, lint, tests green - `src/test/a11y.test.tsx` (vitest-axe on Overview, Risk, Lifecycle, AI Usage), token contrast test; test-runner 3 Dec: lint, typecheck, 362/362, build PASS; colors session after contrast fix 374/374
+- **Done in:** 0fbd8b2
+- **Notes:** Roop 2026-12-01: "many colors might distract users; show color only where they need to see concerns; add keyboard accessibility." Keep v3 layout and light sidebar; not the flat v2 (rejected as too basic). Plan: piece | runs as | model / effort | branch -- calm colors (tokens, components/ui, SidebarNav/nav icons, KPI tiles, chart palettes) | nested session | sonnet / medium | `roop/R-20-calm-a11y--colors` ; keyboard a11y (AppShell skip link, focus mgmt, widgets, tests) | nested session | sonnet / medium | `roop/R-20-calm-a11y--keyboard` ; run suites | test-runner | haiku / low ; review | reviewer-lite | sonnet / medium. Follow-up (BRD V2, approved 4 Dec): WCAG 2.2 AA delta (NFR-05: 24 px targets, focus not obscured, dragging alternative, consistent help, redundant entry, accessible authentication), about 4 h, tracked under R-26 notes / UI_UX_IMPROVEMENT_PLAN.md.
+
+### R-23: Impact chain view on case detail
+- **Status:** review
+- **Sprint:** S4 (8-14 Dec) | **Est:** 3d | **Depends:** R-22, N-04 (done)
+- **Branch:** `roop/R-23-impact-chain`
+- **Model hint:** sonnet / medium (UI, serializers, tests); opus / medium only if the chain needs a new model
+- **Deliverables:**
+  - `GET /risk-cases/{id}/impact-chain` in `backend/apps/portal/` (tenant-scoped, all 4 user roles), built from `RiskCase.impact` and `AffectedPO`; nodes event > supplier > POs > items > plants/locations > customer orders, each with exposure. Missing data is stated per node, never invented.
+  - Chain component on `pages/RiskCaseDetail.tsx`: keyboard-navigable tree (arrow keys, Enter to expand), text alternative for the exposure figures, MSW handler matching the contract.
+  - Seed check: if customer-order data is absent in the seed, show "not in ERP data" and record the gap in Notes.
+- **Acceptance:**
+  - [ ] Shape matches API_CONTRACT_CHANGES.md as signed in CONTRACTS
+  - [x] Foreign or unknown case id returns the same 404 (NFR-01); pytest names recorded - `test_foreign_id_same_404_as_unknown` (see Notes)
+  - [x] Exposure per node sums to the case exposure, or the gap is shown - `test_totals_match`, `test_totals_gap`; EVENT/SUPPLIER roll up from POs (2780a71); UI `chain-gap` note
+  - [x] Vitest for expand/collapse and keyboard use; axe clean on the page - `ImpactChain.test.tsx` keyboard tree, single tab stop incl. supplier row, axe; `realContract` on `real-impact-chain.json` (23e1d97)
+  - [x] Screenshot saved at `docs/evidence/impact-chain.png` (mock mode, RC-000045, 4 Dec)
+- **Done in:** -
+- **Notes:** Implements FR-03. Started 2026-12-04 against the draft endpoint (API_CONTRACT_CHANGES.md section A, PROPOSED - pending Nikhil + Uday sign-off). Plan: piece | runs as | model / effort | branch -- portal read API + pytest | nested session | sonnet / medium | `roop/R-23-impact-chain--api` ; chain component + MSW + Vitest/axe | nested session | sonnet / medium | `roop/R-23-impact-chain--ui` ; run suites | test-runner | haiku / low ; review | reviewer-lite | sonnet / medium. Cut-down version: read API plus one component reusing case-detail data. Progress 4 Dec: API (`backend/apps/portal/impact_chain.py`) and UI (`ImpactTree.tsx`) merged on the task branch; pytest incl. `test_foreign_id_same_404_as_unknown`, `test_every_user_role_can_read`, `test_customer_orders_unavailable`, `test_totals_match`, `test_totals_gap`, `test_query_count_bounded`; Vitest keyboard tree + axe + `realContract` on `real-impact-chain.json`. Seed check: no customer-order (or plant) data in the ERP model, so that level returns `available: false` and the UI shows "Not in ERP data" (moved to 2027, R27-13). Response adds `link_id`, `missing[]`, `exposure_check{matches,node_sum,gap}` beyond the draft section A; spec updated in docs/proposals API_CONTRACT_CHANGES.md section A. Blocker: section A still needs Nikhil + Uday sign-off (with R-22), so the first acceptance box stays open.
+
+
+### R-24: My work inbox, saved views, guided empty states
+- **Status:** todo
+- **Sprint:** S5 (15-20 Dec) | **Est:** 2.5d | **Depends:** R-22, R-23 (shell), N-16 (documents, for the expiry feed)
+- **Branch:** `roop/R-24-my-work`
+- **Model hint:** sonnet / medium
+- **Deliverables:**
+  - `GET /me/work` in `apps/portal`: cases awaiting the user, approvals (managers), documents expiring within 30 days, alerts. Role-aware; tenant-scoped.
+  - "My work" page and nav entry.
+  - Saved views (filter presets) on Suppliers, Risk and Lifecycle tables. Decision first: browser storage only (no contract) or a server `SavedView`; default is browser storage.
+  - Shared `EmptyState` component with a next action, used on every list page.
+- **Acceptance:**
+  - [ ] Inbox shows only the signed-in user's role-relevant items; a VIEWER sees no approval items
+  - [ ] Expiring-document item appears at 30 days and not at 31
+  - [ ] Saved view can be saved, applied and deleted; survives reload
+  - [ ] Empty states checked on each list page with an empty tenant
+  - [ ] Vitest + axe; screenshots in `docs/evidence/`
+- **Done in:** -
+- **Notes:** Implements FR-10, FR-11, FR-13, light FR-09. First item to cut. FR-12 (command bar) is 2027.
+
+
+### R-25: Supplier 360 page and visual regression baseline
+- **Status:** todo
+- **Sprint:** S5 (15-20 Dec) | **Est:** 14h (FR-22 8 h, NFR-09 6 h) | **Depends:** R-20
+- **Priority:** Should; first Should to drop at the 10 Dec freeze
+- **Branch:** `roop/R-25-supplier-360`
+- **Model hint:** sonnet / medium
+- **Deliverables:**
+  - Supplier 360 page (FR-22): profile, risk score and factors (when FR-04 exists, else a stated gap), open POs and exposure, cases and disruption history, lifecycle stage and documents, scorecard and audit trail. Reuses existing APIs (`portal/views.py:120-141`); sections lacking data say so; tenant-scoped.
+  - Visual regression baseline (NFR-09): Playwright screenshot comparison (dev dependency only, no new UI library) for main screens, light and dark, 1440 px and 375 px.
+- **Acceptance:**
+  - [ ] Page opens from the supplier list; sections without data state it
+  - [ ] Foreign or unknown supplier id returns the same 404 (NFR-01)
+  - [ ] Vitest and axe clean on the page; keyboard reachable
+  - [ ] Baseline screenshots committed; diff run passes locally or in CI
+- **Done in:** -
+- **Notes:** Implements FR-22 and NFR-09. Advisor estimate; Roop confirms by 6 Dec.
+
+### R-26: December enhancement plan (BRD V2 review package)
+- **Status:** review
+- **Sprint:** S4 (3-6 Dec) | **Est:** 1d | **Depends:** -
+- **Branch:** `roop/R-26-enhancement-plan`
+- **Model hint:** opus / medium (advisor), sonnet / medium (research and writing subagents)
+- **Deliverables:** `docs/proposals/2026-12-enhancement/` covering BRD V2 (FR-01..22, NFR-01..10), the V1-to-V2 change log, competitor and 3-way benchmark, gap analysis, HLD/LLD, API and data model changes, UI/UX plan with screenshots, traceability matrix, task proposals, critical path, test plan, risk register, feasibility, demo script v2, Marketplace checklist, TAM/SAM/SOM, 2027 roadmap and executive summary.
+- **Acceptance:**
+  - [x] Every V1 statement verified against `collaboration` 325a7f3 (`_research/06_v1_verification.md`)
+  - [x] Review decisions RD-01..RD-13 applied (`BRD_V1_V2_CHANGELOG.md`, 53 rows)
+  - [x] Cross-document consistency check passed after fixes (reviewer-lite, 4 Dec)
+  - [x] Plan approved by Roop (4 Dec)
+  - [ ] Nikhil and Uday confirm their parts (D1-D12, task blocks, CONTRACTS sign-off)
+- **Done in:** -
+- **Notes:** Approved by Roop on 4 Dec 2026. Cross-team items stay PROPOSED until Nikhil and Uday confirm. Proposed deltas to Roop's own tasks: R-20 WCAG 2.2 AA follow-up (NFR-05), R-21 adds the reconciliation report UI (FR-21), R-19 adds the kiosk judge user doc (NFR-10). Key finding: ERP execution is stubbed at baseline (`StubExecutionTrigger`), so U-10 heads the critical path.
+
+### R-27: WCAG 2.2 AA upgrade and UI review fixes
+- **Status:** done
+- **Sprint:** S4 (4-9 Dec) | **Est:** 3.5d | **Depends:** R-20, R-23
+- **Branch:** `roop/R-27-ui-fixes-wcag22`
+- **Model hint:** sonnet / medium
+- **Deliverables:** NFR-05 WCAG 2.2 AA delta (24x24 px targets 2.5.8, focus not obscured 2.4.11, dragging alternative 2.5.7, consistent help 3.2.6, redundant entry 3.3.7, accessible authentication 3.3.8) and the no-backend items from UI_UX_IMPROVEMENT_PLAN.md section 8: auto-select first case in Approvals/Recommendations (#1), mobile case cards below 640 px (#3), real links in rows + `Table.tsx` scroll-region a11y (#4), Overview KPI order/links and suppressed low-base deltas (#5), case detail compact stepper + sticky action bar (#7), login demo hint behind an env flag (#9), standard error/retry with MSW 500 tests on 3 main pages (#10).
+- **Acceptance:**
+  - [x] Interactive targets >= 24x24 px or spaced per 2.5.8; focused elements never hidden behind the sticky header; tests or documented manual checks for each 2.2 criterion - `src/test/wcag22.test.tsx`, `index.css` scroll-padding, `CaseActionBar.tsx`, README WCAG 2.2 table
+  - [x] Approvals and Recommendations open with the first case selected; selection kept in the URL - `R27Pages.test.tsx` "writes the first waiting case into the URL", "keeps an explicit ?case"
+  - [x] Risk list shows cards below 640 px with no horizontal page scroll; rows are real links reachable by keyboard - `CaseCardList.tsx`, `CaseTable.tsx`, `SupplierTable.tsx`; tests "below 640px renders one link card per case", "supplier rows are real links"
+  - [x] Overview deltas hidden or labelled when the base is too small; KPIs link to their lists - `format.ts` trendDelta (MIN_DELTA_BASE=5) unit tests; `KpiCard.tsx` `to` links
+  - [x] Login demo hint only when `VITE_DEMO_HINT=true`; error states share one pattern with Retry; MSW 500 tests on Overview, Risk, Suppliers - `config.ts` parseDemoHint; `ErrorState` with onRetry; MSW 500 tests in ExecutiveOverview/OverviewWidgets/RiskInbox/SupplierIntelligence tests
+  - [x] Lint, typecheck, full tests, build green; axe clean on main pages - combined branch 403/403 after the erp sync timing-flake fix (f911550); lint, typecheck, build PASS; reviewer-lite APPROVE (4 Dec)
+- **Done in:** c824aa1
+- **Notes:** From BRD V2 (approved 4 Dec). Plan: piece | runs as | model / effort | branch -- a11y + components (WCAG 2.2 delta, Table.tsx, SupplierTable links, login hint, error/retry standard) | nested session | sonnet / medium | `roop/R-27-ui-fixes-wcag22--a11y` ; pages (approvals/recommendations auto-select, risk mobile cards + row links, overview KPIs, case detail stepper + sticky bar) | nested session | sonnet / medium | `roop/R-27-ui-fixes-wcag22--pages` ; run suites | test-runner | haiku / low ; review | reviewer-lite | sonnet / medium. Deferred to R-24 (cut candidate): nav count badges (#6), risk default sort (#8); item #2 waits on U-11 retry.
+
+### R-28: Frontend for BRD V2 backend features on mocks
+- **Status:** review
+- **Sprint:** S4 (4-10 Dec) | **Est:** 3d | **Depends:** R-27, R-22 (draft)
+- **Branch:** `roop/R-28-v2-frontend-mocks`
+- **Model hint:** sonnet / medium
+- **Deliverables:** frontend on MSW mocks, built to `docs/proposals/2026-12-enhancement/API_CONTRACT_CHANGES.md` (PROPOSED, pending Nikhil + Uday sign-off):
+  - FR-04 supplier risk score panel: score, 5 factors with weight, value, evidence coverage, missing inputs, formula version, "insufficient evidence" state (section B). Score history sparkline (C). Admin risk-weights form in Settings: sum 100, validation, audited (N).
+  - FR-09 minimal lifecycle qualify/activate: request a stage move, approve or reject by allowed role, refused when documents are invalid (J).
+  - FR-21 execution verification badge (VERIFIED / MISMATCH / PENDING) on execution rows (K), and a reconciliation report page for ADMIN and PROCUREMENT_MANAGER (L).
+- **Acceptance:**
+  - [x] Risk score panel shows all factors, coverage and the insufficient-evidence state; weights form rejects sums other than 100; ADMIN-only edit - `RiskScorePanel.tsx`, risk-weights tab; tests incl. "PUT with a bad sum", "procurement manager sees it read-only", "viewer gets a 403 state"; never-computed case and section E list fields (e990b45)
+  - [x] Lifecycle qualify/activate request and approve flow works on mocks; invalid documents refuse the move with a reason; role gating - `stageRequests.test.tsx` (14 tests), 422 BUSINESS_RULE with failing documents, requester cannot self-approve, paginated list (4200ee8)
+  - [x] Verification badge on executions; reconciliation page lists drift items with filters; role gating - `VerificationBadge`, `/reconciliation` (ADMIN, PROCUREMENT_MANAGER), server-side filters + pagination, 409 on run in flight, 401 via protectedRoute (72b18d3)
+  - [x] MSW handlers mirror the spec exactly; Vitest + axe for each feature; lint, typecheck, tests, build green - review deviations fixed; combined branch 0ba96e5: lint, typecheck, 453/453 tests, build PASS (4 Dec)
+- **Done in:** -
+- **Notes:** Roop 4 Dec: "frontend with mock for now is enough". Real APIs come later from N-17, N-16, U-10/U-11 once R-22 and the proposal sections are signed. Plan: piece | runs as | model / effort | branch -- risk score + weights | nested session | sonnet / medium | `roop/R-28-v2-frontend-mocks--risk` ; lifecycle qualify/activate | nested session | sonnet / medium | `roop/R-28-v2-frontend-mocks--lifecycle` ; verification badge + reconciliation page | nested session | sonnet / medium | `roop/R-28-v2-frontend-mocks--recon` ; run suites | test-runner | haiku / low ; review | reviewer-lite | sonnet / medium. Status review (4 Dec): built and green on mocks; done once the PROPOSED sections B, C, E, J, K, L, N are signed by Nikhil and Uday and the real endpoints (N-17, N-16, U-10/U-11) replace the mocks. Extra field kept beyond spec L: drift item `status` OPEN/RESOLVED (added to the proposal).
+
+### R-32: Guided product tour and in-page help
+- **Status:** in-progress
+- **Sprint:** S4 (8-10 Dec) | **Est:** 1d | **Depends:** R-29, R-30, R-31
+- **Branch:** `roop/R-32-guided-tour`
+- **Model hint:** sonnet / medium
+- **Deliverables:** 3D animated guide bot (procedural three.js + @react-three/fiber, lazy-loaded only when the tour opens, still SVG bot for reduced motion / no WebGL) that reads each step aloud with the Web Speech API (Play/Pause, Replay, Mute, Auto-play, captions always shown, auto-advance on utterance end, prefs remembered, "Start guided tour" click starts speech); first-login guided tour (6-8 steps: Overview, simulate disruption, case + impact chain + AI evidence, approve, verification badge, Reconciliation, AI Usage budget, Lifecycle) built with existing Radix components, no new library; skippable, restartable from user menu (Help > Restart tour), keyboard operable, remembered per user; a "?" page-help popover in the same place on every page (one line purpose + key action); optional demo banner behind `VITE_DEMO_BANNER`.
+- **Acceptance:**
+  - [ ] Tour starts once on first login, can be skipped, resumed and restarted; state persisted per user
+  - [ ] Each step highlights its target, works with hash routing, and handles a missing target without breaking
+  - [ ] Keyboard: Next/Back/Escape, focus trapped in the step and returned after; WCAG 2.2 AA (consistent help 3.2.6, focus not obscured)
+  - [ ] Page help on every main page in the same position; tests + axe; lint, typecheck, build green; checked at 1366/1440/1920/2560/375
+- **Done in:** -
+- **Notes:** Roop 8 Dec approved. Branch based on the combined R-29 + R-30 + R-31 preview (ea93930), so it merges after them. Roop approved three + @react-three/fiber on 8 Dec (bot + voice scope added). Plan: piece | runs as | model / effort | branch -- tour + help | nested session | sonnet / medium | `roop/R-32-guided-tour--tour`.
+
+### R-33: Advanced sidebar (test version, behind a toggle)
+- **Status:** review
+- **Sprint:** S4 (8-10 Dec) | **Est:** 1d | **Depends:** R-32
+- **Branch:** `roop/R-33-sidebar-v2-test`
+- **Model hint:** sonnet / medium
+- **Deliverables:** new `SidebarNavV2` as an experimental test version, switchable at runtime (user menu "Try new sidebar" toggle, remembered per user; default off) and by `VITE_SIDEBAR_V2=true`: depth styling (frosted panel, layered shadow, hover lift, animated active pill), collapsible groups, "Find a page" filter, count badges, pinned favourites, collapsed rail with tooltips and group fly-outs, bottom user card with quick links and EasyStepIn branding; reduced-motion safe; WCAG 2.2 AA.
+- **Acceptance:**
+  - [ ] Toggle switches between current and V2 sidebar instantly without reload; choice persisted
+  - [ ] V2: groups collapse, filter finds pages, pins persist, badges show mock counts, rail fly-outs work by keyboard
+  - [ ] Existing sidebar tests unchanged and green; new V2 tests + axe; checked at 1366/1440/1920/2560/375
+- **Done in:** -
+- **Notes:** Roop 8 Dec: "make it test version" (asked for a 3D / advanced sidebar; advanced depth styling chosen over a literal 3D object for usability). Plan: piece | runs as | model / effort | branch -- sidebar V2 | nested session | sonnet / medium | `--v2`. Built 7 Dec on `--v2`: all 559 tests, lint, typecheck, build green. Toggle: user menu or VITE_SIDEBAR_V2=true. Visual check only at ~800/1440/375 drawer; 1366/1920/2560 not checked.
+
+### R-29: EasyStepIn branding ("SupplyGuard AI by EasyStepIn")
+- **Status:** in-progress
+- **Sprint:** S4 (7-9 Dec) | **Est:** 1d | **Depends:** R-27
+- **Branch:** `roop/R-29-easystepin-branding`
+- **Model hint:** sonnet / medium
+- **Deliverables:** EasyStepIn official logo (downloaded from easystepin.com with Roop's approval, 7 Dec) in sidebar header, login and favicon; product name stays "SupplyGuard AI" with "by EasyStepIn"; palette moves to EasyStepIn blue #0F52BA (primary) with lime #ACDC04 as a sparing accent, keeping the calm v3.1 rule (colour only for meaning); font Outfit; DESIGN_DIRECTION.md updated.
+- **Acceptance:**
+  - [ ] Logo shows in the expanded sidebar, the login page and the browser tab; a square "esi" emblem is used when the sidebar is collapsed
+  - [ ] "SupplyGuard AI by EasyStepIn" on login and sidebar; footer or about line credits EasyStepIn
+  - [ ] Primary blue and lime tokens in light and dark mode pass WCAG 2.2 AA contrast (token contrast test updated)
+  - [ ] Outfit font loaded; no layout breaks at 1440 px and 375 px; lint, typecheck, tests, build green; axe clean
+- **Done in:** -
+- **Notes:** Brand source: easystepin.com (primary rgb 15,82,186 = #0F52BA; accent rgb 172,220,4 = #ACDC04; font Outfit). Logo file `easystepin-01-blue-1-1-1.png` (5396x2263) is the registered EasyStepIn logo; it is resized for the web. Plan: piece | runs as | model / effort | branch -- branding | nested session | sonnet / medium | `roop/R-29-easystepin-branding--brand` ; tests | test-runner | haiku / low ; review | reviewer-lite | sonnet / medium.
+
+### R-31: Hash routing for the whole app
+- **Status:** in-progress
+- **Sprint:** S4 (7-8 Dec) | **Est:** 0.5d | **Depends:** R-19
+- **Branch:** `roop/R-31-hash-routing`
+- **Model hint:** sonnet / medium
+- **Deliverables:** switch the SPA from browser history routing to hash routing (`/#/risk/RC-000045`) for every route: router config, all internal links and redirects (including the R-14 `/agents/*` legacy redirects and query strings like `?case=`), auth redirect after login, 404 page, deep links and refresh. Old path URLs (`/risk?case=...`) still land on the right hash route. Static-hosting friendly (Vercel rewrite no longer required for deep links; keep `vercel.json` valid).
+- **Acceptance:**
+  - [ ] Every route works as `/#/...` including refresh and back/forward; query strings preserved
+  - [ ] Legacy path URLs and `/agents/*` redirect to the matching hash route with query string
+  - [ ] No raw `<a href="/...">` internal links remain (lint rule or test guards it)
+  - [ ] Login redirect returns to the requested hash route; tests updated; lint, typecheck, tests, build green
+- **Done in:** -
+- **Notes:** Roop 7 Dec: "make it # routing, entire application". Plan: piece | runs as | model / effort | branch -- hash routing | nested session | sonnet / medium | `roop/R-31-hash-routing--router` ; tests | test-runner | haiku / low ; review | reviewer-lite | sonnet / medium. R-29/R-30 sessions told to use Link only.
+
+### R-30: Enterprise polish - no card gaps, richer pages, big-screen layouts
+- **Status:** in-progress
+- **Sprint:** S4 (7-10 Dec) | **Est:** 2.5d | **Depends:** R-28 (R-29 merges alongside)
+- **Branch:** `roop/R-30-enterprise-polish`
+- **Model hint:** sonnet / medium (uses frontend-design, ui-ux-pro-max, design:design-critique skills)
+- **Deliverables:** fix the card gaps found on 7 Dec (Overview, case detail, AI Usage, Lifecycle, Supplier detail, Integration Center, What-if: stretched cards with empty space, orphan cards in a last grid row); richer enterprise page design (page headers with context and actions, consistent card anatomy, dense professional tables, meaningful empty states); layouts verified at 100% zoom at 1366, 1440, 1920 and 2560 px wide plus 375 px.
+- **Acceptance:**
+  - [ ] No card has more than 24 px of unintended empty space and no grid leaves an orphan card at 1366, 1440, 1920 or 2560 px (Vitest layout checks where possible; advisor visual check)
+  - [ ] Every page has a consistent header (title, context line, primary action) and consistent card anatomy
+  - [ ] Tables are dense and readable (sticky header, aligned numbers, row hover, truncation with tooltip)
+  - [ ] Large screens use the space well (no over-stretched lines; grids add columns instead of stretching)
+  - [ ] Lint, typecheck, tests, build green; axe clean; WCAG 2.2 AA kept
+- **Done in:** -
+- **Notes:** Roop 7 Dec: "some pages have gaps in cards; login and a few pages very basic; make it a rich enterprise-level application; test at 100% window size and on big screens". Login and branding are in R-29. Plan: piece | runs as | model / effort | branch -- Overview, Supplier detail, Case detail | nested session | sonnet / medium | `--insight` ; AI Usage, Lifecycle, Integration, What-if, Reconciliation | nested session | sonnet / medium | `--admin` ; Risk list, Suppliers list, Approvals, Recommendations, Audit, Settings, Profile + shared PageHeader | nested session | sonnet / medium | `--lists` ; tests | test-runner | haiku / low ; design review | design:design-critique + reviewer-lite.
+

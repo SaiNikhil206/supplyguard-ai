@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { MessageSquareWarning, Timer } from "lucide-react";
 import { ApiError } from "@/api/client";
 import type { TenantSettings } from "@/api/admin/settings";
-import { Field, Input, toast } from "@/components/ui";
+import { Field, FormSection, Input, toast } from "@/components/ui";
 import { SaveBar } from "../ui/SaveBar";
 import { Switch } from "../ui/Switch";
 import { fieldErrors, useSaveSettings } from "./hooks";
@@ -60,9 +60,14 @@ export function PolicyForm({ settings }: { settings: TenantSettings }) {
     <form
       onSubmit={onSubmit}
       noValidate
-      className="max-w-2xl space-y-5"
+      className="space-y-5"
       aria-label="Recovery policy"
     >
+      <FormSection
+        title="Recovery policy"
+        description="Guardrails the AI applies when it ranks recovery options."
+      >
+      <div className="space-y-5">
       <Switch
         checked={form.qualified}
         onChange={(v) => change({ qualified: v })}
@@ -87,6 +92,8 @@ export function PolicyForm({ settings }: { settings: TenantSettings }) {
           analyses only. Approval rules are fixed by role (see CONTRACTS).
         </p>
       </div>
+      </div>
+      </FormSection>
       {formError && (
         <p role="alert" className="text-sm font-medium text-danger">
           {formError}

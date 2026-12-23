@@ -58,6 +58,26 @@ Built on [shadcn/ui](https://ui.shadcn.com) (the Tailwind v3 line, `shadcn@2.3.0
 - **Toasts**: `import { toast } from '@/components/ui'`, then `toast.success('Saved')`. `<Toaster />` is mounted in `Providers`.
 - **Shell**: `src/layout/` has the grouped, collapsible sidebar (mobile Sheet), breadcrumbs, Ctrl/Cmd+K command palette, theme toggle and user menu.
 
+## Login demo hint (`VITE_DEMO_HINT`)
+
+The login page lists the demo users and shared password only when `VITE_DEMO_HINT=true`. It is **off by default** (dev, tests and production builds), independent of `VITE_API_MOCK`. Set it in `.env` or the Vercel project env for demo/staging builds only; never for a production tenant.
+
+## Accessibility (WCAG 2.2 AA)
+
+NFR-05 targets WCAG 2.2 AA. Automated checks: axe (`src/test/a11y.test.tsx`), token contrast (`src/test/contrast.test.ts`), and `src/test/wcag22.test.tsx` (target-size classes, scroll padding, login autocomplete and paste, table scroll region, What-if number input). The rest is a manual checklist: run it before each milestone, in light and dark theme, at 320 px and 1280 px.
+
+| 2.2 criterion | How it is met | Manual check |
+|---|---|---|
+| 2.5.8 Target size (min) | Buttons >= 32 px (`sm`), icon buttons 40 px, dialog/sheet close 32 px, chips and checkbox rows `min-h-6`, row-chevron links 32 px. Inline text links are exempt. | Zoom to 200 %; tap Pagination, filter chips and close buttons on a phone; no two small controls touch. |
+| 2.4.11 Focus not obscured | `html { scroll-padding-top/bottom: 5rem }` clears the sticky header (4 rem) and sticky save bar. | Tab through a long page (Settings, Risk list); the focused item is never behind the header or save bar. |
+| 2.5.7 Dragging movements | Threshold sliders (Settings) sit next to number inputs; the What-if duration slider has a number input; there is no kanban or drag-and-drop. | Change every slider value with only the keyboard and the number box. |
+| 3.2.6 Consistent help | The app has **no** help/support links or chat widget today. If one is added it must sit in the same place (user menu) on every page. | Compare header and user menu on 3 pages. |
+| 3.3.7 Redundant entry | No form re-asks for data already given; Approve/Reject reuse the selected case; filters live in the URL. | Walk the Approval, What-if and Settings flows; nothing is typed twice. |
+| 3.3.8 Accessible authentication | Login uses `autocomplete="username"` / `current-password`, allows paste, has no CAPTCHA or cognitive test. | Paste a password; fill and submit with a password manager. |
+| 2.1.1 Keyboard (tables) | An overflowing table becomes a labelled, focusable scroll region (`role="region"`). Supplier and case rows are real links. | Narrow the window to 400 px; Tab to the table and scroll it with arrow keys. |
+
+Error states all use `ErrorState` (message, correlation id, Retry); MSW 500 tests cover Overview, Risk and Suppliers.
+
 ## Auth/token notes
 
 - Access token is kept in memory, refresh token in localStorage (hackathon trade-off). Ask the backend to keep refresh lifetime short and refresh-token rotation off, otherwise multiple tabs can log each other out. Post-hackathon: move to an httpOnly cookie.
@@ -65,7 +85,9 @@ Built on [shadcn/ui](https://ui.shadcn.com) (the Tailwind v3 line, `shadcn@2.3.0
 
 ## Deploy on Vercel
 
-Config lives in `vercel.json` (Vite framework, `npm ci` / `npm run build` / `dist`, SPA rewrite so deep links like `/risk/RC-000001` work, immutable cache for `/assets/*`, no-cache for `index.html` and `mockServiceWorker.js`, basic security headers). Node 22 is pinned through `engines` in `package.json` (and `.nvmrc`). Vercel free (Hobby) tier is enough. Nothing here creates an account or deploys; do the steps below yourself.
+**Routing:** the app uses hash routing (`https://<host>/#/risk/RC-000001`). Deep links and refresh work on any static host without a rewrite, so the `vercel.json` rewrite is no longer required (kept as a harmless fallback). Old path URLs (`/risk?case=RC-000045`, `/agents/...`) are rewritten to `/#/risk?case=RC-000045` in `main.tsx` before the router mounts, but only if the host still serves `index.html` for them (the kept rewrite does). Internal links must use `<Link>`/`navigate`; `src/test/noRawHref.test.ts` fails on raw `href="/..."`.
+
+Config lives in `vercel.json` (Vite framework, `npm ci` / `npm run build` / `dist`, a catch-all SPA rewrite kept as a harmless fallback (the app uses **hash routing**, see below), immutable cache for `/assets/*`, no-cache for `index.html` and `mockServiceWorker.js`, basic security headers). Node 22 is pinned through `engines` in `package.json` (and `.nvmrc`). Vercel free (Hobby) tier is enough. Nothing here creates an account or deploys; do the steps below yourself.
 
 Two modes, chosen only by env vars (set them in Vercel, then redeploy - `VITE_*` values are baked in at build time):
 
@@ -118,3 +140,18 @@ Free-tier backends (Render/Koyeb) may sleep when idle: the **first request can t
 - [ ] Refresh token lifetime short, rotation off (see Auth/token notes above).
 - [ ] Seed data loaded (`load_seed --demo-users`) and a health endpoint available for warm-up.
 - [ ] Send Roop the final backend URL so they set `VITE_API_BASE_URL` (or the rewrite destination).
+
+## Shared page and table components (R-30)
+
+All live in `src/components/ui` and are exported from `@/components/ui`. New props are optional, so existing callers are unchanged.
+
+- **`PageHeader`**: `eyebrow`, `title`, `description` (context line), `meta` (row of counts or a last-updated time, under the description), `actions` (right slot), `children` (stat tiles or tabs inside the header block).
+- **`Table`** (with `THead`, `TBody`, `TR`, `TH`, `TD`):
+  - `density="comfortable" | "compact"`
+  - `stickyHeader` plus `maxHeight` (default `70vh`) pins the header while the body scrolls
+  - `zebra` tints alternate rows
+  - `TH` and `TD` take `numeric` for right-aligned tabular figures
+  - `TD` takes `truncate` with `maxWidth` (default `24rem`); string children become the `title` tooltip
+- **`Card`** slots: `CardHeader`, `CardBody`, `CardFooter`; `CardHeading` stacks a title and description inside the header.
+- **`EmptyState`**: `icon`, `title`, `description`, `action` (primary), `secondaryAction`, `compact`.
+- **`FormSection`**: settings layout with title and description on the left, fields on the right (stacks below `lg`).

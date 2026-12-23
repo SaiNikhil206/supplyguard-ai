@@ -15,7 +15,8 @@ export default {
         ring: h('ring'),
         background: h('background'),
         foreground: h('foreground'),
-        primary: { DEFAULT: h('primary'), foreground: h('primary-foreground') },
+        primary: { DEFAULT: h('primary'), foreground: h('primary-foreground'), hover: h('primary-hover') },
+        lime: h('lime'),
         secondary: { DEFAULT: h('secondary'), foreground: h('secondary-foreground') },
         destructive: { DEFAULT: h('destructive'), foreground: h('destructive-foreground') },
         // NOTE: `muted` is the muted TEXT colour (legacy screens use text-muted); backgrounds use surface-2.
@@ -48,7 +49,7 @@ export default {
         sm: 'calc(var(--radius) - 4px)',
       },
       fontFamily: {
-        sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'Segoe UI', 'Roboto', 'sans-serif'],
+        sans: ['"Outfit"', 'ui-sans-serif', 'system-ui', 'Segoe UI', 'Roboto', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace'],
       },
       backgroundImage: {

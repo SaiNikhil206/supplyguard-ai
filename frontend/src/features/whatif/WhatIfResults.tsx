@@ -62,7 +62,7 @@ function OptionRow({ item }: { item: WhatIfItemOption }) {
         {rec && (
           <span className="flex items-center gap-1 font-semibold">
             <CheckCircle2
-              className="h-4 w-4 text-emerald-500"
+              className="h-4 w-4 text-emerald-700 dark:text-emerald-300"
               aria-hidden="true"
             />
             {OPTION_LABELS[rec.option_type]}
@@ -114,7 +114,7 @@ export function WhatIfResults({ result }: { result: WhatIfResult }) {
         <div className="flex flex-wrap items-center justify-between gap-6 rounded-2xl bg-card p-6">
           <div className="space-y-1">
             <p className="text-sm text-muted">Estimated exposure</p>
-            <p className="text-4xl font-semibold tabular-nums tracking-tight text-rose-600 dark:text-rose-400">
+            <p className="text-4xl font-semibold tabular-nums tracking-tight text-rose-700 dark:text-rose-300">
               <span className="sr-only">{formatMoney(result.exposure)}</span>
               <span aria-hidden="true">
                 {formatMoney({ amount, currency: result.exposure.currency })}
@@ -161,15 +161,15 @@ export function WhatIfResults({ result }: { result: WhatIfResult }) {
           </h3>
         </div>
         <div className="p-2">
-          <Table>
+          <Table density="compact" stickyHeader maxHeight="24rem" aria-label="Affected purchase orders">
             <THead>
               <TR>
                 <TH>PO</TH>
                 <TH>Item</TH>
-                <TH>Qty</TH>
-                <TH>Exposure</TH>
+                <TH numeric>Qty</TH>
+                <TH numeric>Exposure</TH>
                 <TH>Due</TH>
-                <TH>Days late (est.)</TH>
+                <TH numeric>Days late (est.)</TH>
                 <TH>Stock cover</TH>
               </TR>
             </THead>
@@ -183,12 +183,12 @@ export function WhatIfResults({ result }: { result: WhatIfResult }) {
                 <TR key={`${p.po_id}-${p.item_id}`}>
                   <TD className="font-mono text-xs">{p.po_id}</TD>
                   <TD className="font-mono text-xs">{p.item_id}</TD>
-                  <TD>{p.affected_qty}</TD>
-                  <TD>
+                  <TD numeric>{p.affected_qty}</TD>
+                  <TD numeric>
                     <Money value={p.exposure_amount} />
                   </TD>
                   <TD>{p.due_date}</TD>
-                  <TD>
+                  <TD numeric>
                     <Badge
                       tone={p.estimated_delay_days > 7 ? "danger" : "warning"}
                     >
@@ -239,7 +239,7 @@ export function WhatIfResults({ result }: { result: WhatIfResult }) {
                   : `${best.max_lead_time_days} days`}
               </p>
               {best.uncovered_item_ids.length > 0 && (
-                <p className="font-medium text-rose-600 dark:text-rose-400">
+                <p className="font-medium text-rose-700 dark:text-rose-300">
                   No option for: {best.uncovered_item_ids.join(", ")}
                 </p>
               )}

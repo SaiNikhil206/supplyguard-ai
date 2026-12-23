@@ -1,4 +1,4 @@
-import { createBrowserRouter, type RouteObject } from 'react-router-dom';
+import { createHashRouter, type RouteObject } from 'react-router-dom';
 import { AppShell } from '@/layout/AppShell';
 import ExecutiveOverview from '@/pages/ExecutiveOverview';
 import SupplierIntelligence from '@/pages/SupplierIntelligence';
@@ -12,6 +12,7 @@ import IntegrationCenter from '@/pages/IntegrationCenter';
 import AuditCenter from '@/pages/AuditCenter';
 import TenantSettings from '@/pages/TenantSettings';
 import { LifecyclePage } from '@/features/lifecycle/LifecyclePage';
+import { ReconciliationPage } from '@/features/reconciliation/ReconciliationPage';
 import { AiUsagePage } from '@/features/admin/ai-usage/AiUsagePage';
 import { ProfilePage } from '@/features/profile/ProfilePage';
 import { LegacyAgentRedirect } from '@/routes/legacyRedirects';
@@ -58,6 +59,14 @@ export const routes: RouteObject[] = [
         ),
       },
       {
+        path: 'reconciliation',
+        element: (
+          <ProtectedRoute roles={[...ROUTE_ROLES.reconciliation]}>
+            <ReconciliationPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
         path: 'admin/ai-usage',
         element: (
           <ProtectedRoute roles={['ADMIN']}>
@@ -79,4 +88,4 @@ export const routes: RouteObject[] = [
   },
 ];
 
-export const createAppRouter = () => createBrowserRouter(routes);
+export const createAppRouter = () => createHashRouter(routes);

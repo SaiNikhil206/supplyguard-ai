@@ -2,11 +2,12 @@ import { http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { server } from '@/mocks/server';
 import { login } from './client';
-import { getDashboardSummary, getMe, getRiskCase, getSupplier, listRiskCases, listSuppliers } from './endpoints';
+import { getDashboardSummary, getImpactChain, getMe, getRiskCase, getSupplier, listRiskCases, listSuppliers } from './endpoints';
 import me from './__fixtures__/real-me.json';
 import suppliers from './__fixtures__/real-suppliers.json';
 import supplier from './__fixtures__/real-supplier-detail.json';
 import cases from './__fixtures__/real-risk-cases.json';
+import impact from './__fixtures__/real-impact-chain.json';
 import detail from './__fixtures__/real-risk-case-detail.json';
 
 /**
@@ -91,5 +92,25 @@ describe('real backend wire shapes', () => {
     );
     const d = await getDashboardSummary();
     expect(d.exposure_trend[0]).toEqual({ date: expect.any(String), value: expect.any(Number) });
+  });
+});
+
+describe('real impact-chain wire shape (R-23)', () => {
+  it('GET /risk-cases/<id>/impact-chain: levels[].nodes nested, exposure_check, nullable exposure', async () => {
+    server.use(http.get(`${BASE}/risk-cases/${impact.case_id}/impact-chain`, () => HttpResponse.json(impact)));
+    const c = await getImpactChain(impact.case_id);
+    expect(c.levels.map((l) => l.level)).toEqual(['EVENT', 'SUPPLIER', 'PURCHASE_ORDER', 'ITEM', 'LOCATION', 'CUSTOMER_ORDER']);
+    expect(c).not.toHaveProperty('nodes');
+    expect(c.exposure_check).toEqual({ matches: expect.any(Boolean), node_sum: expect.objectContaining({ amount: expect.any(String) }), gap: expect.objectContaining({ amount: expect.any(String) }) });
+    const co = c.levels[5];
+    expect(co.available).toBe(false);
+    expect(co.unavailable_reason).toEqual(expect.any(String));
+    expect(co.nodes).toEqual([]);
+    const loc = c.levels[4].nodes[0];
+    expect(loc.exposure).toBeNull();
+    expect(loc.missing.length).toBeGreaterThan(0);
+    const po = c.levels[2].nodes[0];
+    expect(po).toMatchObject({ link_id: expect.any(String), parent_ids: expect.any(Array), status: expect.stringMatching(/^(SHORTAGE|AT_RISK|OK|UNKNOWN)$/) });
+    expect(typeof po.meta.estimated_delay_days).toBe('string');
   });
 });
