@@ -1,6 +1,6 @@
 # SG_Disruption_Correlate - BUILD SPEC (N-08)
 
-Status: **spec verified against the four `SG_Sub_Get_*` exports on 2026-12-01 (section 1c); N-08 itself is not built in Boomi yet, the UI build is next.** First written 2026-11-27; **revised 2026-12-01 (spec-b)** after the decision with Uday: option (c) one account + connection option B (section 0). Written against Uday's real exports on `personal/uday/U-10-execution` (`boomi/processes/export/`), the U-06 Django code (`backend/apps/integrations`) and `docs/CONTRACTS.md`. Items marked **(verify)** come from memory of the Boomi UI; if the UI differs, change the step, not the contract. Naming follows Uday's build: `SG_` prefix, dynamic process properties in **lower case** (`dpp_cid`, as in his `SG_Get_*`), Notify lines with `cid=` first.
+Status: **N-08 is built in Boomi, was tested in a short deployed run on 2026-12-23 and then undeployed; it is not ready for the real deployment (section 12). The error classes, dead-letter path and `outcome` values (4.5 and section 6) are planned and not in the as-built flow.** History: spec verified against the four `SG_Sub_Get_*` exports on 2026-12-01 (section 1c), when N-08 was not yet built. First written 2026-11-27; **revised 2026-12-01 (spec-b)** after the decision with Uday: option (c) one account + connection option B (section 0). Written against Uday's real exports on `personal/uday/U-10-execution` (`boomi/processes/export/`), the U-06 Django code (`backend/apps/integrations`) and `docs/CONTRACTS.md`. Items marked **(verify)** come from memory of the Boomi UI; if the UI differs, change the step, not the contract. Naming follows Uday's build: `SG_` prefix, dynamic process properties in **lower case** (`dpp_cid`, as in his `SG_Get_*`), Notify lines with `cid=` first.
 
 Pipeline analogy: this process is one ETL job. Extract = four reads from the ERP (one per source table, each a sub-process call); Transform = assemble one JSON "snapshot" (the staging record); Load = one POST that makes Django compute impact and create the case. Everything after the load (the agents) is a separate job, see section 5.
 
@@ -82,7 +82,7 @@ No item DIFFERS from the spec. Two spec details were added because reality is st
 | 1 | Connection | `SG_HTTP_Django` | HTTP Client. URL see section 8. Auth: None. **The only new connection (uses the single free Standard/Test slot).** |
 | 2 | Profile (JSON) | `SG_JSON_Snapshot_Request` | request of the Django POST (sample in 4.3) |
 | 3 | Profile (JSON) | `SG_JSON_Case_Response` | response of Django (sample = 201 body in 4.5) |
-| 4 | HTTP operation | `SG_HTTP_POST_RiskCase` | POST `/api/v1/internal/risk-cases`, request `SG_JSON_Snapshot_Request`, response `SG_JSON_Case_Response`; request headers `X-Api-Key`, `X-Correlation-ID` (variable), `Idempotency-Key` (variable), `Content-Type`, `Accept`; Return HTTP errors ON |
+| 4 | HTTP operation | `SG_HTTP_POST_RiskCase_v2` | POST `/api/v1/internal/risk-cases`, request `SG_JSON_Snapshot_Request`, response `SG_JSON_Case_Response`; request headers `X-Api-Key` (replacement variable; value from `SG_PP_Django`, see 4.4), `X-Correlation-ID` (variable), `Idempotency-Key` (variable), `Content-Type`, `Accept`; Return HTTP errors ON. The older `SG_HTTP_POST_RiskCase` is not used by the process |
 | 5 | Process | `SG_Disruption_Correlate` | Start = Data Passthrough. Groovy lives inside Data Process shapes; no separate script components |
 | 6 | Process (optional) | `SG_Disruption_Correlate_Entry` | WSS listener `SG_WSS_createCorrelation` -> Process Call to #5; returns `{correlation_id, risk_case_id, case_status, outcome}`. Tests and the Direct fallback. Needs no connection. |
 
@@ -172,7 +172,7 @@ Body sample (illustrative values; the real ones come from the ERP at run time, t
 
 | # | Shape | Configuration |
 |---|---|---|
-| 20 | **Set Properties "Django headers"** | Request headers of `SG_HTTP_POST_RiskCase`: `X-Api-Key` = the SYSTEM key of `TEN-ACME` (`sgk_...`), **typed by the user into the field in the Boomi UI, never in chat, git or this spec** (see the note below); `X-Correlation-ID` = `dpp_cid`; `Idempotency-Key` = `<dpp_tenant_id>:<dpp_event_id>` (Django ignores it today, harmless, kept for symmetry with U-06); `Content-Type`, `Accept` = `application/json`. **No tenant is sent**: Django takes it from the key (the only accepted auth for SYSTEM callers is the `X-Api-Key` header, `ApiKeyAuthentication`). An event of another tenant than the key's gets 404. |
+| 20 | **Set Properties "Set POST headers"** | Request headers of `SG_HTTP_POST_RiskCase_v2`, set as dynamic document properties: `X-Api-Key` = the SYSTEM key of `TEN-ACME`, copied at run time from property `django_api_key` of the Process Property component `SG_PP_Django` (see the note below); `X-Correlation-ID` = `dpp_cid`; `Idempotency-Key` = `<dpp_tenant_id>:<dpp_event_id>` (Django ignores it today, harmless, kept for symmetry with U-06); `Content-Type`, `Accept` = `application/json`. **No tenant is sent**: Django takes it from the key (the only accepted auth for SYSTEM callers is the `X-Api-Key` header, `ApiKeyAuthentication`). An event of another tenant than the key's gets 404. |
 | 21 | **Connector** `SG_HTTP_Django` + `SG_HTTP_POST_RiskCase_v2` | connect 3 s, read 8 s. **Retry** (Try/Catch Retry Count 2, All Errors) on this call only, when `dpp_post_status` matches `^(-1\|429\|502\|503\|504)$`: the endpoint is idempotent per `event_id` (a repeat returns 200 with the same case). Never retry other 4xx. The waits are fixed by Boomi (retry 1 immediate, retry 2 after about 10 s); see *As built* below. |
 | 22 | **Decision on HTTP status** (track property *Base - Application Status Code* `meta.base.applicationstatuscode`, as Uday's `ERP status 200?`, kept in `dpp_post_status`; `-1` = no answer) | table 4.5; wiring in *As built* below |
 | 23 | **Notify**, then end | `SG_Disruption_Correlate done cid=.. tenant=.. event=.. http=<code> case=<id|none> outcome=<..> ms=<now-dpp_t0>`. The optional entry wrapper returns `{correlation_id, risk_case_id, case_status, outcome}`. |
@@ -186,7 +186,7 @@ Body sample (illustrative values; the real ones come from the ERP at run time, t
 - **Waits are fixed by Boomi's Try/Catch.** Retry 1 is immediate, retry 2 comes after about 10 s (measured about 11 s). They cannot be set to 1 s and 2 s; this is an accepted deviation. A run with Django down takes 13 s in total.
 - **Test mode does not perform Try/Catch retries**; only a deployed run shows them.
 
-**Where the key goes (to settle in the UI, open question 6).** The HTTP Client connection with authentication None has no header field, and Django accepts only `X-Api-Key`. Plan: put the key as a fixed value of the `X-Api-Key` request header of the operation `SG_HTTP_POST_RiskCase` (or, if the connection dialog offers a custom header or a password field that Boomi lets an operation read **(verify)**, there). Because that value is stored in the component, **the user types it after the build and nobody exports or commits `SG_HTTP_POST_RiskCase` / `SG_HTTP_Django` with it filled**: blank it (or skip those two files) before anything goes into `boomi/processes/correlation/export/`.
+**Where the key goes (settled, as built).** The key is stored in the shared Process Property component `SG_PP_Django` (property `django_api_key`), not as a fixed value in the operation. The step "Set POST headers" copies it at run time into dynamic document properties, and `SG_HTTP_POST_RiskCase_v2` only has a replacement variable for `X-Api-Key`. **Never export, commit or paste `SG_PP_Django` with the key filled in; leave that component out of any export.** Uday's U-10 spec uses the same component, so do not change it without Uday.
 
 ### 4.5 Django responses and what N-08 does (re-checked 2026-12-01 against merged `risk_cases.py` and `views.py`: 201 new case, 200 existing / `no_impact` / `flagged`, 400 range or snapshot, 409 flagged event, 404 unknown or foreign event, all unchanged)
 
@@ -273,9 +273,9 @@ Environment extensions are **blocked** in `BIMBA-OPCUA-Test`, so nothing below i
 | Setting | Where | Value |
 |---|---|---|
 | Django base URL | connection `SG_HTTP_Django` > URL | `http://localhost:8000` when Django (the Docker compose backend, `BACKEND_PORT` default 8000) runs **on Uday's PC ESI-PC28**, or `http://localhost:8010` if that PC publishes the backend on 8010 (`BACKEND_PORT=8010`). **Django must run on Uday's PC, or be reachable from it** (a teammate's Django needs a URL his runtime can reach, e.g. a tunnel or LAN host; `host.docker.internal` is for the other direction, container -> runtime, and is not used here). Decide the port with Uday before the connection is typed in. |
-| Django path | operation `SG_HTTP_POST_RiskCase` | `/api/v1/internal/risk-cases` |
+| Django path | operation `SG_HTTP_POST_RiskCase_v2` | `/api/v1/internal/risk-cases` |
 | Django timeouts | connection `SG_HTTP_Django` | connect 3000 ms, read 8000 ms |
-| Django SYSTEM API key | `X-Api-Key` header, see 4.4 | key of tenant `TEN-ACME`, typed by the user |
+| Django SYSTEM API key | Process Property `SG_PP_Django` > `django_api_key`, see 4.4 | key of tenant `TEN-ACME`, typed by the user |
 | Item loop cap | Groovy constant in shape 15 | 25 |
 | Retries | Try/Catch around shape 21 | Retry Count 2; waits fixed by Boomi: immediate, then about 10 s (measured about 11 s; 13 s in total with Django down) |
 | Dead-letter process | Process Call in path D | U-11 process name, open (section 6) |
@@ -302,7 +302,7 @@ Add these rows to `boomi/TEST_LOG.md` (columns: date, who, process, scenario, re
 | SG_Disruption_Correlate | No alternates (input side of TC-05) | `tc05_no_alternates.json` | `alternate_suppliers` empty in the snapshot, case created, data-quality flag present |
 | SG_Disruption_Correlate | Inventory sufficient (input side of TC-04) | `tc04_inventory_sufficient.json` | case created, shortage false per engine |
 | SG_Disruption_Correlate | ERP down / timeout (TC-08 side) | stop the mock ERP | a sub-process returns an `error` document or throws: path A, class DOWNSTREAM or TRANSIENT, no Django call, message not acknowledged or dead-letter row, correct `cid` in the log |
-| SG_Disruption_Correlate | Django down / 5xx | stop Django (deployed run; test mode does not retry) | 3 tries (retry 1 immediate, retry 2 after about 10 s), each `-1`, then `SG_POST_GAVE_UP: 3 tries failed` and the process stops with an error after about 13 s; after Django returns, redelivery yields exactly one case |
+| SG_Disruption_Correlate | Django down / 5xx | stop Django (deployed run; test mode does not retry) | 3 tries (retry 1 immediate, retry 2 after about 10 s), each `-1`, then `SG_POST_GAVE_UP: 3 tries failed` and the process stops with an error after about 13 s; after Django returns, redelivery yields exactly one case (redelivery not tested yet) |
 | SG_Disruption_Correlate | Wrong or missing API key | bad `X-Api-Key` | 401, no retry, class AUTH, no key in any log line |
 | SG_Disruption_Correlate | Key of another tenant | key of `TEN-OTHER` | 404, no retry, NOT_FOUND, nothing created (`tenant_isolation.json`) |
 | SG_Disruption_Correlate | Snapshot invalid | doctored sub-process reply with a duplicate PO | 400 VALIDATION, no retry, dead letter |
@@ -318,7 +318,7 @@ Tick the N-08 acceptance boxes from the first two rows only.
 2. Follow the checklist in section 11: connection, profiles, operation, then the process.
 3. Build the happy path first (shapes 1-3, 6-19, 20-23) and run the DEMO row.
 4. Add classification, paths A-D, the retry (as built, 4.4), the optional entry wrapper; run the remaining rows. The retry can only be checked on a deployed process, not in test mode.
-5. Export the components to `boomi/processes/correlation/export/` (check `grep -ri "sgk_\|password\|api-key" export` is clean, see 4.4), tell Uday that `SG_Disruption_Correlate` is deployable, he makes the subscriber edit (1b), update TEST_LOG.
+5. Export the components to `boomi/processes/correlation/export/` leaving out `SG_PP_Django` (check `grep -ri "sgk_\|password\|api-key" export` is clean, see 4.4), tell Uday that `SG_Disruption_Correlate` is deployable, he makes the subscriber edit (1b), update TEST_LOG.
 
 ## 11. Build checklist for the person clicking in the Boomi UI
 
@@ -331,7 +331,7 @@ Components, in this order:
 2. **Profile** `SG_JSON_Snapshot_Request` (JSON): import the sample in 4.3 (object: `event_id` string; `snapshot` object with `captured_at`, `supplier` object, `purchase_orders[]`, `inventory[]`, `alternate_suppliers[]`). Because Groovy builds the body the profile is documentation only; keep it loose (array elements as objects).
 3. **Profile** `SG_JSON_Case_Response` (JSON): import the 201 body of 4.5.
 4. **Connection** `SG_HTTP_Django` (HTTP Client): URL per section 8 (ask the user which port), authentication None, connect timeout 3000 ms, read timeout 8000 ms.
-5. **Operation** `SG_HTTP_POST_RiskCase` (HTTP Client, connection #4): method POST, path `/api/v1/internal/risk-cases`, request profile #2, response profile #3, Return HTTP errors **on**, request headers `Content-Type`, `Accept`, `X-Correlation-ID` (variable), `Idempotency-Key` (variable), `X-Api-Key` (**leave empty; the user types the value**).
+5. **Operation** `SG_HTTP_POST_RiskCase_v2` (HTTP Client, connection #4): method POST, path `/api/v1/internal/risk-cases`, request profile #2, response profile #3, Return HTTP errors **on**, request headers `Content-Type`, `Accept`, `X-Correlation-ID` (variable), `Idempotency-Key` (variable), `X-Api-Key` (replacement variable only, no value in the operation; the user types the key into `SG_PP_Django` > `django_api_key`, see 4.4).
 6. **Process** `SG_Disruption_Correlate`. Add the shapes in this order and wire them as in sections 3-4:
    1. Start: Data Passthrough.
    2. Set Properties "Init" (`dpp_cid`, `dpp_tenant_id`, `dpp_event_id`, `dpp_supplier_id`, `dpp_t0`).
@@ -343,12 +343,12 @@ Components, in this order:
    8. Data Process "Item ids" -> Branch (3 paths).
    9. Path 1: Process Call `SG_Sub_Get_Inventory` -> Data Process "Collect inventory" -> Stop.
    10. Path 2: Process Call `SG_Sub_Get_Alternate_Suppliers` -> Data Process "Collect alternates" -> Stop.
-   11. Path 3: Message "resume" -> Data Process "Build snapshot" -> Notify (counts) -> Set Properties "Django headers" -> POST with retry and status check as in 4.4 *As built* (Branch; Try/Catch Retry Count 2 around `SG_HTTP_Django` / `SG_HTTP_POST_RiskCase_v2`; Decision "Temporary error?"; Decision "Django accepted?").
+   11. Path 3: Message "resume" -> Data Process "Build snapshot" -> Notify (counts) -> Set Properties "Set POST headers" -> POST with retry and status check as in 4.4 *As built* (Branch; Try/Catch Retry Count 2 around `SG_HTTP_Django` / `SG_HTTP_POST_RiskCase_v2`; Decision "Temporary error?"; Decision "Django accepted?").
    12. Wire the jumps: supplier `NOT_FOUND` and `count = 0` go to the "resume" Message; errors go to path A (E1/E2 Message then dead-letter / Throw Exception, section 6).
 7. **Test run** (Test Mode) with the `demo.json` event as the input document: expect the Notify lines, one Process Call per read, `http=201` and `outcome=CASE_CREATED` (Django must be running and the event must already exist in Django).
 8. **Optional**: Process `SG_Disruption_Correlate_Entry` (WSS listener, Process Call to #6, Return Documents).
 9. **Ask Uday** to attach `SG_HTTP_Django` to `BIMBA-OPCUA-Test`, create a package of `SG_Disruption_Correlate`, deploy it, then edit and redeploy `SG_Subscribe_Disruption` (section 1b).
-10. **Export** the six components' XML to `boomi/processes/correlation/export/` with the key blanked (4.4), update `boomi/TEST_LOG.md`.
+10. **Export** the six components' XML to `boomi/processes/correlation/export/`; leave out `SG_PP_Django` (4.4). Update `boomi/TEST_LOG.md`.
 
 
 

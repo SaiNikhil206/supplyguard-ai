@@ -7,7 +7,7 @@ Task N-08: Boomi process `SG_Disruption_Correlate`. Event (from Uday's `SG_Subsc
 | File | What |
 |---|---|
 | `SG_Disruption_Correlate.BUILD_SPEC.md` | the full build spec: contracts of the sub-processes, subscriber hand-off, shapes, snapshot mapping, Django responses, agents decision, errors, timing, connection settings, test plan, UI build checklist (section 11) |
-| `export/` | (after building) exported component XML, never with the API key filled in |
+| `export/` | (after building) exported component XML. The API key is in `SG_PP_Django` (settled, spec 4.4): never export, commit or paste `SG_PP_Django` with the key filled in; leave that component out of any export. Uday's U-10 spec uses the same component, so do not change it without Uday |
 
 ## Decisions (details in the spec)
 - **Option (c) + connection option B, agreed with Uday 2026-12-01:** N-08 is built in Uday's account, folder `SupplyGuard/Correlation` only, on his runtime ESI-PC28 (env `BIMBA-OPCUA-Test`). Never edit his `SG_*` components.
@@ -27,5 +27,5 @@ Task N-08: Boomi process `SG_Disruption_Correlate`. Event (from Uday's `SG_Subsc
 1. **U-11:** name of the dead-letter process and its input (spec section 6 path D; until then Throw Exception so Event Streams redelivers).
 2. Uday: one-line confirmation that the four subs are deployed to `BIMBA-OPCUA-Test` and ran once (the rest of spec section 1c is verified from the exports).
 3. Django on Uday's PC: port 8000 or 8010, and who runs it (section 8).
-4. Where exactly the `X-Api-Key` value is typed (connection has no header field with auth None; plan: operation header, blanked before any export; spec 4.4).
+4. Settled: where the `X-Api-Key` value is kept. It is in the shared Process Property component `SG_PP_Django` (property `django_api_key`), copied into the request header at run time (spec 4.4); never export, commit or paste `SG_PP_Django` with the key filled in; leave that component out of any export. Uday's U-10 spec uses the same component, so do not change it without Uday.
 5. One API key = one tenant: a second demo tenant needs a second key value.
