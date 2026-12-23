@@ -115,23 +115,23 @@
 
 | Date | Commit | Member | Task | Status | Subject |
 |---|---|---|---|---|---|
-| 2026-12-23 | aaff36a | nikhil | N-20 | review | feat(erp): POST for the PO change, opt-in ERP test controls (N-20) |
+| 2026-12-23 | 032303f | nikhil | N-20 | review | feat(mock-erp): POST alias for the PO change, parity and request-log checks (N-20) |
+| 2026-12-23 | 521a77d | nikhil | N-20 | review | merge: N-20 ERP inside Django (no mock-erp at runtime) (auto-merge) |
+| 2026-12-23 | cfd9163 | roop | R-34 | in-progress | fix(frontend): recommend only from the latest round on case detail (R-34) |
+| 2026-12-23 | a19b0dd | roop | R-34 | in-progress | feat(frontend): restyle the Approval Center (R-34) |
+| 2026-12-23 | 56ed146 | uday | U-10 | in-progress | feat(boomi): SG_Execute_Approved_Action built, deployed and tested end to end |
+| 2026-12-23 | 9cc6c13 | roop | R-34 | in-progress | fix(frontend): keep the risk score ring inside its card (R-34) |
+| 2026-12-23 | c311f80 | roop | R-34 | in-progress | fix(frontend): keep the integration summary true after a failed refresh |
+| 2026-12-23 | df24bd3 | roop | R-34 | in-progress | fix(frontend): order count, state changes with a reason and column balance on case detail (R-34) |
+| 2026-12-23 | f1e9822 | roop | R-34 | in-progress | feat(frontend): restyle Integration Center around one overall state |
+| 2026-12-23 | bbecee3 | roop | R-34 | in-progress | refactor(frontend): use shared case text on supplier detail |
+| 2026-12-23 | 7c02429 | roop | R-34 | in-progress | feat(frontend): restyle the case detail page (R-34) |
+| 2026-12-23 | 1c8f269 | roop | R-34 | in-progress | feat(frontend): restyle Login with a hero panel and a calm sign-in form |
 | 2026-12-23 | ac72d08 | nikhil | N-20 | review | merge: N-20 ERP inside Django (no mock-erp at runtime) (auto-merge) |
+| 2026-12-23 | aaff36a | nikhil | N-20 | review | feat(erp): POST for the PO change, opt-in ERP test controls (N-20) |
 | 2026-12-23 | 16ff02d | roop | R-34 | in-progress | feat(frontend): shared list parts for both R-34 list pages |
 | 2026-12-23 | 2fec773 | roop | R-34 | in-progress | feat(frontend): restyle Supplier detail around one honest risk panel |
 | 2026-12-23 | 640307a | nikhil | N-20 | review | feat(erp): ERP inside Django, no mock-erp needed at runtime (N-20) |
 | 2026-12-23 | 1957c27 | nikhil | N-20 | review | merge: N-20 ERP inside Django (no mock-erp at runtime) (auto-merge) |
 | 2026-12-23 | 757acf8 | roop | R-34 | in-progress | docs(design): round 1 decisions and shared list parts for the R-34 page pieces |
 | 2026-12-23 | 2028b18 | roop | R-34 | in-progress | merge: R-34 round 1, Suppliers list |
-| 2026-12-23 | 1ae4a59 | roop | R-34 | in-progress | merge: R-34 round 1, Risk Command Center |
-| 2026-12-23 | e6acea6 | roop | R-34 | in-progress | fix(frontend): 56 px case rows, truthful simulate texts and phone details |
-| 2026-12-23 | 09271a1 | roop | R-34 | in-progress | fix(frontend): keep supplier status and country visible, line up risk scores |
-| 2026-12-23 | 02546fe | roop | R-34 | in-progress | feat(frontend): restyle the Risk Command Center as a list page |
-| 2026-12-23 | 8b7072e | roop | R-34 | in-progress | feat(frontend): restyle the Suppliers list to the list-page pattern |
-| 2026-12-23 | 05ca72e | roop | R-34 | in-progress | docs(design): rounds, one list-page pattern and tighter checks for the R-34 page pieces |
-| 2026-12-23 | 73baf8d | roop | R-34 | in-progress | chore(tasks): handoff R-34 - pilot fixes merged, waiting for approval |
-| 2026-12-23 | f2780ca | roop | R-34 | in-progress | merge: R-34 pilot round 5 (faults found by the review and the real-backend trial) |
-| 2026-12-23 | 4555a88 | roop | R-34 | in-progress | fix(frontend): mock summary counts the cases as the list shows them |
-| 2026-12-23 | 80e3341 | roop | R-34 | in-progress | fix(frontend): currency in the hero, route error page, ERP pill by role and six small fixes |
-| 2026-12-23 | 09d9155 | roop | R-34 | in-progress | chore(tasks): handoff R-34 - pilot ready for approval |
-| 2026-12-23 | 41f6d81 | roop | R-34 | in-progress | docs(design): what real seed data showed, for the R-34 page pieces |
