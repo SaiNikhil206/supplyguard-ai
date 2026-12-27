@@ -1,9 +1,10 @@
-import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { loginAs } from '@/test/loginAs';
 import { server } from '@/mocks/server';
-import { riskCaseDetail45 } from '@/mocks/fixtures';
+import { riskCaseDetail45, riskCaseList } from '@/mocks/fixtures';
 
 describe('AI Recommendations', () => {
   beforeEach(async () => {
@@ -95,5 +96,17 @@ describe('AI Recommendations', () => {
     expect(screen.getByText('REC-NEW')).toBeInTheDocument();
     expect(screen.getByText('No action details')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Go to approval' })).toBeInTheDocument();
+  });
+
+  it('switches the case from the header and keeps it in the URL', async () => {
+    const second = { ...riskCaseList[0], id: 'RC-000046', title: 'Second case', status: 'PENDING_APPROVAL' as const };
+    server.use(
+      http.get('*/api/v1/risk-cases', () =>
+        HttpResponse.json({ count: 2, next: null, previous: null, results: [riskCaseList[0], second] }),
+      ),
+    );
+    const { router } = renderWithProviders({ path: '/recommendations?case=RC-000045' });
+    await userEvent.selectOptions(await screen.findByRole('combobox', { name: 'Case' }), 'RC-000046');
+    await waitFor(() => expect(router.state.location.search).toBe('?case=RC-000046'));
   });
 });

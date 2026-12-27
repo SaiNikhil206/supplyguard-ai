@@ -17,7 +17,7 @@ export function CaseSwitcher({ caseId }: { caseId: string }) {
       <label htmlFor={id} className="text-13 font-medium">
         Case
       </label>
-      <Select id={id} value={caseId} className="w-80 min-w-0 max-w-full" onChange={(e) => setParams({ case: e.target.value }, { replace: true })}>
+      <Select id={id} value={caseId} className="w-[min(20rem,calc(100vw-6rem))]" onChange={(e) => setParams({ case: e.target.value }, { replace: true })}>
         {!cases.some((c) => c.id === caseId) && <option value={caseId}>{caseId}</option>}
         {cases.map((c) => (
           <option key={c.id} value={c.id}>

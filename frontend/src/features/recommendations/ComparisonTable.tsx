@@ -74,8 +74,8 @@ export function ComparisonTable({ recs }: { recs: Recommendation[] }) {
       <THead>
         <TR>
           <TH>Option</TH>
-          <TH className={narrow ? '' : 'w-48'}>Lead time</TH>
-          <TH className={narrow ? '' : 'w-48'}>Extra cost</TH>
+          <TH className={narrow ? '' : 'w-32 xl:w-48'}>Lead time</TH>
+          <TH className={narrow ? '' : 'w-32 xl:w-48'}>Extra cost</TH>
           {!narrow && <TH className="w-36">Data</TH>}
         </TR>
       </THead>
@@ -96,7 +96,10 @@ export function ComparisonTable({ recs }: { recs: Recommendation[] }) {
                     {r.rank}
                   </span>
                   <span className="min-w-0">
-                    <span className="block font-medium">{OPTION_TYPE_LABEL[r.option_type]}</span>
+                    <span className="flex flex-wrap items-baseline gap-x-2 font-medium">
+                      {OPTION_TYPE_LABEL[r.option_type]}
+                      {top && <span className="text-xs font-semibold text-primary">Recommended</span>}
+                    </span>
                     {!narrow && <span className="line-clamp-2 text-13 text-muted">{describeAction(r)}</span>}
                     {narrow && <Data gaps={r.data_gaps} />}
                   </span>

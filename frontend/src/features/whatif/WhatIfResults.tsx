@@ -13,13 +13,13 @@ import {
   TH,
   THead,
   TR,
-  formatMoney,
 } from "@/components/ui";
 import { daysLabel } from "@/features/recommendations/format";
 import { formatDate } from "@/features/risk/detail/format";
-import { eventTypeLabel, plainText } from "@/lib/caseText";
+import { plainText } from "@/lib/caseText";
 import { humanize } from "@/lib/overviewStats";
 import { useIsNarrow } from "@/lib/useMediaQuery";
+import { answer } from "./answer";
 import { InventoryCoverageChart } from "./InventoryCoverageChart";
 import { OPTION_LABELS } from "./labels";
 
@@ -68,28 +68,6 @@ function OptionRow({ item }: { item: WhatIfItemOption }) {
       {item.note && <p className="text-13 text-muted">{plainText(item.note)}</p>}
     </li>
   );
-}
-
-/** The one sentence that answers the question, built only from what the simulation returned. */
-function answer(result: WhatIfResult, supplierName: string): string {
-  const { scenario, affected_pos: rows, best_option_estimate: best } = result;
-  const what = `A ${scenario.duration_days}-day ${eventTypeLabel(scenario.event_type).toLowerCase()} at ${supplierName}`;
-  const orders = new Set(rows.map((p) => p.po_id)).size;
-  if (orders === 0) return `${what} affects no open purchase order.`;
-  const hit = `${what} puts ${orders} purchase order${orders === 1 ? "" : "s"} worth ${formatMoney(result.exposure)} at risk.`;
-  const short = rows
-    .filter((p) => p.shortage)
-    .sort((a, b) => (a.inventory_coverage_days ?? Infinity) - (b.inventory_coverage_days ?? Infinity))[0];
-  if (short) {
-    const lasts =
-      short.inventory_coverage_days === null
-        ? `${short.item_id} will run short`
-        : `Stock of ${short.item_id} lasts ${daysLabel(short.inventory_coverage_days)}`;
-    const covered = best?.items.some((i) => i.item_id === short.item_id && i.status === "RECOMMENDED");
-    return `${hit} ${lasts}${covered ? ", and an option below can cover it." : ", and no option covers it yet."}`;
-  }
-  if (rows.some((p) => p.inventory_coverage_days === null)) return `${hit} Stock cover is not known for every item.`;
-  return `${hit} No shortage is expected from stock on hand.`;
 }
 
 export function WhatIfResults({ result, supplierName }: { result: WhatIfResult; supplierName: string }) {

@@ -53,6 +53,8 @@ export function InventoryCoverageChart({
       </div>
       <p className="mb-3 text-muted">{summary}</p>
       {known.length > 0 && (
+        // The hidden table above already gives screen readers these numbers.
+        <div aria-hidden="true">
         <BarList
           aria-label="Stock cover per location"
           items={[
@@ -66,6 +68,7 @@ export function InventoryCoverageChart({
             })),
           ]}
         />
+        </div>
       )}
       {unknown.length > 0 && (
         <p className="mt-3 text-13 text-muted">

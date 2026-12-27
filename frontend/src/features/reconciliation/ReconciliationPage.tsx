@@ -42,17 +42,30 @@ const fieldValue = (v: string | number | undefined) => {
 function Difference({ item }: { item: DriftItem }) {
   const { expected, actual } = item;
   const keys = [...new Set([...Object.keys(expected), ...Object.keys(actual ?? {})])];
+  if (!actual)
+    return (
+      <>
+        <ul className="space-y-1">
+          {keys.map((k) => (
+            <li key={k} className="text-13 text-muted">
+              {fieldLabel(k)}: expected <span className="whitespace-nowrap">{fieldValue(expected[k])}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-1 font-semibold">Not found in ERP</p>
+      </>
+    );
   return (
     <ul className="space-y-1">
       {keys.map((k) => {
-        const differs = !actual || String(expected[k]) !== String(actual[k]);
+        const differs = String(expected[k]) !== String(actual[k]);
         return (
           <li key={k}>
             <span className="block text-13 text-muted">
-              {fieldLabel(k)}: expected {fieldValue(expected[k])}
+              {fieldLabel(k)}: expected <span className="whitespace-nowrap">{fieldValue(expected[k])}</span>
             </span>
             <span className={cn('block', differs && 'font-semibold')}>
-              {actual ? `ERP has ${fieldValue(actual[k])}` : 'Not found in ERP'}
+              ERP has <span className="whitespace-nowrap">{fieldValue(actual[k])}</span>
             </span>
           </li>
         );
@@ -143,7 +156,7 @@ export function ReconciliationPage() {
                         {
                           label: 'Last run',
                           value: (
-                            <span data-testid="last-run" className="text-base leading-snug sm:text-lg">
+                            <span data-testid="last-run" className="block text-base leading-snug sm:text-lg">
                               {lastRun}
                             </span>
                           ),
@@ -157,7 +170,7 @@ export function ReconciliationPage() {
                             id: k,
                             label: DRIFT_LABEL[k],
                             value: <span data-testid={`count-${k}`}>{n}</span>,
-                            hint: 'open drift items',
+                            hint: n === 1 ? 'open drift item' : 'open drift items',
                             icon: <Icon />,
                             tone: n > 0 ? ('warning' as const) : ('neutral' as const),
                           };
@@ -174,6 +187,7 @@ export function ReconciliationPage() {
           </p>
           <ListCard
             stale={q.isPlaceholderData}
+            hint={rows.length > 0 && (q.data?.count ?? 0) <= 3 ? 'New drift shows up here after the next run.' : undefined}
             onClearFilters={filtered ? clear : undefined}
             pagination={
               q.data && q.data.count > RECONCILIATION_PAGE_SIZE
