@@ -25,7 +25,7 @@ describe('AI Recommendations', () => {
     const table = await screen.findByRole('table', { name: /comparison/i });
     expect(within(table).getAllByRole('row')).toHaveLength(5);
     const row = within(table).getByRole('row', { name: /Inventory transfer/ });
-    expect(within(row).getByText(/1 days/)).toBeInTheDocument();
+    expect(within(row).getByText('1 day')).toBeInTheDocument();
     expect(within(row).getAllByText(/Best/).length).toBeGreaterThan(0);
   });
 
@@ -40,7 +40,7 @@ describe('AI Recommendations', () => {
     renderWithProviders({ path: '/recommendations?case=RC-000045' });
     const cards = await screen.findAllByRole('article');
     expect(within(cards[0]).queryByText(/cannot be approved/)).not.toBeInTheDocument();
-    expect(within(cards[3]).getByText(/Not supported by data — cannot be approved/)).toBeInTheDocument();
+    expect(within(cards[3]).getByText('Cannot be approved yet')).toBeInTheDocument();
   });
 
   it('shows the no-viable-option reason', async () => {
@@ -78,5 +78,22 @@ describe('AI Recommendations', () => {
     renderWithProviders({ path: '/recommendations?case=RC-000045' });
     expect(await screen.findAllByRole('article')).toHaveLength(4);
     expect(screen.getByText('Analysis pending')).toBeInTheDocument();
+  });
+
+  it('shows only the latest round and survives an empty proposed action', async () => {
+    const [first] = riskCaseDetail45.recommendations;
+    const d = {
+      ...riskCaseDetail45,
+      recommendations: [
+        { ...first, id: 'REC-OLD', round: 1, status: 'CHANGES_REQUESTED' as const },
+        { ...first, id: 'REC-NEW', round: 2, proposed_action: {} },
+      ],
+    };
+    server.use(http.get('*/api/v1/risk-cases/RC-000045', () => HttpResponse.json(d)));
+    renderWithProviders({ path: '/recommendations?case=RC-000045' });
+    expect(await screen.findAllByRole('article')).toHaveLength(1);
+    expect(screen.getByText('REC-NEW')).toBeInTheDocument();
+    expect(screen.getByText('No action details')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Go to approval' })).toBeInTheDocument();
   });
 });

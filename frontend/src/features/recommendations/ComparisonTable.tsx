@@ -1,65 +1,118 @@
-import { EvidenceTag, Money } from '@/components/ui';
+import { CircleCheck, TriangleAlert } from 'lucide-react';
 import type { Recommendation } from '@/api/types';
-import { OPTION_TYPE_LABEL, bestIds, moneyNumber } from './format';
+import { Money, Table, TBody, TD, TH, THead, TR } from '@/components/ui';
+import { useIsNarrow } from '@/lib/useMediaQuery';
+import { cn } from '@/lib/utils';
+import { OPTION_TYPE_LABEL, bestIds, daysLabel, describeAction, isRecommended, moneyNumber } from './format';
 
-function Best() {
-  return <strong className="ml-2 text-xs text-success">★ Best</strong>;
+/** A value, "Best" when it is the lowest, and a bar against the highest of the row. */
+function Cell({ children, share, best }: { children: React.ReactNode; share: number | null; best: boolean }) {
+  return (
+    <>
+      <span className="flex items-baseline justify-between gap-2">
+        <span className={cn('tabular-nums', best ? 'font-bold' : 'font-medium')}>{children}</span>
+        {best && <span className="text-xs font-semibold text-success">Best</span>}
+      </span>
+      {share !== null && (
+        <span aria-hidden="true" className="mt-1.5 block h-1.5 rounded-full bg-surface-3">
+          <span className="block h-full rounded-full bg-primary" style={{ width: `${share}%` }} />
+        </span>
+      )}
+    </>
+  );
 }
 
-const NA = () => (
-  <span>
-    Not available <EvidenceTag kind="MISSING_DATA" />
-  </span>
-);
+const Missing = () => <span className="text-13 text-muted">Not available</span>;
+
+const shareOf = (v: number, all: (number | null)[]) => {
+  const max = Math.max(0, ...all.map((n) => n ?? 0));
+  return max > 0 ? (Math.max(v, 0) / max) * 100 : 0;
+};
+
+function Data({ gaps }: { gaps: string[] }) {
+  return gaps.length === 0 ? (
+    <span className="flex items-center gap-1.5 text-13">
+      <CircleCheck aria-hidden="true" className="h-4 w-4 shrink-0 text-success" />
+      Complete
+    </span>
+  ) : (
+    <span className="flex items-center gap-1.5 text-13">
+      <TriangleAlert aria-hidden="true" className="h-4 w-4 shrink-0 text-warning" />
+      {gaps.length} missing
+    </span>
+  );
+}
 
 export function ComparisonTable({ recs }: { recs: Recommendation[] }) {
+  const narrow = useIsNarrow();
+  // Costs in different currencies cannot be ranked or drawn against each other.
   const sameCurrency = new Set(recs.map((r) => r.estimated_cost_delta?.currency).filter(Boolean)).size <= 1;
+  const leads = recs.map((r) => r.estimated_lead_time_days);
+  const costs = recs.map((r) => moneyNumber(r.estimated_cost_delta));
   const bestLead = bestIds(recs, (r) => r.estimated_lead_time_days);
   const bestCost = sameCurrency ? bestIds(recs, (r) => moneyNumber(r.estimated_cost_delta)) : new Set<string>();
-  const bestRank = bestIds(recs, (r) => r.rank);
+
+  const lead = (r: Recommendation) =>
+    r.estimated_lead_time_days === null ? (
+      <Missing />
+    ) : (
+      <Cell best={bestLead.has(r.id)} share={shareOf(r.estimated_lead_time_days, leads)}>
+        {daysLabel(r.estimated_lead_time_days)}
+      </Cell>
+    );
+  const cost = (r: Recommendation) =>
+    r.estimated_cost_delta === null ? (
+      <Missing />
+    ) : (
+      <Cell best={bestCost.has(r.id)} share={sameCurrency ? shareOf(moneyNumber(r.estimated_cost_delta) ?? 0, costs) : null}>
+        <Money value={r.estimated_cost_delta} />
+      </Cell>
+    );
+
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-left text-sm" aria-label="Comparison of recovery options">
-        <thead>
-          <tr className="border-b border-border bg-surface-2/70 text-xs text-muted">
-            <th scope="col" className="px-4 py-2.5">Option</th>
-            <th scope="col" className="px-4 py-2.5">Rank</th>
-            <th scope="col" className="px-4 py-2.5">Lead time</th>
-            <th scope="col" className="px-4 py-2.5">Cost delta</th>
-          </tr>
-        </thead>
-        <tbody>
-          {recs.map((r) => (
-            <tr key={r.id} className="border-b border-border">
-              <th scope="row" className="px-4 py-2.5 font-medium">{OPTION_TYPE_LABEL[r.option_type]}</th>
-              <td className="px-4 py-2.5">
-                {r.rank}
-                {bestRank.has(r.id) && <Best />}
-              </td>
-              <td className="px-4 py-2.5">
-                {r.estimated_lead_time_days === null ? (
-                  <NA />
-                ) : (
-                  <>
-                    {r.estimated_lead_time_days} days
-                    {bestLead.has(r.id) && <Best />}
-                  </>
-                )}
-              </td>
-              <td className="px-4 py-2.5">
-                {r.estimated_cost_delta === null ? (
-                  <NA />
-                ) : (
-                  <>
-                    <Money value={r.estimated_cost_delta} />
-                    {bestCost.has(r.id) && <Best />}
-                  </>
-                )}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <Table aria-label="Comparison of recovery options">
+      <THead>
+        <TR>
+          <TH>Option</TH>
+          <TH className={narrow ? '' : 'w-48'}>Lead time</TH>
+          <TH className={narrow ? '' : 'w-48'}>Extra cost</TH>
+          {!narrow && <TH className="w-36">Data</TH>}
+        </TR>
+      </THead>
+      <TBody>
+        {recs.map((r) => {
+          const top = isRecommended(r);
+          return (
+            <TR key={r.id} className={cn(top && 'bg-accent/50')}>
+              <th scope="row" className="py-2.5 pl-5 pr-3 text-left font-normal">
+                <span className="flex items-center gap-3">
+                  <span
+                    className={cn(
+                      'flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-13 font-semibold',
+                      top ? 'bg-primary text-primary-foreground' : 'bg-surface-3 text-muted',
+                    )}
+                  >
+                    <span className="sr-only">Rank </span>
+                    {r.rank}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block font-medium">{OPTION_TYPE_LABEL[r.option_type]}</span>
+                    {!narrow && <span className="line-clamp-2 text-13 text-muted">{describeAction(r)}</span>}
+                    {narrow && <Data gaps={r.data_gaps} />}
+                  </span>
+                </span>
+              </th>
+              <TD>{lead(r)}</TD>
+              <TD>{cost(r)}</TD>
+              {!narrow && (
+                <TD>
+                  <Data gaps={r.data_gaps} />
+                </TD>
+              )}
+            </TR>
+          );
+        })}
+      </TBody>
+    </Table>
   );
 }
