@@ -95,7 +95,7 @@ export default function AuditCenter() {
         }
         filters={
           <>
-            <form role="search" aria-label="Trace by correlation id" onSubmit={onSearch} className="flex w-full items-center gap-2 sm:w-80">
+            <form role="search" aria-label="Trace by correlation id" onSubmit={onSearch} className="flex w-full items-center gap-2 sm:w-72">
               <label htmlFor="audit-correlation" className="sr-only">
                 Correlation ID
               </label>
@@ -137,14 +137,17 @@ export default function AuditCenter() {
                 </option>
               ))}
             </Select>
-            <label className={day}>
-              <span className="w-10 sm:w-auto">From</span>
-              <Input type="date" className="min-w-0 flex-1 sm:w-36" value={get("from")} onChange={(e) => update({ from: e.target.value })} />
-            </label>
-            <label className={day}>
-              <span className="w-10 sm:w-auto">To</span>
-              <Input type="date" className="min-w-0 flex-1 sm:w-36" value={get("to")} onChange={(e) => update({ to: e.target.value })} />
-            </label>
+            {/* The two dates wrap together. */}
+            <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+              <label className={day}>
+                <span className="w-10 sm:w-auto">From</span>
+                <Input type="date" className="min-w-0 flex-1 sm:w-36" value={get("from")} onChange={(e) => update({ from: e.target.value })} />
+              </label>
+              <label className={day}>
+                <span className="w-10 sm:w-auto">To</span>
+                <Input type="date" className="min-w-0 flex-1 sm:w-36" value={get("to")} onChange={(e) => update({ to: e.target.value })} />
+              </label>
+            </div>
             {searchError && (
               <p id="audit-correlation-error" role="alert" className="w-full text-13 font-medium text-danger">
                 {searchError}
