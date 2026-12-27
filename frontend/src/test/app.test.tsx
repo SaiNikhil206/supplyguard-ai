@@ -6,6 +6,7 @@ import { loginAs } from '@/test/loginAs';
 const GROUPS = ['Supplier safeguard', 'Governance'];
 const ADMIN_LINKS: [string, string][] = [
   ['Overview', '/'],
+  ['My work', '/my-work'],
   ['Suppliers', '/suppliers'],
   ['Risk Command Center', '/risk'],
   ['Recommendations', '/recommendations'],
