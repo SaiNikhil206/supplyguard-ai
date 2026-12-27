@@ -143,7 +143,7 @@ export function ReconciliationPage() {
                         {
                           label: 'Last run',
                           value: (
-                            <span data-testid="last-run" className="text-lg">
+                            <span data-testid="last-run" className="text-base leading-snug sm:text-lg">
                               {lastRun}
                             </span>
                           ),

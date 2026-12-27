@@ -112,7 +112,7 @@ export function ProfilePage() {
                     type="checkbox"
                     checked={prefs[key]}
                     onChange={(e) => setPrefs((p) => ({ ...p, [key]: e.target.checked }))}
-                    className="mt-0.5 h-6 w-6 shrink-0 rounded border-input accent-[hsl(var(--primary))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="mt-0.5 !h-6 !w-6 shrink-0 rounded border-input accent-[hsl(var(--primary))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   />
                   <span>
                     <span className="block font-medium">{label}</span>

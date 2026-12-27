@@ -10,7 +10,7 @@ function Cell({ children, share, best }: { children: React.ReactNode; share: num
   return (
     <>
       <span className="flex items-baseline justify-between gap-2">
-        <span className={cn('tabular-nums', best ? 'font-bold' : 'font-medium')}>{children}</span>
+        <span className={cn('whitespace-nowrap tabular-nums', best ? 'font-bold' : 'font-medium')}>{children}</span>
         {best && <span className="text-xs font-semibold text-success">Best</span>}
       </span>
       {share !== null && (
