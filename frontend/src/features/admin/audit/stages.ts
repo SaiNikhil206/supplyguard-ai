@@ -47,12 +47,6 @@ export function groupByStage(events: AuditEvent[]): {
   return { groups, other };
 }
 
-export function formatTime(iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return iso;
-  return `${d.toISOString().slice(0, 19).replace("T", " ")} UTC`;
-}
-
 export function formatGap(ms: number): string {
   const s = Math.round(ms / 1000);
   if (s < 60) return `${s}s`;
