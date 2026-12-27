@@ -299,3 +299,14 @@ def test_list_query_counts_do_not_grow(client_a, tenant_a, django_assert_max_num
         assert client_a.get("/api/v1/suppliers").status_code == 200
     with django_assert_max_num_queries(14):
         assert client_a.get("/api/v1/dashboard/summary").status_code == 200
+
+
+def test_supplier_foreign_and_unknown_id_give_the_same_404(client_a, tenant_b):
+    make_supplier(tenant_b, erp_id="SUP-FOREIGN")
+    foreign = client_a.get("/api/v1/suppliers/SUP-FOREIGN")
+    unknown = client_a.get("/api/v1/suppliers/SUP-NOPE")
+    assert foreign.status_code == unknown.status_code == 404
+    bodies = [r.json()["error"] for r in (foreign, unknown)]
+    for body in bodies:
+        body.pop("correlation_id")
+    assert bodies[0] == bodies[1]
