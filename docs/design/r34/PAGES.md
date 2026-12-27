@@ -147,6 +147,40 @@ Today: five event tiles as 2 + 2 + 1, the empty results side shows a drawing plu
 - Form left (fixed 360 px), results right; below 1280 px stacked. Results start with one sentence that answers the question ("Line 2 stops on 14 Dec unless ..."), then a `StatStrip`, then the coverage chart, then the table.
 - Before the first run the results side explains what will appear, with one example.
 
+## 2a. Corrections to round 2 (open, one pass after round 3 is merged)
+
+Found by checking the merged round 2 pages in pictures (1440 light and dark, plus most other sizes). Layout, overflow and dark mode are good; these are details. Do them in one session, after `--risk-r3` (it also changes `DecisionForm.tsx`) and Supplier 360 (it also changes the supplier detail page) are merged.
+
+**Everywhere**
+- Order, item, supplier, event, case and recommendation numbers (`PO-1001`, `RC-000045`) use the normal font. The code font stays for correlation IDs, field names and payloads.
+- No arrow character in link text ("Review in AI Recommendations").
+- `plainText` in `lib/caseText.ts` also turns ISO dates into words: "2026-12-02T10:15:00Z" becomes "2 Dec 2026, 10:15 UTC", "2026-12-03" becomes "3 Dec 2026". Add tests.
+- `formatTime` in `features/approvals/format.ts` shows local time without saying so, next to UTC times on the same page (case 43: started 09:00 UTC, synced 2:30 pm). Show UTC with the "UTC" suffix, as `lib/format.ts` does. It is also used by Audit Center, the ERP pill and the sync badges.
+
+**Case detail**
+- Facts, estimates, assumptions, missing data: the heading names the group, so a line gets only a small icon, not a chip with the same word. Keep `data-evidence`.
+- The score ring has the colour of the level (now red beside an orange "High"); "Risk score" sits with the ring; "Medium confidence" is muted text.
+- Missing data intro is one sentence: "The AI did not have this information:".
+- Impact chain: "At risk" only on orders, not on the event and supplier rows.
+- Affected orders: number above item name, two lines at most; days late in the danger colour; the date does not wrap on phones; the total appears once. With no orders, show one quiet line instead of an empty table with headers.
+- Closed cases without an analysis (recovered, rejected, failed) say "No analysis is stored for this case.", not "Analysis pending".
+- Timeline: the line runs through the dots (now about 5 px off). "Copy" lines up with the correlation ID. "supplier-portal" reads "Supplier portal".
+
+**Approval Center**
+- "Cost delta not available" in lower case; no "No more items" line under a short queue.
+- Confirm dialog: with no purchase order in the action, show "No action details" as the option row does, not a blank value. Change nothing else in the decision flow.
+
+**Supplier detail**
+- With one disruption the history card has about 140 px of empty space: add a quiet line as in `LatestCases`.
+- "Rated Critical in the supplier data" only when there is no score or the two levels differ.
+- At 375 px the open order value almost touches the edge of its cell.
+
+**Login, Integration Center**
+- Login at 768 px: headline and form share one left edge.
+- Integration Center: one word for the same state ("Connected", not also "Up"); readable type names instead of "mock" and "boomi".
+
+**No-access page** ("You do not have access", for example a manager on `/integrations`): same look as the new 404 page, with a way back to the Overview, and no scrolling at 900 px height.
+
 ## 3. Piece `--suppliers-admin`
 
 Folders: `src/features/suppliers`, `src/features/lifecycle`, `src/features/admin`, and `src/pages/` `SupplierIntelligence`, `SupplierDetail`, `IntegrationCenter`, `AuditCenter`, `TenantSettings`, `Login`. Not: Reconciliation, Profile and 404, which `--risk` builds in round 3.
