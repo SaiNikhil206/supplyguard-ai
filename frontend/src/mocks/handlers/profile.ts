@@ -3,7 +3,7 @@ import type { MeResponse, NotificationPrefs, ProfileExtras, ProfilePatch } from 
 import { meFor, type MockUser } from '../fixtures';
 
 /**
- * PROVISIONAL profile mock: `PATCH /api/v1/me` does not exist on the backend yet (pending, owner Uday).
+ * Profile mock for `GET` / `PATCH /api/v1/me` (backend: `apps/accounts/views.py`).
  * Edits are kept per user in memory, so the next `GET /me` returns them until `resetProfileMock()` / reload.
  */
 type Override = Partial<Pick<MeResponse, 'name' | 'email'>> & ProfileExtras;

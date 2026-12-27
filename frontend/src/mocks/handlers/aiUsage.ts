@@ -15,7 +15,7 @@ import {
 import { validateLimits } from '@/features/admin/ai-usage/limits';
 
 /**
- * R-16 mocks: AI usage, billing and limits (backend: S-06, not built yet).
+ * R-16 mocks: AI usage, billing, limits and capability pause/resume (backend: `apps/intelligence/governance_views.py`).
  * Data is synthetic but deterministic: every number is a pure function of (date, capability).
  * 1 credit = 1,000 tokens. Money is INR.
  */
