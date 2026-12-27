@@ -5,13 +5,14 @@ import { riskCaseDetail, suppliers } from '../fixtures';
 /** R-23 mock: GET /api/v1/risk-cases/{id}/impact-chain (API_CONTRACT_CHANGES.md A). Derived from the mock case. */
 const API = '*/api/v1';
 
-// AffectedPO has no item->location link: these rows stand in for the case's `impact.inventory_coverage`.
+// AffectedPO has no item->location link: these rows (several per item allowed) stand in for the case's `impact.inventory_coverage`.
 // coverage_days null = no demand data for the item at that location.
-const COVERAGE_BY_ITEM: Record<string, { location_id: string; available_qty: number; coverage_days: string | null }> = {
-  'ITM-501': { location_id: 'WH-PUNE-1', available_qty: 160, coverage_days: '2.00' },
-  'ITM-502': { location_id: 'WH-PUNE-1', available_qty: 500, coverage_days: '5.00' },
-  'ITM-503': { location_id: 'WH-PUNE-2', available_qty: 0, coverage_days: null },
-};
+const INVENTORY_COVERAGE: { item_id: string; location_id: string; available_qty: number; coverage_days: string | null }[] = [
+  { item_id: 'ITM-501', location_id: 'WH-PUNE-1', available_qty: 160, coverage_days: '2.00' },
+  { item_id: 'ITM-502', location_id: 'WH-PUNE-1', available_qty: 500, coverage_days: '5.00' },
+  { item_id: 'ITM-503', location_id: 'WH-PUNE-1', available_qty: 90, coverage_days: '9.00' },
+  { item_id: 'ITM-503', location_id: 'WH-PUNE-2', available_qty: 0, coverage_days: null },
+];
 const CUSTOMER_ORDER_REASON = 'no customer-order data in the ERP model';
 const SEVERITY: Record<ImpactNodeStatus, number> = { SHORTAGE: 3, AT_RISK: 2, UNKNOWN: 1, OK: 0 };
 
@@ -98,21 +99,21 @@ export function buildImpactChain(d: RiskCaseDetail): ImpactChain {
     : [];
 
   // One node per location holding an affected item; exposure is not apportioned by location.
-  const byLocation = new Map<string, string[]>();
-  for (const itemId of new Set(rows.map((r) => r.item_id))) {
-    const loc = COVERAGE_BY_ITEM[itemId]?.location_id;
-    if (loc) byLocation.set(loc, [...(byLocation.get(loc) ?? []), itemId]);
+  const itemIds = new Set(rows.map((r) => r.item_id));
+  const byLocation = new Map<string, typeof INVENTORY_COVERAGE>();
+  for (const c of INVENTORY_COVERAGE.filter((x) => itemIds.has(x.item_id))) {
+    byLocation.set(c.location_id, [...(byLocation.get(c.location_id) ?? []), c]);
   }
   const locationNodes = [...byLocation]
     .sort(([a], [b]) => a.localeCompare(b))
-    .map(([loc, items]) => {
-      const cov = items.map((i) => COVERAGE_BY_ITEM[i]);
+    .map(([loc, cov]) => {
+      const items = [...new Set(cov.map((c) => c.item_id))].sort();
       const available = sum(cov.map((c) => c.available_qty));
       const days = cov.flatMap((c) => (c.coverage_days == null ? [] : [c.coverage_days])).sort((a, b) => Number(b) - Number(a));
       const status: ImpactNodeStatus = days.length === 0 ? 'UNKNOWN' : available <= 0 ? 'SHORTAGE' : 'OK';
       const missing = ['exposure (not apportioned by location)', ...(days.length ? [] : ['coverage_days (no demand data)'])];
       const meta = { available_qty: available, inventory_coverage_days: days[0] ?? null };
-      return node(loc, 'LOCATION', loc, items.sort(), null, status, missing, meta);
+      return node(loc, 'LOCATION', loc, items, null, status, missing, meta);
     });
 
   const nodeSum = sum(rows.filter((r) => r.value.currency === cur).map((r) => Number(r.value.amount)));

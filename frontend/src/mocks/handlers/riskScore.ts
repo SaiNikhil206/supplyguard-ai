@@ -109,6 +109,14 @@ export function buildRiskScore(id: string, atShift = 0): SupplierRiskScore {
   const inputs = rawInputs(id);
   const missing = new Set([...NO_SOURCE, ...(MISSING[id] ?? [])]);
   if (inputs.country_risk_index === undefined) missing.add('country_risk_index');
+  // Backend: single-source data needs OPEN PO lines and a risk case with alternate-supplier data;
+  // the average delay needs shipments, so it needs POs.
+  const openPos = suppliers.find((x) => x.id === id)!.open_po_count;
+  if (openPos === 0 || inputs.disruptions_12m === 0) {
+    missing.add('single_source_items');
+    missing.add('total_items');
+  }
+  if (openPos === 0) missing.add('avg_delay_days');
   const has = (n: string) => !missing.has(n);
   const w = config.weights;
 

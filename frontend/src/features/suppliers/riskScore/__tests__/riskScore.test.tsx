@@ -161,10 +161,15 @@ describe('spec B/C/E mock fidelity', () => {
   });
 
   it('scores without the inputs the backend has no source for, and always has 12 history rows', async () => {
-    const r = await getRiskScore('SUP-1012');
-    expect(r.computed_at).not.toBeNull();
+    const r = await getRiskScore('SUP-1008');
     expect(r.missing_inputs).toEqual(['defect_ppm', 'port_dependency_pct']);
     expect(r.evidence_coverage_pct).toBe(85);
+    // No POs: no single-source or delay data, so the score is hidden.
+    const noPos = await getRiskScore('SUP-1012');
+    expect(noPos.computed_at).not.toBeNull();
+    expect(noPos.evidence_coverage_pct).toBe(50);
+    expect(noPos.score).toBeNull();
+    expect(noPos.band).toBeNull();
     expect((await getRiskScoreHistory('SUP-1012')).count).toBe(12);
   });
 
@@ -195,7 +200,7 @@ describe('spec B/C/E mock fidelity', () => {
   });
 
   it('panel shows "Not yet scored" when a score has no factors', async () => {
-    const scored = await getRiskScore('SUP-1012');
+    const scored = await getRiskScore('SUP-1008');
     server.use(
       http.get('*/api/v1/suppliers/:id/risk-score', () =>
         HttpResponse.json({ ...scored, score: null, band: null, computed_at: null, factors: [] }),
