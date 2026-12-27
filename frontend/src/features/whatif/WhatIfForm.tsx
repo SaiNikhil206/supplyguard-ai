@@ -2,6 +2,7 @@ import { type CSSProperties, useId, useMemo, useState, type FormEvent } from "re
 import {
   Factory,
   Gauge,
+  Info,
   Lock,
   PackageX,
   Play,
@@ -82,7 +83,7 @@ export function WhatIfForm({
   return (
     <form onSubmit={submit} aria-label="What-if scenario" className="space-y-6">
       <div className="space-y-2">
-        <p className="flex items-center gap-1.5 text-xs font-semibold text-muted">
+        <p className="flex items-center gap-1.5 text-13 font-medium text-muted">
           <Sparkles
             className="h-3.5 w-3.5 text-primary"
             aria-hidden="true"
@@ -95,7 +96,6 @@ export function WhatIfForm({
               key={p.label}
               size="sm"
               variant="secondary"
-              className="rounded-full"
               onClick={() => onPreset(p)}
               disabled={disabled || suppliers.length === 0}
             >
@@ -136,7 +136,7 @@ export function WhatIfForm({
 
       <div role="radiogroup" aria-label="Event type" className="space-y-2">
         <p className="text-sm font-medium">Event type</p>
-        <div data-testid="event-type-grid" className="grid grid-cols-2 gap-3 [&>*:last-child:nth-child(odd)]:col-span-2">
+        <div data-testid="event-type-grid" className="flex flex-wrap gap-2">
           {(Object.keys(EVENT_LABELS) as EventType[]).map((t) => {
             const Icon = EVENT_ICONS[t];
             const on = values.event_type === t;
@@ -148,13 +148,13 @@ export function WhatIfForm({
                 aria-checked={on}
                 onClick={() => set({ event_type: t })}
                 className={cn(
-                  "flex flex-col items-center justify-center gap-1.5 rounded-xl border p-3 text-center text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "inline-flex h-9 items-center gap-1.5 rounded-md border px-3 text-13 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring coarse:h-11",
                   on
-                    ? "border-primary bg-primary/10 text-primary shadow-sm"
-                    : "border-border/60 bg-card text-muted hover:border-primary/40 hover:text-foreground",
+                    ? "border-primary bg-accent text-accent-foreground"
+                    : "border-border-strong bg-card text-muted hover:text-foreground",
                 )}
               >
-                <Icon className="h-5 w-5" aria-hidden="true" />
+                <Icon className="h-4 w-4" aria-hidden="true" />
                 {EVENT_LABELS[t]}
               </button>
             );
@@ -169,7 +169,7 @@ export function WhatIfForm({
         >
           <span>Duration</span>
           <span
-            className="rounded-full bg-primary px-2.5 py-0.5 text-xs font-semibold tabular-nums text-primary-foreground"
+            className="font-semibold tabular-nums"
             data-testid="duration-bubble"
           >
             {days}
@@ -222,19 +222,21 @@ export function WhatIfForm({
         className="w-full"
         loading={running}
         disabled={disabled || !values.supplier_id}
-        aria-describedby={!canRun ? noteId : undefined}
+        aria-describedby={!canRun || !values.supplier_id ? noteId : undefined}
       >
         {!running && <Play className="h-4 w-4" aria-hidden="true" />}
         Run simulation
       </Button>
-      {!canRun && (
-        <p
-          id={noteId}
-          className="flex items-start gap-2 rounded-xl bg-surface-2 p-3 text-sm text-muted"
-        >
-          <Lock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          Your role is read-only, so you can&apos;t run simulations. Ask an Ops
-          or Procurement manager.
+      {(!canRun || !values.supplier_id) && (
+        <p id={noteId} className="flex items-start gap-2 text-13 text-muted">
+          {canRun ? (
+            <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          ) : (
+            <Lock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          )}
+          {canRun
+            ? "Choose a supplier to run the simulation."
+            : "Your role is read-only, so you can't run simulations. Ask an Ops or Procurement manager."}
         </p>
       )}
     </form>

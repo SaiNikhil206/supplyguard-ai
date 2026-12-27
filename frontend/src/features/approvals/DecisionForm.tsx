@@ -267,7 +267,7 @@ export function DecisionForm({ riskCase, canDecide, actor, onNotice }: DecisionF
               </div>
               <div className="flex justify-between gap-4">
                 <dt className="text-muted">Purchase order</dt>
-                <dd className="font-mono">{selected.proposed_action.po_id}</dd>
+                <dd className="font-mono">{selected.proposed_action.po_id || 'No action details'}</dd>
               </div>
               <div className="flex justify-between gap-4">
                 <dt className="text-muted">Lead time</dt>
