@@ -95,11 +95,13 @@ def test_request_log_shows_writes_for_tc06_and_tc07(tenant_a, tenant_b, client, 
     patch(client, tenant_a, "PO-910000", body, key="EXE-L")
     patch(client, tenant_a, "PO-910000", body, key="EXE-L")
     client.get(f"{URL}/purchase-orders/PO-910000", **hdr(tenant_a))
+    post(client, tenant_a, "PO-910000", {"expected_date": "2027-02-02"}, key="EXE-M")  # POST too
     rows = client.get(f"{URL}/_requests", **hdr(tenant_a)).json()["results"]
     assert [(r["method"], r["status"]) for r in rows] == [
         ("PATCH", 200),
         ("PATCH", 200),
         ("GET", 200),
+        ("POST", 422),
     ]
     assert rows[0]["write_applied"] is True and "replayed" not in rows[0]
     assert rows[1]["write_applied"] is False and rows[1]["replayed"] is True
@@ -107,7 +109,8 @@ def test_request_log_shows_writes_for_tc06_and_tc07(tenant_a, tenant_b, client, 
     assert {r["tenant_id"] for r in rows} == {tenant_a.id}
     # filters, as in mock-erp
     q = lambda **p: client.get(f"{URL}/_requests", p, **hdr(tenant_a)).json()["results"]  # noqa: E731
-    assert len(q(method="patch")) == 2 and len(q(po_id="PO-910000")) == 3
+    assert len(q(method="patch")) == 2 and len(q(po_id="PO-910000")) == 4
+    assert [r["method"] for r in q(method="POST")] == ["POST"]  # the method as received
     assert len(q(path_contains="inventory")) == 0
     text = str(rows)
     assert "sgk_" not in text and "X-Api-Key" not in text

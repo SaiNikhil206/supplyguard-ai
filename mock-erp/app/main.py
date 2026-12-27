@@ -245,6 +245,13 @@ async def patch_purchase_order(po_id: str, change: PoChange, request: Request,
         raise
 
 
+# POST is the same change as PATCH, for clients without PATCH (the Boomi HTTP Client): same
+# handler, body model, headers, idempotency, chaos and errors. The request log records the method
+# as received.
+app.add_api_route("/erp/purchase-orders/{po_id}", patch_purchase_order, methods=["POST"],
+                  operation_id="post_purchase_order", summary="Same as PATCH (for clients without PATCH)")
+
+
 # ---------------------------------------------------------------- test-only controls
 
 class ChaosRequest(BaseModel):

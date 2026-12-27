@@ -43,6 +43,7 @@ docker run --rm -p 8081:8081 supplyguard-mock-erp
 | `GET /erp/alternate-suppliers?item_id=&qualified=` | `lead_time_days`, `unit_price`, `capacity` (units/week, null = unknown), `qualified` |
 | `GET /erp/shipments?po_id=&status=` | extension (not in CONTRACTS s5) |
 | `PATCH /erp/purchase-orders/{id}` | see below |
+| `POST /erp/purchase-orders/{id}` | same as PATCH (for clients without PATCH, e.g. the Boomi HTTP Client): same body, headers, idempotency, chaos and errors; the request log shows the method as received |
 | `POST /erp/_chaos` | test only: `{"mode": "timeout"\|"500"\|"off", "delay_seconds": 35}` |
 | `POST /erp/_reset` | test only: reload seed, clear idempotency keys, request log and chaos |
 | `GET /erp/_requests?method=&po_id=&path_contains=` | test only: request log |

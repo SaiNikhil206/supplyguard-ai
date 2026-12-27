@@ -51,14 +51,16 @@ def _django(clients, tenant, method, path, params=None, json=None, headers=None)
     c = clients[tenant]
     if method == "GET":
         return c.get(BASE + path, params, **h)
-    return c.patch(BASE + path, json, format="json", **h)
+    send = c.post if method == "POST" else c.patch
+    return send(BASE + path, json, format="json", **h)
 
 
 def _mock(mock, tenant, method, path, params=None, json=None, headers=None):
     h = {"X-Tenant-ID": tenant, **(headers or {})}
     if method == "GET":
         return mock.get("/erp" + path, params=params, headers=h)
-    return mock.patch("/erp" + path, json=json, headers=h)
+    send = mock.post if method == "POST" else mock.patch
+    return send("/erp" + path, json=json, headers=h)
 
 
 def _strip(body):
@@ -242,12 +244,13 @@ def test_patch_sequence_matches_mock(both):
     assert len(steps) >= 14
     for n, (po_id, change) in enumerate(steps):
         key = f"KEY-{n}"
+        verb = "POST" if n % 2 else "PATCH"  # POST is the same change (Boomi has no PATCH)
         approval = _approve(t, po_id, change)
         body = dict(change, approval_id=approval, reason="parity")
         m = _mock(
             mock,
             t,
-            "PATCH",
+            verb,
             "/purchase-orders/" + po_id,
             json=body,
             headers={"Idempotency-Key": key},
@@ -255,7 +258,7 @@ def test_patch_sequence_matches_mock(both):
         d = _django(
             clients,
             t,
-            "PATCH",
+            verb,
             "/purchase-orders/" + po_id,
             json=body,
             headers={"Idempotency-Key": key},
