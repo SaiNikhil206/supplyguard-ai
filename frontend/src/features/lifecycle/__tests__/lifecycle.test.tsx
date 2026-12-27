@@ -125,7 +125,7 @@ describe('Lifecycle page', () => {
     await loginAs('admin');
     renderWithProviders({ path: '/lifecycle', routes });
     const grid = await screen.findByTestId('lifecycle-kpis');
-    const cells = within(grid).getAllByTestId('kpi-cell');
+    const cells = await within(grid).findAllByTestId('kpi-cell');
     expect(cells).toHaveLength(5);
     // 2 columns with the fifth tile spanning both, then 5 across; nothing forces a minimum width.
     const list = cells[0].parentElement!;

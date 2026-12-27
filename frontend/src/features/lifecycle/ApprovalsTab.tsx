@@ -21,6 +21,7 @@ import {
   Skeleton,
   toast,
 } from '@/components/ui';
+import { formatDate } from '@/features/risk/detail/format';
 import { DocumentCheckList } from './DocumentCheckList';
 import { FLOW_CELL, FLOW_GRID } from '@/features/admin/ui/flow';
 import { useDecideStageRequest, useDocuments, useStageRequests } from './api';
@@ -85,7 +86,7 @@ function DecideDialog({ request, decision, onClose }: { request: StageRequest | 
                 {refused.docs.map((d) => (
                   <li key={d.type}>
                     {DOC_LABEL[d.type]}: {d.status.toLowerCase()}
-                    {d.expires_on ? ` (${d.expires_on})` : ''}
+                    {d.expires_on ? ` (${formatDate(d.expires_on)})` : ''}
                   </li>
                 ))}
               </ul>
@@ -112,7 +113,7 @@ export function ApprovalsTab() {
   const [active, setActive] = useState<{ request: StageRequest; decision: 'approve' | 'reject' } | null>(null);
 
   if (!canRequestStage(me?.role)) return <EmptyState title="Approvals are for Admin and Procurement Manager" description="Your role can view the pipeline but not decide stage changes." />;
-  if (q.isPending) return <Skeleton className="h-48 w-full" />;
+  if (q.isPending) return <Skeleton className="h-48 w-full" aria-busy="true" />;
   if (q.isError) return <ErrorState message="Could not load stage requests." onRetry={() => void q.refetch()} />;
 
   const pending = q.data.filter((r) => r.status === 'PENDING');
@@ -126,17 +127,17 @@ export function ApprovalsTab() {
           const failing = failingDocuments(items).length;
           const own = r.requested_by === me?.user.id;
           return (
-            <li key={r.id} data-testid="stage-request" className={`${FLOW_CELL} space-y-3 rounded-2xl border border-border/60 bg-card p-4 shadow-soft`}>
+            <li key={r.id} data-testid="stage-request" className={`${FLOW_CELL} space-y-3 rounded-lg border border-border bg-card p-4 shadow-soft`}>
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <h3 className="text-sm font-semibold text-foreground">{r.supplier_name}</h3>
-                  <p className="inline-flex items-center gap-1 text-xs text-muted">
+                  <p className="inline-flex items-center gap-1 text-13 text-muted">
                     {STAGE_LABEL[r.from_stage]}
                     <ArrowRight aria-label="to" className="h-3 w-3" />
                     {STAGE_LABEL[r.to_stage]}
                   </p>
-                  <p className="text-xs text-muted">
-                    Requested by {r.requested_by_name} · {r.requested_at.slice(0, 10)}
+                  <p className="text-13 text-muted">
+                    Requested by {r.requested_by_name} on {formatDate(r.requested_at)}
                   </p>
                   <p className="text-sm text-foreground">{r.reason}</p>
                 </div>
@@ -147,10 +148,10 @@ export function ApprovalsTab() {
                 <Button size="sm" disabled={own} onClick={() => setActive({ request: r, decision: 'approve' })} aria-label={`Approve ${r.supplier_name}`}>
                   Approve
                 </Button>
-                <Button size="sm" variant="secondary" disabled={own} onClick={() => setActive({ request: r, decision: 'reject' })} aria-label={`Reject ${r.supplier_name}`}>
+                <Button size="sm" variant="danger-outline" disabled={own} onClick={() => setActive({ request: r, decision: 'reject' })} aria-label={`Reject ${r.supplier_name}`}>
                   Reject
                 </Button>
-                {own && <span className="text-xs text-muted">Another approver has to decide your own request.</span>}
+                {own && <span className="text-13 text-muted">Another approver has to decide your own request.</span>}
               </div>
             </li>
           );
