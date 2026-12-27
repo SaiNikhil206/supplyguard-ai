@@ -12,8 +12,8 @@ import {
 import { suppliers, type MockUser } from '../fixtures';
 
 /**
- * R-28 mocks: supplier risk score (FR-04). Backend: N-17, not built yet.
- * PROPOSED contract: API_CONTRACT_CHANGES.md B (score), C (history), N (weights).
+ * R-28 mocks: supplier risk score (FR-04). Score + history mirror `backend/apps/intelligence/risk_score.py` (N-18);
+ * `/admin/risk-weights` (API_CONTRACT_CHANGES.md N) has no backend route yet.
  * Fully deterministic: every number is a pure function of (supplier, weights, formula version).
  */
 const API = '*/api/v1';
@@ -43,18 +43,20 @@ const REQUIRED: Record<FactorKey, string[]> = {
   QUALITY: ['quality_pass_pct', 'defect_ppm'],
 };
 
-/** Never computed (spec B: 200 with score null, factors [], all five keys missing). */
-const NEVER_COMPUTED = new Set(['SUP-1012']);
+/** The backend has no data source for these, for any supplier. */
+const NO_SOURCE = ['port_dependency_pct', 'defect_ppm'];
 
-/** Inputs this supplier has no data for. SUP-1007 is the low-coverage demo supplier. */
+/** Further inputs a supplier has no data for. SUP-1007 is the low-coverage demo supplier. */
 const MISSING: Record<string, string[]> = {
-  'SUP-1007': ['quality_pass_pct', 'defect_ppm', 'single_source_items', 'total_items', 'port_dependency_pct'],
-  'SUP-1011': ['quality_pass_pct'],
+  'SUP-1007': ['avg_delay_days', 'single_source_items', 'total_items'],
+  'SUP-1011': ['avg_delay_days'],
 };
 
 const COUNTRY_RISK: Record<string, number> = { IN: 35, CN: 55, DE: 12, TW: 60, VN: 45, NG: 72, JP: 15, MX: 40, BD: 58 };
 const SEVERITY_PTS: Record<RiskLevel, number> = { LOW: 20, MEDIUM: 45, HIGH: 75, CRITICAL: 95 };
 const DISRUPTIONS: Record<RiskLevel, number> = { LOW: 0, MEDIUM: 1, HIGH: 3, CRITICAL: 5 };
+const FORMULA_VERSION = 'rs-1';
+const isHigh = (b: RiskLevel) => b === 'HIGH' || b === 'CRITICAL';
 const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
 
 function hash(s: string): number {
@@ -72,17 +74,16 @@ function rawInputs(id: string): Record<string, number> {
   const h = hash(id);
   const total = 6 + (h % 5);
   const single = s.risk_level === 'LOW' ? h % 2 : 1 + (h % 3);
+  const disruptions = DISRUPTIONS[s.risk_level] + (h % 2);
   return {
     on_time_delivery_pct: s.on_time_delivery_pct,
     avg_delay_days: Math.round((100 - s.on_time_delivery_pct) / 3 + (h % 3)),
-    disruptions_12m: DISRUPTIONS[s.risk_level] + (h % 2),
-    max_severity_12m: SEVERITY_PTS[s.risk_level],
+    disruptions_12m: disruptions,
+    max_severity_12m: disruptions ? SEVERITY_PTS[s.risk_level] : 0,
     single_source_items: single,
     total_items: total,
-    country_risk_index: COUNTRY_RISK[s.country] ?? 50,
-    port_dependency_pct: 20 + (h % 60),
+    country_risk_index: COUNTRY_RISK[s.country],
     quality_pass_pct: 100 - (hash(id + 'q') % 12) - (s.risk_level === 'CRITICAL' ? 8 : 0),
-    defect_ppm: 200 + (hash(id + 'd') % 1800),
   };
 }
 
@@ -100,30 +101,22 @@ function factorValue(key: FactorKey, i: Record<string, number>, has: (n: string)
     case 'GEOGRAPHY':
       return (has('country_risk_index') ? i.country_risk_index : 50) * 0.8 + (has('port_dependency_pct') ? i.port_dependency_pct * 0.2 : 10);
     case 'QUALITY':
-      return (has('quality_pass_pct') ? (100 - i.quality_pass_pct) * 5 : 0) + (has('defect_ppm') ? i.defect_ppm / 40 : 0);
+      return has('quality_pass_pct') ? (100 - i.quality_pass_pct) * 5 : 0;
   }
 }
 
 export function buildRiskScore(id: string, atShift = 0): SupplierRiskScore {
-  if (NEVER_COMPUTED.has(id)) {
-    return {
-      supplier_id: id,
-      score: null,
-      band: null,
-      computed_at: null,
-      factors: [],
-      missing_factors: [...FACTOR_KEYS],
-      evidence_coverage_pct: 0,
-      missing_inputs: [],
-      formula_version: `rs-${formulaN}`,
-      insufficient_evidence: false,
-      delta_30d: null,
-      rising: false,
-      single_source_items: [],
-    };
-  }
   const inputs = rawInputs(id);
-  const missing = new Set(MISSING[id] ?? []);
+  const missing = new Set([...NO_SOURCE, ...(MISSING[id] ?? [])]);
+  if (inputs.country_risk_index === undefined) missing.add('country_risk_index');
+  // Backend: single-source data needs OPEN PO lines and a risk case with alternate-supplier data;
+  // the average delay needs shipments, so it needs POs.
+  const openPos = suppliers.find((x) => x.id === id)!.open_po_count;
+  if (openPos === 0 || inputs.disruptions_12m === 0) {
+    missing.add('single_source_items');
+    missing.add('total_items');
+  }
+  if (openPos === 0) missing.add('avg_delay_days');
   const has = (n: string) => !missing.has(n);
   const w = config.weights;
 
@@ -165,11 +158,12 @@ export function buildRiskScore(id: string, atShift = 0): SupplierRiskScore {
     factors,
     missing_factors: factors.filter((f) => f.value === null).map((f) => f.key),
     evidence_coverage_pct: coverage,
-    missing_inputs: [...new Set(factors.flatMap((f) => f.missing_inputs))],
-    formula_version: `rs-${formulaN}`,
+    missing_inputs: [...new Set(factors.flatMap((f) => f.missing_inputs))].sort(),
+    formula_version: FORMULA_VERSION,
     insufficient_evidence: insufficient,
     delta_30d: hidden ? null : delta,
-    rising: !hidden && delta >= 15,
+    // Like the backend: a big rise, or a band that crossed into HIGH / CRITICAL.
+    rising: !hidden && (delta >= 15 || (isHigh(bandFor(scoreNum)) && !isHigh(bandFor(scoreNum - delta)))),
     single_source_items: missing.has('single_source_items')
       ? []
       : Array.from({ length: inputs.single_source_items }, (_, n) => ({
@@ -196,7 +190,6 @@ const dateBound = (raw: string | null): number | null =>
   raw ? Date.parse(/^\d{4}-\d{2}-\d{2}$/.test(raw) ? `${raw}T00:00:00Z` : raw) : null;
 
 function buildHistory(id: string): RiskScoreRow[] {
-  if (NEVER_COMPUTED.has(id)) return [];
   return Array.from({ length: 12 }, (_, n) => {
     const shift = n === 0 ? 0 : -Math.round(n * 1.2) + ((hash(id + n) % 5) - 2);
     const row = buildRiskScore(id, shift);
