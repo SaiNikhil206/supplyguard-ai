@@ -1,5 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
+import { server } from '@/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { loginAs } from '@/test/loginAs';
 import { resetLifecycleMock } from '@/mocks/handlers/lifecycle';
@@ -133,5 +135,16 @@ describe('Lifecycle page', () => {
     expect(list.className).toContain('[&>*:last-child]:col-span-2');
     expect(list.className).toContain('lg:grid-cols-5');
     expect(grid.innerHTML).not.toMatch(/repeat\(60|min-w-\[/);
+  });
+
+  it('shows the first 8 cards of a long column and the rest on request', async () => {
+    const many = Array.from({ length: 51 }, (_, i) => sup(`Supplier ${String(i).padStart(2, '0')}`, 'ACTIVE', 100 - i));
+    server.use(http.get('*/api/v1/lifecycle/suppliers', () => HttpResponse.json({ results: many })));
+    await loginAs('viewer');
+    renderWithProviders({ path: '/lifecycle', routes });
+    const active = await screen.findByRole('region', { name: 'Active stage' });
+    expect(within(active).getAllByRole('listitem')).toHaveLength(8);
+    await userEvent.click(within(active).getByRole('button', { name: 'Show all 51' }));
+    expect(within(active).getAllByRole('listitem')).toHaveLength(51);
   });
 });

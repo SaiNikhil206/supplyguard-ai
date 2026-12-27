@@ -88,7 +88,7 @@ function LimitsEditor({ data, canEdit }: { data: AiLimits; canEdit: boolean }) {
             aria-describedby={err ? `${id}-error` : undefined}
             onChange={(e) => setDefault(k, e.target.value)}
           />
-          {suffix && <span className="text-sm text-muted">{suffix}</span>}
+          {suffix && <span className="shrink-0 whitespace-nowrap text-sm text-muted">{suffix}</span>}
         </div>
         {hint && !err && <p className="text-13 text-muted">{hint}</p>}
         {err && (

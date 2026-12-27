@@ -63,6 +63,12 @@ export function actionSentence(e: AuditEvent): string {
   return actionName(e.action);
 }
 
+/** "Changed risk thresholds"; a value that already starts with its name ("PO-1001") stands alone. */
+function fact(name: string, value: string): string {
+  if (value.startsWith(`${name}-`)) return value;
+  return `${name} ${/^[a-z]+(_[a-z]+)+$/.test(value) ? value.replace(/_/g, ' ') : plainText(value)}`;
+}
+
 /** The second line: the written reason, the state before, or the other facts of the row. */
 export function detailText(e: AuditEvent): string {
   const reason = [e.data.reason, e.data.comments].find((v): v is string => typeof v === 'string' && !!v);
@@ -71,7 +77,7 @@ export function detailText(e: AuditEvent): string {
   return Object.entries(e.data)
     .filter(([k, v]) => k !== 'decision' && ['string', 'number', 'boolean'].includes(typeof v))
     .slice(0, 4)
-    .map(([k, v]) => `${words(k)} ${plainText(String(v))}`)
+    .map(([k, v]) => fact(words(k), String(v)))
     .join(', ');
 }
 

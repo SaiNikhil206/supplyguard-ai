@@ -67,7 +67,7 @@ export default function AuditCenter() {
   const count = q.data?.count;
   const listed = !!q.data && q.data.results.length > 0;
   const half = "w-[calc(50%-0.25rem)] sm:w-44";
-  const day = "flex items-center gap-2 text-13 text-muted w-[calc(50%-0.25rem)] sm:w-auto";
+  const day = "flex items-center gap-2 text-13 text-muted w-full sm:w-auto";
 
   return (
     <section className="space-y-5">
@@ -95,7 +95,7 @@ export default function AuditCenter() {
         }
         filters={
           <>
-            <form role="search" aria-label="Trace by correlation id" onSubmit={onSearch} className="flex w-full items-center gap-2 sm:w-96">
+            <form role="search" aria-label="Trace by correlation id" onSubmit={onSearch} className="flex w-full items-center gap-2 sm:w-80">
               <label htmlFor="audit-correlation" className="sr-only">
                 Correlation ID
               </label>
@@ -138,12 +138,12 @@ export default function AuditCenter() {
               ))}
             </Select>
             <label className={day}>
-              From
-              <Input type="date" className="min-w-0 flex-1 sm:w-40" value={get("from")} onChange={(e) => update({ from: e.target.value })} />
+              <span className="w-10 sm:w-auto">From</span>
+              <Input type="date" className="min-w-0 flex-1 sm:w-36" value={get("from")} onChange={(e) => update({ from: e.target.value })} />
             </label>
             <label className={day}>
-              To
-              <Input type="date" className="min-w-0 flex-1 sm:w-40" value={get("to")} onChange={(e) => update({ to: e.target.value })} />
+              <span className="w-10 sm:w-auto">To</span>
+              <Input type="date" className="min-w-0 flex-1 sm:w-36" value={get("to")} onChange={(e) => update({ to: e.target.value })} />
             </label>
             {searchError && (
               <p id="audit-correlation-error" role="alert" className="w-full text-13 font-medium text-danger">

@@ -7,6 +7,7 @@ import { ChartCard, ChartTooltip } from '@/components/patterns';
 import { EmptyState, Field, Input, Skeleton, Table, TBody, TD, TH, THead, TR } from '@/components/ui';
 import { AdminError } from '@/features/admin/ui/AdminError';
 import { shortDate } from '@/lib/format';
+import { useIsNarrow } from '@/lib/useMediaQuery';
 import { CAPABILITIES, CAPABILITY_COLOR, CAPABILITY_LABEL, type AiLimits, type AiUsageResponse } from './api';
 import { CapabilityStateBadge } from './CapabilityState';
 import { fmtCompact, fmtInr, fmtInt, fmtLatency, fmtPct, rangeError, type RangePreset } from './format';
@@ -65,7 +66,7 @@ export function TokensChart({ data }: { data: AiUsageResponse['days'] }) {
       </p>
       <div role="img" aria-label="Stacked area chart of daily tokens by capability" className="h-72 w-full 2xl:h-80">
         <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={rows} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+          <AreaChart data={rows} margin={{ top: 8, right: 24, left: 0, bottom: 0 }}>
             <defs>
               {CAPABILITIES.map((c) => (
                 <linearGradient key={c} id={`${gid}-${c}`} x1="0" y1="0" x2="0" y2="1">
@@ -112,6 +113,7 @@ function CostChart({ data }: { data: AiUsageResponse['by_capability'] }) {
 }
 
 function RunsChart({ data }: { data: AiUsageResponse['by_capability'] }) {
+  const narrow = useIsNarrow();
   const rows = data.map((c) => ({ label: c.label, successful: c.runs - c.blocked_runs, blocked: c.blocked_runs }));
   return (
     <>
@@ -122,7 +124,8 @@ function RunsChart({ data }: { data: AiUsageResponse['by_capability'] }) {
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={rows} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
             <CartesianGrid stroke={hsl('border')} strokeOpacity={0.5} vertical={false} />
-            <XAxis dataKey="label" tick={axisTick} axisLine={false} tickLine={false} />
+            {/* A phone has room for the first word of each capability only. */}
+            <XAxis dataKey="label" interval={0} tickFormatter={narrow ? (l: string) => l.split(' ')[0] : undefined} tick={axisTick} axisLine={false} tickLine={false} />
             <YAxis allowDecimals={false} tickFormatter={fmtCompact} tick={axisTick} axisLine={false} tickLine={false} width={56} domain={[0, 'auto']} label={axisName('Runs')} />
             <Tooltip cursor={{ fill: hsl('surface-2'), fillOpacity: 0.6 }} content={<ChartTooltip valueFormatter={fmtInt} />} />
                         <Bar dataKey="successful" name="Successful" stackId="runs" fill="hsl(var(--primary))" maxBarSize={56} isAnimationActive={false} />

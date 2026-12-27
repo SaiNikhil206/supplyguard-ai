@@ -74,13 +74,13 @@ export function BillingTab() {
       <StatStrip loading={loading ? stats.length : undefined} items={stats} />
 
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
-        <ChartCard title="Credits this period" description={b ? `${fmtDay(b.period.start)} to ${fmtDay(b.period.end)}` : undefined} className="min-w-0">
+        <ChartCard title="Credits this period" description={b ? `${fmtDay(b.period.start)} to ${fmtDay(b.period.end)}` : undefined} className="flex min-w-0 flex-col [&>div:last-child]:flex-1">
           {loading ? (
             <div data-testid="billing-skeleton">
               <Skeleton className="mx-auto h-36 w-36 rounded-full" />
             </div>
           ) : (
-            <div className="flex flex-wrap items-center justify-center gap-6">
+            <div className="flex flex-wrap content-center items-center justify-center gap-6">
               <ProgressRing value={usedPct} label="Credits used versus included" />
               <dl className="space-y-2 text-sm">
                 <div>
