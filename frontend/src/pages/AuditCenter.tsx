@@ -1,23 +1,14 @@
 import { useState, type FormEvent } from "react";
-import { Pagination } from '@/components/ui/Pagination';
 import { useSearchParams } from "react-router-dom";
-import {
-  FilterX,
-  ScrollText,
-  Search,
-} from "lucide-react";
-import {
-  Button,
-  Field,
-  Input,
-  Select,
-  Skeleton,
-  PageHeader,
-} from "@/components/ui";
+import { ScrollText, Search, SearchX } from "lucide-react";
+import { Button, EmptyState, Input, PageHeader, Select, Skeleton } from "@/components/ui";
+import { ListCard } from "@/components/patterns/ListCard";
 import { AdminError } from "@/features/admin/ui/AdminError";
-import { AUDIT_ACTIONS, AUDIT_ENTITY_TYPES, actionLabel, isUuid, useAudit } from "@/api/admin/audit";
+import { AUDIT_ACTIONS, AUDIT_ENTITY_TYPES, isUuid } from "@/api/admin/audit";
 import { AuditTable } from "@/features/admin/audit/AuditTable";
 import { TraceView } from "@/features/admin/audit/TraceView";
+import { actionName, entityName } from "@/features/admin/audit/format";
+import { useAuditList } from "@/features/admin/audit/useAuditList";
 
 const PAGE_SIZE = 25; // fixed by the backend (PageNumberPagination, no page_size param)
 
@@ -41,7 +32,7 @@ export default function AuditCenter() {
     setParams(next);
   };
 
-  const q = useAudit({
+  const q = useAuditList({
     entity_type: get("entity_type"),
     action: get("action"),
     from: get("from"),
@@ -67,146 +58,122 @@ export default function AuditCenter() {
   };
 
 
-  const hasFilters = ["entity_type", "action", "from", "to"].some((k) =>
-    get(k),
-  );
+  const hasFilters = ["entity_type", "action", "from", "to"].some((k) => get(k));
   const clear = () => {
     setSearchError(null);
     setSearch("");
     setParams(new URLSearchParams());
   };
-  const panel =
-    "rounded-lg border border-border bg-card shadow-soft";
+  const count = q.data?.count;
+  const listed = !!q.data && q.data.results.length > 0;
+  const half = "w-[calc(50%-0.25rem)] sm:w-44";
+  const day = "flex items-center gap-2 text-13 text-muted w-[calc(50%-0.25rem)] sm:w-auto";
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-5">
       <PageHeader
         title="Audit Center"
         description="Every event, decision and ERP change, traceable end to end by correlation id."
-        actions={
-          hasFilters || correlationId ? (
-            <Button variant="secondary" size="sm" onClick={clear}>
-              <FilterX className="h-4 w-4" aria-hidden="true" />
-              Clear filters
-            </Button>
+        meta={
+          !trace && count !== undefined ? (
+            <p aria-live="polite">
+              <strong>{`${count} ${count === 1 ? "event" : "events"}`}</strong>
+              {hasFilters || correlationId ? " match your filters" : " recorded"}
+            </p>
           ) : undefined
         }
       />
 
-      <div className={panel}>
-        <div className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Field label="Entity type">
+      <ListCard
+        onClearFilters={hasFilters || correlationId || searchError ? clear : undefined}
+        stale={!trace && q.isPlaceholderData}
+        hint={!trace && listed ? "New events appear here as the system and your team act." : undefined}
+        pagination={
+          !trace && count
+            ? { page, pageSize: PAGE_SIZE, total: count, onPageChange: (p) => update({ page: String(p) }) }
+            : undefined
+        }
+        filters={
+          <>
+            <form role="search" aria-label="Trace by correlation id" onSubmit={onSearch} className="flex w-full items-center gap-2 sm:w-96">
+              <label htmlFor="audit-correlation" className="sr-only">
+                Correlation ID
+              </label>
+              <Input
+                id="audit-correlation"
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setSearchError(null);
+                }}
+                invalid={!!searchError}
+                aria-describedby={searchError ? "audit-correlation-error" : undefined}
+                placeholder="Paste a correlation id"
+                className="min-w-0 flex-1"
+              />
+              <Button type="submit" variant="secondary">
+                <Search className="h-4 w-4" aria-hidden="true" />
+                Search
+              </Button>
+            </form>
             <Select
+              aria-label="Entity type"
+              className={half}
               value={get("entity_type")}
-              onChange={(e) =>
-                update({ entity_type: e.target.value, view: null })
-              }
+              onChange={(e) => update({ entity_type: e.target.value, view: null })}
             >
-              <option value="">All</option>
+              <option value="">All entity types</option>
               {AUDIT_ENTITY_TYPES.map((t) => (
                 <option key={t} value={t}>
-                  {t}
+                  {entityName(t)}
                 </option>
               ))}
             </Select>
-          </Field>
-          <Field label="Action">
-            <Select
-              value={get("action")}
-              onChange={(e) => update({ action: e.target.value, view: null })}
-            >
-              <option value="">All</option>
+            <Select aria-label="Action" className={half} value={get("action")} onChange={(e) => update({ action: e.target.value, view: null })}>
+              <option value="">All actions</option>
               {AUDIT_ACTIONS.map((a) => (
                 <option key={a} value={a}>
-                  {actionLabel(a)}
+                  {actionName(a)}
                 </option>
               ))}
             </Select>
-          </Field>
-          <Field label="From">
-            <Input
-              type="date"
-              value={get("from")}
-              onChange={(e) => update({ from: e.target.value })}
-            />
-          </Field>
-          <Field label="To">
-            <Input
-              type="date"
-              value={get("to")}
-              onChange={(e) => update({ to: e.target.value })}
-            />
-          </Field>
-        </div>
-        <form
-          onSubmit={onSearch}
-          className="flex flex-wrap items-end gap-3 border-t border-border/60 p-4"
-        >
-          <Field label="Correlation ID" className="min-w-72 flex-1">
-            <Input
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setSearchError(null);
-              }}
-              aria-invalid={searchError ? true : undefined}
-              placeholder="Paste a correlation id"
-              className="font-mono"
-            />
-          </Field>
-          {searchError && (
-            <p role="alert" className="w-full text-sm font-medium text-danger">
-              {searchError}
-            </p>
-          )}
-          <Button type="submit">
-            <Search className="h-4 w-4" aria-hidden="true" />
-            Search
-          </Button>
-        </form>
-      </div>
-
-      {trace ? (
-        <TraceView
-          correlationId={correlationId}
-          onBack={() => update({ view: null })}
-        />
-      ) : (
-        <div className={panel}>
-          {q.isLoading && (
-            <div className="space-y-2 p-4" aria-busy="true">
-              <span className="sr-only">Loading audit events</span>
-              {Array.from({ length: 6 }, (_, i) => (
-                <Skeleton key={i} className="h-12 w-full rounded-lg" />
-              ))}
-            </div>
-          )}
-          {q.isError && <AdminError error={q.error} refetch={q.refetch} />}
-          {q.data && q.data.results.length === 0 && (
-            <div className="flex flex-col items-center gap-3 px-6 py-14 text-center">
-              <span className="flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 text-primary">
-                <ScrollText className="h-6 w-6" aria-hidden="true" />
-              </span>
-              <p className="text-lg font-semibold">No audit events match</p>
-              <p className="text-sm text-muted">
-                Try widening the date range or clearing a filter.
+            <label className={day}>
+              From
+              <Input type="date" className="min-w-0 flex-1 sm:w-40" value={get("from")} onChange={(e) => update({ from: e.target.value })} />
+            </label>
+            <label className={day}>
+              To
+              <Input type="date" className="min-w-0 flex-1 sm:w-40" value={get("to")} onChange={(e) => update({ to: e.target.value })} />
+            </label>
+            {searchError && (
+              <p id="audit-correlation-error" role="alert" className="w-full text-13 font-medium text-danger">
+                {searchError}
               </p>
-            </div>
-          )}
-          {q.data && q.data.results.length > 0 && (
-            <AuditTable events={q.data.results} onTrace={openTrace} />
-          )}
-          {q.data && q.data.count > PAGE_SIZE && (
-            <Pagination
-              page={page}
-              pageSize={PAGE_SIZE}
-              total={q.data.count}
-              onPageChange={(p) => update({ page: String(p) })}
-              className="border-t border-border p-3"
-            />
-          )}
-        </div>
-      )}
+            )}
+          </>
+        }
+      >
+        {trace ? (
+          <TraceView correlationId={correlationId} onBack={() => update({ view: null })} />
+        ) : q.isError ? (
+          <AdminError error={q.error} refetch={q.refetch} />
+        ) : !q.data ? (
+          <div className="divide-y divide-border" aria-busy="true">
+            <span className="sr-only">Loading audit events</span>
+            {Array.from({ length: 8 }, (_, i) => (
+              <div key={i} className="flex h-14 items-center px-5">
+                <Skeleton className="h-5 w-full" />
+              </div>
+            ))}
+          </div>
+        ) : q.data.results.length > 0 ? (
+          <AuditTable events={q.data.results} onTrace={openTrace} />
+        ) : hasFilters || correlationId ? (
+          <EmptyState icon={<SearchX />} title="No audit events match" description="Widen the date range or clear the filters." />
+        ) : (
+          <EmptyState icon={<ScrollText />} title="No audit events yet" description="Events appear here as soon as something happens." />
+        )}
+      </ListCard>
     </section>
   );
 }
