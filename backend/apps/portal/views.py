@@ -33,8 +33,10 @@ from .serializers import (
     RiskCaseListSerializer,
     SupplierDetailSerializer,
     SupplierSerializer,
+    WorkItemsPageSerializer,
     money,
 )
+from .work_items import KINDS, build_work_items
 
 TAG = ["portal"]
 # REJECTED is not terminal: it can go back to ANALYZING (CONTRACTS s7).
@@ -288,3 +290,41 @@ class ImpactChainView(TenantScopedMixin, APIView):
             self._audit_if_foreign(RiskCase, pk)
             raise NotFound()
         return Response(ImpactChainSerializer(build_impact_chain(case)).data)
+
+
+class WorkItemsView(TenantScopedMixin, APIView):
+    """GET /me/work-items (FR-10, R-24). Role filtering lives in `build_work_items`.
+
+    PROPOSED: API_CONTRACT_CHANGES.md section H. Reuses the `me.read` permission key (all 4
+    user roles, SYSTEM refused). `counts_by_kind` ignores the `kind` filter and pagination.
+    """
+
+    permission_classes = [RolePermission]
+    permission_key = "me.read"
+
+    @extend_schema(
+        tags=TAG,
+        summary="My work: items waiting for the signed-in user",
+        parameters=[
+            OpenApiParameter("kind", str, many=True, enum=KINDS),
+            OpenApiParameter("page", int),
+            OpenApiParameter("page_size", int),
+        ],
+        responses=WorkItemsPageSerializer,
+    )
+    def get(self, request):
+        tenant = self.get_request_tenant()
+        kinds = request.query_params.getlist("kind")
+        if any(k not in KINDS for k in kinds):
+            raise ValidationError({"kind": [f"Must be one of: {', '.join(KINDS)}."]})
+        items = build_work_items(tenant, request.user)
+        counts = dict.fromkeys(KINDS, 0)
+        for item in items:
+            counts[item["kind"]] += 1
+        if kinds:
+            items = [i for i in items if i["kind"] in kinds]
+        paginator = PortalPagination()
+        page = paginator.paginate_queryset(items, request, view=self)
+        body = paginator.get_paginated_response(page).data
+        body["counts_by_kind"] = counts
+        return Response(WorkItemsPageSerializer(body).data)

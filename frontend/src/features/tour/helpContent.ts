@@ -8,6 +8,7 @@ export interface PageHelpEntry {
 /** Longest matching path prefix wins. */
 const HELP: Record<string, PageHelpEntry> = {
   '/': { purpose: 'A summary of supplier risk, exposed spend and approvals across your tenant.', action: 'Open a KPI or card to drill into the cases behind it.' },
+  '/my-work': { purpose: 'Approvals, failed executions and expiring documents waiting for you.', action: 'Open an item to act on it.' },
   '/suppliers': { purpose: 'All suppliers with risk level and performance in one list.', action: 'Open a supplier to see its history and open cases.' },
   '/risk': { purpose: 'Every disruption-driven risk case, ranked by severity.', action: 'Open a case to see its impact chain and AI analysis.' },
   '/recommendations': { purpose: 'AI-recommended recovery options for open cases, with evidence.', action: 'Open a recommendation to review it before approval.' },

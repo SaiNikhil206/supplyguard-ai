@@ -222,6 +222,9 @@ export function resetLifecycleMock() {
 }
 resetLifecycleMock();
 
+/** Read-only view of the mock state for the My work inbox mock (R-24). */
+export const lifecycleWorkSources = () => ({ documents, stageRequests, suppliers: lifecycleSuppliers });
+
 export const lifecycleHandlers: HttpHandler[] = [
   http.get(`${API}/lifecycle/suppliers`, () => HttpResponse.json({ results: lifecycleSuppliers })),
   http.get(`${API}/lifecycle/documents`, () => HttpResponse.json({ results: documents })),

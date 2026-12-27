@@ -16,6 +16,7 @@ import { ReconciliationPage } from '@/features/reconciliation/ReconciliationPage
 import { AiUsagePage } from '@/features/admin/ai-usage/AiUsagePage';
 import { ProfilePage } from '@/features/profile/ProfilePage';
 import { LegacyAgentRedirect } from '@/routes/legacyRedirects';
+import { MyWorkPage } from '@/features/mywork/MyWorkPage';
 import NotFound from '@/pages/NotFound';
 import RouteError from '@/pages/RouteError';
 import Login from '@/pages/Login';
@@ -38,6 +39,7 @@ export const routes: RouteObject[] = [
         errorElement: <RouteError />,
         children: [
           { index: true, element: <ExecutiveOverview /> },
+          { path: 'my-work', element: <MyWorkPage /> },
           { path: 'agents', element: <LegacyAgentRedirect /> },
           { path: 'agents/*', element: <LegacyAgentRedirect /> },
           { path: 'suppliers', element: <SupplierIntelligence /> },
