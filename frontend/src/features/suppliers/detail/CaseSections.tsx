@@ -1,18 +1,13 @@
 import { Link } from 'react-router-dom';
 import { useRiskCases } from '@/api/queries';
-import type { Money as MoneyValue, RiskCaseListItem, SupplierDetail } from '@/api/types';
+import type { RiskCaseListItem, SupplierDetail } from '@/api/types';
 import { Money, StatusBadge } from '@/components/ui';
-import { Facts, LINK, Loaded, Nothing, Section } from './Section';
+import { sumByCurrency } from './exposure';
+import { LINK } from './link';
+import { Facts, Loaded, Nothing, Section } from './Section';
 
 /** As the backend counts it (portal CLOSED_STATES): a rejected case is still open. */
 const isOpen = (c: RiskCaseListItem) => c.status !== 'RECOVERED' && c.status !== 'CLOSED';
-
-/** One total per currency. Amounts in different currencies are never added together. */
-export function sumByCurrency(cases: RiskCaseListItem[]): MoneyValue[] {
-  const totals = new Map<string, number>();
-  for (const c of cases) totals.set(c.exposure.currency, (totals.get(c.exposure.currency) ?? 0) + Number(c.exposure.amount));
-  return [...totals].map(([currency, n]) => ({ currency, amount: n.toFixed(2) }));
-}
 
 /** The case list has no supplier filter, so the latest 100 cases are filtered here. */
 function useSupplierCases(supplierId: string) {

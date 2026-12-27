@@ -4,7 +4,8 @@ import { useDocuments, useLifecycleSuppliers, useScorecard } from '@/features/li
 import { DOC_LABEL, documentCheck, sortDocumentsByUrgency, STAGE_LABEL } from '@/features/lifecycle/logic';
 import type { DocumentStatus, LifecycleSupplier } from '@/features/lifecycle/types';
 import { dayLabel } from './dates';
-import { Facts, LINK, Loaded, Nothing, Section } from './Section';
+import { LINK } from './link';
+import { Facts, Loaded, Nothing, Section } from './Section';
 
 const DOC_STATUS: Record<DocumentStatus, [string, BadgeTone]> = {
   VALID: ['Valid', 'success'],

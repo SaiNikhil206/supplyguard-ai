@@ -5,7 +5,7 @@ import { axe } from 'vitest-axe';
 import { server } from '@/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { loginAs } from '@/test/loginAs';
-import { sumByCurrency } from './CaseSections';
+import { sumByCurrency } from './exposure';
 
 const PAGE = '/suppliers/SUP-1008';
 const page = <T,>(results: T[], next: string | null = null) => HttpResponse.json({ count: results.length, next, previous: null, results });

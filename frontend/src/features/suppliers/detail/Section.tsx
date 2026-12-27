@@ -3,9 +3,6 @@ import { useId, type ReactNode } from 'react';
 import { ApiError } from '@/api/client';
 import { Card, ErrorState, Skeleton } from '@/components/ui';
 
-export const LINK =
-  'inline-flex min-h-6 items-center rounded-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
-
 /** One card of the Supplier 360 page: a named region with a heading. */
 export function Section({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
   const id = useId();

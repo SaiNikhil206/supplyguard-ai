@@ -4,7 +4,8 @@ import { listAudit, type AuditEvent } from '@/api/admin/audit';
 import { useAuth } from '@/auth/AuthProvider';
 import { ROUTE_ROLES } from '@/auth/routeRoles';
 import { dayTimeLabel } from './dates';
-import { LINK, Loaded, Nothing, Section } from './Section';
+import { LINK } from './link';
+import { Loaded, Nothing, Section } from './Section';
 
 const ENTITY_TYPES = ['Supplier', 'StageRequest', 'Offboarding'];
 /** Pages of 25 events read per record type. */
@@ -76,7 +77,7 @@ export function AuditSection({ supplierId }: { supplierId: string }) {
   const { me } = useAuth();
   const allowed = !!me && (ROUTE_ROLES.audit as readonly string[]).includes(me.role);
   return (
-    <Section title="Audit trail" description="Changes to the supplier record, stage requests and offboarding. Case events are in each case.">
+    <Section title="Audit trail" description="Events on this supplier, its stage requests and offboarding. Case events are in each case.">
       {allowed ? <Trail supplierId={supplierId} /> : <Nothing>Your role cannot view the audit trail.</Nothing>}
     </Section>
   );
