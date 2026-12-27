@@ -156,7 +156,7 @@ export function CapabilityStatusStrip() {
       <div role="status" aria-busy="true" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <span className="sr-only">Loading capability status</span>
         {[0, 1, 2, 3].map((i) => (
-          <Skeleton key={i} className="h-28 w-full rounded-2xl" />
+          <Skeleton key={i} className="h-28 w-full rounded-lg" />
         ))}
       </div>
     );
@@ -180,7 +180,7 @@ export function CapabilityStatusStrip() {
             <div className="space-y-3" data-testid={`capability-card-${c.key}`}>
               <div className="flex items-center justify-between gap-2">
                 <CapabilityStateBadge state={c.state} />
-                <span className="text-xs tabular-nums text-muted">{fmtPct(c.cap_used_pct)} of cap</span>
+                <span className="text-13 tabular-nums text-muted">{fmtPct(c.cap_used_pct)} of cap</span>
               </div>
               <Progress value={Math.min(100, c.cap_used_pct)} aria-label={`${c.name} cap used`} />
               {c.state !== 'blocked' && isAdmin && (

@@ -35,6 +35,13 @@ export function fmtDay(iso: string): string {
 
 export type RangePreset = '7d' | '30d' | '90d' | 'custom';
 
+export const PRESETS: { id: RangePreset; label: string }[] = [
+  { id: '7d', label: '7 days' },
+  { id: '30d', label: '30 days' },
+  { id: '90d', label: '90 days' },
+  { id: 'custom', label: 'Custom' },
+];
+
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 
 /** Inclusive range ending today (UTC): 7d = today and the 6 days before. */
