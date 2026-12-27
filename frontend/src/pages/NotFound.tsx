@@ -1,32 +1,29 @@
-import { Link } from "react-router-dom";
-import { ArrowLeft, Compass } from "lucide-react";
-import { Button } from "@/components/ui";
+import { ArrowLeft } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Button, ErrorState } from '@/components/ui';
 
 export default function NotFound() {
+  const navigate = useNavigate();
+  // Opened from a bookmark or a typed address there is nothing to go back to.
+  const goBack = () => ((window.history.state as { idx?: number } | null)?.idx ? navigate(-1) : navigate('/'));
   return (
-    <section className="mx-auto flex max-w-md flex-col items-center gap-4 py-16 text-center animate-in fade-in slide-in-from-bottom-2 duration-300">
-      <div className="relative">
-        <p
-          aria-hidden="true"
-          className="text-8xl font-bold tracking-tighter text-primary"
-        >
-          404
-        </p>
-        <span className="absolute -right-4 -top-2 flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">
-          <Compass className="h-5 w-5" aria-hidden="true" />
-        </span>
-      </div>
-      <h1 className="text-3xl font-semibold tracking-tight">Page not found</h1>
-      <p className="text-sm text-muted">
-        The page you requested does not exist, or it moved. Let&apos;s get you
-        back on track.
-      </p>
-      <Button asChild size="lg">
-        <Link to="/">
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          Back to overview
-        </Link>
-      </Button>
+    <section>
+      <ErrorState
+        titleAs="h1"
+        title="Page not found"
+        message="The page you asked for does not exist, or it moved."
+        actions={
+          <>
+            <Button asChild>
+              <Link to="/">Back to overview</Link>
+            </Button>
+            <Button variant="secondary" onClick={goBack}>
+              <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+              Go back
+            </Button>
+          </>
+        }
+      />
     </section>
   );
 }
