@@ -143,4 +143,25 @@ describe('Audit Center', () => {
       expect(within(action).getByRole('option', { name: label })).toBeInTheDocument();
     }
   });
+
+  it('shows one row in words, with the raw action name once the row is opened', async () => {
+    const event = {
+      id: 'AUD-1',
+      timestamp: '2026-12-23T10:16:05Z',
+      actor: 'USR-2',
+      action: 'recommendation.decided',
+      entity_type: 'Recommendation',
+      entity_id: 'REC-000071',
+      correlation_id: null,
+      data: { decision: 'REQUEST_CHANGES' },
+    };
+    server.use(http.get('*/audit', () => HttpResponse.json({ count: 1, next: null, previous: null, results: [event] })));
+    renderWithProviders({ path: '/audit' });
+    const table = await screen.findByRole('table', { name: 'Audit events' });
+    expect(await within(table).findByText('Changes requested on a recommendation')).toBeInTheDocument();
+    expect(screen.getByText(/New events appear here/)).toBeInTheDocument();
+    expect(table).not.toHaveTextContent('recommendation.decided');
+    await userEvent.click(within(table).getByRole('button', { name: /^Details of/ }));
+    expect(table).toHaveTextContent('recommendation.decided');
+  });
 });

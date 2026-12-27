@@ -24,9 +24,13 @@ const ACTIONS: Record<string, string> = {
   'auth.login_failed': 'Sign-in failed',
 };
 
+/** The backend stores the decision (APPROVE); the sample data stores the state it leads to (APPROVED). */
 const DECISIONS: Record<string, string> = {
+  APPROVE: 'Recommendation approved',
   APPROVED: 'Recommendation approved',
+  REJECT: 'Recommendation rejected',
   REJECTED: 'Recommendation rejected',
+  REQUEST_CHANGES: 'Changes requested on a recommendation',
   CHANGES_REQUESTED: 'Changes requested on a recommendation',
 };
 
@@ -59,7 +63,11 @@ export const actionName = (action: string): string => {
 /** What happened, as a sentence. */
 export function actionSentence(e: AuditEvent): string {
   if (e.action === 'risk_case.status_changed' && e.to_state) return `Risk case moved to ${stateName(e.to_state)}`;
-  if (e.action === 'recommendation.decided') return DECISIONS[String(e.data.decision)] ?? actionName(e.action);
+  if (e.action === 'recommendation.decided') {
+    const d = e.data.decision;
+    if (typeof d !== 'string' || !d) return actionName(e.action);
+    return DECISIONS[d] ?? `${actionName(e.action)}: ${words(d).toLowerCase()}`;
+  }
   return actionName(e.action);
 }
 

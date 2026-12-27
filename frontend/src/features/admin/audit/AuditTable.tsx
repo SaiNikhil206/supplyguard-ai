@@ -130,7 +130,7 @@ export function AuditTable({ events, onTrace }: { events: AuditEvent[]; onTrace:
 
   const columns = wide ? 6 : 5;
   return (
-    <Table aria-label="Audit events">
+    <Table aria-label="Audit events" density="compact">
       <THead>
         <TR>
           <TH>Action</TH>

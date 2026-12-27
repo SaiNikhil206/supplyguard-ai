@@ -217,7 +217,7 @@ export function UsersPanel() {
       )}
       {users.data && users.data.length > 0 && (
         <Card className="overflow-hidden p-0">
-          <Table aria-label="Users">
+          <Table density="compact" aria-label="Users">
             <THead>
               <TR>
                 <TH>User</TH>

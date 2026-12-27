@@ -172,7 +172,7 @@ export function UsageTab({ range, onRange }: { range: RangeState; onRange: (r: R
     { label: 'Tokens', icon: <Zap />, value: d ? fmtCompact(d.totals.tokens) : '', hint: d ? `${fmtInt(d.totals.tokens)} in total` : undefined },
     { label: 'AI runs', icon: <Activity />, value: d ? fmtInt(d.totals.runs) : '', hint: d ? `${fmtInt(d.totals.blocked_runs)} blocked` : undefined },
     { label: 'Cost this period', icon: <Receipt />, value: d ? fmtInr(d.totals.cost_inr) : '', hint: 'Selected period' },
-    { label: 'Monthly cap used', icon: <Gauge />, value: pctOfCap === null || !Number.isFinite(pctOfCap) ? 'No cap set' : fmtPct(pctOfCap), hint: 'Month to date, all capabilities' },
+    { label: 'Monthly cap used', icon: <Gauge />, value: !limits.data ? 'Not available' : pctOfCap === null || !Number.isFinite(pctOfCap) ? 'No cap set' : fmtPct(pctOfCap), hint: 'Month to date, all capabilities' },
   ];
 
   return (
