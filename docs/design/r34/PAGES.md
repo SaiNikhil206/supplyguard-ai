@@ -11,7 +11,7 @@ Build one round, commit and push page by page, report (section 4) and end your t
 | Round | `--risk` | `--suppliers-admin` |
 |---|---|---|
 | 1, done | Risk Command Center | Suppliers |
-| 2 | Shared list parts (below), Case detail, Approval Center | Supplier detail, Login, Integration Center |
+| 2, done | Shared list parts (below), Case detail, Approval Center | Supplier detail, Login, Integration Center |
 | 3 | Recommendations, What-if, Reconciliation, Profile, 404 | Audit Center, Lifecycle, AI Usage and Billing, Settings |
 
 The order inside a round follows the demo script.
