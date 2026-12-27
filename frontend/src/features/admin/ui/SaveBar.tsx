@@ -3,29 +3,31 @@ import { Button } from "@/components/ui";
 import { cn } from "@/lib/utils";
 
 /**
- * Sticky bottom bar for settings forms. Always mounted so the submit button stays addressable;
- * it slides up and shows "Unsaved changes" only while the form is dirty. Render inside the <form>.
+ * Sticky bottom bar for settings forms. Always mounted so the submit button stays addressable,
+ * but seen only while something changed. Render inside the <form>.
  */
 export function SaveBar({
   dirty,
   saving,
   label,
   onDiscard,
+  blocked = false,
 }: {
   dirty: boolean;
   saving: boolean;
   label: string;
   onDiscard: () => void;
+  /** The changes cannot be saved as they are (a field says why). */
+  blocked?: boolean;
 }) {
   return (
     <div
       data-testid="save-bar"
       data-dirty={dirty}
       className={cn(
-        "sticky bottom-4 z-20 flex items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3 shadow-lift transition-all duration-slow",
         dirty
-          ? "translate-y-0 opacity-100"
-          : "pointer-events-none translate-y-3 opacity-0 motion-reduce:transition-none",
+          ? "sticky bottom-4 z-20 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3 shadow-lift"
+          : "sr-only",
       )}
     >
       <p className="flex items-center gap-2 text-sm font-medium" role="status">
@@ -39,7 +41,7 @@ export function SaveBar({
           </>
         )}
       </p>
-      <div className="flex items-center gap-2">
+      <div className="ml-auto flex items-center gap-2">
         {dirty && (
           <Button
             variant="ghost"
@@ -51,7 +53,7 @@ export function SaveBar({
             Discard
           </Button>
         )}
-        <Button type="submit" disabled={!dirty} loading={saving}>
+        <Button type="submit" disabled={!dirty || blocked} loading={saving}>
           {!saving && <Save className="h-4 w-4" aria-hidden="true" />}
           {label}
         </Button>
