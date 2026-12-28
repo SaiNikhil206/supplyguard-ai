@@ -195,14 +195,6 @@ export function currentCases(): RiskCaseListItem[] {
   return listView();
 }
 
-/** Same rule the UI applies: no estimate means the data does not support the option. */
-export function unsupportedReason(rec: Recommendation): string | null {
-  if (rec.estimated_lead_time_days === null || rec.estimated_cost_delta === null) {
-    return rec.data_gaps[0] ?? 'Data does not support an estimate for this option.';
-  }
-  return null;
-}
-
 // ---- small copies of the base handlers' private helpers ----
 function errorResponse(status: number, code: ErrorCode, message: string, request: Request, details: Record<string, unknown> = {}) {
   const cid = request.headers.get('X-Correlation-ID') ?? crypto.randomUUID();
@@ -308,15 +300,16 @@ export const approvalHandlers: HttpHandler[] = [
     const found = findRecommendation(recId);
     if (!found) return errorResponse(404, 'NOT_FOUND', `Recommendation ${recId} not found.`, request);
     const current = view(found.caseId);
-    if (!current || !PENDING.includes(current.status) || current.approvals.length > 0) {
-      return errorResponse(409, 'CONFLICT', `Recommendation ${recId} has already been decided.`, request);
-    }
-    const reason = unsupportedReason(found.rec);
-    if (body.decision === 'APPROVE' && reason) {
-      return errorResponse(422, 'BUSINESS_RULE', `Option cannot be approved: ${reason}`, request, {
-        data_gaps: found.rec.data_gaps,
+    const alreadyDecided = () => errorResponse(409, 'CONFLICT', `Recommendation ${recId} has already been decided.`, request);
+    if (!current || !PENDING.includes(current.status)) return alreadyDecided();
+    // Like the backend: an unsupported option takes no decision at all (approve, reject or request changes).
+    if (found.rec.unsupported) {
+      return errorResponse(422, 'BUSINESS_RULE', 'Unsupported option.', request, {
+        reason: 'UNSUPPORTED_OPTION',
+        unsupported_reasons: found.rec.unsupported_reasons ?? [],
       });
     }
+    if (current.approvals.length > 0) return alreadyDecided();
 
     const now = new Date().toISOString();
     const s = caseState(found.caseId);
