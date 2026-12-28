@@ -57,3 +57,33 @@ def test_workflow_trigger_settings_must_be_inside_apps():
         [sys.executable, "-c", "import config.settings"], env=env, capture_output=True, text=True
     )
     assert done.returncode != 0 and "WORKFLOW_EXECUTION_TRIGGER" in done.stderr
+
+
+@pytest.mark.parametrize("key", ["dev-insecure-secret-key", "change-me-to-a-long-random-string"])
+def test_published_dev_keys_rejected_when_debug_off(monkeypatch, reload_settings, key):
+    monkeypatch.setenv("DEBUG", "False")
+    monkeypatch.setenv("SECRET_KEY", key)
+    with pytest.raises(ImproperlyConfigured):
+        reload_settings()
+
+
+def test_https_hardening_when_debug_off(monkeypatch, reload_settings):
+    monkeypatch.setenv("DEBUG", "False")
+    monkeypatch.setenv("SECRET_KEY", "a-real-secret-for-this-test")
+    monkeypatch.delenv("SECURE_SSL_REDIRECT", raising=False)
+    monkeypatch.setenv("CSRF_TRUSTED_ORIGINS", "https://a.example.com,https://b.example.com")
+    reload_settings()
+    s = settings_module
+    assert s.SECURE_SSL_REDIRECT is True and s.SECURE_HSTS_SECONDS == 31536000
+    assert s.SESSION_COOKIE_SECURE and s.CSRF_COOKIE_SECURE
+    assert s.SECURE_PROXY_SSL_HEADER == ("HTTP_X_FORWARDED_PROTO", "https")
+    assert s.SECURE_REDIRECT_EXEMPT == [r"^api/health$"]
+    assert s.CSRF_TRUSTED_ORIGINS == ["https://a.example.com", "https://b.example.com"]
+
+
+def test_no_hsts_when_ssl_redirect_off(monkeypatch, reload_settings):
+    monkeypatch.setenv("DEBUG", "False")
+    monkeypatch.setenv("SECRET_KEY", "a-real-secret-for-this-test")
+    monkeypatch.setenv("SECURE_SSL_REDIRECT", "false")
+    reload_settings()
+    assert settings_module.SECURE_HSTS_SECONDS == 0
