@@ -1,176 +1,231 @@
 import type { ReactNode } from 'react';
-import { ArrowLeftRight, Clock, Crown, Database, TriangleAlert, Wallet } from 'lucide-react';
+import { ArrowLeftRight, CircleHelp, Crown, Database, Sparkles, TriangleAlert } from 'lucide-react';
 import { Badge, EvidenceTag, Money } from '@/components/ui';
 import { cn } from '@/lib/utils';
 import type { EvidenceRef, Recommendation } from '@/api/types';
-import { OPTION_TYPE_LABEL, describeAction, isUnsupported } from './format';
+import { missingEstimateReasons, unsupportedReason } from '@/features/approvals/format';
+import { plainText } from '@/lib/caseText';
+import { OPTION_TYPE_LABEL, daysLabel, describeAction, isRecommended } from './format';
 
-function EvidenceItem({ e }: { e: EvidenceRef }) {
+function Metric({ label, children, large }: { label: string; children: ReactNode; large?: boolean }) {
   return (
-    <li className="flex items-start gap-1.5 text-xs">
-      <Database aria-hidden="true" className="mt-0.5 h-3 w-3 shrink-0 text-primary" />
-      <span>
-        <span className="font-mono">
-          {e.source} · {e.entity} · {e.field}
-        </span>
-        {': '}
-        {e.value === null ? <em>missing</em> : <span>{String(e.value)}</span>}
-      </span>
-    </li>
-  );
-}
-
-function Metric({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
-  return (
-    <div className="rounded-xl bg-surface-2/60 p-3">
-      <dt className="flex items-center gap-1.5 text-xs text-muted">
-        {icon}
-        {label}
-      </dt>
-      <dd className="mt-1 text-sm font-semibold tabular-nums">{children}</dd>
+    <div className="min-w-0 bg-card px-4 py-2.5">
+      <dt className="text-13 text-muted">{label}</dt>
+      <dd className={cn('font-semibold tabular-nums', large && 'text-xl tracking-[-0.01em]')}>{children}</dd>
     </div>
   );
 }
 
-const NotAvailable = () => (
-  <span className="inline-flex items-center gap-2">
-    <span>Not available</span> <EvidenceTag kind="MISSING_DATA" />
-  </span>
-);
+const NotAvailable = () => <span className="text-13 font-normal text-muted">Not available</span>;
 
-function List({ title, items, ordered }: { title: string; items: string[]; ordered?: boolean }) {
-  if (items.length === 0) return null;
-  const Tag = ordered ? 'ol' : 'ul';
+function Sub({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section>
-      <h4 className="mb-1 text-sm font-semibold">{title}</h4>
-      <Tag className={ordered ? 'list-decimal space-y-0.5 pl-5 text-sm' : 'list-disc pl-5 text-sm'}>
-        {items.map((t) => (
-          <li key={t}>{t}</li>
-        ))}
-      </Tag>
+      <h4 className="text-13 font-medium text-muted">{title}</h4>
+      {children}
     </section>
   );
 }
 
-const MEDAL = ['', 'bg-primary/15 text-primary', 'bg-slate-400/20 text-slate-600 dark:text-slate-300', 'bg-slate-400/15 text-slate-600 dark:text-slate-300'];
-
-export function OptionCard({ rec }: { rec: Recommendation }) {
-  const unsupported = isUnsupported(rec);
-  const top = rec.rank === 1 && !unsupported;
-  const title = `Option ${rec.rank}: ${OPTION_TYPE_LABEL[rec.option_type]}`;
+function IconList({ icon, items }: { icon: ReactNode; items: string[] }) {
   return (
-    <div
+    <ul className="mt-2 space-y-2">
+      {items.map((t) => (
+        <li key={t} className="flex gap-2.5">
+          <span aria-hidden="true" className="mt-0.5 shrink-0 text-muted [&_svg]:h-4 [&_svg]:w-4">
+            {icon}
+          </span>
+          <span className="min-w-0 break-words">{t}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Steps({ items }: { items: string[] }) {
+  return (
+    <ol className="mt-2 space-y-2">
+      {items.map((t, i) => (
+        <li key={t} className="flex gap-2.5">
+          <span aria-hidden="true" className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-surface-3 text-xs font-semibold">
+            {i + 1}
+          </span>
+          <span className="min-w-0 break-words">{t}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function Evidence({ items }: { items: EvidenceRef[] }) {
+  if (items.length === 0) return <p className="mt-2 text-13 text-muted">No evidence attached.</p>;
+  return (
+    <ul className="mt-2 space-y-2">
+      {items.map((e, i) => (
+        <li key={i} className="flex gap-2.5">
+          <Database aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-muted" />
+          <span className="min-w-0 break-words">
+            {e.source}, {e.entity} <span className="font-mono text-xs text-muted">{e.field}</span>{' '}
+            {e.value === null ? <em>missing</em> : <span className="font-medium">{String(e.value)}</span>}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Why an option cannot be approved, in full contrast. */
+function Blocked({ reasons }: { reasons: string[] }) {
+  return (
+    <div role="note" className="flex gap-2.5 rounded-md border border-warning-line bg-warning-soft px-3 py-2.5 text-13">
+      <TriangleAlert aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
+      <div className="min-w-0">
+        <p className="font-semibold">Cannot be approved yet</p>
+        <ul>
+          {reasons.map((r) => (
+            <li key={r} className="break-words">
+              {plainText(r)}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+/** Data the estimate was made without. A warning only: it does not block approval. */
+function Gaps({ items }: { items: string[] }) {
+  if (items.length === 0) return null;
+  return (
+    <section>
+      <h4 className="flex items-center gap-1.5 text-13 font-medium text-muted">
+        <TriangleAlert aria-hidden="true" className="h-4 w-4 shrink-0 text-warning" />
+        Data gaps
+      </h4>
+      <ul className="mt-2 space-y-1">
+        {items.map((g) => (
+          <li key={g} className="flex gap-2.5">
+            <EvidenceTag kind="MISSING_DATA" iconOnly className="mt-0.5" />
+            <span className="min-w-0 break-words">{plainText(g)}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+export function OptionCard({ rec, className }: { rec: Recommendation; className?: string }) {
+  const blocked = unsupportedReason(rec) !== null;
+  const reasons = rec.unsupported_reasons?.length
+    ? rec.unsupported_reasons.map((r) => r.message)
+    : rec.unsupported
+      ? ['The data does not support an estimate for this option.']
+      : missingEstimateReasons(rec);
+  const top = isRecommended(rec);
+  const label = OPTION_TYPE_LABEL[rec.option_type];
+
+  const metrics = (
+    <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-md border border-border bg-border">
+      <Metric label="Lead time" large={top}>
+        {rec.estimated_lead_time_days === null ? <NotAvailable /> : daysLabel(rec.estimated_lead_time_days)}
+      </Metric>
+      <Metric label="Extra cost" large={top}>
+        {rec.estimated_cost_delta === null ? <NotAvailable /> : <Money value={rec.estimated_cost_delta} />}
+      </Metric>
+    </dl>
+  );
+  const steps = rec.action_steps.length > 0 && (
+    <Sub title="What happens">
+      <Steps items={rec.action_steps} />
+    </Sub>
+  );
+  const tradeOffs = rec.trade_offs.length > 0 && (
+    <Sub title="Trade-offs">
+      <IconList icon={<ArrowLeftRight />} items={rec.trade_offs} />
+    </Sub>
+  );
+  const assumptions = rec.assumptions.length > 0 && (
+    <Sub title="Assumptions">
+      <IconList icon={<CircleHelp />} items={rec.assumptions} />
+    </Sub>
+  );
+  const evidence = (
+    <Sub title="Evidence">
+      <Evidence items={rec.evidence} />
+    </Sub>
+  );
+
+  return (
+    <article
+      aria-label={`Option ${rec.rank}: ${label}`}
+      data-rank={rec.rank}
       className={cn(
-        'rounded-2xl p-px transition',
-        top ? 'bg-primary' : 'bg-border/60',
-        unsupported && 'opacity-60 saturate-50 hover:opacity-90',
+        'flex min-w-0 flex-col rounded-lg border border-border bg-card shadow-soft',
+        top && 'border-primary ring-4 ring-primary/10',
+        className,
       )}
     >
-      <article
-        aria-label={title}
-        data-rank={rec.rank}
-        className="h-full space-y-4 rounded-[15px] bg-card p-5 animate-in fade-in-0 slide-in-from-bottom-2 duration-300"
-      >
-        <header className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <span
-              className={cn(
-                'flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold',
-                MEDAL[rec.rank] ?? 'bg-surface-2 text-muted',
-              )}
-            >
-              {top ? <Crown aria-hidden="true" className="h-4 w-4" /> : `#${rec.rank}`}
-            </span>
-            <h3 className="text-base font-semibold">
-              #{rec.rank} · {OPTION_TYPE_LABEL[rec.option_type]}
-            </h3>
-          </div>
-          <div className="flex items-center gap-2">
-            {top && (
-              <span className="rounded-full bg-primary px-2.5 py-0.5 text-xs font-semibold text-primary-foreground">
-                Recommended
-              </span>
-            )}
-            <span className="font-mono text-xs text-muted">{rec.id}</span>
-          </div>
-        </header>
-        <p className="text-sm font-medium">{describeAction(rec)}</p>
-        {unsupported && (
-          <div role="note" className="flex items-start gap-2 rounded-xl border-2 border-danger/60 bg-danger/5 p-3">
-            <TriangleAlert aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-danger" />
-            <div className="text-sm">
-              <p className="font-semibold text-danger">Not supported by data — cannot be approved</p>
-              <p className="text-muted">
-                The cost or lead-time estimate for this option is missing source data, so it is shown dimmed and cannot be
-                approved until the gaps below are filled.
-              </p>
-            </div>
-          </div>
-        )}
-        <dl className="grid grid-cols-2 gap-3">
-          <Metric icon={<Clock aria-hidden="true" className="h-3.5 w-3.5" />} label="Lead time">
-            {rec.estimated_lead_time_days === null ? <NotAvailable /> : `${rec.estimated_lead_time_days} days`}
-          </Metric>
-          <Metric icon={<Wallet aria-hidden="true" className="h-3.5 w-3.5" />} label="Cost delta">
-            {rec.estimated_cost_delta === null ? <NotAvailable /> : <Money value={rec.estimated_cost_delta} />}
-          </Metric>
-        </dl>
-        {rec.data_gaps.length > 0 && (
-          <div className="rounded-xl border border-danger/50 bg-danger/10 p-3">
-            <h4 className="flex items-center gap-2 text-sm font-semibold">
-              Data gaps <EvidenceTag kind="MISSING_DATA" />
-            </h4>
-            <ul className="list-disc pl-5 text-sm">
-              {rec.data_gaps.map((g) => (
-                <li key={g}>{g}</li>
-              ))}
-            </ul>
-          </div>
-        )}
-        {rec.trade_offs.length > 0 && (
-          <section>
-            <h4 className="mb-1.5 text-sm font-semibold">Trade-offs</h4>
-            <ul className="flex flex-wrap gap-1.5">
-              {rec.trade_offs.map((t) => (
-                <li
-                  key={t}
-                  className="inline-flex items-center gap-1 rounded-full bg-surface-2 px-2.5 py-1 text-xs ring-1 ring-border"
-                >
-                  <ArrowLeftRight aria-hidden="true" className="h-3 w-3 text-muted" />
-                  {t}
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-        <List title="Action steps" items={rec.action_steps} ordered />
-        {rec.assumptions.length > 0 && (
-          <section>
-            <h4 className="mb-1 text-sm font-semibold">Assumptions</h4>
-            <ul className="space-y-1 text-sm">
-              {rec.assumptions.map((a) => (
-                <li key={a} className="flex items-start gap-2">
-                  <EvidenceTag kind="ASSUMPTION" /> <span>{a}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-        <section>
-          <h4 className="mb-1 text-sm font-semibold">Evidence</h4>
-          {rec.evidence.length === 0 ? (
-            <p className="text-xs text-muted">No evidence attached.</p>
-          ) : (
-            <ul className="space-y-1">
-              {rec.evidence.map((e, i) => (
-                <EvidenceItem key={i} e={e} />
-              ))}
-            </ul>
+      <header className="flex items-start gap-3 px-5 pt-4">
+        <span
+          aria-hidden="true"
+          className={cn(
+            'flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-sm font-semibold',
+            top ? 'bg-primary text-primary-foreground' : 'bg-surface-2 text-muted',
           )}
-        </section>
-        {unsupported && <Badge tone="danger">Unsupported</Badge>}
-      </article>
-    </div>
+        >
+          {top ? <Crown className="h-5 w-5" /> : rec.rank}
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className={cn('font-semibold', top ? 'text-lg' : 'text-base')}>{label}</h3>
+            {top && (
+              <Badge tone="primary">
+                <Sparkles aria-hidden="true" />
+                Recommended
+              </Badge>
+            )}
+          </div>
+          <p className="break-words text-muted">{describeAction(rec)}</p>
+        </div>
+      </header>
+
+      {top ? (
+        <div className="grid flex-1 gap-x-8 gap-y-5 px-5 pb-4 pt-4 text-sm lg:grid-cols-2">
+          <div className="min-w-0 space-y-5">
+            {metrics}
+            <Gaps items={rec.data_gaps} />
+            {steps}
+          </div>
+          <div className="min-w-0 space-y-5">
+            {tradeOffs}
+            {assumptions}
+            {evidence}
+          </div>
+        </div>
+      ) : (
+        <div className="flex-1 space-y-4 px-5 pb-4 pt-4 text-sm">
+          {metrics}
+          {blocked && <Blocked reasons={reasons} />}
+          <Gaps items={rec.data_gaps} />
+          {steps}
+          {tradeOffs}
+        </div>
+      )}
+
+      {top ? (
+        <p className="border-t border-border px-5 py-3 text-13 text-muted">{rec.id}</p>
+      ) : (
+        <details className="group border-t border-border px-5 py-1.5 text-sm">
+          <summary className="flex min-h-8 cursor-pointer flex-wrap items-center justify-between gap-2 rounded-sm text-13 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring coarse:min-h-11">
+            <span className="text-muted">{rec.id}</span>
+            <span className="font-medium text-primary group-open:underline">Evidence and assumptions</span>
+          </summary>
+          <div className="space-y-4 pb-3 pt-2">
+            {assumptions}
+            {evidence}
+          </div>
+        </details>
+      )}
+    </article>
   );
 }

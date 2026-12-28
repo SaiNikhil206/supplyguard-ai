@@ -4,7 +4,7 @@ import { ApiError } from "@/api/client";
 import { useSuppliers } from "@/api/queries";
 import { useWhatIf, type WhatIfRequest } from "@/api/whatif";
 import { useAuth } from "@/auth/AuthProvider";
-import { Badge, Card, CardBody, CardDescription, CardHeader, CardTitle, EmptyState, ErrorState, PageHeader, Skeleton } from "@/components/ui";
+import { Alert, AlertDescription, AlertTitle, Badge, Button, Card, CardBody, CardDescription, CardHeader, CardTitle, EmptyState, ErrorState, PageHeader, Skeleton } from "@/components/ui";
 import { WhatIfForm } from "@/features/whatif/WhatIfForm";
 import { WhatIfResults } from "@/features/whatif/WhatIfResults";
 import type { Preset } from "@/features/whatif/labels";
@@ -14,48 +14,6 @@ const INITIAL: WhatIfRequest = {
   event_type: "FACTORY_OUTAGE",
   duration_days: 7,
 };
-
-function IdleIllustration() {
-  return (
-    <svg viewBox="0 0 160 120" className="h-28 w-36" aria-hidden="true">
-      <defs>
-        <linearGradient id="wi-g" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="hsl(var(--primary))" stopOpacity="0.35" />
-          <stop offset="1" stopColor="hsl(var(--primary))" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      <rect
-        x="8"
-        y="10"
-        width="144"
-        height="100"
-        rx="14"
-        fill="hsl(var(--surface-2))"
-        stroke="hsl(var(--border))"
-      />
-      <path
-        d="M20 88 L50 62 L76 74 L104 40 L140 52 L140 100 L20 100 Z"
-        fill="url(#wi-g)"
-      />
-      <path
-        d="M20 88 L50 62 L76 74 L104 40 L140 52"
-        fill="none"
-        stroke="hsl(var(--primary))"
-        strokeWidth="3"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx="104" cy="40" r="5" fill="hsl(var(--primary))" />
-      <circle
-        cx="104"
-        cy="40"
-        r="10"
-        fill="hsl(var(--primary))"
-        opacity="0.15"
-      />
-    </svg>
-  );
-}
 
 export default function WhatIfSimulator() {
   const { hasRole } = useAuth();
@@ -81,27 +39,36 @@ export default function WhatIfSimulator() {
   const err = mutation.error;
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-5">
       <PageHeader
-        eyebrow="Scenario planning"
         title="What-if Simulator"
         description="Estimate the impact of a supplier disruption. Nothing is saved or sent to the ERP."
         actions={
           <Badge tone="success">
             <ShieldCheck aria-hidden="true" />
-            Sandbox · no ERP writes
+            Sandbox, no ERP writes
           </Badge>
         }
       />
-      <div className="grid gap-6 lg:grid-cols-[24rem_1fr] 2xl:grid-cols-[28rem_1fr]">
-        <Card className="self-start rounded-2xl lg:sticky lg:top-4">
-          <CardHeader className="items-start">
-            <div className="space-y-1">
+      <div className="grid gap-5 xl:grid-cols-[360px_minmax(0,1fr)]">
+        <Card className="self-start xl:sticky xl:top-20">
+          <CardHeader>
+            <div>
               <CardTitle>Scenario</CardTitle>
-              <CardDescription className="text-xs">Choose a supplier, an event and how long it lasts.</CardDescription>
+              <CardDescription>Choose a supplier, an event and how long it lasts.</CardDescription>
             </div>
           </CardHeader>
-          <CardBody>
+          <CardBody className="space-y-4">
+            {suppliers.isError && (
+              <Alert variant="destructive">
+                <AlertTitle>Suppliers could not be loaded</AlertTitle>
+                <AlertDescription>
+                  <Button size="sm" variant="secondary" className="mt-1" onClick={() => void suppliers.refetch()}>
+                    Retry
+                  </Button>
+                </AlertDescription>
+              </Alert>
+            )}
             <WhatIfForm
               suppliers={list}
               suppliersLoading={suppliers.isLoading}
@@ -116,39 +83,40 @@ export default function WhatIfSimulator() {
         </Card>
         <div aria-live="polite" className="flex min-w-0 flex-col">
           {mutation.isPending && (
-            <div
-              data-testid="whatif-skeleton"
-              className="space-y-4"
-              aria-busy="true"
-            >
-              <Skeleton className="h-28 w-full rounded-2xl" />
-              <Skeleton className="h-72 w-full rounded-2xl" />
-              <Skeleton className="h-40 w-full rounded-2xl" />
+            <div data-testid="whatif-skeleton" className="space-y-5" aria-busy="true">
+              <Skeleton className="h-24 w-full rounded-lg" />
+              <Skeleton className="h-24 w-full rounded-lg" />
+              <Skeleton className="h-64 w-full rounded-lg" />
             </div>
           )}
           {!mutation.isPending && err && (
-            <ErrorState
-              title="Simulation failed"
-              message={err.message}
-              correlationId={
-                err instanceof ApiError
-                  ? (err.correlationId ?? undefined)
-                  : undefined
+            <Card>
+              <ErrorState
+                title="Simulation failed"
+                message={err.message}
+                correlationId={err instanceof ApiError ? (err.correlationId ?? undefined) : undefined}
+                onRetry={() => mutation.variables && run(mutation.variables)}
+              />
+            </Card>
+          )}
+          {!mutation.isPending && !err && mutation.data && (
+            <WhatIfResults
+              result={mutation.data}
+              supplierName={
+                list.find((s) => s.id === mutation.data.scenario.supplier_id)?.name ?? mutation.data.scenario.supplier_id
               }
             />
           )}
-          {!mutation.isPending && !err && mutation.data && (
-            <WhatIfResults result={mutation.data} />
-          )}
           {mutation.isIdle && (
-            <Card data-testid="whatif-idle" className="flex min-h-[28rem] flex-1 flex-col items-center justify-center rounded-2xl border-dashed bg-card/40">
-              <IdleIllustration />
+            <Card data-testid="whatif-idle" className="flex flex-1 flex-col items-center justify-center">
               <EmptyState
-                compact
                 icon={<FlaskConical />}
                 title="No simulation yet"
-                description="Pick a supplier, event and duration, then run the simulation, or start from a quick scenario."
+                description="Choose a supplier and run the simulation, or start from a quick scenario."
               />
+              <p className="max-w-md px-5 pb-8 text-center text-13 text-muted">
+                For example, a 7-day factory outage shows the money at risk, the purchase orders that would arrive late, how many days the stock lasts and which option could cover the gap.
+              </p>
             </Card>
           )}
         </div>

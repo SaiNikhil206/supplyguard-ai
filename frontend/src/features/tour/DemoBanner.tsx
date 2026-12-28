@@ -20,7 +20,7 @@ export function DemoBanner() {
   const [hidden, setHidden] = useState(wasDismissed);
   if (!config.demoBanner || hidden) return null;
   return (
-    <div role="region" aria-label="Demo notice" className="flex items-center gap-3 border-b border-primary/20 bg-primary/10 px-4 py-2 text-sm">
+    <div role="region" aria-label="Demo notice" className="flex items-center gap-3 border-b border-border bg-accent px-4 py-2 text-sm text-accent-foreground md:px-8">
       <p className="min-w-0 flex-1">
         You&apos;re viewing sample data.{' '}
         <Button variant="link" className="inline h-auto text-sm font-semibold" onClick={start}>

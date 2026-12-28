@@ -320,3 +320,30 @@ Template:
 - Review-only research and BRD V2 package in `docs/proposals/2026-12-enhancement/` (20 docs, screenshots, research notes). Baseline `collaboration` 325a7f3.
 - Key finding: ERP execution is stubbed at baseline. Verdict: feasible with cuts (about 246 of 486 h).
 - Roop approved V2 on 4 Dec. Added R-23, R-24, R-25, R-26 to ROOP.md. Cross-team items wait for Nikhil and Uday.
+
+## 2026-12-23 01:20 - roop - R-34
+- Branch: roop/R-34-visual-excellence @ 774c563 (frontend)
+- Did: design system v4 with shared components; new app shell and Overview (pilot, four rounds); trial of all pages against the real backend with seed data; page brief `docs/design/r34/PAGES.md`
+- Tests: Vitest 646/646 passed; typecheck, lint, build ok; `scripts/run_checks.py` not run yet
+- Status now: in-progress
+- Next: merge pilot round 5, get Roop's approval, then start the two page sessions
+- Blockers: Roop (pilot approval; does a rejected case count as open?)
+- Models used: advisor opus; two sonnet sessions (foundation, pilot); reviewer-lite
+
+## 2026-12-23 09:20 - roop - R-34
+- Branch: roop/R-34-visual-excellence @ f2780ca (frontend)
+- Did: merged pilot round 5 (currency of a USD company, styled error page, ERP status only for admins, six small fixes); checked it against the real backend with both seeded companies
+- Tests: Vitest 657/657 passed; typecheck, lint, build ok; `scripts/run_checks.py` not run yet
+- Status now: in-progress
+- Next: Roop approves the pilot, then start the two page sessions
+- Blockers: Roop (pilot approval; does a rejected case count as open?)
+- Models used: advisor opus; one sonnet session (pilot)
+
+## 2026-12-28 - roop - R-34
+- Branch: roop/R-34-visual-excellence @ f0459f5 (also roop/R-24-my-work @ 6cb78d1, roop/R-25-supplier-360 @ 057e751)
+- Did: merged R-34 round 3 (risk, admin, mock parity) into the task branch; built R-24 part 1 (work-items API, My work page, saved views) and the R-25 Supplier 360 page
+- Tests: on the three branches combined: lint, typecheck, build, ruff pass; Vitest 74/74 files pass one at a time (full run hangs locally); backend pytest 1482 passed, 8 skipped, excluding test_agents.py and test_ai_governance.py (anthropic not installed; CI runs them)
+- Status now: in-progress
+- Next: R-34 to review once the approvals review approves and the browser smoke test is clean, then R-24 and R-25
+- Blockers: Nikhil + Uday (CONTRACTS sign-off); Roop (reject without estimate; ack CONTRACTS 0.6)
+- Models used: advisor sonnet 5.6; five nested sessions; test-runner, reviewer-lite, reviewer

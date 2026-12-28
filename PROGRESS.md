@@ -6,7 +6,7 @@
 
 | Member | Done | In progress | Review | Blocked | Pending | Overdue | % | Next |
 |---|---|---|---|---|---|---|---|---|
-| Roop | 19 | 4 | 6 | 0 | 2 | 12 | 61% | R-32 |
+| Roop | 19 | 6 | 7 | 0 | 0 | 13 | 59% | R-24 |
 | Nikhil | 11 | 0 | 6 | 0 | 3 | 5 | 55% | N-08 |
 | Uday | 1 | 0 | 11 | 0 | 0 | 11 | 8% | - |
 | Shared | 0 | 1 | 0 | 0 | 5 | 4 | 0% | S-01 |
@@ -78,8 +78,9 @@
 | R-12 | Marketplace accelerator package | Roop | S5-S6 (24-30 Dec) | done | 0/1 | collaboration (`boomi/marketplace/`: listing, install guide, config templates, architecture, components list, dry-run checklist) |
 | R-19 | Frontend hosting on Vercel | Roop | S5 (1-7 Dec) | done | 4/4 | cfa147b |
 | R-20 | Calm color pass + keyboard accessibility | Roop | S5 (1-7 Dec) | done | 4/4 | 0fbd8b2 |
-| R-24 | My work inbox, saved views, guided empty states | Roop | S5 (15-20 Dec) | todo ⚠ overdue | 0/5 | - |
-| R-25 | Supplier 360 page and visual regression baseline | Roop | S5 (15-20 Dec) | todo ⚠ overdue | 0/4 | - |
+| R-24 | My work inbox, saved views, guided empty states | Roop | S5 (15-20 Dec) | in-progress ⚠ overdue | 0/5 | - |
+| R-25 | Supplier 360 page and visual regression baseline | Roop | S5 (15-20 Dec) | in-progress ⚠ overdue | 0/4 | - |
+| R-34 | Visual excellence - design system v4 and page polish | Roop | S5 (22-26 Dec) | review ⚠ overdue | 0/8 | - |
 | S-03 | End-to-end demo dry run | Shared | S5 (24 Dec) | todo ⚠ overdue | 0/1 | - |
 | S-04 | Security review | Shared | S5 (22-23 Dec) | todo ⚠ overdue | 0/1 | - |
 | R-11 | Demo script, deck, video storyboard | Roop | S6 (27-31 Dec) | done | 0/2 | collaboration (`docs/DEMO_SCRIPT.md`, `docs/demo/`: DECK_OUTLINE, QA_PREP, VIDEO_SHOT_LIST) |
@@ -88,12 +89,12 @@
 ## Where each member left off
 
 ### Roop
-- **Last updated:** 2026-12-01 (R-19 Vercel setup done; R-16/R-18 review)
-- **Current task:** - (R-14, R-15, R-17 done; R-16 and R-18 `review`, each waiting only on its S-06 contract)
-- **Branch:** `roop/R-18-erp-indicator`
-- **Where I left off:** UI v3 complete in collaboration: flat light sidebar, profile, rich dashboard, Supplier Lifecycle, AI Usage & Billing with capability state (Active/Paused/Blocked + approve-and-resume), ERP status pill in header, ERP card in Integration Center, sync status on executions. `/integrations` and `/audit` now role-gated to the backend ROLE_MATRIX. Backend audit 2026-12-01: every existing backend API is wired; MSW-only: `/lifecycle/*`, `/admin/ai-usage|billing|ai-limits|ai-capabilities*`, `PATCH /me`, `POST /executions/{id}/retry`, `/integrations/erp-status`, `/agents`. Nothing deployed (deploy/ empty, U-12 todo).
-- **Next step:** import the repo in Vercel (root dir `frontend`, `VITE_API_MOCK=true` for the demo site) per `frontend/README.md` "Deploy on Vercel"; switch to live mode once Uday hosts the backend (U-12). Then S-06 contracts to close R-16/R-18.
-- **Blockers:** S-06 (Nikhil + Uday): contracts and endpoints for lifecycle (g), AI usage/billing/limits/capabilities (e, h), ERP status (a, h) - mock shapes in `frontend/src/mocks/handlers/` are the proposal; real endpoints must 403 non-admins. Uday: `PATCH /me` (+ phone, job_title, notifications), retry endpoint, U-10, U-11, U-12 hosting. Nikhil: N-08, N-14, BRD:37. Team: agent hub removed from UI (tell Nikhil + Uday). Nikhil's laptop showed the old UI: he must be on `collaboration` (main is still 19 Nov), `npm install`, clear `node_modules/.vite`, unregister the MSW service worker.
+- **Last updated:** 2026-12-28 (R-34 moved to review)
+- **Current task:** R-34 Visual excellence (`review`); R-24 and R-25 (`in-progress`) next
+- **Branch:** `roop/R-34-visual-excellence`; also `roop/R-24-my-work`, `roop/R-25-supplier-360`
+- **Where I left off:** Approvals fixes merged (Opus review APPROVE, Approve-only block on options without an estimate). R-34 set to `review` for auto-merge. R-24 part 1 and R-25 Supplier 360 have reviewer APPROVE and passed the browser smoke test on a local combined tree. The measured screen pass is finishing in `r34-admin-r3` (`--measured`, `--evidence` branches).
+- **Next step:** confirm the auto-merge, then sync R-24 and R-25 with `collaboration` and move them to `review` one at a time; merge `--measured` and the evidence branches when that session reports.
+- **Blockers:**
 
 ### Nikhil
 - **Last updated:** 2026-11-27 (review tasks closed; 11 of 14 done)
@@ -115,8 +116,13 @@
 
 | Date | Commit | Member | Task | Status | Subject |
 |---|---|---|---|---|---|
+| 2026-12-28 | 8b9e2fb | roop | R-34 | in-progress | merge: R-34 approvals review fixes into the task branch |
+| 2026-12-28 | d7203c5 | roop | R-34 | in-progress | fix(frontend): preselect an option that can still be decided (R-34) |
+| 2026-12-28 | 3f25a35 | roop | R-34 | in-progress | docs(evidence): R-34 measured screen pass, matrix script and screenshots (R-34) |
+| 2026-12-28 | 16fb448 | roop | R-34 | in-progress | fix(frontend): block only Approve on an option without an estimate (R-34) |
 | 2026-12-28 | cbd32c9 | uday | U-10 | review | merge: U-10 Approved-action execution process (auto-merge) |
 | 2026-12-28 | b305a02 | uday | S-04 | in-progress | fix(security): S-04 review fixes (dev-key reject, https hardening, loopback ports, read-only PO admin, ERP cross-tenant audit, render trigger) |
+| 2026-12-28 | 4b5d8b7 | roop | R-34 | in-progress | fix(frontend): small targets, capped-table keyboard scroll, ERP pill width; contrast pairs for hero and charts (R-34) |
 | 2026-12-28 | 09ddb10 | roop | R-34 | in-progress | fix(frontend): drop a decided option at once; cover pending-only rules (R-34) |
 | 2026-12-28 | 1655b54 | roop | R-34 | in-progress | fix(frontend): approval screens match the backend decision rules (R-34) |
 | 2026-12-28 | 83faa07 | nikhil | N-08 | in-progress | docs(boomi): record the N-08 demo and TC-03 runs of 28 Dec |
@@ -130,8 +136,3 @@
 | 2026-12-28 | 7be8fd1 | roop | R-24 | in-progress | fix(portal): tab deep links and role-aware wording for My work |
 | 2026-12-28 | 8321aa9 | roop | R-24 | in-progress | fix(frontend): finish the empty-state sweep and keep focus in saved views |
 | 2026-12-28 | 4f8d373 | uday | U-10 | review | merge: U-10 Approved-action execution process (auto-merge) |
-| 2026-12-28 | 3d58047 | uday | U-10 | review | chore(tasks): U-10, U-11, U-12 to review |
-| 2026-12-28 | f800f54 | uday | U-11 | in-progress | feat(workflow): sweep to re-dispatch stuck RUNNING executions + no-secrets-in-logs test |
-| 2026-12-28 | afcbfbf | uday | U-12 | in-progress | feat(deploy): compose with frontend + mock-erp, deploy README, render.yaml, INSTALL |
-| 2026-12-28 | 3c96f53 | roop | R-25 | in-progress | fix(suppliers): correct Supplier 360 wording from review |
-| 2026-12-28 | cce3b6d | roop | R-34 | in-progress | merge: R-34 approvals mock parity into the task branch |

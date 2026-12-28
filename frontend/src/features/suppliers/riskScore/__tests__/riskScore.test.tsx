@@ -1,9 +1,11 @@
+import { http, HttpResponse } from 'msw';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { axe } from 'vitest-axe';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { loginAs } from '@/test/loginAs';
 import { ApiError } from '@/api/client';
+import { server } from '@/mocks/server';
 import { resetRiskScoreMock } from '@/mocks/handlers/riskScore';
 import { RiskWeightsForm } from '@/features/admin/settings/RiskWeightsForm';
 import { RiskScorePanel } from '../RiskScorePanel';
@@ -31,11 +33,11 @@ describe('RiskScorePanel', () => {
     const { container } = renderWithProviders({ routes: panelRoutes('SUP-1008') });
     expect(await screen.findByTestId('risk-score-value')).toHaveTextContent(/^\d+$/);
     expect(screen.getByTestId('formula-version')).toHaveTextContent('rs-1');
-    const table = screen.getByRole('table', { name: 'Risk score factors' });
+    const table = screen.getByRole('list', { name: 'Risk score factors' });
     for (const name of ['Delivery performance', 'Disruption history', 'Single-source concentration', 'Geography', 'Quality']) {
       expect(within(table).getByText(name)).toBeInTheDocument();
     }
-    expect(within(table).getByText('30%')).toBeInTheDocument();
+    expect(within(table).getByText(/^Weight 30%/)).toBeInTheDocument();
     expect(await screen.findByTestId('risk-sparkline')).toHaveAccessibleName(/Score history/);
     expect(screen.getByText('Single source')).toBeInTheDocument();
     expect((await axe(container, { rules: { 'color-contrast': { enabled: false } } })).violations).toEqual([]);
@@ -45,7 +47,7 @@ describe('RiskScorePanel', () => {
     const { container } = renderWithProviders({ routes: panelRoutes('SUP-1007') });
     const box = await screen.findByTestId('insufficient-evidence');
     expect(box).toHaveTextContent('Insufficient evidence');
-    expect(within(box).getByText('quality pass pct')).toBeInTheDocument();
+    expect(within(box).getByText('average delay in days')).toBeInTheDocument();
     expect(screen.queryByTestId('risk-score-value')).toBeNull();
     expect((await axe(container, { rules: { 'color-contrast': { enabled: false } } })).violations).toEqual([]);
   });
@@ -158,13 +160,17 @@ describe('spec B/C/E mock fidelity', () => {
     expect((swapped as ApiError).status).toBe(400);
   });
 
-  it('never-computed supplier: 200, null score, no factors, all five missing, empty history', async () => {
-    const r = await getRiskScore('SUP-1012');
-    expect(r.score).toBeNull();
-    expect(r.band).toBeNull();
-    expect(r.factors).toEqual([]);
-    expect(r.missing_factors).toHaveLength(5);
-    expect((await getRiskScoreHistory('SUP-1012')).count).toBe(0);
+  it('scores without the inputs the backend has no source for, and always has 12 history rows', async () => {
+    const r = await getRiskScore('SUP-1008');
+    expect(r.missing_inputs).toEqual(['defect_ppm', 'port_dependency_pct']);
+    expect(r.evidence_coverage_pct).toBe(85);
+    // No POs: no single-source or delay data, so the score is hidden.
+    const noPos = await getRiskScore('SUP-1012');
+    expect(noPos.computed_at).not.toBeNull();
+    expect(noPos.evidence_coverage_pct).toBe(50);
+    expect(noPos.score).toBeNull();
+    expect(noPos.band).toBeNull();
+    expect((await getRiskScoreHistory('SUP-1012')).count).toBe(12);
   });
 
   it('hidden score has a null band, not the supplier risk level', async () => {
@@ -193,7 +199,13 @@ describe('spec B/C/E mock fidelity', () => {
     expect(detail.single_source).toBe(true);
   });
 
-  it('panel shows "Not yet scored" for a never-computed supplier', async () => {
+  it('panel shows "Not yet scored" when a score has no factors', async () => {
+    const scored = await getRiskScore('SUP-1008');
+    server.use(
+      http.get('*/api/v1/suppliers/:id/risk-score', () =>
+        HttpResponse.json({ ...scored, score: null, band: null, computed_at: null, factors: [] }),
+      ),
+    );
     renderWithProviders({ routes: panelRoutes('SUP-1012') });
     expect(await screen.findByTestId('not-yet-scored')).toHaveTextContent('Not yet scored');
     expect(screen.queryByTestId('risk-score-value')).toBeNull();

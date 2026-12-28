@@ -3,10 +3,9 @@ import { axe } from 'vitest-axe';
 import { EmptyState, PageHeader, Table, TBody, TD, TH, THead, TR } from '..';
 
 describe('PageHeader', () => {
-  it('renders eyebrow, title, description, meta and actions', () => {
+  it('renders title, description, meta and actions', () => {
     render(
       <PageHeader
-        eyebrow="Risk operations"
         title="Risk Command Center"
         description="All cases"
         meta={<span>12 cases</span>}
@@ -14,7 +13,6 @@ describe('PageHeader', () => {
       />,
     );
     expect(screen.getByRole('heading', { level: 1, name: 'Risk Command Center' })).toBeInTheDocument();
-    expect(screen.getByText('Risk operations')).toBeInTheDocument();
     expect(screen.getByText('All cases')).toBeInTheDocument();
     expect(screen.getByTestId('page-header-meta')).toHaveTextContent('12 cases');
     expect(screen.getByRole('button', { name: 'Export' })).toBeInTheDocument();
@@ -26,7 +24,7 @@ describe('PageHeader', () => {
   });
 
   it('has no axe violations', async () => {
-    const { container } = render(<PageHeader eyebrow="E" title="T" description="D" meta="m" />);
+    const { container } = render(<PageHeader title="T" description="D" meta="m" />);
     expect((await axe(container, { rules: { 'color-contrast': { enabled: false } } })).violations).toEqual([]);
   });
 });

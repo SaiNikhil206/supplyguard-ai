@@ -17,10 +17,10 @@ export const CAPABILITY_LABEL: Record<CapabilityId, string> = {
 
 /** One chart colour per capability: a single blue family in shades (plus neutral slate), never a rainbow. */
 export const CAPABILITY_COLOR: Record<CapabilityId, string> = {
-  risk_analyst: '#0F52BA',
-  recovery_planner: '#5b8ade',
-  whatif_simulator: '#8fb0e8',
-  evidence_check: '#94a3b8',
+  risk_analyst: 'hsl(var(--chart-1))',
+  recovery_planner: 'hsl(var(--chart-2))',
+  whatif_simulator: 'hsl(var(--chart-3))',
+  evidence_check: 'hsl(var(--chart-4))',
 };
 
 /** GET /api/v1/admin/ai-usage?from=YYYY-MM-DD&to=YYYY-MM-DD (inclusive, max 366 days). 1 credit = 1,000 tokens. */

@@ -1,7 +1,8 @@
 import { Link, useParams } from 'react-router-dom';
 import { useRiskCase } from '@/api/queries';
 import { ApiError } from '@/api/client';
-import { ErrorState } from '@/components/ui';
+import { Card, CardBody, CardHeader, CardTitle, ErrorState } from '@/components/ui';
+import { useCrumbLabel } from '@/layout/crumbLabel';
 import { AffectedPosTable } from '@/features/risk/detail/AffectedPosTable';
 import { AnalysisSlot } from '@/features/risk/detail/AnalysisSlot';
 import { ApprovalsExecutions } from '@/features/risk/detail/ApprovalsExecutions';
@@ -10,29 +11,17 @@ import { CaseActionBar } from '@/features/risk/detail/CaseActionBar';
 import { CaseHeader } from '@/features/risk/detail/CaseHeader';
 import { ImpactChainCard } from '@/features/risk/detail/ImpactChainCard';
 import { EventCard } from '@/features/risk/detail/EventCard';
-import { RecommendationsSummary } from '@/features/risk/detail/RecommendationsSummary';
+import { AiRecommendationsLink, RecommendationsSummary } from '@/features/risk/detail/RecommendationsSummary';
 import { StatusTimeline } from '@/features/risk/detail/StatusTimeline';
 
 export default function RiskCaseDetail() {
   const { id } = useParams<{ id: string }>();
   const q = useRiskCase(id);
-
-  const crumb = (
-    <nav aria-label="Breadcrumb" className="mb-4 text-sm text-muted">
-      <Link className="hover:underline rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" to="/risk">
-        Risk Command Center
-      </Link>
-      <span aria-hidden="true"> / </span>
-      <span aria-current="page" className="text-text">
-        {id}
-      </span>
-    </nav>
-  );
+  useCrumbLabel(q.data?.id);
 
   if (q.isPending) {
     return (
       <div className="min-w-0">
-        {crumb}
         <CaseDetailSkeleton />
       </div>
     );
@@ -43,7 +32,6 @@ export default function RiskCaseDetail() {
     if (api?.status === 404) {
       return (
         <div>
-          {crumb}
           <ErrorState title="Risk case not found" message={`No risk case with id ${id} exists for your tenant.`} />
           <p className="text-center">
             <Link className="text-primary hover:underline rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" to="/risk">
@@ -55,7 +43,6 @@ export default function RiskCaseDetail() {
     }
     return (
       <div>
-        {crumb}
         <ErrorState
           message={err.message || 'Could not load this risk case.'}
           correlationId={api?.correlationId ?? undefined}
@@ -66,35 +53,45 @@ export default function RiskCaseDetail() {
   }
 
   const d = q.data;
+  // Nothing to decide yet: one card says so instead of three empty ones.
+  const quiet = !d.recommendations.length && !d.approvals.length && !d.executions.length && !d.no_viable_option_reason;
+  const orders = <AffectedPosTable pos={d.affected_pos} flags={d.data_quality_flags} />;
+  const event = <EventCard event={d.event} />;
+  const history = <StatusTimeline status={d.status} timeline={d.timeline} />;
+  // Without an analysis the left column is short: it takes the event, and the order table stays in it.
+  const eventLeft = !d.analysis && !quiet;
   return (
-    <div className="min-w-0 animate-in fade-in-0 space-y-6 duration-300">
-      <div className="space-y-4">
-        {crumb}
-        <CaseHeader detail={d} />
-      </div>
-      <div className="grid gap-6 lg:grid-cols-3 2xl:grid-cols-[minmax(0,1fr)_26rem]">
-        <div className="min-w-0 space-y-6 lg:col-span-2 2xl:col-span-1">
-          <ImpactChainCard caseId={d.id} />
+    <div className="min-w-0 animate-in fade-in-0 space-y-5 duration-300">
+      <CaseHeader detail={d} />
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_23rem] 2xl:grid-cols-[minmax(0,1fr)_26rem]">
+        <div className="min-w-0 space-y-5">
           <AnalysisSlot caseId={d.id} status={d.status} analysis={d.analysis} />
-          <AffectedPosTable pos={d.affected_pos} />
-          {d.data_quality_flags && d.data_quality_flags.length > 0 && (
-            <div role="note" aria-label="Data quality flags" className="rounded-md border border-warning/40 bg-warning/10 p-3 text-sm">
-              <p className="font-medium text-text">Data quality flags</p>
-              <ul className="mt-1 list-disc pl-5 text-muted">
-                {d.data_quality_flags.map((f) => (
-                  <li key={f}>{f}</li>
-                ))}
-              </ul>
-            </div>
-          )}
-          <EventCard event={d.event} />
-          <RecommendationsSummary detail={d} />
+          <ImpactChainCard caseId={d.id} />
+          {!d.analysis && orders}
+          {eventLeft && event}
+          {quiet && d.timeline.length > 0 && history}
         </div>
-        <div className="min-w-0 space-y-6 lg:sticky lg:top-4 lg:self-start">
-          <StatusTimeline status={d.status} timeline={d.timeline} />
-          <ApprovalsExecutions approvals={d.approvals} executions={d.executions} />
+        <div className="min-w-0 space-y-5">
+          {quiet ? (
+            <Card data-tour="executions" role="region" aria-labelledby="decision-heading">
+              <CardHeader>
+                <CardTitle id="decision-heading">Recovery and decision</CardTitle>
+              </CardHeader>
+              <CardBody className="space-y-3 text-sm">
+                <p className="text-muted">No recovery options, approvals or executions yet.</p>
+                <AiRecommendationsLink caseId={d.id} />
+              </CardBody>
+            </Card>
+          ) : (
+            <RecommendationsSummary detail={d} />
+          )}
+          {!eventLeft && event}
+          {!quiet && history}
+          {!quiet && <ApprovalsExecutions approvals={d.approvals} executions={d.executions} />}
         </div>
       </div>
+      {/* With an analysis the story is long, so the order table takes the full width below both columns. */}
+      {d.analysis && orders}
       <CaseActionBar detail={d} />
     </div>
   );

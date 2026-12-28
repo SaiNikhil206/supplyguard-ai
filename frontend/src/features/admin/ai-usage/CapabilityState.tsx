@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { Textarea } from '@/components/ui/Field';
 import { CheckCircle2, OctagonX, Pause, Play } from 'lucide-react';
 import { useAuth } from '@/auth/AuthProvider';
 import { ChartCard } from '@/components/patterns';
@@ -87,12 +88,11 @@ function ResumeDialog({ cap, open, onOpenChange }: { cap: CapState; open: boolea
         </DialogHeader>
         <label className="space-y-1 text-sm">
           <span className="font-medium">Comment (optional)</span>
-          <textarea
+          <Textarea
             value={comment}
             onChange={(e) => setComment(e.target.value)}
             rows={3}
             maxLength={500}
-            className="w-full rounded-md border border-input bg-card p-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
         </label>
         <DialogFooter>
@@ -156,7 +156,7 @@ export function CapabilityStatusStrip() {
       <div role="status" aria-busy="true" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <span className="sr-only">Loading capability status</span>
         {[0, 1, 2, 3].map((i) => (
-          <Skeleton key={i} className="h-28 w-full rounded-2xl" />
+          <Skeleton key={i} className="h-28 w-full rounded-lg" />
         ))}
       </div>
     );
@@ -180,7 +180,7 @@ export function CapabilityStatusStrip() {
             <div className="space-y-3" data-testid={`capability-card-${c.key}`}>
               <div className="flex items-center justify-between gap-2">
                 <CapabilityStateBadge state={c.state} />
-                <span className="text-xs tabular-nums text-muted">{fmtPct(c.cap_used_pct)} of cap</span>
+                <span className="text-13 tabular-nums text-muted">{fmtPct(c.cap_used_pct)} of cap</span>
               </div>
               <Progress value={Math.min(100, c.cap_used_pct)} aria-label={`${c.name} cap used`} />
               {c.state !== 'blocked' && isAdmin && (

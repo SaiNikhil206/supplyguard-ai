@@ -10,15 +10,15 @@ interface Props {
 
 export function CaseFilters({ status, onStatus }: Props) {
   return (
-    <div className="flex items-center gap-2">
-      <label htmlFor="risk-status-filter" className="text-sm font-medium">
+    <>
+      <label htmlFor="risk-status-filter" className="sr-only">
         Status
       </label>
       <Select
         id="risk-status-filter"
         value={status ?? ''}
         onChange={(e) => onStatus((e.target.value || undefined) as RiskCaseState | undefined)}
-        className="w-52"
+        className="w-full sm:w-56"
       >
         <option value="">All statuses</option>
         {STATES.map((s) => (
@@ -27,6 +27,6 @@ export function CaseFilters({ status, onStatus }: Props) {
           </option>
         ))}
       </Select>
-    </div>
+    </>
   );
 }

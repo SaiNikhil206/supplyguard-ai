@@ -1,5 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
+import { server } from '@/mocks/server';
 import { axe } from 'vitest-axe';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { loginAs } from '@/test/loginAs';
@@ -143,6 +145,14 @@ describe('SidebarNavV2 (R-33 beta)', () => {
     expect(approvals).toBeInTheDocument();
   });
 
+  it('drops a badge whose refresh failed', async () => {
+    const { nav, client } = await shellV2();
+    await within(nav).findByRole('link', { name: /^Approvals, \d+ waiting for approval/ });
+    server.use(http.get('*/api/v1/risk-cases', () => HttpResponse.json({}, { status: 500 })));
+    await client.refetchQueries({ queryKey: ['risk-cases', 'nav-badge'] });
+    await waitFor(() => expect(within(nav).queryByRole('link', { name: /waiting for approval/ })).not.toBeInTheDocument());
+  });
+
   it('collapsed rail: group fly-out opens on focus and works with the keyboard', async () => {
     localStorage.setItem('sg.sidebar.collapsed', '1');
     const user = userEvent.setup();
@@ -175,9 +185,9 @@ describe('SidebarNavV2 (R-33 beta)', () => {
     await user.keyboard('{ArrowDown}');
     expect(within(nav).getByRole('link', { name: 'Overview' })).toHaveFocus();
     await user.keyboard('{ArrowDown}');
-    expect(within(nav).getByRole('button', { name: 'Supplier Safeguard' })).toHaveFocus();
+    expect(within(nav).getByRole('button', { name: 'Supplier safeguard' })).toHaveFocus();
     await user.keyboard('{ArrowLeft}');
-    expect(within(nav).getByRole('button', { name: 'Supplier Safeguard' })).toHaveAttribute('aria-expanded', 'false');
+    expect(within(nav).getByRole('button', { name: 'Supplier safeguard' })).toHaveAttribute('aria-expanded', 'false');
     await user.keyboard('{ArrowRight}{ArrowDown}');
     expect(within(nav).getByRole('link', { name: 'Suppliers' })).toHaveFocus();
   });

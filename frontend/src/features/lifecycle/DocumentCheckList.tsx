@@ -1,5 +1,6 @@
 import { CheckCircle2, XCircle } from 'lucide-react';
 import { Badge, type BadgeTone } from '@/components/ui';
+import { formatDate } from '@/features/risk/detail/format';
 import { DOC_LABEL } from './logic';
 import type { DocumentCheckItem, DocumentStatus } from './types';
 
@@ -18,7 +19,7 @@ export function DocumentCheckList({ items, label }: { items: DocumentCheckItem[]
           </span>
           <Badge tone={TONE[i.status]} size="sm">
             {LABEL[i.status]}
-            {i.expires_on ? ` · ${i.expires_on}` : ''}
+            {i.expires_on ? `, ${formatDate(i.expires_on)}` : ''}
           </Badge>
         </li>
       ))}
