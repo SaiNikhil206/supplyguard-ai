@@ -89,11 +89,11 @@
 ## Where each member left off
 
 ### Roop
-- **Last updated:** 2026-12-28 (R-34 moved to review)
-- **Current task:** R-34 Visual excellence (`review`); R-24 and R-25 (`in-progress`) next
-- **Branch:** `roop/R-34-visual-excellence`; also `roop/R-24-my-work`, `roop/R-25-supplier-360`
-- **Where I left off:** Approvals fixes merged (Opus review APPROVE, Approve-only block on options without an estimate). R-34 set to `review` for auto-merge. R-24 part 1 and R-25 Supplier 360 have reviewer APPROVE and passed the browser smoke test on a local combined tree. The measured screen pass is finishing in `r34-admin-r3` (`--measured`, `--evidence` branches).
-- **Next step:** confirm the auto-merge, then sync R-24 and R-25 with `collaboration` and move them to `review` one at a time; merge `--measured` and the evidence branches when that session reports.
+- **Last updated:** 2026-12-28 (R-34 and R-24 landed at `review`)
+- **Current task:** R-25 Supplier 360 (`in-progress`); R-34 and R-24 are `review`
+- **Branch:** `roop/R-25-supplier-360`; close-out on `roop/R-34-visual-excellence--closeout`
+- **Where I left off:** R-34 (with screen-pass fixes and `docs/evidence/R-34/`) and R-24 (with `docs/evidence/R-24/`) are merged into `collaboration`. R-25 page is reviewed and has evidence on `roop/R-25-supplier-360--evidence`; its screenshot baseline diff is not done because `@playwright/test` is not installed. `r34-admin-r3` was sent the close-out: two WCAG 2.5.3 label findings, ISO dates on My work, and the browser checks missing for R-24 and R-29 to R-33 (start not confirmed).
+- **Next step:** Roop decides how to finish R-25 (install `@playwright/test` for the baseline, or land without it); then merge `--closeout`, tick proven boxes, set R-29 to R-33 status, delete `docs/design/r34/`.
 - **Blockers:**
 
 ### Nikhil
