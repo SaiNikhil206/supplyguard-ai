@@ -17,6 +17,7 @@ from pathlib import Path
 
 from apps.intelligence.validation import _schema_dir
 
+from . import usage
 from .config import (
     AgentConfigError,
     AgentError,
@@ -118,6 +119,14 @@ def output_schema(agent: str, folder: str) -> dict:
     return _inline(root, root, load)
 
 
+def _record_usage(response, model) -> None:
+    """Tokens the API reported for this answer (N-16); missing usage counts as 0."""
+    u = getattr(response, "usage", None)
+    usage.record(
+        getattr(u, "input_tokens", 0) or 0, getattr(u, "output_tokens", 0) or 0, str(model)
+    )
+
+
 def _text(response) -> str:
     return "".join(b.text for b in response.content if getattr(b, "type", "") == "text")
 
@@ -173,6 +182,7 @@ def _call(agent: str, case, risk_analysis, feedback: str) -> dict:
             time.sleep(min(backoff * 2 ** (attempt - 1), remaining(backoff * 2**attempt)))
         except anthropic.APIError as exc:
             raise AgentError(f"Claude call failed ({type(exc).__name__})") from None
+    _record_usage(response, request["model"])
     text = _text(response)
     if getattr(response, "stop_reason", None) in ("refusal", "max_tokens"):
         raise AgentOutputError(f"Claude stopped with stop_reason={response.stop_reason}", text)

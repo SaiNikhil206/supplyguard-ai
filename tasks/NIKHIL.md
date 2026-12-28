@@ -17,6 +17,18 @@
 - **Blockers:** U-07, U-10, U-11.
 ---
 
+### N-20: ERP inside Django (no mock-erp at runtime)
+- **Status:** review
+- **Branch:** `nikhil/N-20-erp-in-django`
+- **Deliverables:** `AlternateSupplier` + `ErpIdempotencyKey` models, `Supplier.disruption_history`, `PurchaseOrder.last_change` / `split_from_po_id` (migration `core/0005_erp_in_django`, `load_seed` loads `alternate_suppliers.json`); `/api/v1/erp/*` (`apps/integrations/erp_store.py`, `erp_views.py`); `ERP_PROVIDER` (`django` default / `http`) in `integrations/erp.py`, `ERP_DISPLAY_NAME`, `ERP_TARGET_SYSTEM`; opt-in `apps.integrations.erp_execution.DjangoErpExecutionTrigger`; pytest env pins; parity test against in-process mock-erp; `docs/CONTRACTS.md` s5, `.env.example`, `docs/BOOMI_ENV.md` s10.
+- **Acceptance:**
+  - [x] With `ERP_PROVIDER=django` what-if, reconciliation, erp-status and execution work with nothing on `:8081`
+  - [x] `/api/v1/erp/*` answers like mock-erp (parity test), tenant required, approval-gated, idempotent PATCH stored in the database, audited
+  - [x] Opt-in trigger finishes an approved case without Boomi; INVENTORY_TRANSFER fails clearly
+  - [ ] Boomi: Uday changes the ERP connection URL and key (BOOMI_ENV.md s10)
+- **Done in:** -
+- **Notes:** Default execution trigger is unchanged (Uday's `BoomiExecutionTrigger` is the production path). `docs/CONTRACTS.md` s5 changed (changelog 0.5): Roop and Uday to confirm. mock-erp is kept for tests and `ERP_PROVIDER=http`. Follow-up: `POST` on the PO path = PATCH (Boomi HTTP Client has no PATCH); `/erp/_requests`, `_reset`, `_chaos` behind `ERP_TEST_ENDPOINTS` (off, 404).
+
 ### N-01: Agent I/O JSON schemas + fixtures
 - **Status:** done
 - **Sprint:** S0 (19-20 Nov) | **Est:** 1d | **Depends:** -
@@ -211,3 +223,66 @@
   - [ ] Event-to-risk latency measured and recorded (target < 10 s)
 - **Done in:** -
 - **Notes:** -
+
+### N-19: Real backend by default; MSW only for tests and opt-in demo
+- **Status:** review
+- **Branch:** `nikhil/N-19-real-api-default`
+- **Deliverables:** `parseApiMock` returns true only for `VITE_API_MOCK=true` (unset in dev no longer starts MSW); `SimulateDisruption` no longer imports `@/mocks/scenarios` (scenario choices moved to `features/risk/inbox/scenarios.ts`, the mock builds on them); env example, frontend README, mocks README and demo script updated.
+- **Acceptance:**
+  - [x] Unset `VITE_API_MOCK` = real API in dev and prod; vite dev proxy defaults to `http://localhost:8000`
+  - [x] No production code outside `src/mocks` imports `@/mocks` except the dynamic import in `main.tsx`
+  - [x] Vitest still on MSW; lint, typecheck, tests, build green
+- **Done in:** -
+- **Notes:** The demo banner and demo hint key off `VITE_DEMO_BANNER` / `VITE_DEMO_HINT`, not the mock flag, so they needed no change.
+
+### N-18: Last three MSW-only routes (risk score, reconciliation, PATCH /me)
+- **Status:** review
+- **Branch:** `nikhil/N-18-last-mocks`
+- **Deliverables:** real endpoints for the routes the browser check found only in MSW: `GET /suppliers/{id}/risk-score` and `/risk-score/history` (`apps/intelligence/risk_score.py`, computed on read from risk cases, shipments, POs and the supplier), `GET /executions/reconciliation` and `POST /executions/reconciliation/run` (new app `apps/reconciliation`: `ReconciliationRun`, `DriftItem`, reads the ERP only through `erp.py`), `PATCH /me` (accounts migration 0005: `phone`, `job_title`, `notification_prefs`).
+- **Acceptance:**
+  - [x] Response shapes match the MSW mocks and the zod / TS types exactly
+  - [x] Risk score and history are tenant-scoped (404 for foreign or unknown supplier), deterministic, no LLM
+  - [x] Reconciliation reads through the ERP adapter, ADMIN + PROCUREMENT_MANAGER only, run audited (`reconciliation.run`), 409 while a run is in flight
+  - [x] `PATCH /me` changes only name, email, phone, job title, notifications; role / tenant / username are a 400; audited (`user.profile_updated`)
+  - [x] Tests (`test_n18_*.py`, role matrix rows `me.update`, `executions.reconciliation.read/run`); ruff clean; suite green on SQLite and Postgres
+- **Done in:** -
+- **Notes:** Risk inputs with no data source are reported missing, not invented: `port_dependency_pct`, `defect_ppm`, and (without a risk-case snapshot carrying alternates) the single-source inputs. Weights come from `Tenant.settings.risk_score` when valid (the settings API does not accept that key yet), else 30/20/20/15/15. History = weekly re-computation as of each date (12 weeks), nothing stored. Drift kinds: MISSING (PO or split PO absent), PARTIAL (some approved fields match), CHANGED_AFTER_WRITE (all differ); INVENTORY_TRANSFER cannot be checked via PO reads and is skipped. Before the first run GET returns a zeroed COMPLETED placeholder run. `manage.py run_reconciliation` makes SCHEDULED runs (no scheduler wired). Appearance (theme) stays client-side, not part of `PATCH /me`.
+
+### N-17: Supplier Lifecycle backend + agent (S-06 g)
+- **Status:** review
+- **Sprint:** post-S5 | **Est:** 1.5d | **Depends:** N-16 spec (API_CONTRACT_CHANGES s13 + J), U-04
+- **Branch:** `nikhil/N-17-lifecycle`
+- **Model hint:** sonnet / medium
+- **Deliverables:** `backend/apps/lifecycle` (models, migrations, seed, `/api/v1/lifecycle/*`, Supplier Lifecycle agent), BRD scope update, tests.
+- **Acceptance:**
+  - [x] Every `frontend/src/mocks/handlers/lifecycle.ts` route has a real endpoint with the same shape
+  - [x] Stage move needs a second approver and valid documents; refusals change nothing; every write audited
+  - [x] Scorecard derived from real POs, shipments and risk cases
+  - [x] Lifecycle agent suggests next stage / flags gaps offline, never moves a stage
+  - [x] Backend tests and ruff green
+- **Done in:** -
+- **Notes:** New keys `lifecycle.read` / `lifecycle.write` / `lifecycle.checklist` in `ROLE_MATRIX` (writes: ADMIN, PROCUREMENT_MANAGER). Demo data: `manage.py seed_lifecycle` after `load_seed` (stages mirror the MSW mock). `LIFECYCLE_TODAY` pins "today". Test sweeps in `tests/test_models_tenancy.py` skip the `lifecycle` app (it tests its own guards). Extra endpoint `GET /lifecycle/suppliers/{id}/agent-suggestion`. Cost variance is 0.0 (no price history in the ERP read model).
+
+### N-16: AI governance backend (S-06 c/d/e: agent registry, usage and cost, budget stop)
+- **Status:** review
+- **Sprint:** S5 | **Est:** 2d | **Depends:** N-09, N-07
+- **Branch:** `nikhil/N-16-ai-governance`
+- **Model hint:** sonnet / medium
+- **Deliverables:** real endpoints replacing the MSW mocks `mocks/handlers/aiUsage.ts` and `GET /agents`: `GET /agents`, `GET /admin/ai-usage`, `GET`/`PUT /admin/ai-limits`, `GET /admin/ai-capabilities`, `POST /admin/ai-capabilities/{key}/pause` and `/resume`, `GET /admin/billing`. Tokens, cost, latency and model on `AgentRun` (core migration 0004), recorded by the mock, claude and boomi backends (the `none` stub records 0). `AiCapabilityState` and `AiLimits` per tenant (intelligence migration 0001). Budget check before every agent call in the orchestrator: a reached hard-stop limit sets the capability to `blocked`, the analysis is skipped (audit `analysis.refused`, case stays ANALYZING) until an ADMIN approves with `/resume` (audit `ai.capability.approved`; that limit is exempt to the end of its day or month; refused cases restart after commit).
+- **Acceptance:**
+  - [x] S-06 c: agent registry status ACTIVE / PAUSED / BLOCKED from capability state
+  - [x] S-06 d: token and cost fields on `AgentRun`, totals per day, capability and tenant
+  - [x] S-06 e: budget limit blocks the agent until an admin approves; refusal audited
+  - [x] ADMIN only for `/admin/ai-*` and `/admin/billing` (the page is ADMIN only); `/agents` readable by every role; tenant from the credential; tests in `backend/tests/test_ai_governance.py` and the role matrix
+- **Done in:** -
+- **Notes:** Covers Uday's share of S-06 d/e at Nikhil's request. Billing is an estimate derived from usage (plan from `Tenant.settings.billing` or the Growth default, `invoices: []`, no payments, FR-20 is 2027). Cost uses INR rates per 1,000 tokens (settings `AI_RATE_INR_PER_1K_IN` / `_OUT`, default 0.9 / 3.6); the mock backend records a 4-characters-per-token estimate, Boomi uses the reply's `usage` when present, else the same estimate. Only the Risk Analyst and Recovery Planner are metered; What-if Simulator and Evidence Check are listed (state, limits) but run no agent yet. A failed budget check is logged and does not stop the analysis. Not done: `RiskCase.analysis_refused_capability` and the 409 on the N-08 analysis callback for a non-active capability (HLD 3.4 steps 3 and 6).
+
+### N-15: ERP retry route, erp-status and single ERP adapter
+- **Status:** review
+- **Branch:** `nikhil/N-15-erp-retry-whatif`
+- **Deliverables:** `POST /api/v1/executions/{id}/retry` (PROCUREMENT_MANAGER; 409 unless FAILED and retryable; same Execution id = same ERP `Idempotency-Key`); `GET /api/v1/integrations/erp-status` (`erp.status.read`, ADMIN, frontend `ErpStatus` shape); S-06 item b: all ERP access now in `backend/apps/integrations/erp.py` (`fetch_snapshot`, `erp_health`), `whatif.py` has no httpx and re-exports the adapter names.
+- **Acceptance:**
+  - [x] Frontend works with `VITE_API_MOCK=false` for both routes (shapes match the mocks and zod types)
+  - [x] what-if and erp-status share one adapter (a Boomi switch is a change in `erp.py` only)
+  - [x] Tests: `backend/tests/test_n15_retry_erp_status.py`, role matrix extended; full backend suite green, ruff clean
+- **Notes:** Scope taken over at Nikhil's request: the retry route was U-11 (Uday) and erp-status was U-14 / R-21 scope. erp-status is ADMIN-only to match the frontend route guard and `integrations.status`; it reports `down` with HTTP 200 when the ERP is unreachable (never 5xx, never leaks key/URL). `executions.retry` matrix row is now routed.

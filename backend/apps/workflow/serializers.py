@@ -31,3 +31,15 @@ class DecisionResponseSerializer(serializers.Serializer):
     decided_by = serializers.CharField()
     decided_at = serializers.DateTimeField()
     correlation_id = serializers.CharField()
+
+
+class ExecutionSerializer(serializers.Serializer):
+    """The frontend `Execution` shape (frontend/src/api/types.ts)."""
+
+    id = serializers.CharField()
+    recommendation_id = serializers.CharField(source="approval.recommendation_id")
+    status = serializers.CharField()
+    started_at = serializers.DateTimeField(allow_null=True)
+    finished_at = serializers.DateTimeField(allow_null=True)
+    error = serializers.CharField(allow_null=True)
+    retryable = serializers.BooleanField()

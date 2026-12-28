@@ -21,10 +21,12 @@ from apps.tenants.settings_schema import (
 
 from .permissions import RolePermission
 from .serializers import (
+    MePatchSerializer,
     MeSerializer,
     TokenObtainSerializer,
     TokenRefreshSerializer,
     UserSerializer,
+    effective_notifications,
 )
 from .throttles import LoginUsernameThrottle
 
@@ -47,15 +49,52 @@ class TokenRefreshView(_Public, TokenViewBase):
     serializer_class = TokenRefreshSerializer
 
 
-@extend_schema(summary="The signed-in user and tenant")
+@extend_schema_view(
+    get=extend_schema(summary="The signed-in user and tenant"),
+    patch=extend_schema(
+        summary="Update your own profile (name, email, phone, job title, notifications)",
+        request=MePatchSerializer,
+        responses=MeSerializer,
+    ),
+)
 class MeView(generics.RetrieveAPIView):
     serializer_class = MeSerializer
     permission_classes = [RolePermission]
-    permission_key = "me.read"
+    permission_key = {"GET": "me.read", "PATCH": "me.update"}
     pagination_class = None
+    http_method_names = ["get", "patch", "head", "options"]
 
     def get_object(self):
         return self.request.user
+
+    def patch(self, request, *args, **kwargs):
+        serializer = MePatchSerializer(data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        with transaction.atomic():
+            user = get_user_model().objects.select_for_update().get(pk=request.user.pk)
+            changed = []
+            for field in ("name", "email", "phone", "job_title"):
+                if field in data:
+                    value = data[field].strip()
+                    if field == "name" and not value:
+                        raise ValidationError({"name": ["This field may not be blank."]})
+                    if getattr(user, field) != value:
+                        setattr(user, field, value)
+                        changed.append(field)
+            if "notifications" in data:
+                merged = effective_notifications(user.notification_prefs)
+                merged.update(data["notifications"])
+                if merged != effective_notifications(user.notification_prefs):
+                    user.notification_prefs = merged
+                    changed.append("notifications")
+            if changed:  # a no-op PATCH writes neither the row nor an audit event
+                user.save(update_fields=[
+                    "notification_prefs" if c == "notifications" else c for c in changed
+                ])
+                record(request.user, "user.profile_updated", user, data={"fields": changed})
+        request.user.refresh_from_db()
+        return Response(MeSerializer(request.user).data)
 
 
 @extend_schema_view(

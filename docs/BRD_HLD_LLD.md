@@ -33,8 +33,9 @@ A what-if scenario capability to estimate the impact of a selected supplier disr
 Human approval or rejection of recommended recovery actions.
 Execution of approved actions against the demo ERP or controlled test endpoint.
 Status tracking, exception handling and audit history.
+A minimal supplier lifecycle (FR-09): stage tracking from Prospect to Offboarded, supplier documents with expiry status, a scorecard derived from purchase orders and risk cases, offboarding checklists, and stage moves to Qualification and Active only through a stage request approved by a second authorized user and only while the required documents are valid. A Supplier Lifecycle agent suggests the next stage and flags qualification gaps; it never changes a stage itself.
 ## 4.2 Out of Scope for the Initial POC
-A production-grade global supplier marketplace or supplier onboarding network.
+A production-grade global supplier marketplace or supplier onboarding network (the in-scope lifecycle manages suppliers the tenant already works with; offboarding approval workflows and notifications are later work).
 Autonomous purchasing, supplier contracting or financial commitments without human approval.
 Guaranteed prediction of all supplier failures or external events.
 Full integration with every ERP, WMS, TMS or supplier platform.
@@ -185,6 +186,8 @@ The Django REST API is the application-facing interface. Boomi endpoints should 
 | POST /api/v1/risk-cases/{id}/what-if | Run a hypothetical disruption scenario. | Request: duration, supplier/event parameters; response: estimated affected POs, inventory gaps and assumptions. |
 | POST /api/v1/recommendations/{id}/decision | Record approval or rejection. | Request: decision, comments; response: decision status and workflow reference. |
 | POST /api/v1/executions/{id}/retry | Request controlled retry for an eligible failed action. | Requires authorized role and retry eligibility; returns retry reference. |
+| GET /api/v1/lifecycle/suppliers, /documents, /scorecards/{supplier_id}, /offboardings, /stage-requests | Supplier lifecycle reads (all roles). | Stage, days in stage, score; document status VALID / EXPIRING / EXPIRED / MISSING; scorecard trend derived from POs and risk cases. |
+| POST /api/v1/lifecycle/suppliers/{id}/stage-requests, POST /api/v1/lifecycle/stage-requests/{id}/approve or /reject, POST /api/v1/lifecycle/offboardings, PATCH /api/v1/lifecycle/offboardings/{id}/checklist | Lifecycle writes (ADMIN, PROCUREMENT_MANAGER). | Approver must differ from requester; approval is refused with 422 when required documents are not valid; every write is audited. GET /lifecycle/suppliers/{id}/agent-suggestion returns the lifecycle agent suggestion. |
 | GET /api/v1/audit | Retrieve tenant-scoped audit history. | Filters: entity, action, date range, correlation ID. |
 ## 16.3 Canonical Event and Message Structure
 A normalized disruption event should contain, at minimum, the following logical fields:
@@ -218,6 +221,7 @@ On execution failure, mark the action as failed or pending retry; do not report 
 | Agent | Input Context | Expected Structured Output |
 | Supplier Risk Analyst | Disruption event, supplier profile, supplier performance history, open POs, inventory context and data-quality flags. | Risk level, concise explanation, affected entities, evidence references, assumptions, missing data and confidence/limitations. |
 | Recovery Planning Agent | Validated impact summary, available alternate suppliers, inventory at other locations, lead times, cost data and business constraints. | Ranked recovery options, action steps, estimated lead time/cost where supported, trade-offs, assumptions and data gaps. |
+| Supplier Lifecycle Agent | Supplier stage, required-document validity, scorecard, open high/critical risk cases, pending stage request, open purchase orders. | Suggested next stage or action (request a move, fix documents, review, consider offboarding), qualification gaps with severity, rationale; always marked as needing human approval. Runs offline (rule-based) by default; every run is audited. |
 Agent responses should be machine-readable and schema-validated before being persisted or shown as actionable recommendations. The agents must not invent supplier capacity, prices, inventory quantities or delivery commitments.
 ## 16.6 Approval and Execution State Model
 | State | Meaning / Allowed Transition |

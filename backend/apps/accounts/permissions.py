@@ -40,6 +40,7 @@ _READERS = (ADMIN, PROCUREMENT_MANAGER, OPS_MANAGER, VIEWER)
 ROLE_MATRIX: dict[str, Rule] = {
     # --- routed by U-04 (what-if: routed by N-11) ---
     "me.read": _rule({"GET": _READERS}),
+    "me.update": _rule({"PATCH": _READERS}),  # N-18: own profile only
     "settings.read": _rule({"GET": (ADMIN,)}),
     "settings.write": _rule({"PATCH": (ADMIN,)}),
     "users.read": _rule({"GET": (ADMIN,)}),
@@ -55,13 +56,33 @@ ROLE_MATRIX: dict[str, Rule] = {
     "risk-cases.read": _rule({"GET": _READERS}),
     "what-if": _rule({"POST": (ADMIN, PROCUREMENT_MANAGER, OPS_MANAGER)}),
     "recommendations.decision": _rule({"POST": (PROCUREMENT_MANAGER,)}),
-    "executions.retry": _rule({"POST": (PROCUREMENT_MANAGER,)}, routed=False),
+    "executions.retry": _rule({"POST": (PROCUREMENT_MANAGER,)}),  # routed by N-15 (was U-11)
     "events.create": _rule({"POST": (SYSTEM, ADMIN)}),
     "demo.simulate": _rule({"POST": (ADMIN,)}),
     "internal.risk-cases": _rule({"POST": (SYSTEM,)}),
     "internal.execution-result": _rule({"POST": (SYSTEM,)}),
     "internal.execution-verify": _rule({"GET": (SYSTEM,)}),
+    # --- N-20: the ERP inside Django (/api/v1/erp/*), Boomi only (SYSTEM + X-Tenant-ID) ---
+    "erp.read": _rule({"GET": (SYSTEM,)}),
+    # POST is the same change for clients without PATCH (Boomi HTTP Client): same code path.
+    "erp.write": _rule({"PATCH": (SYSTEM,), "POST": (SYSTEM,)}),
+    # Test controls, 404 unless ERP_TEST_ENDPOINTS=true.
+    "erp.test.read": _rule({"GET": (SYSTEM,)}),
+    "erp.test.write": _rule({"POST": (SYSTEM,)}),
     "integrations.status": _rule({"GET": (ADMIN,)}),
+    # --- routed by N-17 (supplier lifecycle, FR-09; writes: ADMIN + PROCUREMENT_MANAGER) ---
+    "lifecycle.read": _rule({"GET": _READERS}),
+    "lifecycle.write": _rule({"POST": (ADMIN, PROCUREMENT_MANAGER)}),
+    "lifecycle.checklist": _rule({"PATCH": (ADMIN, PROCUREMENT_MANAGER)}),
+    # --- N-16: agent registry (any role) and AI governance (ADMIN only, writes included) ---
+    "agents.read": _rule({"GET": _READERS}),
+    "ai-governance.read": _rule({"GET": (ADMIN,)}),
+    "ai-limits.write": _rule({"PUT": (ADMIN,)}),
+    "ai-capabilities.write": _rule({"POST": (ADMIN,)}),
+    "erp.status.read": _rule({"GET": (ADMIN,)}),  # routed by N-15 (was U-14 / R-21)
+    # --- N-18: reconciliation report (FR-21, contract L): ADMIN + PROCUREMENT_MANAGER ---
+    "executions.reconciliation.read": _rule({"GET": (ADMIN, PROCUREMENT_MANAGER)}),
+    "executions.reconciliation.run": _rule({"POST": (ADMIN, PROCUREMENT_MANAGER)}),
 }
 
 

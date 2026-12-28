@@ -12,12 +12,26 @@ from .cases import (
     StatusChangeNotAllowed,
     status_change_allowed,
 )
-from .catalog import Inventory, PurchaseOrder, PurchaseOrderLine, Shipment, Supplier
+from .catalog import (
+    AlternateSupplier,
+    ErpChaosState,
+    ErpIdempotencyKey,
+    ErpRequestLog,
+    Inventory,
+    PurchaseOrder,
+    PurchaseOrderLine,
+    Shipment,
+    Supplier,
+)
 from .events import DisruptionEvent
 from .sequences import IdSequence, next_id
 
 __all__ = [
     "AffectedPO",
+    "AlternateSupplier",
+    "ErpChaosState",
+    "ErpIdempotencyKey",
+    "ErpRequestLog",
     "AgentRun",
     "Approval",
     "DisruptionEvent",

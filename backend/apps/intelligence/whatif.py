@@ -1,22 +1,26 @@
 """N-11 what-if simulator: a synthetic disruption run through the N-04 impact engine.
 
-No database access and no Django request objects here: `fetch_snapshot` talks to the ERP over
-HTTP (read-only), `run_what_if` is a pure function of (scenario, snapshot, tenant). The views
-add auth, tenant scoping and the one audit row. Every number is an estimate (AC-03).
+No database access and no Django request objects here: the ERP is read through the single ERP
+adapter `apps.integrations.erp` (read-only), `run_what_if` is a pure function of (scenario,
+snapshot, tenant). The views add auth, tenant scoping and the one audit row. Every number is an
+estimate (AC-03).
 """
 
 from __future__ import annotations
 
-import logging
-import time
 from datetime import UTC, datetime
 from decimal import Decimal
 
-import httpx
+from apps.integrations.erp import (  # noqa: F401  (re-exported: the ERP adapter owns ERP access)
+    ErpError,
+    ErpNotFound,
+    ErpTimeout,
+    ErpUnavailable,
+    fetch_snapshot,
+    make_http_client,
+)
 
 from . import impact
-
-logger = logging.getLogger(__name__)
 
 EVENT_TYPES = (
     "FACTORY_OUTAGE",
@@ -32,120 +36,8 @@ DISCLAIMER = (
 )
 
 
-class ErpError(Exception):
-    """Base for ERP read failures."""
-
-
-class ErpNotFound(ErpError):
-    """The ERP has no such supplier for this tenant."""
-
-
-class ErpTimeout(ErpError):
-    pass
-
-
-class ErpUnavailable(ErpError):
-    pass
-
-
 class ForeignSupplier(ErpError):
     """The snapshot's supplier row belongs to another tenant (an ERP that ignored X-Tenant-ID)."""
-
-
-# --------------------------------------------------------------------------- ERP snapshot
-
-
-def make_http_client(base_url: str, api_key: str, timeout: float) -> httpx.Client:
-    headers = {"X-Api-Key": api_key} if api_key else {}
-    return httpx.Client(base_url=base_url, headers=headers, timeout=timeout)
-
-
-class _Budget:
-    """Total time allowed for all sequential ERP calls (clock injectable for tests)."""
-
-    def __init__(self, per_call: float, total: float, clock=time.monotonic):
-        self.per_call = per_call
-        self.clock = clock
-        self.deadline = clock() + total
-
-    def next_timeout(self) -> float:
-        left = self.deadline - self.clock()
-        if left <= 0:
-            raise ErpTimeout("ERP time budget used up")
-        return min(self.per_call, left)
-
-
-def _get(client, path, tenant_id, correlation_id, budget: _Budget, params=None):
-    headers = {"X-Tenant-ID": tenant_id}
-    if correlation_id:
-        headers["X-Correlation-ID"] = correlation_id
-    try:
-        resp = client.get(path, params=params, headers=headers, timeout=budget.next_timeout())
-    except httpx.TimeoutException as exc:
-        raise ErpTimeout("ERP did not answer in time") from exc
-    except httpx.HTTPError as exc:
-        raise ErpUnavailable("ERP is not reachable") from exc
-    if resp.status_code == 404:
-        raise ErpNotFound(path)
-    if resp.status_code != 200:
-        logger.warning("ERP %s answered %s", path, resp.status_code)
-        raise ErpUnavailable(f"ERP answered {resp.status_code}")
-    try:
-        return resp.json()
-    except ValueError as exc:
-        raise ErpUnavailable("ERP returned invalid JSON") from exc
-
-
-def fetch_snapshot(
-    client,
-    supplier_id: str,
-    tenant_id: str,
-    correlation_id: str | None,
-    *,
-    per_call_timeout: float = 2.0,
-    total_timeout: float = 2.5,
-    clock=time.monotonic,
-) -> dict:
-    """Fresh read-only snapshot: supplier, its OPEN POs, inventory + alternates for their items.
-
-    Only a 404 on the supplier means "supplier not found". A 404 on the PO list is a broken ERP
-    (502); a 404 on inventory / alternates becomes an empty list plus a `fetch_gaps` entry.
-    """
-    budget = _Budget(per_call_timeout, total_timeout, clock)
-    supplier = _get(client, f"/erp/suppliers/{supplier_id}", tenant_id, correlation_id, budget)
-    try:
-        pos = _get(
-            client,
-            "/erp/purchase-orders",
-            tenant_id,
-            correlation_id,
-            budget,
-            {"supplier_id": supplier_id, "status": "OPEN"},
-        )
-    except ErpNotFound as exc:
-        raise ErpUnavailable("ERP purchase-order list not found") from exc
-    item_ids = sorted({ln["item_id"] for po in impact.rows(pos) for ln in po.get("lines") or []})
-    inventory: list[dict] = []
-    alternates: list[dict] = []
-    fetch_gaps: list[str] = []
-    for item in item_ids:
-        for path, bucket, label in (
-            ("/erp/inventory", inventory, "inventory"),
-            ("/erp/alternate-suppliers", alternates, "alternate suppliers"),
-        ):
-            try:
-                bucket += impact.rows(
-                    _get(client, path, tenant_id, correlation_id, budget, {"item_id": item})
-                )
-            except ErpNotFound:
-                fetch_gaps.append(f"ERP returned 404 for {label} of {item}; treated as none")
-    return {
-        "supplier": supplier,
-        "purchase_orders": impact.rows(pos),
-        "inventory": inventory,
-        "alternate_suppliers": alternates,
-        "fetch_gaps": fetch_gaps,
-    }
 
 
 def check_snapshot_tenant(snapshot: dict, tenant_id: str) -> None:

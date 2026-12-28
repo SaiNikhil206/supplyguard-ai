@@ -96,19 +96,49 @@ EXPECTED = {
     "internal.execution-result": {"POST": {"SYSTEM"}},
     "internal.execution-verify": {"GET": {"SYSTEM"}},
     "integrations.status": {"GET": {"ADMIN"}},
+    "lifecycle.read": {"GET": _ALL4},
+    "lifecycle.write": {"POST": {"ADMIN", "PROCUREMENT_MANAGER"}},
+    "lifecycle.checklist": {"PATCH": {"ADMIN", "PROCUREMENT_MANAGER"}},
+    "agents.read": {"GET": _ALL4},
+    "ai-governance.read": {"GET": {"ADMIN"}},
+    "ai-limits.write": {"PUT": {"ADMIN"}},
+    "ai-capabilities.write": {"POST": {"ADMIN"}},
+    "erp.status.read": {"GET": {"ADMIN"}},
+    "erp.read": {"GET": {"SYSTEM"}},
+    "erp.write": {"PATCH": {"SYSTEM"}, "POST": {"SYSTEM"}},
+    "erp.test.read": {"GET": {"SYSTEM"}},
+    "erp.test.write": {"POST": {"SYSTEM"}},
+    "me.update": {"PATCH": _ALL4},
+    "executions.reconciliation.read": {"GET": {"ADMIN", "PROCUREMENT_MANAGER"}},
+    "executions.reconciliation.run": {"POST": {"ADMIN", "PROCUREMENT_MANAGER"}},
 }
 # keys that have a real endpoint today; add when routed
 EXPECTED_ROUTED = {
     "me.read", "settings.read", "settings.write", "users.read", "users.write", "audit.read",
-    "events.create", "demo.simulate", "integrations.status",
+    "events.create", "demo.simulate", "integrations.status", "erp.status.read",
+    "executions.retry", "me.update", "erp.read", "erp.write", "erp.test.read", "erp.test.write",
+    "executions.reconciliation.read", "executions.reconciliation.run",
     "internal.risk-cases", "internal.execution-result", "internal.execution-verify",
     "recommendations.decision", "what-if", "internal.analysis",
     "suppliers.read", "dashboard.read", "risk-cases.read",
+    "lifecycle.read", "lifecycle.write", "lifecycle.checklist",
+    "agents.read", "ai-governance.read", "ai-limits.write", "ai-capabilities.write",
+}
+
+_LIMITS_BODY = {
+    "defaults": {
+        "daily_token_cap": 400000, "monthly_token_cap": 6000000, "monthly_cost_cap_inr": 40000,
+        "alert_threshold_pct": 80, "stop_threshold_pct": 100, "enforcement": "hard_stop",
+    },
+    "overrides": {},
 }
 
 # permission_key -> (path, body factory or None). One entry per ROUTED matrix row.
 ROUTES = {
     "me.read": (API + "me", None),
+    "me.update": (API + "me", lambda: {"name": "Matrix Person"}),
+    "executions.reconciliation.read": (API + "executions/reconciliation", None),
+    "executions.reconciliation.run": (API + "executions/reconciliation/run", None),
     "settings.read": (API + "settings", None),
     "settings.write": (API + "settings", lambda: {"max_cost_increase_pct": 5}),
     "users.read": (API + "users", None),
@@ -117,11 +147,22 @@ ROUTES = {
     "events.create": (API + "events/disruptions", _event_body),
     "demo.simulate": (API + "demo/simulate-disruption", lambda: {"scenario": "demo"}),
     "integrations.status": (API + "integrations/status", None),
+    "erp.status.read": (API + "integrations/erp-status", None),
+    # SYSTEM reaches the view but has no X-Tenant-ID here -> 400 (see EXTRA_OK); N-20 tests the rest
+    "erp.read": (API + "erp/purchase-orders", None),
+    "erp.write": (API + "erp/purchase-orders/PO-NONE", lambda: {"expected_date": "2027-01-01"}),
+    "erp.test.read": (API + "erp/_requests", None),  # 404 while ERP_TEST_ENDPOINTS is off
+    "erp.test.write": (API + "erp/_reset", None),
+    "executions.retry": (API + "executions/EXE-NONE/retry", None),
     "internal.risk-cases": (API + "internal/risk-cases", _risk_case_body),
     "suppliers.read": (API + "suppliers", None),
     "dashboard.read": (API + "dashboard/summary", None),
     "risk-cases.read": (API + "risk-cases", None),
     "internal.execution-verify": (_verify_path, None),
+    "agents.read": (API + "agents", None),
+    "ai-governance.read": (API + "admin/ai-capabilities", None),
+    "ai-limits.write": (API + "admin/ai-limits", lambda: _LIMITS_BODY),
+    "ai-capabilities.write": (API + "admin/ai-capabilities/evidence_check/pause", lambda: {}),
     # callable path: a fresh PENDING execution per request
     "internal.execution-result": (_execution_path, _execution_body),
     # An id that does not exist: wrong roles get 403 before the lookup, the allowed role reaches
@@ -134,13 +175,32 @@ ROUTES = {
         API + "internal/risk-cases/RC-NONE/analysis",
         lambda: {"kind": "RECOVERY_PLAN", "payload": {}},
     ),
+    "lifecycle.read": (API + "lifecycle/suppliers", None),
+    "lifecycle.write": (
+        API + "lifecycle/stage-requests/SRQ-NONE/approve",
+        lambda: {"comment": "ok"},
+    ),
+    "lifecycle.checklist": (
+        API + "lifecycle/offboardings/OFB-NONE/checklist",
+        lambda: {"key": "FINAL_PAYMENT", "done": True},
+    ),
     "what-if": (
         API + "what-if",
         lambda: {"supplier_id": "SUP-1008", "duration_days": 2, "event_type": "FACTORY_OUTAGE"},
     ),
 }
 # allowed role + unknown id
-EXTRA_OK = {"recommendations.decision": {404}, "internal.analysis": {404}}
+EXTRA_OK = {
+    "erp.read": {400},
+    "erp.write": {400},
+    "erp.test.read": {404},
+    "erp.test.write": {404},
+    "recommendations.decision": {404},
+    "internal.analysis": {404},
+    "lifecycle.write": {404},
+    "lifecycle.checklist": {404},
+    "executions.retry": {404},
+}
 
 
 @pytest.fixture(autouse=True)
@@ -336,13 +396,14 @@ def test_matrix_shape_and_roles():
         for method, roles in rule.methods.items():
             assert method in {"GET", "POST", "PATCH", "PUT", "DELETE"}, (key, method)
             assert roles and set(roles) <= ALL_ROLES, (key, roles)
-    # SYSTEM appears only on event intake and the Boomi callbacks
+    # SYSTEM appears only on event intake, the Boomi callbacks and the ERP API (N-20)
     system_keys = {
         k for k, r in ROLE_MATRIX.items() if any("SYSTEM" in v for v in r.methods.values())
     }
     assert system_keys == {
         "events.create", "internal.risk-cases", "internal.analysis", "internal.execution-result",
         "internal.execution-verify",
+        "erp.read", "erp.write", "erp.test.read", "erp.test.write",
     }
 
 

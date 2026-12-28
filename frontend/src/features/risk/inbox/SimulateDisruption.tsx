@@ -15,13 +15,13 @@ import {
   SeverityBadge,
 } from '@/components/ui';
 import { cn } from '@/lib/utils';
-import { SCENARIOS } from '@/mocks/scenarios';
 import { EVENT_ICON, SEV_META } from '../ui';
+import { SCENARIO_CHOICES } from './scenarios';
 
 /** Admin-only trigger: pick a scenario card in a dialog, POST it, show pending / error / event id. */
 export function SimulateDisruption() {
   const [open, setOpen] = useState(false);
-  const [scenario, setScenario] = useState(SCENARIOS[0].name);
+  const [scenario, setScenario] = useState(SCENARIO_CHOICES[0].name);
   const [note, setNote] = useState<string | null>(null);
   const mutation = useSimulateDisruption();
 
@@ -67,7 +67,7 @@ export function SimulateDisruption() {
           </DialogHeader>
           <fieldset className="grid gap-3 sm:grid-cols-2">
             <legend className="sr-only">Choose a scenario</legend>
-            {SCENARIOS.map((s) => {
+            {SCENARIO_CHOICES.map((s) => {
               const Icon = EVENT_ICON[s.event_type];
               const selected = scenario === s.name;
               const m = SEV_META[s.severity];

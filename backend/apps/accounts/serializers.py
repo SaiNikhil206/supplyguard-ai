@@ -144,9 +144,57 @@ class UserSerializer(serializers.ModelSerializer):
         return user
 
 
+NOTIFICATION_KEYS = ("critical_risk_email", "approval_requests", "weekly_digest")
+NOTIFICATION_DEFAULTS = {
+    "critical_risk_email": True,
+    "approval_requests": True,
+    "weekly_digest": False,
+}
+
+
+def effective_notifications(stored) -> dict:
+    out = dict(NOTIFICATION_DEFAULTS)
+    if isinstance(stored, dict):
+        out.update({k: bool(v) for k, v in stored.items() if k in NOTIFICATION_KEYS})
+    return out
+
+
 class MeSerializer(serializers.Serializer):
     id = serializers.CharField(source="api_id")
     email = serializers.EmailField()
     name = serializers.CharField()
     role = serializers.CharField()
     tenant = TenantSummarySerializer()
+    phone = serializers.CharField()
+    job_title = serializers.CharField()
+    notifications = serializers.SerializerMethodField()
+
+    def get_notifications(self, user) -> dict:
+        return effective_notifications(user.notification_prefs)
+
+
+class MePatchSerializer(serializers.Serializer):
+    """The caller's own editable profile fields. Anything else (role, tenant, username, id...)
+    is an unknown key and a 400: a user can never change their own privileges here."""
+
+    name = serializers.CharField(max_length=200)  # blank is refused
+    email = serializers.EmailField(max_length=254)
+    phone = serializers.CharField(max_length=40, allow_blank=True)
+    job_title = serializers.CharField(max_length=100, allow_blank=True)
+    notifications = serializers.DictField(child=serializers.BooleanField(), allow_empty=False)
+
+    def to_internal_value(self, data):
+        if not isinstance(data, dict):
+            raise serializers.ValidationError({"non_field_errors": ["Expected an object."]})
+        unknown = {k: ["Unknown or read-only field."] for k in data if k not in self.fields}
+        if unknown:
+            raise serializers.ValidationError(unknown)
+        return super().to_internal_value(data)
+
+    def validate_notifications(self, value):
+        bad = [k for k in value if k not in NOTIFICATION_KEYS]
+        if bad:
+            raise serializers.ValidationError(
+                {k: ["Unknown notification setting."] for k in bad}
+            )
+        return value

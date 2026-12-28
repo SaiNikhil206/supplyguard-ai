@@ -14,6 +14,7 @@ from urllib.parse import urlsplit
 
 import httpx
 
+from . import usage
 from .config import AgentConfigError, AgentError, AgentOutputError, conf, conf_float, remaining
 from .payload import RECOVERY_PLANNER, RISK_ANALYST, build_agent_input
 
@@ -49,6 +50,20 @@ def _config(agent: str) -> tuple[str, tuple[str, str], str]:
     return url, auth, str(conf(_DEPLOYMENT_SETTING[agent]))
 
 
+def _record_usage(body, message, deployment) -> None:
+    """Usage from the reply when Agentstudio reports it, else a 4-chars-per-token estimate."""
+    found = body.get("usage") if isinstance(body, dict) else None
+    if isinstance(found, dict):
+        tin = found.get("input_tokens", found.get("prompt_tokens"))
+        tout = found.get("output_tokens", found.get("completion_tokens"))
+        if isinstance(tin, int) and isinstance(tout, int):
+            usage.record(tin, tout, f"boomi:{deployment}")
+            return
+    sent = json.dumps(message, ensure_ascii=False, separators=(",", ":"))
+    got = json.dumps(body.get("data") if isinstance(body, dict) else "", ensure_ascii=False)
+    usage.record(usage.estimate_tokens(sent), usage.estimate_tokens(got), f"boomi:{deployment}")
+
+
 def _call(agent: str, case, risk_analysis, feedback: str) -> dict:
     url, auth, deployment = _config(agent)
     message = build_agent_input(case, agent, risk_analysis)
@@ -70,6 +85,7 @@ def _call(agent: str, case, risk_analysis, feedback: str) -> dict:
         body = response.json()
     except ValueError:
         raise AgentOutputError("Agentstudio reply is not JSON", response.text[:20000]) from None
+    _record_usage(body, message, deployment)
     data = body.get("data") if isinstance(body, dict) else None
     if isinstance(data, str):
         try:

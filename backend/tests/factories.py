@@ -11,8 +11,12 @@ from django.utils import timezone
 from apps.core.models import (
     AffectedPO,
     AgentRun,
+    AlternateSupplier,
     Approval,
     DisruptionEvent,
+    ErpChaosState,
+    ErpIdempotencyKey,
+    ErpRequestLog,
     Execution,
     Inventory,
     PurchaseOrder,
@@ -149,8 +153,53 @@ def make_execution(tenant, approval=None, **kw):
     )
 
 
+def make_ai_limits(tenant, **kw):
+    from apps.intelligence.models import AiLimits
+
+    return AiLimits.objects.create(tenant=tenant, **kw)
+
+
+def make_ai_capability_state(tenant, **kw):
+    from apps.intelligence.models import AiCapabilityState
+
+    kw.setdefault("capability", "risk_analyst")
+    return AiCapabilityState.objects.create(tenant=tenant, **kw)
+
+
 # Builder per tenant-owned model (tests assert this covers every TenantOwned subclass).
+def make_alternate(tenant, **kw):
+    kw.setdefault("item_id", "ITEM-1")
+    kw.setdefault("supplier_erp_id", f"SUP-{next(_n)}")
+    kw.setdefault("lead_time_days", 3)
+    kw.setdefault("unit_price", Decimal("12.0000"))
+    kw.setdefault("currency", tenant.currency)
+    return AlternateSupplier.objects.create(tenant=tenant, **kw)
+
+
+def make_erp_idempotency_key(tenant, **kw):
+    kw.setdefault("key", f"KEY-{next(_n)}")
+    kw.setdefault("fingerprint", "0" * 64)
+    kw.setdefault("po_erp_id", "PO-1")
+    kw.setdefault("status_code", 200)
+    kw.setdefault("body", {})
+    return ErpIdempotencyKey.objects.create(tenant=tenant, **kw)
+
+
+def make_erp_request_log(tenant, **kw):
+    kw.setdefault("method", "GET")
+    kw.setdefault("path", "/erp/inventory")
+    return ErpRequestLog.objects.create(tenant=tenant, **kw)
+
+
+def make_erp_chaos_state(tenant, **kw):
+    return ErpChaosState.objects.create(tenant=tenant, **kw)
+
+
 BUILDERS = {
+    "ErpRequestLog": make_erp_request_log,
+    "ErpChaosState": make_erp_chaos_state,
+    "AlternateSupplier": make_alternate,
+    "ErpIdempotencyKey": make_erp_idempotency_key,
     "Supplier": make_supplier,
     "PurchaseOrder": make_po,
     "PurchaseOrderLine": make_line,
@@ -163,5 +212,7 @@ BUILDERS = {
     "Recommendation": make_rec,
     "Approval": make_approval,
     "Execution": make_execution,
+    "AiLimits": make_ai_limits,
+    "AiCapabilityState": make_ai_capability_state,
 }
 BUILDERS_BY_TARGET = {**BUILDERS, "User": make_user}

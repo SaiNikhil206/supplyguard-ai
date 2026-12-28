@@ -22,7 +22,7 @@ pytestmark = pytest.mark.django_db
 # --- ids ---------------------------------------------------------------------------------------
 def test_data_migration_seeded_the_prefixes():
     prefixes = set(IdSequence.objects.values_list("prefix", flat=True))
-    assert prefixes == {"RC", "REC", "APR", "EXE", "EVT"}
+    assert {"RC", "REC", "APR", "EXE", "EVT"} <= prefixes  # other apps add their own prefixes
 
 
 def test_next_id_counts_up_and_pads():

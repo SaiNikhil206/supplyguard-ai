@@ -129,3 +129,14 @@ class Events24hSerializer(serializers.Serializer):
 class IntegrationStatusSerializer(serializers.Serializer):
     boomi = BoomiStatusSerializer()
     events_24h = Events24hSerializer()
+
+
+class ErpStatusSerializer(serializers.Serializer):
+    """GET /integrations/erp-status; matches frontend `ErpStatus` (features/erp/api.ts)."""
+
+    erp_type = serializers.CharField()
+    display_name = serializers.CharField()
+    status = serializers.ChoiceField(choices=["connected", "degraded", "down"])
+    last_sync_at = serializers.CharField(allow_null=True)
+    last_error = serializers.CharField(allow_null=True)
+    latency_ms = serializers.IntegerField(allow_null=True)

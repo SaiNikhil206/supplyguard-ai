@@ -20,7 +20,13 @@ from tests.factories import (
 
 pytestmark = pytest.mark.django_db
 
-TENANT_OWNED = [m for m in apps.get_models() if issubclass(m, TenantOwned)]
+# apps.lifecycle tests its own same-tenant guards (apps/lifecycle/tests); apps.reconciliation
+# (N-18) is covered by tests/test_n18_reconciliation.py.
+TENANT_OWNED = [
+    m
+    for m in apps.get_models()
+    if issubclass(m, TenantOwned) and m._meta.app_label not in ("lifecycle", "reconciliation")
+]
 
 
 def _fk_fields(model):
@@ -42,7 +48,8 @@ def test_the_tenant_owned_set_is_what_the_spec_lists():
     assert {m.__name__ for m in TENANT_OWNED} == {
         "Supplier", "PurchaseOrder", "PurchaseOrderLine", "Inventory", "Shipment",
         "DisruptionEvent", "RiskCase", "AgentRun", "AffectedPO", "Recommendation",
-        "Approval", "Execution",
+        "Approval", "Execution", "AiLimits", "AiCapabilityState",
+        "AlternateSupplier", "ErpIdempotencyKey", "ErpRequestLog", "ErpChaosState",
     }
 
 

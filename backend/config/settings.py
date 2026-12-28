@@ -44,6 +44,8 @@ LOCAL_APPS = [
     "apps.intelligence",
     "apps.workflow",
     "apps.portal",
+    "apps.lifecycle",
+    "apps.reconciliation",
 ]
 
 INSTALLED_APPS = [
@@ -257,8 +259,23 @@ BOOMI_BACKOFF_SECONDS = env.float("BOOMI_BACKOFF_SECONDS", default=0.5)
 # Folder with the demo scenarios (data/scenarios); /data/scenarios inside Docker.
 SCENARIO_DIR = Path(env("SCENARIO_DIR", default=str(BASE_DIR.parent / "data" / "scenarios")))
 
-# --- ERP read access for the what-if simulator (N-11, apps/intelligence/whatif.py) ------------
-# Base URL of the (mock) ERP; X-Api-Key is sent only when ERP_API_KEY is set. Timeout is per call.
+# --- ERP access (N-11 what-if, N-18 reconciliation, N-20 ERP in Django) --------------------------
+# ERP_PROVIDER: "django" (default) = the ERP is Django's own tables (apps/integrations/erp_store.py,
+# also served to Boomi under /api/v1/erp/); no HTTP call, nothing else has to run.
+# "http" = a separate ERP at ERP_BASE_URL (a real ERP, or mock-erp for tests); X-Api-Key is sent
+# only when ERP_API_KEY is set. Timeout is per call.
+ERP_PROVIDER = env("ERP_PROVIDER", default="django").strip().lower()
+if ERP_PROVIDER not in ("django", "http"):
+    from django.core.exceptions import ImproperlyConfigured
+
+    raise ImproperlyConfigured("ERP_PROVIDER must be 'django' or 'http'.")
+# Name shown on the ERP status badge and the integrations screen; empty = a default per provider.
+ERP_DISPLAY_NAME = env("ERP_DISPLAY_NAME", default="").strip()
+# Stored as Execution.target_system; empty = a default per provider.
+ERP_TARGET_SYSTEM = env("ERP_TARGET_SYSTEM", default="").strip()
+# Test controls of the built-in ERP (/api/v1/erp/_requests, _reset, _chaos; for TC-06 / TC-07 /
+# TC-08). OFF by default (404). When on: SYSTEM key only, always limited to the key's own tenant.
+ERP_TEST_ENDPOINTS = env.bool("ERP_TEST_ENDPOINTS", default=False)
 ERP_BASE_URL = env("ERP_BASE_URL", default="http://localhost:8081")
 ERP_API_KEY = env("ERP_API_KEY", default="")
 ERP_TIMEOUT_SECONDS = env.float("ERP_TIMEOUT_SECONDS", default=2.0)

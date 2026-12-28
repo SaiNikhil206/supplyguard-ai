@@ -32,7 +32,7 @@ Buffer: 0:10. If a rehearsal runs long, cut in this order: (a) What-if aside in 
 
 ## Setup (T-60 min)
 1. Pull `collaboration`, confirm the build is the tagged demo build `[tag: m6 or v1.0]`.
-2. Start the stack: `docker compose up -d` (Django, PostgreSQL, mock ERP, frontend). Frontend with real API: `VITE_API_MOCK=false`.
+2. Start the stack: `docker compose up -d` (Django, PostgreSQL, mock ERP, frontend). Frontend uses the real API by default (`VITE_API_MOCK` unset).
 3. Confirm Boomi: Atom online, processes deployed, Event Streams topics `supplier.disruption`, `shipment.delay`, `recovery.status` exist, both Agentstudio agents deployed, Flow app published, API Management gateway up. (Uday/Nikhil check; see `docs/BOOMI_ENV.md`.)
 4. Open `/integrations` - every connection green. If any is red, decide **now** which section-8 fallback is used and tell the presenter.
 5. Mock ERP chaos off: `POST /erp/_chaos {"mode":"off"}`.
