@@ -14,6 +14,8 @@ testpaths = ["tests", "apps"]
 env = [
     "SECRET_KEY=test-secret-key-not-for-production",
     "DEBUG=False",
+    # DEBUG=False turns the https redirect on by default; the test client speaks plain http.
+    "SECURE_SSL_REDIRECT=False",
     # Pinned (no D: prefix) so tests do not depend on the environment, e.g. U-12 sets
     # NUM_PROXIES=1 in the container; these are the values the throttle/failure tests assume.
     "NUM_PROXIES=0",

@@ -43,6 +43,9 @@ services:
         value: django           # the ERP is Django's own tables; mock-erp is optional
       - key: AGENT_BACKEND
         value: mock             # demo agents; set claude / boomi only with the keys below
+      - key: WORKFLOW_EXECUTION_TRIGGER
+        value: apps.integrations.execution_trigger.BoomiExecutionTrigger
+      # Secrets below (BOOMI_BASE_URL, BOOMI_API_KEY, BOOMI_EXECUTE_API_KEY, ...) stay `sync: false`.
       - key: BOOMI_BASE_URL
         sync: false
       - key: BOOMI_API_KEY
