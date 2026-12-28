@@ -53,6 +53,11 @@ export function latestRound(recs: Recommendation[]): Recommendation[] {
   return recs.filter((r) => (r.round ?? 1) === round).sort((a, b) => a.rank - b.rank);
 }
 
+/** What a manager can still decide on: latest round, not yet decided (the backend answers 409 otherwise). */
+export function openOptions(recs: Recommendation[]): Recommendation[] {
+  return latestRound(recs).filter((r) => (r.status ?? 'PENDING') === 'PENDING');
+}
+
 /** The option to call "Recommended": the first one, unless it cannot be approved or was turned down. */
 export function isRecommended(r: Recommendation): boolean {
   return r.rank === 1 && !unsupportedReason(r) && r.status !== 'REJECTED' && r.status !== 'CHANGES_REQUESTED';
