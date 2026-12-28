@@ -2,7 +2,7 @@
 
 Tree: `roop/R-34-visual-excellence--measured` (R-34 plus commit 4b5d8b7). Admin user, installed Microsoft Edge (headless).
 Script: `screen_matrix.py DIST OUT 375,1366,1440,1920,2560 --axe`. Widths 375, 1366, 1440, 1920, 2560, light and dark.
-Not measured: 768 px in this pass, other roles, empty-chart detection beyond Recharts surfaces.
+768 px was run separately (table below). Not measured: other roles, the collapsed and V2 sidebars, the tour, refresh/back/forward, empty-chart detection beyond Recharts surfaces.
 
 ## Mock build (MSW sample data), 230 runs
 
@@ -61,9 +61,43 @@ The seed has no disruption events, so there is no risk case page to open and mos
 | settings | 10 | 0 | 0 | 0 | label-content-name-mismatch (user menu) x8 | pass, axe open |
 | not-found | 10 | 0 | 0 | 0 | label-content-name-mismatch (user menu) x8 | pass, axe open |
 
-## Open axe findings (rule `label-content-name-mismatch`, marked experimental by axe)
+## Mock build at 768 px, 46 runs
 
-- User menu button: accessible name "User menu" does not contain the visible name and company (1366 px and up). Eight tests query the exact name. Older than R-34 not verified.
+| Route | runs | horizontal overflow | console / HTTP errors | blank or crashed | axe violations | result |
+|---|---|---|---|---|---|---|
+| login | 2 | 0 | 0 | 0 | none | pass |
+| overview | 2 | 0 | 0 | 0 | none | pass |
+| suppliers | 2 | 0 | 0 | 0 | none | pass |
+| supplier-360 | 2 | 0 | 0 | 0 | none | pass |
+| risk | 2 | 0 | 0 | 0 | label-content-name-mismatch (severity filter) x2 | pass, axe open |
+| risk-case | 2 | 0 | 0 | 0 | label-content-name-mismatch (impact tree) x2 | pass, axe open |
+| recommendations | 2 | 0 | 0 | 0 | none | pass |
+| approvals | 2 | 0 | 0 | 0 | none | pass |
+| what-if | 2 | 0 | 0 | 0 | none | pass |
+| lifecycle | 2 | 0 | 0 | 0 | none | pass |
+| documents | 2 | 0 | 0 | 0 | none | pass |
+| scorecard | 2 | 0 | 0 | 0 | none | pass |
+| offboarding | 2 | 0 | 0 | 0 | none | pass |
+| stage-approvals | 2 | 0 | 0 | 0 | none | pass |
+| integrations | 2 | 0 | 0 | 0 | none | pass |
+| audit | 2 | 0 | 0 | 0 | none | pass |
+| reconciliation | 2 | 0 | 0 | 0 | none | pass |
+| ai-usage | 2 | 0 | 0 | 0 | none | pass |
+| billing | 2 | 0 | 0 | 0 | none | pass |
+| limits | 2 | 0 | 0 | 0 | none | pass |
+| profile | 2 | 0 | 0 | 0 | none | pass |
+| settings | 2 | 0 | 0 | 0 | none | pass |
+| not-found | 2 | 0 | 0 | 0 | none | pass |
+
+## Note on Supplier 360
+
+This tree has the supplier detail page from before R-25. The `supplier-360` rows and pictures here are that page, not R-25 evidence.
+
+## Open axe findings (rule `label-content-name-mismatch`, WCAG 2.5.3 Label in Name, Level A)
+
+The "WCAG 2.2 AA kept" box stays open until these are decided.
+
+- User menu button: accessible name "User menu" does not contain the visible name and company (1366 px and up). Eight tests query the exact name. `origin/collaboration` has the same `aria-label`.
 - Risk severity filter at 375 px: name "Critical" does not contain the visible count. Existing tests query the exact name.
 - Impact tree at 375 px: tree item named by its own row only, which is the intended tree pattern.
 
