@@ -472,3 +472,125 @@ def test_default_trigger_is_unchanged():
     from django.conf import settings
 
     assert settings.WORKFLOW_EXECUTION_TRIGGER == "apps.workflow.hooks.StubExecutionTrigger"
+
+
+# --- B1 (S-04 review): the change must BE the approved change, and an approval is used once ----
+def _unchanged_split_world(tenant):
+    po = PurchaseOrder.objects.get(tenant=tenant, erp_id="PO-910000")
+    return (
+        po.supplier.erp_id == "SUP-910001"
+        and po.last_change is None
+        and not PurchaseOrder.objects.filter(tenant=tenant, split_from_po_id__gt="").exists()
+    )
+
+
+def _refused(r, reason, field=None):
+    assert r.status_code == 422, r.content
+    details = r.json()["error"]["details"]
+    assert details["reason"] == reason
+    if field:
+        assert details["field"] == field
+
+
+@pytest.mark.parametrize(
+    ("approved", "sent", "field"),
+    [
+        ({"supplier_id": "SUP-910002", "qty": 40}, {"supplier_id": "SUP-910002"}, "qty"),
+        (
+            {"supplier_id": "SUP-910002", "expected_date": NEW_DATE},
+            {"supplier_id": "SUP-910002"},
+            "expected_date",
+        ),
+        (
+            {"supplier_id": "SUP-910002", "qty": 40, "item_id": "ITM-1"},
+            {"supplier_id": "SUP-910002", "qty": 40},
+            "item_id",
+        ),
+        (
+            {"expected_date": NEW_DATE},
+            {"expected_date": NEW_DATE, "supplier_id": "SUP-910002"},
+            "supplier_id",
+        ),  # an extra field that was not approved
+        ({"supplier_id": "SUP-910002", "qty": 40}, {"qty": 40}, "supplier_id"),
+    ],
+)
+def test_every_approved_field_must_be_sent_and_nothing_extra(
+    tenant_a, client, approved, sent, field
+):
+    world(tenant_a)
+    aid = approve(tenant_a, "PO-910000", approved)
+    r = patch(client, tenant_a, "PO-910000", {**sent, "approval_id": aid})
+    if "qty" in sent and "supplier_id" not in sent:
+        assert r.status_code == 422  # refused either way (qty needs a supplier); PO unchanged
+    else:
+        _refused(r, "CHANGE_NOT_APPROVED", field)
+    assert _unchanged_split_world(tenant_a)
+    assert unchanged(tenant_a)
+
+
+def test_none_and_missing_are_the_same_for_an_approved_field(tenant_a, client):
+    world(tenant_a)
+    chg = {"expected_date": NEW_DATE}
+    aid = approve(tenant_a, "PO-910000", {**chg, "qty": None, "item_id": None})
+    r = patch(client, tenant_a, "PO-910000", {**chg, "qty": None, "approval_id": aid})
+    assert r.status_code == 200
+
+
+def test_an_approval_is_used_once(tenant_a, client):
+    world(tenant_a)
+    chg = {"supplier_id": "SUP-910002", "qty": 40}
+    body = {**chg, "approval_id": approve(tenant_a, "PO-910000", chg)}
+    first = patch(client, tenant_a, "PO-910000", body, key="K-1")
+    assert first.status_code == 200 and first.json()["change_type"] == "SPLIT"
+    # same key + same request still replays the stored answer
+    again = patch(client, tenant_a, "PO-910000", body, key="K-1")
+    assert again.status_code == 200 and again["Idempotent-Replayed"] == "true"
+    assert again.json() == first.json()
+    # another key with the same approval is refused, audited, and moves nothing
+    second = patch(client, tenant_a, "PO-910000", body, key="K-2")
+    _refused(second, "APPROVAL_ALREADY_USED")
+    via_post = client.post(
+        f"{URL}/purchase-orders/PO-910000", body, format="json", **hdr(tenant_a, "K-3")
+    )
+    _refused(via_post, "APPROVAL_ALREADY_USED")
+    assert PurchaseOrder.objects.get(erp_id="PO-910000").lines.get().qty == 60  # moved once
+    assert PurchaseOrder.objects.filter(tenant=tenant_a, split_from_po_id="PO-910000").count() == 1
+    refusals = AuditEvent.objects.filter(action="erp.purchase_order.change_refused")
+    assert refusals.filter(data__reason="APPROVAL_ALREADY_USED").count() == 2
+    assert AuditEvent.objects.filter(action="erp.purchase_order.changed").count() == 1
+
+
+def test_a_refused_first_attempt_does_not_use_up_the_approval(tenant_a, client):
+    world(tenant_a)
+    chg = {"supplier_id": "SUP-910003", "qty": 40}  # SUP-910003 is not qualified
+    aid = approve(tenant_a, "PO-910000", chg)
+    r = patch(client, tenant_a, "PO-910000", {**chg, "approval_id": aid}, key="K-1")
+    assert r.status_code == 422 and "not qualified" in r.json()["error"]["message"]
+    wrong = patch(
+        client, tenant_a, "PO-910000", {"supplier_id": "SUP-910003", "approval_id": aid}, key="K-2"
+    )
+    _refused(wrong, "CHANGE_NOT_APPROVED", "qty")
+    PurchaseOrder.objects.filter(erp_id="PO-910000").update(status="RECEIVED")
+    closed = patch(client, tenant_a, "PO-910000", {**chg, "approval_id": aid}, key="K-3")
+    assert closed.status_code == 422
+    PurchaseOrder.objects.filter(erp_id="PO-910000").update(status="OPEN")
+    AlternateSupplier.objects.filter(supplier_erp_id="SUP-910003").update(qualified=True)
+    ok = patch(client, tenant_a, "PO-910000", {**chg, "approval_id": aid}, key="K-4")
+    assert ok.status_code == 200 and ok.json()["change_type"] == "SPLIT"
+
+
+@pytest.mark.parametrize(
+    ("option", "change"),
+    [
+        ("ALTERNATE_SUPPLIER", {"supplier_id": "SUP-910002"}),
+        ("SPLIT_ORDER", {"supplier_id": "SUP-910002", "qty": 30, "item_id": "ITM-1"}),
+        ("REVISED_SCHEDULE", {"expected_date": NEW_DATE}),
+    ],
+)
+def test_the_approve_to_execute_path_still_succeeds(
+    tenant_a, trigger_on, django_capture_on_commit_callbacks, option, change
+):
+    world(tenant_a)
+    exe = run(_approved_execution(tenant_a, option, change), django_capture_on_commit_callbacks)
+    assert exe.status == "SUCCEEDED", exe.error
+    assert exe.approval.risk_case.status == S.RECOVERED

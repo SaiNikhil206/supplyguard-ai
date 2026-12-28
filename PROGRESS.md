@@ -6,10 +6,10 @@
 
 | Member | Done | In progress | Review | Blocked | Pending | Overdue | % | Next |
 |---|---|---|---|---|---|---|---|---|
-| Roop | 19 | 6 | 7 | 0 | 0 | 13 | 59% | R-24 |
-| Nikhil | 11 | 0 | 6 | 0 | 3 | 5 | 55% | N-08 |
+| Roop | 19 | 5 | 8 | 0 | 0 | 13 | 59% | R-25 |
+| Nikhil | 11 | 0 | 7 | 0 | 2 | 5 | 55% | N-12 |
 | Uday | 1 | 0 | 11 | 0 | 0 | 11 | 8% | - |
-| Shared | 0 | 1 | 0 | 0 | 5 | 4 | 0% | S-01 |
+| Shared | 0 | 2 | 0 | 0 | 4 | 4 | 0% | S-01 |
 
 ## Task board
 
@@ -40,7 +40,7 @@
 | N-05 | Supplier Risk Analyst agent (Agentstudio) | Nikhil | S2 (1-4 Dec) | done | 3/3 | 463571d |
 | N-06 | Recovery Planning agent (Agentstudio) | Nikhil | S2 (3-6 Dec) | done | 3/3 | cd470cf |
 | N-07 | Agent output validator + persistence | Nikhil | S2 (4-7 Dec) | done | 3/3 | a703e67 / 8c73e15 / 2188bec |
-| N-08 | Boomi correlation + impact orchestration process | Nikhil | S2 (3-7 Dec) | todo ⚠ overdue | 0/2 | - |
+| N-08 | Boomi correlation + impact orchestration process | Nikhil | S2 (3-7 Dec) | review ⚠ overdue | 2/2 | - |
 | N-09 | Agent invocation wiring + offline fallback | Nikhil | S2-S3 (6-10 Dec) | done | 2/2 | e3c56e3 |
 | R-03 | Executive Overview + Supplier Intelligence screens | Roop | S2 (1-5 Dec) | done | 1/1 | `roop/R-04-risk-center` (wire session, 2026-11-25; run against real Django, sqlite + `load_seed --demo-users`, `VITE_API_MOCK=false`) |
 | R-04 | Risk Command Center + case detail | Roop | S2-S3 (4-10 Dec) | done | 1/2 | collaboration (R-04 wired to real API, live-checked 2026-11-27) |
@@ -78,11 +78,11 @@
 | R-12 | Marketplace accelerator package | Roop | S5-S6 (24-30 Dec) | done | 0/1 | collaboration (`boomi/marketplace/`: listing, install guide, config templates, architecture, components list, dry-run checklist) |
 | R-19 | Frontend hosting on Vercel | Roop | S5 (1-7 Dec) | done | 4/4 | cfa147b |
 | R-20 | Calm color pass + keyboard accessibility | Roop | S5 (1-7 Dec) | done | 4/4 | 0fbd8b2 |
-| R-24 | My work inbox, saved views, guided empty states | Roop | S5 (15-20 Dec) | in-progress ⚠ overdue | 0/5 | - |
+| R-24 | My work inbox, saved views, guided empty states | Roop | S5 (15-20 Dec) | review ⚠ overdue | 0/5 | - |
 | R-25 | Supplier 360 page and visual regression baseline | Roop | S5 (15-20 Dec) | in-progress ⚠ overdue | 0/4 | - |
 | R-34 | Visual excellence - design system v4 and page polish | Roop | S5 (22-26 Dec) | review ⚠ overdue | 0/8 | - |
 | S-03 | End-to-end demo dry run | Shared | S5 (24 Dec) | todo ⚠ overdue | 0/1 | - |
-| S-04 | Security review | Shared | S5 (22-23 Dec) | todo ⚠ overdue | 0/1 | - |
+| S-04 | Security review | Shared | S5 (22-23 Dec) | in-progress ⚠ overdue | 0/1 | - |
 | R-11 | Demo script, deck, video storyboard | Roop | S6 (27-31 Dec) | done | 0/2 | collaboration (`docs/DEMO_SCRIPT.md`, `docs/demo/`: DECK_OUTLINE, QA_PREP, VIDEO_SHOT_LIST) |
 | S-05 | Final submission package | Shared | S6 (27-31 Dec) | todo | 0/1 | - |
 
@@ -97,42 +97,42 @@
 - **Blockers:**
 
 ### Nikhil
-- **Last updated:** 2026-11-27 (review tasks closed; 11 of 14 done)
-- **Current task:** - (N-01..N-07, N-09, N-10, N-11, N-13 `done`; N-08 `todo`, N-12 optional `todo`, N-14 `todo`)
-- **Branch:** `nikhil/N-13-ai-tests--close` (docs only; advisor merges it into `nikhil/N-13-ai-tests`)
-- **Where I left off:** Review tasks closed with deferred acceptance: N-01 box 1 waits for the S-01 freeze, N-03 compose box needs Docker (re-check at U-12). Everything else in the 11 closed tasks is ticked or recorded in Notes.
-- **Next step:** 11 of 14 done. Remaining: N-08 Boomi build (blocked on U-07), N-14 (blocked on U-10/U-11), N-12 optional.
-- **Blockers:** U-07, U-10, U-11.
+- **Last updated:** 2026-12-28 (N-08 set to `review`; approval rehearsal on RC-000026 passed)
+- **Current task:** N-08 `review`
+- **Branch:** `nikhil/N-08-correlation` (docs piece `--retry-results`; advisor merges it)
+- **Where I left off:** N-08 revision 38 runs inside Uday's deployed `SG_Subscribe_Disruption` on `SG-Gateway-Test`. Demo and TC-03 passed (publish to 201 about 6 s and 7 s). Stays on mock-erp for the demo, no N-08 change. Changing N-08 or a `SG_Sub_Get_*` needs a subscriber redeploy.
+- **Next step:** N-14 (end-to-end tests), then the demo run on the app's screens with Uday and Roop. N-08 untested cases: BUILD_SPEC section 12.
+- **Blockers:** none known.
 
 ### Uday
-- **Last updated:** 2026-12-28 (U-10, U-11, U-12 set to review; ERP repoint to Django and the NOT RUN rows of U-10 still open)
-- **Current task:** U-10 (review)
-- **Branch:** `uday/U-10-execution` (U-11 and U-12 work is merged into it: `uday/U-11-error-handling--sweep` f800f54, `uday/U-12-deploy-v2` afcbfbf)
-- **Where I left off (2026-12-28):** U-10 tested through the gateway on SG-Gateway-Test (TC-07, TC-06 process side, 11 negative rows, ERP 422 -> FAILED/BUSINESS PASS; boomi/TEST_LOG.md). NOT RUN: wrong Django key at result time, Django down, stale attempt, Event Streams down, ERP verification mismatch. U-11: sweep `workflow_redispatch_running` built (9 tests), TC-08 proven in the Boomi test log. U-12: compose, deploy/, .env.example, INSTALL.md written; `docker compose config` validates, nothing run from a fresh clone.
-- **Next step:** (1) finish the N-08 / subscriber move to SG-Gateway-Test once Nikhil confirms his clean N-08 package; (2) repoint the ERP to Django (N-20); (3) run the NOT RUN rows; (4) /done U-10. Before the demo: schedule the U-11 sweep (cron or manual) and run `docker compose up` from a fresh clone (U-12).
-- **Blockers:** Nikhil's clean N-08 package and the ERP alias coordination (shared connection with SG_Get_*); Standard (Test) licence slots shared by U-10 and N-08 (docs/BOOMI_ENV.md section 8); U-12 hosted deploy and HTTPS reachability for Boomi not done; rotate keys after demo; delete tokens `sg-export` / `sg-export-2` in Boomi; clear the real key in `SG_PP_Django` after demo.
+- **Last updated:** 2026-12-28 (N-08 move done, demo rehearsal passed, S-04 security fixes merged; U-10 stays review)
+- **Current task:** U-10 (review); S-04 (in-progress, open findings B1, S2, S5)
+- **Branch:** `uday/U-10-execution` (U-11 `uday/U-11-error-handling--sweep` f800f54, U-12 `uday/U-12-deploy-v2` afcbfbf and S-04 `uday/S-04-security-review` b305a02 are merged into it). U-10/U-11/U-12 were merged into collaboration by the auto-merge (merge 4f8d373).
+- **Where I left off (2026-12-28):** N-08 move DONE: `SG_Subscribe_Disruption` v3 has a Process Call to `SG_Disruption_Correlate` (N-08 rev 38), deployed to SG-Gateway-Test (package m1228.122145). BIMBA keeps only `SG_Publish_Event`; BIMBA copies of SG_Get_*, SG_API_Supplier, SG_Sub_Get_* and Nikhil's old N-08 package 2.0 are undeployed. SG-Gateway-Test uses 2 of 3 Standard (Test) slots (SG_HTTP_MockERP, SG_HTTP_Django); see docs/BOOMI_ENV.md section 8. Demo verified end to end: scenario -> case RC-000026 (PO-1001, PO-1002, exposure 491,400 INR, score 67 HIGH) -> approved option 1 (REC-000028, APR-000024) -> EXE-000022 SUCCEEDED, case RECOVERED, PO-1001 now SUP-2001 at 84.00 (one POST write, Idempotency-Key EXE-000022), PO-1002 unchanged. tc03 case RC-000027 (6 POs, 5 affected, 537,649.00 INR, score 70 HIGH) CLOSED as expected with mock agents. Django env: ERP_PROVIDER=http (mock-erp), BOOMI_TIMEOUT_READ=10, BOOMI_TOTAL_TIMEOUT_SECONDS=12, AGENT_BACKEND=mock. ERP stays on mock-erp for the demo: the Django ERP (N-20) repoint is skipped because Nikhil's four ERP read operations need X-Api-Key first. S-04 review fixes are on b305a02 (S1, S3, S4, S6, S7, N5); the stack was recreated with a random SECRET_KEY and loopback ports.
+- **Next step:** (1) wait for Nikhil's fix of blocker B1 (`backend/apps/integrations/erp_store.py:348-354`), then re-check the approval path; (2) run the U-10 NOT RUN rows and the U-11 sweep `manage.py workflow_redispatch_running` by hand before the demo; (3) after the demo: clear the default key in Boomi process property SG_PP_Django, rotate the Django keys (two were exposed in chat), delete Boomi tokens sg-export / sg-export-2, remove BOOMI_USERNAME and BOOMI_API_TOKEN from .env; (4) S-01 contracts freeze needs Roop's and Nikhil's approval; S-02 milestone merge to main / tag m4 is Uday's and is not done.
+- **Blockers:** B1 (S-04 blocker, Nikhil's `backend/apps/integrations/erp_store.py`: omitted change fields are not compared with the approval, and an approval can be reused with a second Idempotency-Key; message sent to Nikhil); S2 mock-erp has no auth/approval gate (localhost only, accepted for the demo); S5 real Django key is the default of SG_PP_Django (rotate after demo); BRD 15.5 bullets 5 and 7a not fully met (no TLS locally, accepted for the localhost demo); N-08 tenant checks not verifiable from the repo (`boomi/processes/correlation/` not committed); U-12 hosted deploy and HTTPS reachability for Boomi not done.
 
 ## Recent tracked commits
 
 | Date | Commit | Member | Task | Status | Subject |
 |---|---|---|---|---|---|
+| 2026-12-28 | 99148bc | roop | R-24 | in-progress | merge: R-24 screen-check evidence |
+| 2026-12-28 | c4bb681 | roop | R-34 | review | merge: R-34 measured screen pass, evidence and small fixes |
+| 2026-12-28 | a99842b | roop | R-24 | in-progress | chore(sync): merge collaboration into roop/R-24-my-work |
+| 2026-12-28 | 8784299 | nikhil | N-20 | review | merge: N-20 ERP inside Django (no mock-erp at runtime) (auto-merge) |
+| 2026-12-28 | eba0fd1 | roop | R-25 | in-progress | docs(evidence): real-backend screen checks (R-25) |
+| 2026-12-28 | c9f5ef5 | roop | R-24 | in-progress | docs(evidence): real-backend screen checks (R-24) |
+| 2026-12-28 | eb7f45f | roop | R-34 | in-progress | docs(evidence): R-34 768 px run and corrected notes (R-34) |
+| 2026-12-28 | 616974b | nikhil | N-20 | review | merge collaboration into N-20 approval fix |
+| 2026-12-28 | fa72ac0 | nikhil | N-20 | review | fix(erp): approval must equal the change and is used once (B1, N-20) |
+| 2026-12-28 | f6417f1 | roop | R-25 | in-progress | docs(evidence): screen checks on mocks (R-25) |
+| 2026-12-28 | da45b45 | roop | R-24 | in-progress | docs(evidence): screen checks on mocks (R-24) |
+| 2026-12-28 | 03365d6 | roop | R-34 | in-progress | docs(evidence): R-34 test results for the screen pass (R-34) |
+| 2026-12-28 | aac6198 | nikhil | N-08 | review | merge: N-08 Boomi correlation + impact orchestration process (auto-merge) |
 | 2026-12-28 | f08f72d | nikhil | N-08 | review | docs(boomi): set N-08 to review and record the approval rehearsal |
+| 2026-12-28 | c41ec83 | uday | U-10 | review | merge: U-10 Approved-action execution process (auto-merge) |
 | 2026-12-28 | 27d3177 | uday | U-10 | review | chore(tasks): handoff 2026-12-28 - N-08 move done, rehearsal passed, S-04 fixes |
 | 2026-12-28 | 24d735a | roop | R-34 | review | merge: R-34 Visual excellence - design system v4 and page polish (auto-merge) |
 | 2026-12-28 | 8d469aa | roop | R-34 | review | chore(tasks): move R-34 to review |
 | 2026-12-28 | 8b9e2fb | roop | R-34 | in-progress | merge: R-34 approvals review fixes into the task branch |
 | 2026-12-28 | d7203c5 | roop | R-34 | in-progress | fix(frontend): preselect an option that can still be decided (R-34) |
-| 2026-12-28 | 3f25a35 | roop | R-34 | in-progress | docs(evidence): R-34 measured screen pass, matrix script and screenshots (R-34) |
-| 2026-12-28 | 16fb448 | roop | R-34 | in-progress | fix(frontend): block only Approve on an option without an estimate (R-34) |
-| 2026-12-28 | cbd32c9 | uday | U-10 | review | merge: U-10 Approved-action execution process (auto-merge) |
-| 2026-12-28 | b305a02 | uday | S-04 | in-progress | fix(security): S-04 review fixes (dev-key reject, https hardening, loopback ports, read-only PO admin, ERP cross-tenant audit, render trigger) |
-| 2026-12-28 | 4b5d8b7 | roop | R-34 | in-progress | fix(frontend): small targets, capped-table keyboard scroll, ERP pill width; contrast pairs for hero and charts (R-34) |
-| 2026-12-28 | 09ddb10 | roop | R-34 | in-progress | fix(frontend): drop a decided option at once; cover pending-only rules (R-34) |
-| 2026-12-28 | 1655b54 | roop | R-34 | in-progress | fix(frontend): approval screens match the backend decision rules (R-34) |
-| 2026-12-28 | 83faa07 | nikhil | N-08 | in-progress | docs(boomi): record the N-08 demo and TC-03 runs of 28 Dec |
-| 2026-12-28 | 35cf885 | nikhil | N-08 | in-progress | chore(sync): merge collaboration into nikhil/N-08-correlation |
-| 2026-12-28 | 816d264 | roop | R-34 | in-progress | chore(tasks): record the decision on estimate-less options |
-| 2026-12-28 | cc79415 | nikhil | N-08 | in-progress | docs(boomi): record the 28 Dec N-08 runs on SG-Gateway-Test |
-| 2026-12-28 | bc6549b | roop | R-34 | in-progress | chore(tasks): record the R-34 approvals review verdict |
-| 2026-12-28 | b83309b | roop | R-34 | in-progress | chore(tasks): handoff R-34 - landing checks running |
-| 2026-12-28 | 9de68b3 | uday | U-10 | review | merge: U-10 Approved-action execution process (auto-merge) |
