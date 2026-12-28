@@ -26,7 +26,7 @@ describe('Impact chain card (R-23)', () => {
   it('renders the tree with levels, exposure, total and a hidden text summary', async () => {
     const { region, tree } = await openCard();
     expect(within(tree).getAllByRole('treeitem')[0]).toHaveAttribute('aria-level', '1');
-    expect(within(tree).getByRole('treeitem', { name: /Pune Forge/ })).toBeInTheDocument();
+    expect(within(tree).getByRole('treeitem', { name: /^Supplier\s*Pune Forge/ })).toBeInTheDocument();
     for (const po of ['PO-1001', 'PO-1002', 'PO-1003']) expect(within(tree).getByText(po)).toBeInTheDocument();
     expect(within(region).getByTestId('chain-total')).toHaveTextContent(/^₹12,50,000$/);
     expect(within(region).queryByTestId('chain-gap')).not.toBeInTheDocument();
@@ -88,7 +88,7 @@ describe('Impact chain card (R-23)', () => {
       .filter((el) => el.getAttribute('tabindex') === '0');
     expect(stops).toHaveLength(1);
     // the supplier link is not a second tab stop, even when its row is the active one
-    const supplier = within(tree).getByRole('treeitem', { name: /Orion|Pune Forge/ });
+    const supplier = within(tree).getByRole('treeitem', { name: /^Supplier\s*(Orion|Pune Forge)/ });
     supplier.focus();
     const tabbable = tree.querySelectorAll('[tabindex="0"], a:not([tabindex="-1"])');
     expect(tabbable).toHaveLength(1);
@@ -98,7 +98,7 @@ describe('Impact chain card (R-23)', () => {
   it('Enter on the supplier row follows its link', async () => {
     const user = userEvent.setup();
     const { tree, router } = await openCard();
-    const supplier = within(tree).getByRole('treeitem', { name: /Pune Forge/ });
+    const supplier = within(tree).getByRole('treeitem', { name: /^Supplier\s*Pune Forge/ });
     supplier.focus();
     await user.keyboard('{Enter}');
     await waitFor(() => expect(router.state.location.pathname).toBe('/suppliers/SUP-1008'));

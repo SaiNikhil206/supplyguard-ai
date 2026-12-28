@@ -20,8 +20,8 @@ describe('ERP status pill (header)', () => {
     await loginAs('admin');
     renderWithProviders({ path: '/' });
     const pill = await screen.findByTestId('erp-pill');
-    expect(pill).toHaveAttribute('aria-label', `ERP: Mock ERP, ${label}`);
-    expect(within(pill).getByText('Mock ERP')).toBeInTheDocument();
+    expect(pill).toHaveAttribute('aria-label', `ERP: SupplyGuard ERP (built-in), ${label}`);
+    expect(within(pill).getByText('SupplyGuard ERP (built-in)')).toBeInTheDocument();
     expect(within(pill).getByText(label)).toBeInTheDocument();
   });
 
@@ -30,7 +30,7 @@ describe('ERP status pill (header)', () => {
     await loginAs('admin');
     renderWithProviders({ path: '/' });
     expect(await screen.findByText('SAP S/4HANA')).toBeInTheDocument();
-    expect(screen.queryByText('Mock ERP')).not.toBeInTheDocument();
+    expect(screen.queryByText('SupplyGuard ERP (built-in)')).not.toBeInTheDocument();
   });
 
   it('shows last sync and last error in the tooltip', async () => {

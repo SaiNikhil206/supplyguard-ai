@@ -20,6 +20,7 @@ import {
   Skeleton,
   toast,
 } from '@/components/ui';
+import { formatDate } from '@/features/risk/detail/format';
 import { cn } from '@/lib/utils';
 import { FLOW_CELL, FLOW_GRID } from '@/features/admin/ui/flow';
 import { useLifecycleSuppliers, useOffboardings, useSetChecklistItem, useStartOffboarding } from './api';
@@ -106,19 +107,19 @@ function OffboardingCard({ o, canEdit, className }: { o: Offboarding; canEdit: b
   const toggle = useSetChecklistItem();
   const { done, total, pct } = checklistProgress(o);
   return (
-    <li className={cn(className, "space-y-3 rounded-2xl border border-border/60 bg-card p-4 shadow-soft")} data-testid="offboarding">
+    <li className={cn(className, "space-y-3 rounded-lg border border-border bg-card p-4 shadow-soft")} data-testid="offboarding">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h3 className="text-sm font-semibold text-foreground">{o.supplier_name}</h3>
-          <p className="text-xs text-muted">{o.reason}</p>
-          <p className="text-xs text-muted">
-            Started {o.started_on} · target {o.target_date}
+          <p className="text-13 text-muted">{o.reason}</p>
+          <p className="text-13 text-muted">
+            Started {formatDate(o.started_on)}, target {formatDate(o.target_date)}
           </p>
         </div>
         <Badge tone={o.status === 'COMPLETED' ? 'success' : 'warning'}>{o.status === 'COMPLETED' ? 'Completed' : 'In progress'}</Badge>
       </div>
       <div>
-        <div className="mb-1 flex justify-between text-xs text-muted">
+        <div className="mb-1 flex justify-between text-13 text-muted">
           <span>
             {done} of {total} steps
           </span>
@@ -152,12 +153,12 @@ export function OffboardingTab() {
   const q = useOffboardings();
   const [open, setOpen] = useState(false);
 
-  if (q.isPending) return <Skeleton className="h-64 w-full" />;
+  if (q.isPending) return <Skeleton className="h-64 w-full" aria-busy="true" />;
   if (q.isError) return <ErrorState message="Could not load offboardings." onRetry={() => void q.refetch()} />;
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted">{canEdit ? 'Start an exit and tick off each step.' : 'Read-only: only Admin and Procurement Manager can start or update offboardings.'}</p>
         {canEdit && (
           <Button onClick={() => setOpen(true)}>

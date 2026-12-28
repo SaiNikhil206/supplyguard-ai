@@ -17,7 +17,7 @@ export function Switch({
 }) {
   const id = useId();
   return (
-    <div className="flex items-start justify-between gap-4 rounded-lg border border-border bg-card p-4">
+    <div className="flex items-start justify-between gap-4 rounded-md border border-border p-4">
       <div className="flex items-start gap-3">
         {icon && (
           <span className="mt-0.5 text-primary [&_svg]:h-5 [&_svg]:w-5">
@@ -28,7 +28,7 @@ export function Switch({
           <label id={`${id}-l`} htmlFor={id} className="text-sm font-medium">
             {label}
           </label>
-          {description && <p className="text-xs text-muted">{description}</p>}
+          {description && <p className="text-13 text-muted">{description}</p>}
         </div>
       </div>
       <button

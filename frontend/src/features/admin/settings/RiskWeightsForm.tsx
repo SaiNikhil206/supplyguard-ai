@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { ApiError } from "@/api/client";
 import { useAuth } from "@/auth/AuthProvider";
-import { ErrorState, Field, FormSection, Input, Skeleton, toast, Button } from "@/components/ui";
+import { ErrorState, Field, Input, Skeleton, toast } from "@/components/ui";
 import {
   FACTOR_KEYS,
   FACTOR_LABEL,
@@ -12,6 +12,8 @@ import {
   type RiskWeights,
 } from "@/features/suppliers/riskScore/api";
 import { describeError, flattenDetails } from "../ui/errors";
+import { SaveBar } from "../ui/SaveBar";
+import { Panel } from "./Panel";
 
 type Form = Record<FactorKey, string>;
 
@@ -55,12 +57,11 @@ function Editor({ data, canEdit }: { data: RiskWeights; canEdit: boolean }) {
           Read-only. Only admins can change risk weights.
         </p>
       )}
-      <FormSection
+      <Panel
         title="Supplier risk score weights"
         description={`Five factors, each 0 to 100, adding up to exactly 100. Saving stamps a new formula version on later scores. Past scores are not rewritten. Current version: ${data.formula_version ?? "rs-1"}.`}
       >
-      <div className="space-y-5 rounded-lg border border-border bg-card p-5 shadow-soft">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:items-end">
           {FACTOR_KEYS.map((k) => (
             <Field key={k} label={`${FACTOR_LABEL[k]} weight (%)`} error={err(k)}>
               <Input
@@ -102,26 +103,19 @@ function Editor({ data, canEdit }: { data: RiskWeights; canEdit: boolean }) {
             />
           </Field>
         </div>
-      </div>
-      </FormSection>
+      </Panel>
       {canEdit && (
-        <div className="flex items-center gap-3">
-          <Button type="submit" disabled={!dirty || !v.ok || save.isPending}>
-            Save risk weights
-          </Button>
-          <Button
-            type="button"
-            variant="secondary"
-            disabled={!dirty}
-            onClick={() => {
-              setForm(initial);
-              setThreshold(String(data.evidence_coverage_threshold));
-              setServerErrors({});
-            }}
-          >
-            Discard
-          </Button>
-        </div>
+        <SaveBar
+          dirty={dirty}
+          blocked={!v.ok}
+          saving={save.isPending}
+          label="Save risk weights"
+          onDiscard={() => {
+            setForm(initial);
+            setThreshold(String(data.evidence_coverage_threshold));
+            setServerErrors({});
+          }}
+        />
       )}
     </form>
   );
@@ -135,7 +129,7 @@ export function RiskWeightsForm() {
     return (
       <div role="status" aria-busy="true">
         <span className="sr-only">Loading risk weights</span>
-        <Skeleton className="h-64 w-full rounded-2xl" />
+        <Skeleton className="h-64 w-full rounded-lg" />
       </div>
     );
   }
