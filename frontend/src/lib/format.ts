@@ -31,3 +31,13 @@ export function compactInr(n: number): string {
   if (abs >= 1e3) return `₹${trim(n / 1e3)}K`;
   return `₹${trim(n)}`;
 }
+
+/** Short amount in its own currency: INR in lakh/crore, anything else as "$96.5K". */
+export function compactMoney(amount: number, currency: string): string {
+  if (currency === 'INR') return compactInr(amount);
+  try {
+    return new Intl.NumberFormat('en-US', { style: 'currency', currency, notation: 'compact', maximumFractionDigits: 1 }).format(amount);
+  } catch {
+    return `${currency} ${amount}`;
+  }
+}

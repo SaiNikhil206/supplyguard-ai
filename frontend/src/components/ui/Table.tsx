@@ -28,26 +28,42 @@ export interface TableProps extends HTMLAttributes<HTMLTableElement> {
 export function Table({ className, density = 'comfortable', stickyHeader = false, maxHeight = '70vh', zebra = false, ...rest }: TableProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [overflows, setOverflows] = useState(false);
+  /** Which side still hides columns; drives the edge shadow. */
+  const [edge, setEdge] = useState<'left' | 'right' | 'both'>();
 
   useEffect(() => {
     const el = wrapRef.current;
     if (!el) return;
-    const check = () => setOverflows(el.scrollWidth > el.clientWidth + 1);
+    const check = () => {
+      setOverflows(el.scrollWidth > el.clientWidth + 1);
+      const left = el.scrollLeft > 1;
+      const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 1;
+      setEdge(left && right ? 'both' : left ? 'left' : right ? 'right' : undefined);
+    };
     check();
-    if (typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(check);
-    ro.observe(el);
+    el.addEventListener('scroll', check, { passive: true });
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(check);
+    ro?.observe(el);
     const table = el.firstElementChild;
-    if (table) ro.observe(table);
-    return () => ro.disconnect();
+    if (table) ro?.observe(table);
+    return () => {
+      el.removeEventListener('scroll', check);
+      ro?.disconnect();
+    };
   }, []);
 
   const label = rest['aria-label'];
   return (
     <div
       ref={wrapRef}
+      data-scroll={edge}
       style={stickyHeader ? { maxHeight } : undefined}
-      className={cn('w-full overflow-x-auto', stickyHeader && 'overflow-y-auto', overflows && 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring')}
+      className={cn(
+        'w-full overflow-x-auto',
+        'data-[scroll=right]:shadow-[inset_-14px_0_10px_-12px_hsl(var(--shadow)/0.3)]',
+        'data-[scroll=left]:shadow-[inset_14px_0_10px_-12px_hsl(var(--shadow)/0.3)]',
+        'data-[scroll=both]:shadow-[inset_14px_0_10px_-12px_hsl(var(--shadow)/0.3),inset_-14px_0_10px_-12px_hsl(var(--shadow)/0.3)]',
+        stickyHeader && 'overflow-y-auto', overflows && 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring')}
       {...(overflows ? { role: 'region', tabIndex: 0, 'aria-label': label ? `${label} (scrollable)` : 'Scrollable table' } : {})}
     >
       <TableContext.Provider value={{ density, sticky: stickyHeader }}>
@@ -66,7 +82,7 @@ export function Table({ className, density = 'comfortable', stickyHeader = false
 }
 
 export function THead({ className, ...rest }: HTMLAttributes<HTMLTableSectionElement>) {
-  return <thead className={cn('border-b border-border bg-surface-2/70', className)} {...rest} />;
+  return <thead className={cn('border-b border-border bg-surface-2/60', className)} {...rest} />;
 }
 
 export function TBody({ className, ...rest }: HTMLAttributes<HTMLTableSectionElement>) {
@@ -88,8 +104,8 @@ export function TH({ className, scope = 'col', numeric, ...rest }: THProps) {
     <th
       scope={scope}
       className={cn(
-        'whitespace-nowrap px-3 text-xs font-semibold uppercase tracking-wide text-muted',
-        density === 'compact' ? 'py-1.5' : 'py-2.5',
+        'whitespace-nowrap px-3 text-13 font-medium text-muted first:pl-5 last:pr-5',
+        density === 'compact' ? 'py-1.5' : 'h-10 py-2.5',
         numeric && 'text-right',
         sticky && 'sticky top-0 z-10 bg-surface-2 shadow-[inset_0_-1px_0_hsl(var(--border))]',
         className,
@@ -113,7 +129,7 @@ export function TD({ className, numeric, truncate, maxWidth = '24rem', title, ch
   return (
     <td
       className={cn(
-        'px-3 align-middle',
+        'px-3 align-middle first:pl-5 last:pr-5',
         density === 'compact' ? 'py-1.5' : 'py-3',
         numeric && 'text-right tabular-nums',
         truncate && 'truncate',

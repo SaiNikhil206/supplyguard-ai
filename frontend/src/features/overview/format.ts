@@ -13,34 +13,17 @@ export function topOpenCases(cases: RiskCaseListItem[], n = 3): RiskCaseListItem
     .slice(0, n);
 }
 
-export interface TrendChange {
-  up: boolean;
-  /** 'pct' = relative change; 'abs' = base too small, show the absolute change instead. */
-  kind: 'pct' | 'abs';
-  /** Magnitude: percent for 'pct', absolute units for 'abs'. */
-  amount: number;
-}
-
-/** Base below which a percentage change is misleading (1 -> 4 is not "+300%"). */
-export const MIN_DELTA_BASE = 5;
+/** Sum of a daily series. Each point counts the cases created that day; it is not a running total. */
+export const totalOf = (t: TrendPoint[]) => t.reduce((n, p) => n + p.value, 0);
 
 /**
- * Change first -> last of a trend. Relative when the starting value is big enough,
- * absolute when it is tiny, undefined when not computable or unchanged on a tiny base.
+ * The last 7, 14 or 30 points: the smallest window that still holds every day with a value, so a young
+ * series is not one bar at the edge of an empty chart. With no value at all the full window is named.
  */
-export function trendDelta(t: TrendPoint[] | undefined, minBase = MIN_DELTA_BASE): TrendChange | undefined {
-  if (!t || t.length < 2) return undefined;
-  const first = t[0].value;
-  const diff = t[t.length - 1].value - first;
-  if (Math.abs(first) < minBase) {
-    return diff === 0 ? undefined : { kind: 'abs', up: diff > 0, amount: Math.abs(Math.round(diff)) };
-  }
-  return { kind: 'pct', up: diff >= 0, amount: Math.abs(Math.round((diff / Math.abs(first)) * 100)) };
-}
-
-/** Chip text for a delta: "12%" or "+3" / "-2". */
-export function deltaLabel(d: TrendChange): string {
-  return d.kind === 'pct' ? `${d.amount}%` : `${d.up ? '+' : '-'}${d.amount}`;
+export function trendWindow(points: TrendPoint[]): TrendPoint[] {
+  const first = points.findIndex((p) => p.value !== 0);
+  const needed = first < 0 ? points.length : points.length - first;
+  return points.slice(-([7, 14].find((n) => needed <= n) ?? 30));
 }
 
 export function greeting(d = new Date()): string {

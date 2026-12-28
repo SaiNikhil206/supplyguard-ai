@@ -8,9 +8,11 @@ import { renderWithProviders } from '@/test/renderWithProviders';
 import { loginAs } from '@/test/loginAs';
 
 describe('WCAG 2.2 AA delta (R-27)', () => {
-  it('2.5.8: shared button sizes are at least 24px (h-8 / h-10 / h-11)', () => {
+  it('2.5.8: shared button sizes are at least 24px, on touch 44px', () => {
     for (const size of ['sm', 'md', 'lg', 'icon'] as const) {
-      expect(buttonVariants({ size })).toMatch(/\bh-(8|10|11)\b/);
+      const cls = buttonVariants({ size });
+      expect(cls).toMatch(/(?<![\w:-])h-(8|9|10|11)(?![\w-])/); // the base height, not the touch one
+      expect(cls).toMatch(/coarse:h-11/);
     }
   });
 

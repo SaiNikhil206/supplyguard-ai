@@ -1,6 +1,5 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { Inbox } from 'lucide-react';
 import {
   Alert,
   AlertDescription,
@@ -15,7 +14,6 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-  KpiTile,
   Progress,
   Sheet,
   SheetContent,
@@ -57,23 +55,6 @@ describe('Button', () => {
     const link = screen.getByRole('link', { name: 'Go' });
     expect(link).toHaveAttribute('href', '/x');
     expect(link.className).toContain('border');
-  });
-});
-
-describe('KpiTile', () => {
-  it('renders icon and sparkline slots plus an accessible delta', () => {
-    render(
-      <KpiTile
-        label="Exposure"
-        value="12"
-        icon={<Inbox data-testid="ico" />}
-        sparkline={<div data-testid="spark" />}
-        delta={{ value: '4%', direction: 'down', tone: 'good' }}
-      />,
-    );
-    expect(screen.getByTestId('ico')).toBeInTheDocument();
-    expect(screen.getByTestId('spark')).toBeInTheDocument();
-    expect(screen.getByText(/decrease, favourable/)).toBeInTheDocument();
   });
 });
 

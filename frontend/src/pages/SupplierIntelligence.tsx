@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
+import { ListCard } from '@/components/patterns/ListCard';
+import { Segmented } from '@/components/ui/Segmented';
 import { useSearchParams } from 'react-router-dom';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { ChevronLeft, ChevronRight, SearchX, Search, X } from 'lucide-react';
+import { Building2, SearchX, Search } from 'lucide-react';
 import { listSuppliers } from '@/api/endpoints';
 import { useClampPage } from '@/api/useClampPage';
 import { queryKeys } from '@/api/queries';
 import { ApiError } from '@/api/client';
-import { Button, Card, EmptyState, ErrorState, Input, PageHeader, Select } from '@/components/ui';
-import { cn } from '@/lib/utils';
+import { EmptyState, ErrorState, Input, PageHeader, Select } from '@/components/ui';
+import { useIsNarrow } from '@/lib/useMediaQuery';
+import { SupplierList } from '@/features/suppliers/list/SupplierList';
 import { SupplierTable } from '@/features/suppliers/list/SupplierTable';
 import { SummaryChips } from '@/features/suppliers/list/SummaryChips';
 import { countByLevel } from '@/features/suppliers/list/risk';
@@ -24,6 +27,7 @@ export default function SupplierIntelligence() {
   // Always send page_size: the backend default (25) differs from this page's 10.
   const filters = { ...parsed, page_size: pageSize };
 
+  const narrow = useIsNarrow();
   const [searchText, setSearchText] = useState(params.get('search') ?? '');
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -75,14 +79,13 @@ export default function SupplierIntelligence() {
   });
 
   const hasFilters = !!(filters.search || filters.status || filters.risk_level || searchText);
-  const totalPages = data ? Math.max(1, Math.ceil(data.count / pageSize)) : 1;
-  const from = data && data.count > 0 ? (filters.page - 1) * pageSize + 1 : 0;
-  const to = data ? Math.min(data.count, filters.page * pageSize) : 0;
+
+  const Rows = narrow ? SupplierList : SupplierTable;
+  const listed = !clamping && !isError && !isPending && data.results.length > 0;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <PageHeader
-        eyebrow="Suppliers"
         title="Supplier Intelligence"
         description="Risk, reliability and disruption exposure across your supplier base."
         meta={
@@ -102,16 +105,33 @@ export default function SupplierIntelligence() {
         }
       />
 
-      <SummaryChips counts={counts} active={filters.risk_level} onSelect={(lvl) => update({ risk_level: lvl })} />
+      <SummaryChips counts={counts} loading={all.isPending} active={filters.risk_level} onSelect={(lvl) => update({ risk_level: lvl })} />
 
-      <Card className="overflow-hidden rounded-2xl border-border/60 bg-card/80 shadow-sm backdrop-blur">
-        <form
-          role="search"
-          aria-label="Supplier filters"
-          onSubmit={(e) => e.preventDefault()}
-          className="flex flex-wrap items-center gap-3 border-b border-border/60 p-4"
-        >
-          <div className="relative min-w-[14rem] flex-1">
+      <ListCard
+        filtersLabel="Supplier filters"
+        onClearFilters={hasFilters ? clear : undefined}
+        stale={isPlaceholderData}
+        hint={
+          listed
+            ? hasFilters
+              ? 'Clear the filters to see every supplier.'
+              : 'More suppliers appear here as they are added in your ERP.'
+            : undefined
+        }
+        pagination={
+          data && data.count > 0
+            ? {
+                page: filters.page,
+                pageSize,
+                total: data.count,
+                previousLabel: 'Prev',
+                onPageChange: (p) => update({ page: String(p) }, true),
+              }
+            : undefined
+        }
+        filters={
+          <>
+          <div className="relative w-full sm:w-72">
             <label htmlFor="supplier-search" className="sr-only">
               Search
             </label>
@@ -126,27 +146,14 @@ export default function SupplierIntelligence() {
             />
           </div>
 
-          <div role="group" aria-label="Status" className="inline-flex rounded-xl bg-foreground/5 p-1">
-            {[{ value: undefined, label: 'All' }, ...STATUS_OPTIONS].map((o) => {
-              const on = filters.status === o.value;
-              return (
-                <button
-                  key={o.label}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => update({ status: o.value })}
-                  className={cn(
-                    'rounded-lg px-3 py-1.5 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
-                    on ? 'bg-card text-foreground shadow-sm' : 'text-muted hover:text-foreground',
-                  )}
-                >
-                  {o.label}
-                </button>
-              );
-            })}
-          </div>
+          <Segmented
+            aria-label="Status"
+            value={filters.status ?? 'ALL'}
+            onValueChange={(v) => update({ status: STATUS_OPTIONS.find((o) => o.value === v)?.value })}
+            items={[{ value: 'ALL', label: 'All' }, ...STATUS_OPTIONS]}
+          />
 
-          <div className="w-40">
+          <div className="w-full sm:w-40">
             <label htmlFor="supplier-risk" className="sr-only">
               Risk level
             </label>
@@ -164,14 +171,11 @@ export default function SupplierIntelligence() {
             </Select>
           </div>
 
-          <Button variant="ghost" onClick={clear} disabled={!hasFilters}>
-            <X aria-hidden="true" className="mr-1 h-4 w-4" />
-            Clear filters
-          </Button>
-        </form>
-
+          </>
+        }
+      >
         {clamping ? (
-          <SupplierTable loading />
+          <Rows loading />
         ) : isError ? (
           <ErrorState
             message={error instanceof ApiError ? error.message : 'Could not load suppliers.'}
@@ -179,55 +183,25 @@ export default function SupplierIntelligence() {
             onRetry={() => void refetch()}
           />
         ) : isPending ? (
-          <SupplierTable loading />
+          <Rows loading />
         ) : data.results.length === 0 ? (
-          <EmptyState
-            icon={<SearchX />}
-            title="No suppliers match these filters"
-            description="Try a different search or clear the filters."
-            action={
-              <Button variant="secondary" size="sm" onClick={clear}>
-                Clear
-              </Button>
-            }
-          />
+          hasFilters ? (
+            <EmptyState
+              icon={<SearchX />}
+              title="No suppliers match these filters"
+              description="Try a different search or clear the filters."
+            />
+          ) : (
+            <EmptyState
+              icon={<Building2 />}
+              title="No suppliers yet"
+              description="Suppliers appear here once they are synced from your ERP."
+            />
+          )
         ) : (
-          <div className={isPlaceholderData ? 'opacity-60 transition-opacity' : undefined}>
-            <SupplierTable suppliers={data.results} />
-          </div>
+          <Rows suppliers={data.results} />
         )}
-
-        {data && data.count > 0 && (
-          <nav aria-label="Pagination" className="flex items-center justify-between gap-2 border-t border-border/60 px-4 py-3">
-            <span className="hidden text-xs text-muted sm:inline">
-              Showing {from}–{to} of {data.count}
-            </span>
-            <div className="ml-auto flex items-center gap-3">
-              <Button
-                variant="secondary"
-                size="sm"
-                disabled={!data.previous}
-                onClick={() => update({ page: String(filters.page - 1) }, true)}
-              >
-                <ChevronLeft aria-hidden="true" className="mr-1 h-4 w-4" />
-                Prev
-              </Button>
-              <span className="text-sm text-muted">
-                Page {filters.page} of {totalPages}
-              </span>
-              <Button
-                variant="secondary"
-                size="sm"
-                disabled={!data.next}
-                onClick={() => update({ page: String(filters.page + 1) }, true)}
-              >
-                Next
-                <ChevronRight aria-hidden="true" className="ml-1 h-4 w-4" />
-              </Button>
-            </div>
-          </nav>
-        )}
-      </Card>
+      </ListCard>
     </div>
   );
 }

@@ -8,17 +8,14 @@ export default function AiRecommendations() {
   const [params] = useSearchParams();
   const caseId = params.get('case');
   return (
-    <section className="space-y-6">
+    <section className="space-y-5">
       <PageHeader
-        eyebrow="AI decision support"
         title="AI Recommendations"
         description="Ranked recovery options with cost, lead time, trade-offs and the evidence behind them."
+        actions={caseId ? <CaseSwitcher caseId={caseId} /> : undefined}
       />
       {caseId ? (
-        <>
-          <CaseSwitcher caseId={caseId} />
-          <CaseRecommendations caseId={caseId} />
-        </>
+        <CaseRecommendations caseId={caseId} />
       ) : (
         <CasePicker />
       )}

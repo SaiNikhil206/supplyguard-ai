@@ -28,7 +28,7 @@ function Loading() {
   return (
     <div role="status" aria-busy="true" className="space-y-4">
       <span className="sr-only">Loading settings</span>
-      <Skeleton className="h-64 w-full rounded-2xl" />
+      <Skeleton className="h-64 w-full rounded-lg" />
     </div>
   );
 }
@@ -59,16 +59,15 @@ export default function TenantSettings() {
     );
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-5">
       <PageHeader
-        eyebrow="Administration"
         title="Tenant Settings"
         description="Tune risk bands, recovery policy and who has access. Admin only."
       />
       <Tabs
         value={tab}
         onValueChange={(v) => setTab(v as TabId)}
-        className="space-y-6"
+        className="space-y-5"
       >
         <TabsList aria-label="Settings sections">
           {TABS.map((t) => (
@@ -78,11 +77,11 @@ export default function TenantSettings() {
             </TabsTrigger>
           ))}
         </TabsList>
-        <TabsContent value="thresholds">{body("thresholds")}</TabsContent>
-        <TabsContent value="weights">
+        <TabsContent value="thresholds" className="max-w-[720px]">{body("thresholds")}</TabsContent>
+        <TabsContent value="weights" className="max-w-[720px]">
           <RiskWeightsForm />
         </TabsContent>
-        <TabsContent value="policy">{body("policy")}</TabsContent>
+        <TabsContent value="policy" className="max-w-[720px]">{body("policy")}</TabsContent>
         <TabsContent value="users">
           <UsersPanel />
         </TabsContent>

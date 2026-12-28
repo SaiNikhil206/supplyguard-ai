@@ -1,44 +1,59 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, TriangleAlert } from 'lucide-react';
-import { Alert, AlertDescription, AlertTitle, Button, EmptyState, ErrorState, Skeleton } from '@/components/ui';
+import { ArrowRight, Sparkles, TriangleAlert } from 'lucide-react';
 import { useRiskCase } from '@/api/queries';
-import { ComparisonChart } from './ComparisonChart';
+import { Alert, AlertDescription, AlertTitle, Button, Card, EmptyState, ErrorState, Money, Skeleton } from '@/components/ui';
+import { StageRail } from '@/components/patterns/StageRail';
+import { SeverityTile } from '@/features/overview/SeverityTile';
+import { caseName, plainText } from '@/lib/caseText';
+import { humanize } from '@/lib/overviewStats';
+import { cn } from '@/lib/utils';
 import { ComparisonTable } from './ComparisonTable';
 import { OptionCard } from './OptionCard';
+import { isRecommended, latestRound } from './format';
 
-const panel = 'rounded-2xl border border-border/60 bg-card/80 p-5 shadow-sm backdrop-blur';
+// Side by side from 1280 px, never with an orphan card.
+const COLUMNS: Record<number, string> = {
+  1: '',
+  2: 'md:grid-cols-2',
+  3: 'md:grid-cols-2 xl:grid-cols-3 [&>*:last-child]:md:col-span-2 [&>*:last-child]:xl:col-span-1',
+  4: 'md:grid-cols-2 2xl:grid-cols-4',
+};
 
 export function CaseRecommendations({ caseId }: { caseId: string }) {
   const q = useRiskCase(caseId);
   if (q.isPending)
     return (
-      <div role="status" aria-label="Loading recommendations" className="space-y-4">
-        <Skeleton className="h-56 rounded-2xl" />
-        <div className="grid gap-4">
-          <Skeleton className="h-60 rounded-2xl" />
-          <Skeleton className="h-60 rounded-2xl" />
-        </div>
+      <div role="status" aria-label="Loading recommendations" aria-busy="true" className="space-y-5">
+        <Skeleton className="h-[68px] rounded-lg" />
+        <Skeleton className="h-72 rounded-lg" />
+        <Skeleton className="h-60 rounded-lg" />
       </div>
     );
   if (q.isError) return <ErrorState message={q.error.message} onRetry={() => void q.refetch()} />;
   const c = q.data;
-  const recs = [...c.recommendations].sort((a, b) => a.rank - b.rank);
+  const recs = latestRound(c.recommendations);
+  const best = recs.find(isRecommended);
+  const others = recs.filter((r) => r !== best);
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-semibold">{c.title}</h2>
-          <p className="text-xs text-muted">
-            {c.id} · {c.supplier_name ?? c.supplier_id}
-          </p>
+    <div className="space-y-5">
+      <Card className="flex flex-wrap items-center gap-x-6 gap-y-3 px-5 py-3.5">
+        <div className="flex min-w-0 flex-1 basis-72 items-center gap-3">
+          <SeverityTile severity={c.severity} />
+          <div className="min-w-0">
+            <h2 className="line-clamp-2 font-semibold">{caseName(c)}</h2>
+            <p className="text-13 text-muted">
+              {c.id}, {humanize(c.severity).toLowerCase()} severity, <Money value={c.exposure} /> exposed
+            </p>
+          </div>
         </div>
+        <StageRail status={c.status} />
         <Button asChild>
           <Link to={`/approvals?case=${encodeURIComponent(c.id)}`}>
             Go to approval
             <ArrowRight aria-hidden="true" className="h-4 w-4" />
           </Link>
         </Button>
-      </div>
+      </Card>
       {!c.analysis && recs.length > 0 && (
         <Alert variant="warning">
           <TriangleAlert aria-hidden="true" />
@@ -53,25 +68,37 @@ export function CaseRecommendations({ caseId }: { caseId: string }) {
           <Alert variant="warning">
             <TriangleAlert aria-hidden="true" />
             <AlertTitle>No viable recovery option</AlertTitle>
-            <AlertDescription>{c.no_viable_option_reason}</AlertDescription>
+            <AlertDescription>{plainText(c.no_viable_option_reason)}</AlertDescription>
           </Alert>
         ) : (
-          <EmptyState title="No recommendations yet" description="The AI has not produced recovery options for this case." />
+          <Card>
+            <EmptyState icon={<Sparkles />} title="No recommendations yet" description="Recovery options appear here when the AI has finished this case." />
+          </Card>
         )
       ) : (
         <>
-          <section aria-label="Compare options" className={panel}>
-            <h3 className="mb-4 text-base font-semibold">Compare options</h3>
-            <ComparisonChart recs={recs} />
-            <div className="mt-6 overflow-hidden rounded-xl border border-border/60">
-              <ComparisonTable recs={recs} />
+          {/* Rank order in the DOM: the recommended option, the table, then the rest. */}
+          {best && <OptionCard rec={best} />}
+          {recs.length > 1 && (
+            <Card role="region" aria-labelledby="compare-heading" className="overflow-hidden">
+              <header className="px-5 pb-3 pt-4">
+                <h2 id="compare-heading" className="text-base font-semibold">
+                  Compare options
+                </h2>
+                <p className="text-13 text-muted">Lower is better for lead time and extra cost.</p>
+              </header>
+              <div className="border-t border-border">
+                <ComparisonTable recs={recs} />
+              </div>
+            </Card>
+          )}
+          {others.length > 0 && (
+            <div className={cn('grid gap-5', COLUMNS[Math.min(others.length, 4)])}>
+              {others.map((r) => (
+                <OptionCard key={r.id} rec={r} />
+              ))}
             </div>
-          </section>
-          <div className="grid gap-5">
-            {recs.map((r) => (
-              <OptionCard key={r.id} rec={r} />
-            ))}
-          </div>
+          )}
         </>
       )}
     </div>

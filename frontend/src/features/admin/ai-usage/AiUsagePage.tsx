@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { PageHeader, Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui';
+import { PageHeader, Segmented, Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui';
 import { BillingTab } from './BillingTab';
 import { CapabilityStatusStrip } from './CapabilityState';
-import { presetRange, type RangePreset } from './format';
+import { PRESETS, presetRange, type RangePreset } from './format';
 import { LimitsTab } from './LimitsTab';
 import { UsageTab, type RangeState } from './UsageTab';
 
@@ -22,9 +22,8 @@ export function AiUsagePage() {
     setRange((r) => (preset === 'custom' ? { ...r, preset } : { preset, ...presetRange(preset) }));
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-5">
       <PageHeader
-        eyebrow="Admin"
         title="AI Usage & Billing"
         description="Credits, cost and limits for AI capabilities across your tenant."
         meta={<span>Credits: <strong>1 credit = 1,000 tokens</strong></span>}
@@ -43,18 +42,23 @@ export function AiUsagePage() {
           )
         }
       >
-        <TabsList aria-label="AI usage sections">
-          <TabsTrigger value="usage">Usage</TabsTrigger>
-          <TabsTrigger value="billing">Credits &amp; Billing</TabsTrigger>
-          <TabsTrigger value="limits">Limits</TabsTrigger>
-        </TabsList>
-        <TabsContent value="usage" className="mt-6">
-          <UsageTab range={range} onRange={setRange} onPreset={onPreset} />
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <TabsList aria-label="AI usage sections" className="min-w-0 sm:flex-1">
+            <TabsTrigger value="usage">Usage</TabsTrigger>
+            <TabsTrigger value="billing">Credits &amp; Billing</TabsTrigger>
+            <TabsTrigger value="limits">Limits</TabsTrigger>
+          </TabsList>
+          {tab === 'usage' && (
+            <Segmented aria-label="Date range" className="self-start sm:self-auto" value={range.preset} onValueChange={onPreset} items={PRESETS.map((x) => ({ value: x.id, label: x.label }))} />
+          )}
+        </div>
+        <TabsContent value="usage" className="mt-5">
+          <UsageTab range={range} onRange={setRange} />
         </TabsContent>
-        <TabsContent value="billing" className="mt-6">
+        <TabsContent value="billing" className="mt-5">
           <BillingTab />
         </TabsContent>
-        <TabsContent value="limits" className="mt-6">
+        <TabsContent value="limits" className="mt-5">
           <LimitsTab />
         </TabsContent>
       </Tabs>

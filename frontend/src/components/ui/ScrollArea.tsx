@@ -18,7 +18,7 @@ export const ScrollBar = forwardRef<
       )}
       {...props}
     >
-      <ScrollAreaPrimitive.ScrollAreaThumb className="relative flex-1 rounded-full bg-border" />
+      <ScrollAreaPrimitive.ScrollAreaThumb className="relative flex-1 rounded-full bg-border-strong" />
     </ScrollAreaPrimitive.ScrollAreaScrollbar>
   );
 });

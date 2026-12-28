@@ -10,8 +10,8 @@ import type {
   RiskCaseState,
 } from './types';
 
-/** Case states that wait for a human decision. */
-export const PENDING_STATUSES: RiskCaseState[] = ['PENDING_APPROVAL', 'RECOMMENDATION_READY'];
+/** Case states that wait for a human decision (the backend answers 409 on any other). */
+export const PENDING_STATUSES: RiskCaseState[] = ['PENDING_APPROVAL'];
 
 /** How often the execution panel refetches while an execution is RUNNING. */
 export const EXECUTION_POLL_MS = import.meta.env.MODE === 'test' ? 100 : 2000;
@@ -121,6 +121,20 @@ const OPTIMISTIC_STATUS: Record<ApprovalDecision, RiskCaseState> = {
   REQUEST_CHANGES: 'ANALYZING',
 };
 
+const OPTIMISTIC_REC_STATUS = { APPROVE: 'APPROVED', REJECT: 'REJECTED', REQUEST_CHANGES: 'CHANGES_REQUESTED' } as const;
+
+/** Like the backend: one rejection keeps the case pending while another option can still be decided. */
+function optimisticStatus(c: RiskCaseDetail, v: Pick<DecideVars, 'decision' | 'recommendationId'>): RiskCaseState {
+  if (v.decision === 'REJECT') {
+    const round = Math.max(1, ...c.recommendations.map((r) => r.round ?? 1));
+    const others = c.recommendations.some(
+      (r) => r.id !== v.recommendationId && (r.round ?? 1) === round && (r.status ?? 'PENDING') === 'PENDING' && !r.unsupported,
+    );
+    if (others) return c.status;
+  }
+  return OPTIMISTIC_STATUS[v.decision];
+}
+
 export interface DecideVars extends DecisionRequest {
   caseId: string;
   recommendationId: string;
@@ -145,7 +159,11 @@ export function useDecision() {
       if (previous) {
         qc.setQueryData<RiskCaseDetail>(key, {
           ...previous,
-          status: OPTIMISTIC_STATUS[v.decision],
+          status: optimisticStatus(previous, v),
+          // The decided option stops being offered at once, not only after the refetch (a second click is a 409).
+          recommendations: previous.recommendations.map((r) =>
+            r.id === v.recommendationId ? { ...r, status: OPTIMISTIC_REC_STATUS[v.decision] } : r,
+          ),
           approvals: [
             ...previous.approvals,
             {

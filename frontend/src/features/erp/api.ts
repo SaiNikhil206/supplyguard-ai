@@ -11,7 +11,7 @@ import type { BadgeTone } from '@/components/ui';
 export type ErpConnectionStatus = 'connected' | 'degraded' | 'down';
 
 export interface ErpStatus {
-  erp_type: string; // e.g. "mock", later "sap"
+  erp_type: string; // "django" (built-in) or "http" (external)
   display_name: string;
   status: ErpConnectionStatus;
   last_sync_at: string | null;
@@ -26,13 +26,13 @@ export const erpStatusKey = ['integrations', 'erp-status'] as const;
 export const ERP_STATUS_POLL_MS = 60_000;
 
 /** PROVISIONAL (S-06 a/h). Refetches every 60 s. */
-export const useErpStatus = () =>
-  useQuery({ queryKey: erpStatusKey, queryFn: getErpStatus, refetchInterval: ERP_STATUS_POLL_MS });
+export const useErpStatus = ({ enabled = true }: { enabled?: boolean } = {}) =>
+  useQuery({ queryKey: erpStatusKey, queryFn: getErpStatus, refetchInterval: ERP_STATUS_POLL_MS, enabled });
 
 export const ERP_STATUS_META: Record<ErpConnectionStatus, { label: string; tone: BadgeTone; dot: string }> = {
-  connected: { label: 'Connected', tone: 'success', dot: 'bg-emerald-500' },
-  degraded: { label: 'Degraded', tone: 'warning', dot: 'bg-amber-500' },
-  down: { label: 'Down', tone: 'danger', dot: 'bg-rose-500' },
+  connected: { label: 'Connected', tone: 'success', dot: 'bg-success-fill' },
+  degraded: { label: 'Degraded', tone: 'warning', dot: 'bg-warning-fill' },
+  down: { label: 'Down', tone: 'danger', dot: 'bg-danger-fill' },
 };
 
 /** Roles that can open /integrations (same source as the route guard and nav item). */

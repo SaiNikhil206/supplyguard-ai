@@ -20,8 +20,8 @@ describe('ERP status pill (header)', () => {
     await loginAs('admin');
     renderWithProviders({ path: '/' });
     const pill = await screen.findByTestId('erp-pill');
-    expect(pill).toHaveAttribute('aria-label', `ERP: Mock ERP, ${label}`);
-    expect(within(pill).getByText('Mock ERP')).toBeInTheDocument();
+    expect(pill).toHaveAttribute('aria-label', `ERP: SupplyGuard ERP (built-in), ${label}`);
+    expect(within(pill).getByText('SupplyGuard ERP (built-in)')).toBeInTheDocument();
     expect(within(pill).getByText(label)).toBeInTheDocument();
   });
 
@@ -30,7 +30,7 @@ describe('ERP status pill (header)', () => {
     await loginAs('admin');
     renderWithProviders({ path: '/' });
     expect(await screen.findByText('SAP S/4HANA')).toBeInTheDocument();
-    expect(screen.queryByText('Mock ERP')).not.toBeInTheDocument();
+    expect(screen.queryByText('SupplyGuard ERP (built-in)')).not.toBeInTheDocument();
   });
 
   it('shows last sync and last error in the tooltip', async () => {
@@ -55,12 +55,32 @@ describe('ERP status pill (header)', () => {
     expect(await screen.findByTestId('erp-pill')).toHaveAttribute('href', '/integrations');
   });
 
-  it('is not a link for viewer', async () => {
-    await loginAs('viewer');
+  it.each(['viewer', 'manager'])('%s: no pill and no request', async (user) => {
+    let requests = 0;
+    server.use(
+      http.get('*/api/v1/integrations/erp-status', () => {
+        requests += 1;
+        return HttpResponse.json({}, { status: 403 });
+      }),
+    );
+    await loginAs(user);
     renderWithProviders({ path: '/' });
-    const plain = await screen.findByTestId('erp-pill');
-    expect(plain).not.toHaveAttribute('href');
-    expect(plain.closest('a')).toBeNull();
+    await screen.findByTestId('exposure-hero');
+    expect(screen.queryByTestId('erp-pill')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('erp-pill-loading')).not.toBeInTheDocument();
+    expect(requests).toBe(0);
+  });
+
+  it.each([
+    ['degraded', 1],
+    ['down', 1],
+    ['connected', 0],
+  ] as const)('%s: %i problem icon(s) for phones', async (status, icons) => {
+    setErpStatusMock({ status });
+    await loginAs('admin');
+    renderWithProviders({ path: '/' });
+    const pill = await screen.findByTestId('erp-pill');
+    expect(within(pill).queryAllByTestId('erp-problem-icon')).toHaveLength(icons);
   });
 });
 
@@ -118,7 +138,7 @@ describe('Sync status in the case detail', () => {
     const region = await screen.findByRole('region', { name: 'Executions' });
     const states = within(region).getAllByTestId('erp-sync').map((n) => n.getAttribute('data-sync-state'));
     expect(states).toEqual(['synced', 'failed']);
-    expect(within(region).getByText(/Synced to ERP · /)).toBeInTheDocument();
+    expect(within(region).getByText(/Synced to ERP at /)).toBeInTheDocument();
     expect(within(region).getByText('PO creation rejected by ERP')).toBeInTheDocument();
   });
 });
@@ -132,7 +152,7 @@ describe('Sync status on executions', () => {
         <SyncStatus execution={{ status: 'FAILED', finished_at: '2026-11-26T13:00:40Z', error: 'ERP timeout' }} />
       </>,
     );
-    expect(screen.getByText(/Synced to ERP · /)).toBeInTheDocument();
+    expect(screen.getByText(/Synced to ERP at /)).toBeInTheDocument();
     expect(screen.getByText('Pending sync')).toBeInTheDocument();
     expect(screen.getByText('Sync failed')).toBeInTheDocument();
     expect(screen.getByText('ERP timeout')).toBeInTheDocument();
@@ -153,6 +173,6 @@ describe('Sync status on executions', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Approve' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Confirm approval' }));
     expect(await screen.findByText('Pending sync')).toBeInTheDocument();
-    expect(await screen.findByText(/Synced to ERP · /, undefined, { timeout: 6000 })).toBeInTheDocument();
+    expect(await screen.findByText(/Synced to ERP at /, undefined, { timeout: 6000 })).toBeInTheDocument();
   });
 });

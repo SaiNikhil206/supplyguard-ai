@@ -1,4 +1,4 @@
-import { compactInr, formatDateTime, shortDate } from './format';
+import { compactMoney, compactInr, formatDateTime, shortDate } from './format';
 
 describe('format helpers', () => {
   it('compactInr scales to K / L / Cr and trims decimals', () => {
@@ -17,5 +17,13 @@ describe('format helpers', () => {
   it('formatDateTime formats in UTC and passes invalid input through', () => {
     expect(formatDateTime('2026-11-19T08:05:00Z')).toMatch(/^19 Nov 2026,? 08:05 UTC$/);
     expect(formatDateTime('nope')).toBe('nope');
+  });
+});
+
+describe('compactMoney', () => {
+  it('keeps lakh and crore for INR and uses the currency for the rest', () => {
+    expect(compactMoney(4_500_000, 'INR')).toBe('₹45L');
+    expect(compactMoney(96_500.5, 'USD')).toBe('$96.5K');
+    expect(compactMoney(2_100_000, 'USD')).toBe('$2.1M');
   });
 });
