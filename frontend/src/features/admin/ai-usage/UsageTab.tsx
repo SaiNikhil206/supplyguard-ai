@@ -4,7 +4,7 @@ import { BarList } from '@/components/patterns/BarList';
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Activity, Coins, Gauge, Receipt, Zap } from 'lucide-react';
 import { ChartCard, ChartTooltip } from '@/components/patterns';
-import { EmptyState, Field, Input, Skeleton, Table, TBody, TD, TH, THead, TR } from '@/components/ui';
+import { Button, EmptyState, Field, Input, Skeleton, Table, TBody, TD, TH, THead, TR } from '@/components/ui';
 import { AdminError } from '@/features/admin/ui/AdminError';
 import { shortDate } from '@/lib/format';
 import { useIsNarrow } from '@/lib/useMediaQuery';
@@ -179,7 +179,7 @@ export function UsageTab({ range, onRange }: { range: RangeState; onRange: (r: R
     <div className="space-y-5">
       {picker}
       {d && d.totals.runs === 0 ? (
-        <EmptyState icon={<Activity />} title="No AI usage in this period" description="Pick a longer range, or run an analysis to see usage here." />
+        <EmptyState icon={<Activity />} title="No AI usage in this period" description="Pick a longer range, or run an analysis to see usage here." action={<Button variant="secondary" size="sm" onClick={() => onRange({ ...range, preset: 'custom' })}>Choose dates</Button>} />
       ) : (
         <>
           <section aria-label="Usage summary" data-testid="usage-kpis">

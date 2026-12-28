@@ -1,8 +1,9 @@
+import { Link } from 'react-router-dom';
 import { useState } from 'react';
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { MessageSquare, PackageCheck, Percent, Truck } from 'lucide-react';
 import { ChartCard, ChartTooltip, StatStrip } from '@/components/patterns';
-import { Badge, EmptyState, ErrorState, Select, Skeleton, type BadgeTone } from '@/components/ui';
+import { Button, Badge, EmptyState, ErrorState, Select, Skeleton, type BadgeTone } from '@/components/ui';
 import { useLifecycleSuppliers, useScorecard } from './api';
 import { monthName } from './words';
 
@@ -18,7 +19,7 @@ export function ScorecardTab() {
 
   if (suppliers.isPending) return <Skeleton className="h-64 w-full" aria-busy="true" />;
   if (suppliers.isError) return <ErrorState message="Could not load suppliers." onRetry={() => void suppliers.refetch()} />;
-  if (suppliers.data.length === 0) return <EmptyState title="No suppliers to score" description="Scorecards appear once suppliers are added." />;
+  if (suppliers.data.length === 0) return <EmptyState title="No suppliers to score" description="Scorecards appear once suppliers are added." action={<Button asChild variant="secondary" size="sm"><Link to="?tab=pipeline">Open the pipeline</Link></Button>} />;
 
   const c = card.data;
   return (

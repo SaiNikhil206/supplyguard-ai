@@ -39,7 +39,7 @@ export function TraceView({ correlationId, onBack }: { correlationId: string; on
       )}
       {q.isError && <AdminError error={q.error} refetch={q.refetch} />}
       {q.data && q.data.length === 0 && (
-        <EmptyState icon={<ScanSearch />} title="No audit events match this correlation id." description="Check the id or go back to the list." />
+        <EmptyState icon={<ScanSearch />} title="No audit events match this correlation id." description="Check the id or go back to the list." action={<Button variant="secondary" size="sm" onClick={onBack}>Back to all events</Button>} />
       )}
       {q.data && q.data.length > 0 && <Stages events={q.data} />}
     </section>

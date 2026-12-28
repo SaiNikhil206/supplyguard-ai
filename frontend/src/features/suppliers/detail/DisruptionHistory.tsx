@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { useRiskCases } from '@/api/queries';
 import type { SupplierDisruption } from '@/api/types';
 import { StageRail } from '@/components/patterns';
-import { Card, EmptyState, SeverityBadge } from '@/components/ui';
+import { Button, Card, EmptyState, SeverityBadge } from '@/components/ui';
 import { eventTypeLabel, plainText } from '@/lib/caseText';
 import { dayTimeLabel } from './dates';
 
@@ -59,6 +59,11 @@ export function DisruptionHistory({ items }: { items: SupplierDisruption[] }) {
           compact
           title="No disruptions recorded"
           description="No disruption events have been logged for this supplier."
+          action={
+            <Button asChild variant="secondary" size="sm">
+              <Link to="/risk">View all risk cases</Link>
+            </Button>
+          }
           className="flex-1 border-t border-border"
         />
       ) : (

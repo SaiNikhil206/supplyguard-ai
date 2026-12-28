@@ -1,9 +1,10 @@
 import clsx from 'clsx';
+import { Link } from 'react-router-dom';
 import { CircleCheck, Clock } from 'lucide-react';
 import { Monogram } from '@/features/risk/ui';
 import { latestExecution, type DecidedRow } from '@/api/approvals';
 import type { RiskCaseDetail } from '@/api/types';
-import { Badge, Money, Table, TableEmptyRow, TBody, TD, TH, THead, TR } from '@/components/ui';
+import { Badge, Button, Money, Table, TableEmptyRow, TBody, TD, TH, THead, TR } from '@/components/ui';
 import { DECISION_LABEL, EXECUTION_LABEL, OPTION_LABEL, formatTime, sortedRecommendations, waitingTime } from './format';
 
 const selectedRow = 'bg-primary/10';
@@ -13,7 +14,9 @@ export function QueueTable({
   selectedId,
   onSelect,
   noMatch,
+  onClearSearch,
 }: {
+  onClearSearch?: () => void;
   /** A search hides every waiting case. */
   noMatch?: boolean;
   items: RiskCaseDetail[];
@@ -21,7 +24,12 @@ export function QueueTable({
   onSelect: (id: string) => void;
 }) {
   if (noMatch) {
-    return <p className="px-4 py-8 text-center text-sm text-muted">No cases match your search</p>;
+    return (
+      <div className="flex flex-col items-center gap-2 px-4 py-8 text-center">
+        <p className="text-sm text-muted">No cases match your search</p>
+        {onClearSearch && <Button variant="secondary" size="sm" onClick={onClearSearch}>Clear search</Button>}
+      </div>
+    );
   }
   if (items.length === 0) {
     return (
@@ -31,6 +39,9 @@ export function QueueTable({
         </span>
         <p className="font-semibold">No approvals waiting</p>
         <p className="text-sm text-muted">You are all caught up. New recommendations appear here.</p>
+        <Button asChild variant="secondary" size="sm">
+          <Link to="/risk">Open risk cases</Link>
+        </Button>
       </div>
     );
   }

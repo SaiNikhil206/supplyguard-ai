@@ -129,6 +129,7 @@ export default function IntegrationCenter() {
           <p className="max-w-sm text-sm text-muted">
             Connections appear here once the tenant integrations are set up.
           </p>
+          <Button variant="secondary" size="sm" onClick={() => void q.refetch()}>Check again</Button>
         </div>
         </>
       )}

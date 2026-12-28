@@ -2,13 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import { ListCard } from '@/components/patterns/ListCard';
 import { Segmented } from '@/components/ui/Segmented';
 import { useSearchParams } from 'react-router-dom';
+import { SavedViews } from '@/features/savedViews/SavedViews';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Building2, SearchX, Search } from 'lucide-react';
 import { listSuppliers } from '@/api/endpoints';
 import { useClampPage } from '@/api/useClampPage';
 import { queryKeys } from '@/api/queries';
 import { ApiError } from '@/api/client';
-import { EmptyState, ErrorState, Input, PageHeader, Select } from '@/components/ui';
+import { Button, EmptyState, ErrorState, Input, PageHeader, Select } from '@/components/ui';
 import { useIsNarrow } from '@/lib/useMediaQuery';
 import { SupplierList } from '@/features/suppliers/list/SupplierList';
 import { SupplierTable } from '@/features/suppliers/list/SupplierTable';
@@ -57,6 +58,12 @@ export default function SupplierIntelligence() {
     clearTimeout(timer.current);
     setSearchText('');
     update({ search: undefined, status: undefined, risk_level: undefined });
+  };
+
+  const applyView = (view: Record<string, string>) => {
+    clearTimeout(timer.current);
+    setSearchText(view.search ?? '');
+    update({ search: view.search, status: view.status, risk_level: view.risk_level });
   };
 
   const { data, isPending, isError, error, refetch, isPlaceholderData } = useQuery({
@@ -171,6 +178,11 @@ export default function SupplierIntelligence() {
             </Select>
           </div>
 
+            <SavedViews
+              screen="SUPPLIERS"
+              filters={{ search: filters.search, status: filters.status, risk_level: filters.risk_level }}
+              onApply={applyView}
+            />
           </>
         }
       >
@@ -190,12 +202,14 @@ export default function SupplierIntelligence() {
               icon={<SearchX />}
               title="No suppliers match these filters"
               description="Try a different search or clear the filters."
+              action={<Button variant="secondary" size="sm" onClick={clear}>Show all suppliers</Button>}
             />
           ) : (
             <EmptyState
               icon={<Building2 />}
               title="No suppliers yet"
               description="Suppliers appear here once they are synced from your ERP."
+              action={<Button variant="secondary" size="sm" onClick={() => void refetch()}>Check again</Button>}
             />
           )
         ) : (

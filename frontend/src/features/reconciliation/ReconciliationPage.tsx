@@ -136,7 +136,7 @@ export function ReconciliationPage() {
       />
       {forbidden ? (
         <Card role="alert">
-          <EmptyState icon={<ShieldAlert />} title="You do not have access" description="Only admins and procurement managers can view reconciliation." />
+          <EmptyState icon={<ShieldAlert />} title="You do not have access" description="Only admins and procurement managers can view reconciliation." action={<Button asChild variant="secondary" size="sm"><Link to="/">Go to Overview</Link></Button>} />
         </Card>
       ) : (
         <>
@@ -230,9 +230,9 @@ export function ReconciliationPage() {
               <ErrorState message="Could not load the reconciliation report." onRetry={() => void q.refetch()} />
             ) : rows.length === 0 ? (
               filtered ? (
-                <EmptyState icon={<SearchX />} title="No drift items match" description="Change or clear the filters." />
+                <EmptyState icon={<SearchX />} title="No drift items match" description="Change or clear the filters." action={<Button variant="secondary" size="sm" onClick={clear}>Show all drift items</Button>} />
               ) : (
-                <EmptyState icon={<FileCheck2 />} title="No drift found" description="Run a reconciliation to compare the ERP with the approved changes." />
+                <EmptyState icon={<FileCheck2 />} title="No drift found" description="Run a reconciliation to compare the ERP with the approved changes." action={<Button variant="secondary" size="sm" disabled={running || run.isPending} onClick={() => run.mutate(undefined, { onSuccess: () => toast.success('Reconciliation started') })}>Run the first check</Button>} />
               )
             ) : (
               <Table aria-label="Drift items">
