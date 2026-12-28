@@ -3,7 +3,6 @@
 .claude
 node_modules
 frontend
-mock-erp
 pgdata
 __pycache__
 *.pyc
