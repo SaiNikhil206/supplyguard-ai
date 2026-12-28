@@ -294,6 +294,17 @@ describe('Approval Center', () => {
     expect(await screen.findByText(done)).toBeInTheDocument();
   });
 
+  it('preselects an option that can still be decided when none can be approved', async () => {
+    const recommendations = riskCaseDetail45.recommendations.filter((r) => r.id === 'REC-000104' || r.id === 'REC-000105');
+    server.use(http.get('*/api/v1/risk-cases/RC-000045', () => HttpResponse.json({ ...riskCaseDetail45, recommendations })));
+    await loginAs('manager');
+    open();
+    expect(await screen.findByRole('radio', { name: /REC-000105/ })).toBeChecked();
+    expect(screen.getByRole('button', { name: 'Approve' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Reject' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Request changes' })).toBeEnabled();
+  });
+
   it('shows a 409 when the recommendation was already decided elsewhere', async () => {
     await loginAs('manager');
     open();

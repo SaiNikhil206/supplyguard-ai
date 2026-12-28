@@ -74,8 +74,9 @@ function Gated({ reason, children }: { reason: string | null; children: ReactNod
 
 export function DecisionForm({ riskCase, canDecide, actor, onNotice }: DecisionFormProps) {
   const recs = openOptions(riskCase.recommendations);
-  const firstApprovable = recs.find((r) => !unsupportedReason(r)) ?? recs[0];
-  const [selectedId, setSelectedId] = useState(firstApprovable?.id ?? '');
+  // Preselect the best option a manager can act on: approvable, else one that can still be rejected or sent back.
+  const preferred = recs.find((r) => !unsupportedReason(r)) ?? recs.find((r) => !r.unsupported) ?? recs[0];
+  const [selectedId, setSelectedId] = useState(preferred?.id ?? '');
   const [comments, setComments] = useState('');
   const [commentError, setCommentError] = useState('');
   const [serverError, setServerError] = useState('');
@@ -84,7 +85,7 @@ export function DecisionForm({ riskCase, canDecide, actor, onNotice }: DecisionF
   const decision = useDecision();
 
   // A rejected option leaves the list while the form stays open: fall back to the next one.
-  const selected = recs.find((r) => r.id === selectedId) ?? firstApprovable;
+  const selected = recs.find((r) => r.id === selectedId) ?? preferred;
   const nothing = 'No recommendation to decide on.';
   const approveBlock = selected ? unsupportedReason(selected) : nothing;
   // The backend takes no decision at all on an unsupported option; a missing estimate only stops Approve.
