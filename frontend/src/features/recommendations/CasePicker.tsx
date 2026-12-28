@@ -9,9 +9,9 @@ export function CasePicker() {
   const q = useRiskCases();
   if (q.isPending)
     return (
-      <div role="status" aria-label="Loading cases" className="grid gap-3">
-        <Skeleton className="h-28 rounded-2xl" />
-        <Skeleton className="h-28 rounded-2xl" />
+      <div role="status" aria-label="Loading cases" aria-busy="true" className="grid gap-5">
+        <Skeleton className="h-[68px] rounded-lg" />
+        <Skeleton className="h-72 rounded-lg" />
       </div>
     );
   if (q.isError) return <ErrorState message={q.error.message} onRetry={() => void q.refetch()} />;

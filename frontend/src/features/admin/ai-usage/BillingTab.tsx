@@ -45,7 +45,7 @@ export function ProgressRing({ value, label }: { value: number; label: string })
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <span className="text-2xl font-semibold tabular-nums">{fmtPct(value)}</span>
-        <span className="text-xs text-muted">used</span>
+        <span className="text-13 text-muted">used</span>
       </div>
     </div>
   );
@@ -58,25 +58,37 @@ export function BillingTab() {
   const loading = q.isLoading || !b;
   const usedPct = b ? (b.credits_used / b.plan.included_credits) * 100 : 0;
 
-  const pending = (value: string | undefined) => (loading || value === undefined ? <Skeleton className="h-7 w-20" /> : value);
+  const stats = [
+    { label: 'Plan', value: b?.plan.name, icon: <Receipt />, hint: b ? `${fmtInr(b.plan.monthly_fee_inr)} per month` : undefined },
+    { label: 'Credit balance', value: b && fmtInt(b.credit_balance), icon: <Coins />, hint: 'left this period, top-ups included' },
+    { label: 'Billing period', value: b && fmtDay(b.period.start), icon: <CalendarDays />, hint: b ? `to ${fmtDay(b.period.end)}` : undefined },
+    {
+      label: 'Projected month-end spend',
+      value: b && fmtInr(b.projected_month_end_spend_inr),
+      icon: <TrendingUp />,
+      hint: b ? `Overage rate ${fmtInrExact(b.plan.overage_rate_inr_per_credit)} per credit` : undefined,
+    },
+  ];
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <ChartCard title="Credits this period" description={b ? `${fmtDay(b.period.start)} to ${fmtDay(b.period.end)}` : undefined}>
+    <div className="space-y-5">
+      <StatStrip loading={loading ? stats.length : undefined} items={stats} />
+
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
+        <ChartCard title="Credits this period" description={b ? `${fmtDay(b.period.start)} to ${fmtDay(b.period.end)}` : undefined} className="flex min-w-0 flex-col [&>div:last-child]:flex-1">
           {loading ? (
             <div data-testid="billing-skeleton">
               <Skeleton className="mx-auto h-36 w-36 rounded-full" />
             </div>
           ) : (
-            <div className="flex flex-wrap items-center gap-6">
+            <div className="flex flex-wrap content-center items-center justify-center gap-6">
               <ProgressRing value={usedPct} label="Credits used versus included" />
-              <dl className="space-y-1 text-sm">
+              <dl className="space-y-2 text-sm">
                 <div>
-                  <dt className="text-xs text-muted">Used</dt>
+                  <dt className="text-13 text-muted">Used</dt>
                   <dd className="font-semibold tabular-nums">{fmtInt(b.credits_used)} credits</dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-muted">Included in plan</dt>
+                  <dt className="text-13 text-muted">Included in plan</dt>
                   <dd className="font-semibold tabular-nums">{fmtInt(b.plan.included_credits)} credits</dd>
                 </div>
               </dl>
@@ -84,34 +96,13 @@ export function BillingTab() {
           )}
         </ChartCard>
 
-        <div className="grid content-start gap-5 lg:col-span-2">
-          <StatStrip
-            items={[
-              { label: 'Plan', value: pending(b?.plan.name), icon: <Receipt />, hint: b ? `${fmtInr(b.plan.monthly_fee_inr)} per month` : undefined },
-              { label: 'Credit balance', value: pending(b && fmtInt(b.credit_balance)), icon: <Coins />, hint: 'Included plus prepaid top-ups, left this period' },
-            ]}
-          />
-          <StatStrip
-            items={[
-              { label: 'Billing period', value: pending(b && fmtDay(b.period.start)), icon: <CalendarDays />, hint: b ? `to ${fmtDay(b.period.end)}` : undefined },
-              {
-                label: 'Projected month-end spend',
-                value: pending(b && fmtInr(b.projected_month_end_spend_inr)),
-                icon: <TrendingUp />,
-                hint: b ? `Overage rate ${fmtInrExact(b.plan.overage_rate_inr_per_credit)} per credit` : undefined,
-              },
-            ]}
-          />
-        </div>
-      </div>
-
-      <ChartCard title="Invoices" description="Last five billing periods">
-        <div className="overflow-x-auto">
-          <Table>
+      <ChartCard title="Invoices" description="Last five billing periods" className="min-w-0 xl:col-span-2">
+        <div>
+          <Table aria-label="Invoices">
             <THead>
               <TR>
                 <TH>Period</TH>
-                <TH className="text-right">Credits</TH>
+                <TH numeric className="hidden sm:table-cell">Credits</TH>
                 <TH className="text-right">Amount</TH>
                 <TH>Status</TH>
                 <TH className="text-right">
@@ -136,7 +127,7 @@ export function BillingTab() {
                 b.invoices.map((inv) => (
                   <TR key={inv.id}>
                     <TD className="font-medium">{inv.period}</TD>
-                    <TD className="text-right tabular-nums">{fmtInt(inv.credits)}</TD>
+                    <TD numeric className="hidden sm:table-cell">{fmtInt(inv.credits)}</TD>
                     <TD className="text-right tabular-nums">{fmtInr(inv.amount_inr)}</TD>
                     <TD>
                       <Badge tone={inv.status === 'paid' ? 'success' : 'warning'}>{inv.status === 'paid' ? 'Paid' : 'Due'}</Badge>
@@ -160,6 +151,7 @@ export function BillingTab() {
           </Table>
         </div>
       </ChartCard>
+      </div>
     </div>
   );
 }

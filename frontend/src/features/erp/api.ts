@@ -11,7 +11,7 @@ import type { BadgeTone } from '@/components/ui';
 export type ErpConnectionStatus = 'connected' | 'degraded' | 'down';
 
 export interface ErpStatus {
-  erp_type: string; // e.g. "mock", later "sap"
+  erp_type: string; // "django" (built-in) or "http" (external)
   display_name: string;
   status: ErpConnectionStatus;
   last_sync_at: string | null;

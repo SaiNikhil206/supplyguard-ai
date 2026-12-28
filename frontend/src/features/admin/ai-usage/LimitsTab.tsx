@@ -88,11 +88,11 @@ function LimitsEditor({ data, canEdit }: { data: AiLimits; canEdit: boolean }) {
             aria-describedby={err ? `${id}-error` : undefined}
             onChange={(e) => setDefault(k, e.target.value)}
           />
-          {suffix && <span className="text-sm text-muted">{suffix}</span>}
+          {suffix && <span className="shrink-0 whitespace-nowrap text-sm text-muted">{suffix}</span>}
         </div>
-        {hint && !err && <p className="text-xs text-muted">{hint}</p>}
+        {hint && !err && <p className="text-13 text-muted">{hint}</p>}
         {err && (
-          <p id={`${id}-error`} role="alert" className="text-xs text-danger">
+          <p id={`${id}-error`} role="alert" className="text-13 text-danger">
             {err}
           </p>
         )}
@@ -101,9 +101,9 @@ function LimitsEditor({ data, canEdit }: { data: AiLimits; canEdit: boolean }) {
   };
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-6">
+    <form onSubmit={onSubmit} noValidate className="space-y-5">
       {!canEdit && (
-        <p role="status" className="rounded-xl border border-border/60 bg-surface-2 px-4 py-3 text-sm text-muted">
+        <p role="status" className="rounded-lg border border-border bg-surface-2 px-4 py-3 text-sm text-muted">
           Read-only. Only admins can change AI limits.
         </p>
       )}
@@ -156,7 +156,7 @@ function LimitsEditor({ data, canEdit }: { data: AiLimits; canEdit: boolean }) {
 
       <ChartCard title="Per-capability overrides" description="Leave a field empty to inherit the tenant default; 0 disables that cap">
         <div className="overflow-x-auto">
-          <Table>
+          <Table aria-label="Per-capability overrides">
             <THead>
               <TR>
                 <TH>Capability</TH>
@@ -197,7 +197,7 @@ function LimitsEditor({ data, canEdit }: { data: AiLimits; canEdit: boolean }) {
                               />
                               {raw.trim() !== '' && !err && <Badge tone="primary">override</Badge>}
                               {err && (
-                                <p role="alert" className="text-xs text-danger">
+                                <p role="alert" className="text-13 text-danger">
                                   {err}
                                 </p>
                               )}
@@ -205,7 +205,7 @@ function LimitsEditor({ data, canEdit }: { data: AiLimits; canEdit: boolean }) {
                           ) : (
                             <span className="inline-flex items-center gap-2 tabular-nums">
                               {fmtCap(k, eff.value)}
-                              {eff.overridden ? <Badge tone="primary">override</Badge> : <span className="text-xs text-muted">default</span>}
+                              {eff.overridden ? <Badge tone="primary">override</Badge> : <span className="text-13 text-muted">default</span>}
                             </span>
                           )}
                         </TD>
@@ -236,8 +236,8 @@ export function LimitsTab() {
     return (
       <div role="status" aria-busy="true" className="space-y-4">
         <span className="sr-only">Loading limits</span>
-        <Skeleton className="h-40 w-full rounded-2xl" />
-        <Skeleton className="h-64 w-full rounded-2xl" />
+        <Skeleton className="h-40 w-full rounded-lg" />
+        <Skeleton className="h-64 w-full rounded-lg" />
       </div>
     );
   }

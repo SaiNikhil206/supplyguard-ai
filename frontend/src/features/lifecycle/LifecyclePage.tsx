@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { FileWarning, LogOut, ShieldCheck, Star, UserPlus } from 'lucide-react';
 import { useAuth } from '@/auth/AuthProvider';
-import { PageHeader, Skeleton, Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui';
+import { PageHeader, Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui';
 import { useDocuments, useLifecycleSuppliers, useOffboardings } from './api';
 import { DocumentsTab } from './DocumentsTab';
 import { OffboardingTab } from './OffboardingTab';
@@ -14,8 +14,6 @@ import { canRequestStage, computeKpis } from './logic';
 
 const TABS = ['pipeline', 'documents', 'scorecard', 'offboarding', 'approvals'] as const;
 type Tab = (typeof TABS)[number];
-
-// 5 tiles: 2 -> 3 -> 5 columns; fillSpan spreads the short last row so no tile is orphaned.
 
 export function LifecyclePage() {
   const [params, setParams] = useSearchParams();
@@ -35,11 +33,11 @@ export function LifecyclePage() {
     { label: 'Qualified', value: kpis.qualified, icon: <ShieldCheck />, hint: 'cleared to supply' },
     { label: 'Docs expiring in 30 days', value: kpis.expiring, icon: <FileWarning />, hint: 'renew before they lapse' },
     { label: 'Offboarding in progress', value: kpis.offboarding, icon: <LogOut />, hint: 'exit checklists open' },
-    { label: 'Avg scorecard', value: kpis.avgScore, icon: <Star />, hint: 'active suppliers, out of 100' },
+    { label: 'Avg scorecard', value: kpis.avgScore === '-' ? 'No scores yet' : kpis.avgScore, icon: <Star />, hint: 'active suppliers, out of 100' },
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <PageHeader
         title="Supplier Lifecycle" description="Onboard, qualify, monitor and offboard suppliers in one place."
         meta={!loading && suppliers.data ? <span><strong>{suppliers.data.length}</strong> suppliers tracked</span> : undefined}
@@ -47,9 +45,10 @@ export function LifecyclePage() {
 
       <section aria-label="Lifecycle summary" data-testid="lifecycle-kpis">
         <StatStrip
+          loading={loading ? kpiTiles.length : undefined}
           items={kpiTiles.map((t) => ({
             label: t.label,
-            value: loading ? <Skeleton className="h-7 w-16" /> : t.value,
+            value: t.value,
             hint: t.hint,
             icon: t.icon,
             testId: 'kpi-cell',

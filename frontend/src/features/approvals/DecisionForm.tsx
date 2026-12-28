@@ -19,7 +19,8 @@ import {
   TooltipTrigger,
 } from '@/components/ui';
 import { cn } from '@/lib/utils';
-import { OPTION_LABEL, sortedRecommendations, unsupportedReason } from './format';
+import { latestRound } from '@/features/recommendations/format';
+import { OPTION_LABEL, unsupportedReason } from './format';
 
 export const ROLE_HINT = 'Only procurement managers can approve';
 
@@ -70,7 +71,8 @@ function Gated({ reason, children }: { reason: string | null; children: ReactNod
 }
 
 export function DecisionForm({ riskCase, canDecide, actor, onNotice }: DecisionFormProps) {
-  const recs = sortedRecommendations(riskCase);
+  // Only what the backend still accepts: the latest round, not yet decided (else 409).
+  const recs = latestRound(riskCase.recommendations).filter((r) => (r.status ?? 'PENDING') === 'PENDING');
   const firstApprovable = recs.find((r) => !unsupportedReason(r)) ?? recs[0];
   const [selectedId, setSelectedId] = useState(firstApprovable?.id ?? '');
   const [comments, setComments] = useState('');
@@ -267,7 +269,7 @@ export function DecisionForm({ riskCase, canDecide, actor, onNotice }: DecisionF
               </div>
               <div className="flex justify-between gap-4">
                 <dt className="text-muted">Purchase order</dt>
-                <dd className="font-mono">{selected.proposed_action.po_id}</dd>
+                <dd className="font-mono">{selected.proposed_action.po_id || 'No action details'}</dd>
               </div>
               <div className="flex justify-between gap-4">
                 <dt className="text-muted">Lead time</dt>

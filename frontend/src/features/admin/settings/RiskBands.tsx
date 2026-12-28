@@ -56,7 +56,7 @@ export function RiskBands({
     <div className="space-y-3" data-testid="risk-bands">
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-semibold tracking-tight">Live preview</h3>
-        <span className="text-xs text-muted">Score 0 to 100</span>
+        <span className="text-13 text-muted">Score 0 to 100</span>
       </div>
       <div
         aria-hidden="true"
@@ -70,11 +70,10 @@ export function RiskBands({
           />
         ))}
       </div>
-      <ul className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
+      <ul className="grid grid-cols-2 gap-3 text-13 sm:grid-cols-4">
         {segs.map((s) => (
           <li
             key={s.key}
-            className="rounded-lg border border-border/60 px-2 py-1.5"
           >
             <span className={`font-semibold ${s.txt}`}>{s.key}</span>
             <span className="block tabular-nums text-muted">
@@ -84,7 +83,7 @@ export function RiskBands({
         ))}
       </ul>
       {!valid && (
-        <p className="flex items-center gap-1.5 text-xs text-warning">
+        <p className="flex items-center gap-1.5 text-13 text-warning">
           <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
           Thresholds should increase: Medium &lt; High &lt; Critical.
         </p>

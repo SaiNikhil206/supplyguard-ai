@@ -1,9 +1,10 @@
 import { type CSSProperties, useState, type FormEvent } from "react";
 import { ApiError } from "@/api/client";
 import type { TenantSettings } from "@/api/admin/settings";
-import { Field, FormSection, Input, toast } from "@/components/ui";
+import { Field, Input, toast } from "@/components/ui";
 import { SaveBar } from "../ui/SaveBar";
 import { RiskBands } from "./RiskBands";
+import { Panel } from "./Panel";
 import { fieldErrors, useSaveSettings } from "./hooks";
 
 const num = (s: string) => (s.trim() === "" ? NaN : Number(s));
@@ -86,14 +87,12 @@ export function ThresholdsForm({ settings }: { settings: TenantSettings }) {
       onSubmit={onSubmit}
       noValidate
       aria-label="Risk thresholds"
-      className="space-y-6"
+      className="space-y-5"
     >
-      <div className="divide-y divide-border">
-        <FormSection
+        <Panel
           title="Score thresholds"
           description="A case scoring above a threshold moves into that band."
         >
-        <div className="space-y-5 rounded-lg border border-border bg-card p-5 shadow-soft">
           <div className="space-y-2">
             <Field
               label="Critical score (above)"
@@ -102,6 +101,7 @@ export function ThresholdsForm({ settings }: { settings: TenantSettings }) {
             >
               <Input
                 type="number"
+                className="max-w-48"
                 value={form.critical}
                 onChange={set("critical")}
               />
@@ -114,7 +114,7 @@ export function ThresholdsForm({ settings }: { settings: TenantSettings }) {
               error={e("high")}
               hint="Must exceed Medium."
             >
-              <Input type="number" value={form.high} onChange={set("high")} />
+              <Input type="number" className="max-w-48" value={form.high} onChange={set("high")} />
             </Field>
             {slider("high", "Adjust high threshold")}
           </div>
@@ -122,6 +122,7 @@ export function ThresholdsForm({ settings }: { settings: TenantSettings }) {
             <Field label="Medium score (above)" error={e("medium")}>
               <Input
                 type="number"
+                className="max-w-48"
                 value={form.medium}
                 onChange={set("medium")}
               />
@@ -135,25 +136,22 @@ export function ThresholdsForm({ settings }: { settings: TenantSettings }) {
           >
             <Input
               type="number"
+                className="max-w-48"
               value={form.exposure}
               onChange={set("exposure")}
             />
           </Field>
-        </div>
-        </FormSection>
-        <FormSection
+        </Panel>
+        <Panel
           title="Band preview"
           description="How the thresholds split scores into Low, Medium, High and Critical."
         >
-          <div className="rounded-lg border border-border bg-card p-5 shadow-soft">
             <RiskBands
               medium={num(form.medium)}
               high={num(form.high)}
               critical={num(form.critical)}
             />
-          </div>
-        </FormSection>
-      </div>
+        </Panel>
       {formError && (
         <p role="alert" className="text-sm font-medium text-danger">
           {formError}

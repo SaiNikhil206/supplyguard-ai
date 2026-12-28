@@ -3,12 +3,12 @@ import type { ErrorCode } from '@/api/types';
 import { INTEGRATION_PAGE_ROLES, type ErpStatus } from '@/features/erp/api';
 import type { MockUser } from '../fixtures';
 
-/** PROVISIONAL (R-18): GET /api/v1/integrations/erp-status until S-06 a/h lands. Name comes from the API ("Mock ERP" now, SAP later). */
+/** GET /api/v1/integrations/erp-status (R-18). Defaults match the backend's built-in provider (`apps/integrations/erp.py`). */
 const API = '*/api/v1';
 
 const defaults = (): ErpStatus => ({
-  erp_type: 'mock',
-  display_name: 'Mock ERP',
+  erp_type: 'django',
+  display_name: 'SupplyGuard ERP (built-in)',
   status: 'connected',
   last_sync_at: new Date(Date.now() - 2 * 60_000).toISOString(),
   last_error: null,
