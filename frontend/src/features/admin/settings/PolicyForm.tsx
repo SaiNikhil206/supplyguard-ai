@@ -2,10 +2,11 @@ import { useState, type FormEvent } from "react";
 import { MessageSquareWarning, Timer } from "lucide-react";
 import { ApiError } from "@/api/client";
 import type { TenantSettings } from "@/api/admin/settings";
-import { Field, FormSection, Input, toast } from "@/components/ui";
+import { Field, Input, toast } from "@/components/ui";
 import { SaveBar } from "../ui/SaveBar";
 import { Switch } from "../ui/Switch";
 import { fieldErrors, useSaveSettings } from "./hooks";
+import { Panel } from "./Panel";
 
 /** Recovery policy: the two non-threshold tenant settings the backend supports. */
 export function PolicyForm({ settings }: { settings: TenantSettings }) {
@@ -63,11 +64,10 @@ export function PolicyForm({ settings }: { settings: TenantSettings }) {
       className="space-y-5"
       aria-label="Recovery policy"
     >
-      <FormSection
+      <Panel
         title="Recovery policy"
         description="Guardrails the AI applies when it ranks recovery options."
       >
-      <div className="space-y-5">
       <Switch
         checked={form.qualified}
         onChange={(v) => change({ qualified: v })}
@@ -75,25 +75,23 @@ export function PolicyForm({ settings }: { settings: TenantSettings }) {
         description="Recommendations may only propose alternates that are already qualified."
         icon={<MessageSquareWarning aria-hidden="true" />}
       />
-      <div className="grid gap-5 rounded-2xl border border-border/60 bg-card/80 p-5 shadow-sm">
-        <Field
+      <Field
           label="Max cost increase (%)"
           error={errors["max_cost_increase_pct"]}
           hint="Recovery options costing more than this over the current order are flagged. 0 to 1000."
         >
           <Input
             type="number"
+            className="max-w-48"
             value={form.pct}
             onChange={(e) => change({ pct: e.target.value })}
           />
         </Field>
-        <p className="flex items-center gap-1.5 text-xs text-muted">
-          <Timer className="h-3.5 w-3.5" aria-hidden="true" /> Applies to new
-          analyses only. Approval rules are fixed by role (see CONTRACTS).
+        <p className="flex items-center gap-1.5 text-13 text-muted">
+          <Timer className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> Applies to new
+          analyses only. Approval rules are fixed by role.
         </p>
-      </div>
-      </div>
-      </FormSection>
+      </Panel>
       {formError && (
         <p role="alert" className="text-sm font-medium text-danger">
           {formError}

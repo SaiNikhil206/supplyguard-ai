@@ -14,7 +14,7 @@ export function TourIntro({
 }) {
   return (
     <>
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[49] bg-slate-900/55" />
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[49] bg-[hsl(218_45%_12%/0.55)]" />
       <DialogPrimitive.Root open onOpenChange={(o) => !o && onSkip()}>
         <DialogPrimitive.Portal>
           <DialogPrimitive.Content

@@ -6,7 +6,7 @@ import { apiFetch } from '@/api/client';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { loginAs } from '@/test/loginAs';
 import { server } from '@/mocks/server';
-import { resetAiUsageMock } from '@/mocks/handlers/aiUsage';
+import { blockWhatIfSimulator, resetAiUsageMock } from '@/mocks/handlers/aiUsage';
 import { AiUsagePage } from '../AiUsagePage';
 
 vi.mock('recharts', async (orig) => {
@@ -22,7 +22,11 @@ const API = '*/api/v1';
 const routes = [{ path: '/admin/ai-usage', element: <AiUsagePage /> }];
 const open = (search = '') => renderWithProviders({ path: `/admin/ai-usage${search}`, routes });
 
-beforeEach(() => resetAiUsageMock());
+// The default seed is healthy; these tests build the Blocked state explicitly.
+beforeEach(() => {
+  resetAiUsageMock();
+  blockWhatIfSimulator();
+});
 
 const card = (key: string) => within(screen.getByTestId(`capability-card-${key}`));
 
@@ -58,6 +62,19 @@ describe('capability status strip', () => {
     expect(banner).toHaveTextContent('1,04,200 tokens');
     expect(banner).toHaveTextContent('1,00,000 tokens');
     expect(banner).toHaveTextContent('until an admin approves');
+  });
+});
+
+describe('default demo seed', () => {
+  it('has What-if Simulator Active at a normal percentage and no cap-exceeded banner', async () => {
+    resetAiUsageMock();
+    await loginAs('admin');
+    open();
+    await screen.findByTestId('capability-strip');
+    expect(card('whatif_simulator').getByTestId('state-badge-active')).toBeInTheDocument();
+    expect(card('whatif_simulator').getByText('38% of cap')).toBeInTheDocument();
+    expect(screen.queryByTestId('blocked-banner-whatif_simulator')).toBeNull();
+    expect(screen.queryByTestId('state-badge-blocked')).toBeNull();
   });
 });
 

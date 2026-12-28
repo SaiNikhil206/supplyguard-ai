@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useMutation } from '@tanstack/react-query';
-import { Button, Card, CardBody, Field, FormSection, Input, PageHeader, Select, Avatar, AvatarFallback } from '@/components/ui';
+import { Button, Card, CardBody, CardHeader, CardHeading, Field, Input, PageHeader, Select, Avatar, AvatarFallback } from '@/components/ui';
 import { toast } from '@/components/ui/Toaster';
 import { useAuth } from '@/auth/AuthProvider';
 import { ApiError } from '@/api/client';
@@ -62,27 +62,29 @@ export function ProfilePage() {
   if (!me || !user) return null;
 
   return (
-    <section className="mx-auto max-w-4xl space-y-6">
-      <PageHeader eyebrow="Account" title="Profile" description="Your details, notifications and appearance." />
+    <section className="mx-auto max-w-5xl space-y-5">
+      <PageHeader title="Profile" description="Your details, notifications and appearance." />
 
-      <div className="flex items-center gap-4 rounded-2xl border border-border bg-card p-5 shadow-soft">
-        <Avatar className="h-16 w-16 shadow-glow">
-          <AvatarFallback aria-hidden="true" className="bg-brand-gradient text-xl font-bold text-white">
+      <Card className="flex items-center gap-4 px-5 py-4">
+        <Avatar className="h-14 w-14">
+          <AvatarFallback aria-hidden="true" className="bg-primary text-lg font-semibold text-primary-foreground">
             {initialsOf(user.full_name)}
           </AvatarFallback>
         </Avatar>
         <div className="min-w-0">
-          <p className="truncate text-lg font-bold tracking-tight">{user.full_name}</p>
-          <p className="truncate text-sm text-muted">
-            {[me.tenant.name, roleLabel(me.role)].filter(Boolean).join(' · ')}
+          <p className="line-clamp-2 break-words text-lg font-semibold">{user.full_name}</p>
+          <p className="line-clamp-2 break-words text-muted">
+            {[roleLabel(me.role), me.tenant.name].filter(Boolean).join(', ')}
           </p>
         </div>
-      </div>
+      </Card>
 
-      <form onSubmit={onSubmit} noValidate className="divide-y divide-border" aria-label="Profile form">
-        <FormSection title="Personal details" description="Shown to teammates on approvals and audit entries.">
-          <Card>
-          <CardBody className="grid gap-4 sm:grid-cols-2">
+      <form onSubmit={onSubmit} noValidate className="grid gap-5 lg:grid-cols-2" aria-label="Profile form">
+        <Card>
+          <CardHeader>
+            <CardHeading title="Personal details" description="Shown to teammates on approvals and audit entries." />
+          </CardHeader>
+          <CardBody className="space-y-4">
             <Field label="Display name" error={errors.name}>
               <Input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
             </Field>
@@ -96,44 +98,46 @@ export function ProfilePage() {
               <Input value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} autoComplete="organization-title" placeholder="Procurement lead" />
             </Field>
           </CardBody>
-          </Card>
-        </FormSection>
+        </Card>
 
-        <FormSection title="Notifications" description="Choose which events send you an alert.">
+        <div className="flex min-w-0 flex-col gap-5">
+          <Card className="flex-1">
+            <CardHeader>
+              <CardHeading title="Notifications" description="Choose which events send you an alert." />
+            </CardHeader>
+            <CardBody className="space-y-1">
+              {PREF_LABELS.map(({ key, label, hint }) => (
+                <label key={key} className="flex min-h-11 cursor-pointer items-start gap-3 rounded-md py-2 hover:bg-surface-2/60">
+                  <input
+                    type="checkbox"
+                    checked={prefs[key]}
+                    onChange={(e) => setPrefs((p) => ({ ...p, [key]: e.target.checked }))}
+                    className="mt-0.5 !h-6 !w-6 shrink-0 rounded border-input accent-[hsl(var(--primary))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  />
+                  <span>
+                    <span className="block font-medium">{label}</span>
+                    <span className="block text-13 text-muted">{hint}</span>
+                  </span>
+                </label>
+              ))}
+            </CardBody>
+          </Card>
           <Card>
-          <CardBody className="space-y-3">
-            {PREF_LABELS.map(({ key, label, hint }) => (
-              <label key={key} className="flex cursor-pointer items-start gap-3 rounded-xl p-2 hover:bg-surface-2">
-                <input
-                  type="checkbox"
-                  checked={prefs[key]}
-                  onChange={(e) => setPrefs((p) => ({ ...p, [key]: e.target.checked }))}
-                  className="mt-0.5 h-4 w-4 rounded border-input accent-[hsl(var(--primary))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                />
-                <span>
-                  <span className="block text-sm font-medium">{label}</span>
-                  <span className="block text-xs text-muted">{hint}</span>
-                </span>
-              </label>
-            ))}
-          </CardBody>
+            <CardHeader>
+              <CardHeading title="Appearance" description="Applies immediately and is remembered on this device." />
+            </CardHeader>
+            <CardBody>
+              <Field label="Theme" className="max-w-xs">
+                <Select value={theme} onChange={(e) => setTheme(e.target.value as Theme)}>
+                  <option value="light">Light</option>
+                  <option value="dark">Dark</option>
+                </Select>
+              </Field>
+            </CardBody>
           </Card>
-        </FormSection>
+        </div>
 
-        <FormSection title="Appearance" description="Applies immediately and is remembered on this device.">
-          <Card>
-          <CardBody className="max-w-xs">
-            <Field label="Theme">
-              <Select value={theme} onChange={(e) => setTheme(e.target.value as Theme)}>
-                <option value="light">Light</option>
-                <option value="dark">Dark</option>
-              </Select>
-            </Field>
-          </CardBody>
-          </Card>
-        </FormSection>
-
-        <div className="flex justify-end pt-6">
+        <div className="flex justify-end lg:col-span-2">
           <Button type="submit" disabled={save.isPending}>
             {save.isPending ? 'Saving...' : 'Save changes'}
           </Button>

@@ -4,26 +4,32 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 import { Spinner } from './Spinner';
 
+export const DISABLED_SOLID =
+  '[&:disabled:not([aria-busy])]:border-transparent [&:disabled:not([aria-busy])]:bg-surface-3 ' +
+  '[&:disabled:not([aria-busy])]:text-muted [&:disabled:not([aria-busy])]:shadow-none';
+const SECONDARY = cn('border border-border-strong bg-card text-foreground shadow-soft hover:bg-surface-2', DISABLED_SOLID);
+
 // eslint-disable-next-line react-refresh/only-export-components -- cva helper shared with link-styled buttons
 export const buttonVariants = cva(
-  'inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors ' +
+  'inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition active:scale-[0.98] ' +
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ' +
-    'disabled:pointer-events-none disabled:opacity-50 [&_svg]:shrink-0',
+    'disabled:pointer-events-none [&_svg]:shrink-0',
   {
     variants: {
       variant: {
-        primary: 'bg-primary text-primary-foreground shadow-soft hover:bg-primary-hover',
-        secondary: 'border border-input bg-card text-foreground shadow-soft hover:bg-surface-2',
-        outline: 'border border-input bg-transparent text-foreground hover:bg-accent hover:text-accent-foreground',
-        ghost: 'bg-transparent text-foreground hover:bg-surface-2',
-        danger: 'bg-destructive text-destructive-foreground shadow-soft hover:bg-destructive/90',
-        link: 'h-auto p-0 text-primary underline-offset-4 hover:underline',
+        primary: cn('bg-primary text-primary-foreground shadow-button hover:bg-primary-hover active:bg-primary-active', DISABLED_SOLID),
+        secondary: SECONDARY,
+        outline: SECONDARY,
+        ghost: 'bg-transparent text-muted hover:bg-surface-2 hover:text-foreground disabled:opacity-50',
+        danger: cn('bg-danger-fill text-on-danger shadow-button hover:bg-danger-fill/90', DISABLED_SOLID),
+        'danger-outline': cn('border border-danger-line bg-card text-danger shadow-soft hover:bg-danger-soft', DISABLED_SOLID),
+        link: 'h-auto p-0 text-primary underline-offset-4 hover:underline disabled:opacity-50',
       },
       size: {
-        sm: 'h-8 gap-1.5 px-3',
-        md: 'h-10 gap-2 px-4',
-        lg: 'h-11 gap-2 px-6 text-base',
-        icon: 'h-10 w-10',
+        sm: 'h-8 gap-1.5 px-3 text-13 coarse:h-11',
+        md: 'h-9 gap-2 px-3.5 coarse:h-11',
+        lg: 'h-10 gap-2 px-5 coarse:h-11',
+        icon: 'h-9 w-9 coarse:h-11 coarse:w-11',
       },
     },
     defaultVariants: { variant: 'primary', size: 'md' },

@@ -2,11 +2,11 @@ import { http, HttpResponse, type HttpHandler } from 'msw';
 import { integrationHandlers } from './admin/integrations';
 import type { ErrorCode, Paginated } from '@/api/types';
 import { SCENARIOS } from './scenarios';
-import { approvalHandlers } from './approvals';
+import { approvalHandlers, currentCases } from './approvals';
 import { auditHandlers } from './admin/audit';
 import {
   addSimulatedCase,
-  dashboardSummary,
+  buildDashboardSummary,
   meFor,
   riskCaseDetail,
   riskCaseList,
@@ -21,7 +21,7 @@ import { adminSettingsHandlers } from './admin/settings';
 import { createProfileHandlers } from './handlers/profile';
 import { aiUsageHandlers } from './handlers/aiUsage';
 import { lifecycleHandlers } from './handlers/lifecycle';
-import { erpStatusHandlers } from './handlers/erpStatus';
+import { createErpStatusHandlers } from './handlers/erpStatus';
 import { impactChainHandlers } from './handlers/impactChain';
 import { createRiskScoreHandlers, riskFields } from './handlers/riskScore';
 import { createReconciliationHandlers } from './handlers/reconciliation';
@@ -241,7 +241,7 @@ export const handlers: HttpHandler[] = [
     }),
   ),
 
-  http.get(`${API}/dashboard/summary`, protectedRoute(() => HttpResponse.json(dashboardSummary))),
+  http.get(`${API}/dashboard/summary`, protectedRoute(() => HttpResponse.json(buildDashboardSummary(currentCases())))),
 
   http.get(
     `${API}/risk-cases`,
@@ -319,7 +319,7 @@ export const handlers: HttpHandler[] = [
   ...auditHandlers,
   ...aiUsageHandlers,
   ...lifecycleHandlers,
-  ...erpStatusHandlers,
+  ...createErpStatusHandlers({ protectedRoute, errorResponse }),
   ...impactChainHandlers,
   ...createRiskScoreHandlers({ protectedRoute, errorResponse }), // R-28: supplier risk score + /admin/risk-weights
   ...createReconciliationHandlers({ protectedRoute, errorResponse }), // R-28: FR-21 reconciliation report

@@ -26,13 +26,13 @@ describe('Impact chain card (R-23)', () => {
   it('renders the tree with levels, exposure, total and a hidden text summary', async () => {
     const { region, tree } = await openCard();
     expect(within(tree).getAllByRole('treeitem')[0]).toHaveAttribute('aria-level', '1');
-    expect(within(tree).getByRole('treeitem', { name: /Pune Forge/ })).toBeInTheDocument();
+    expect(within(tree).getByRole('treeitem', { name: /^Supplier\s*Pune Forge/ })).toBeInTheDocument();
     for (const po of ['PO-1001', 'PO-1002', 'PO-1003']) expect(within(tree).getByText(po)).toBeInTheDocument();
-    expect(within(region).getByTestId('chain-total')).toHaveTextContent('₹12,50,000.00');
+    expect(within(region).getByTestId('chain-total')).toHaveTextContent(/^₹12,50,000$/);
     expect(within(region).queryByTestId('chain-gap')).not.toBeInTheDocument();
     const summary = document.getElementById(tree.getAttribute('aria-describedby') as string) as HTMLElement;
     expect(summary).toHaveClass('sr-only');
-    expect(summary).toHaveTextContent(/Impact chain for RC-000045\. Total exposure ₹12,50,000\.00/);
+    expect(summary).toHaveTextContent(/Impact chain for RC-000045\. Total exposure ₹12,50,000/);
     expect(summary).toHaveTextContent(/Customer orders: not in ERP data/);
   });
 
@@ -88,7 +88,7 @@ describe('Impact chain card (R-23)', () => {
       .filter((el) => el.getAttribute('tabindex') === '0');
     expect(stops).toHaveLength(1);
     // the supplier link is not a second tab stop, even when its row is the active one
-    const supplier = within(tree).getByRole('treeitem', { name: /Orion|Pune Forge/ });
+    const supplier = within(tree).getByRole('treeitem', { name: /^Supplier\s*(Orion|Pune Forge)/ });
     supplier.focus();
     const tabbable = tree.querySelectorAll('[tabindex="0"], a:not([tabindex="-1"])');
     expect(tabbable).toHaveLength(1);
@@ -98,7 +98,7 @@ describe('Impact chain card (R-23)', () => {
   it('Enter on the supplier row follows its link', async () => {
     const user = userEvent.setup();
     const { tree, router } = await openCard();
-    const supplier = within(tree).getByRole('treeitem', { name: /Pune Forge/ });
+    const supplier = within(tree).getByRole('treeitem', { name: /^Supplier\s*Pune Forge/ });
     supplier.focus();
     await user.keyboard('{Enter}');
     await waitFor(() => expect(router.state.location.pathname).toBe('/suppliers/SUP-1008'));
@@ -125,7 +125,7 @@ describe('Impact chain card (R-23)', () => {
     );
     const { region } = await openCard();
     const gap = within(region).getByTestId('chain-gap');
-    expect(gap).toHaveTextContent('₹2,50,000.00');
+    expect(gap).toHaveTextContent('₹2,50,000');
     expect(gap).toHaveTextContent(/less than the case exposure/);
   });
 
@@ -177,7 +177,7 @@ describe('Impact chain card (R-23)', () => {
     const { region, tree } = await openCard();
     for (const po of ['PO-1167', 'PO-1274']) expect(within(tree).getByText(po)).toBeInTheDocument();
     expect(within(tree).getByRole('link', { name: /Orion Forgings/ })).toHaveAttribute('href', '/suppliers/SUP-1002');
-    expect(within(region).getByTestId('chain-total')).toHaveTextContent('₹33,58,568.50');
+    expect(within(region).getByTestId('chain-total')).toHaveTextContent(/^₹33,58,568\.50$/);
     expect(within(region).queryByTestId('chain-gap')).not.toBeInTheDocument();
     expect(within(tree).getByRole('treeitem', { name: /Customer orders/ })).toHaveTextContent('Not in ERP data');
     // unknown location exposure is stated, with the server's reason

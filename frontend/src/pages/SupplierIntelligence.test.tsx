@@ -6,6 +6,7 @@ import { renderWithProviders } from '@/test/renderWithProviders';
 import { loginAs } from '@/test/loginAs';
 import { server } from '@/mocks/server';
 import { suppliers } from '@/mocks/fixtures';
+import type { Supplier } from '@/api/types';
 
 const rowsOf = () => within(screen.getByRole('table', { name: 'Suppliers' })).getAllByRole('row').slice(1);
 const query = (r: { router: { state: { location: { search: string } } } }) =>
@@ -76,7 +77,7 @@ describe('SupplierIntelligence list', () => {
     await screen.findByRole('link', { name: PUNE });
     await userEvent.type(screen.getByLabelText('Search'), 'zzz');
     expect(await screen.findByText('No suppliers match these filters')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
     expect(await screen.findByRole('link', { name: PUNE })).toBeInTheDocument();
     expect(query(r).has('search')).toBe(false);
     expect(screen.getByLabelText('Search')).toHaveValue('');
@@ -112,5 +113,113 @@ describe('SupplierIntelligence list', () => {
     expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
     await userEvent.click(screen.getByRole('button', { name: 'Prev' }));
     await screen.findByText('Page 2 of 3');
+  });
+});
+
+// The shape the real backend sends: ISO country code, long names, no risk_score on most rows.
+const real = (n: number, extra: Partial<Supplier> = {}): Supplier => ({
+  id: `SUP-${2000 + n}`,
+  name: `Meridian Electronics Pvt Ltd ${n}`,
+  country: 'IN',
+  category: 'Electronics',
+  status: 'ACTIVE',
+  risk_level: 'LOW',
+  open_po_count: 1,
+  on_time_delivery_pct: 93,
+  ...extra,
+});
+const answer = (results: Supplier[]) =>
+  server.use(
+    http.get('*/suppliers', () => HttpResponse.json({ count: results.length, next: null, previous: null, results })),
+  );
+const rowFor = async (name: string) => (await screen.findByRole('link', { name })).closest('tr')!;
+
+describe('SupplierIntelligence with real data shapes', () => {
+  beforeEach(async () => {
+    await loginAs('admin');
+  });
+
+  it('shows only the level for a supplier without a score', async () => {
+    answer([real(1), real(2, { risk_score: null }), real(3, { risk_score: 82, risk_level: 'HIGH' })]);
+    renderWithProviders({ path: '/suppliers' });
+    for (const n of [1, 2]) {
+      const row = await rowFor(`Meridian Electronics Pvt Ltd ${n}`);
+      expect(within(row).getByText('Low')).toBeInTheDocument();
+      expect(within(row).queryByText('—')).not.toBeInTheDocument();
+      expect(row.querySelector('[style^="width"]')).toBeNull(); // no score bar
+    }
+    const scored = await rowFor('Meridian Electronics Pvt Ltd 3');
+    expect(within(scored).getByText('82')).toBeInTheDocument();
+  });
+
+  it('writes the country as a word and the status only when not active', async () => {
+    answer([real(1), real(2, { status: 'ON_HOLD', country: 'Atlantis', single_source: true, risk_rising: true })]);
+    renderWithProviders({ path: '/suppliers' });
+    const active = await rowFor('Meridian Electronics Pvt Ltd 1');
+    expect(within(active).getAllByText(/India/).length).toBeGreaterThan(0);
+    expect(within(active).queryByText('Active')).not.toBeInTheDocument();
+    const held = await rowFor('Meridian Electronics Pvt Ltd 2');
+    expect(within(held).getByText('On hold')).toBeInTheDocument();
+    expect(within(held).getAllByText(/Atlantis/).length).toBeGreaterThan(0);
+    expect(within(held).getByText('Single source')).toBeInTheDocument();
+    expect(within(held).getByText('Risk rising')).toBeInTheDocument();
+  });
+
+  it('keeps a 60-character name whole, with one quiet line under a single result', async () => {
+    const name = 'Sri Venkateswara Precision Components and Castings Pvt Ltd X';
+    expect(name).toHaveLength(60);
+    answer([real(1, { name })]);
+    renderWithProviders({ path: '/suppliers' });
+    expect(await screen.findByRole('link', { name })).toHaveAttribute('href', '/suppliers/SUP-2001');
+    expect(screen.getByTitle(name)).toBeInTheDocument();
+    expect(screen.getByText('1 supplier')).toBeInTheDocument();
+    expect(screen.getByText('More suppliers appear here as they are added in your ERP.')).toBeInTheDocument();
+    expect(screen.getByText('Page 1 of 1')).toBeInTheDocument();
+  });
+
+  it('says so when there are no suppliers at all', async () => {
+    answer([]);
+    renderWithProviders({ path: '/suppliers' });
+    expect(await screen.findByText('No suppliers yet')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Clear filters' })).not.toBeInTheDocument();
+  });
+
+  it('"Clear filters" resets every filter and returns focus to the search', async () => {
+    const r = renderWithProviders({ path: '/suppliers?search=zzz&status=ON_HOLD&risk_level=HIGH' });
+    await screen.findByText('No suppliers match these filters');
+    await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+    expect(await screen.findByRole('link', { name: PUNE })).toBeInTheDocument();
+    expect(query(r).toString()).toBe('');
+    expect(screen.getByLabelText('Search')).toHaveFocus();
+  });
+
+  it('keeps the filter row above an error', async () => {
+    server.use(
+      http.get('*/suppliers', () =>
+        HttpResponse.json({ error: { code: 'INTERNAL', message: 'boom', details: {} } }, { status: 500 }),
+      ),
+    );
+    renderWithProviders({ path: '/suppliers' });
+    const alert = await screen.findByRole('alert');
+    const filters = screen.getByRole('search', { name: 'Supplier filters' });
+    expect(filters.parentElement).toContainElement(alert);
+    expect(within(alert).getByRole('button', { name: 'Retry' })).toBeInTheDocument();
+  });
+
+  it('lists suppliers without a table on a phone', async () => {
+    const original = window.matchMedia;
+    window.matchMedia = ((q: string) => ({ ...original(q), matches: q === '(max-width: 767px)' })) as typeof original;
+    try {
+      answer([real(1, { open_po_count: 1 })]);
+      renderWithProviders({ path: '/suppliers' });
+      const link = await screen.findByRole('link', { name: 'Meridian Electronics Pvt Ltd 1' });
+      const list = screen.getByRole('list', { name: 'Suppliers' });
+      expect(list).toContainElement(link);
+      expect(within(list).getByText('1 open PO')).toBeInTheDocument();
+      expect(within(list).getByText('93% on time')).toBeInTheDocument();
+      expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    } finally {
+      window.matchMedia = original;
+    }
   });
 });

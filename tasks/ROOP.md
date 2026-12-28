@@ -9,12 +9,16 @@
 
 ## Handoff
 <!-- Overwrite this block at the end of EVERY session (run /handoff). Newest state only; history goes to progress/SESSION_LOG.md -->
-- **Last updated:** 2026-12-01 (R-19 Vercel setup done; R-16/R-18 review)
-- **Current task:** - (R-14, R-15, R-17 done; R-16 and R-18 `review`, each waiting only on its S-06 contract)
-- **Branch:** `roop/R-18-erp-indicator`
-- **Where I left off:** UI v3 complete in collaboration: flat light sidebar, profile, rich dashboard, Supplier Lifecycle, AI Usage & Billing with capability state (Active/Paused/Blocked + approve-and-resume), ERP status pill in header, ERP card in Integration Center, sync status on executions. `/integrations` and `/audit` now role-gated to the backend ROLE_MATRIX. Backend audit 2026-12-01: every existing backend API is wired; MSW-only: `/lifecycle/*`, `/admin/ai-usage|billing|ai-limits|ai-capabilities*`, `PATCH /me`, `POST /executions/{id}/retry`, `/integrations/erp-status`, `/agents`. Nothing deployed (deploy/ empty, U-12 todo).
-- **Next step:** import the repo in Vercel (root dir `frontend`, `VITE_API_MOCK=true` for the demo site) per `frontend/README.md` "Deploy on Vercel"; switch to live mode once Uday hosts the backend (U-12). Then S-06 contracts to close R-16/R-18.
-- **Blockers:** S-06 (Nikhil + Uday): contracts and endpoints for lifecycle (g), AI usage/billing/limits/capabilities (e, h), ERP status (a, h) - mock shapes in `frontend/src/mocks/handlers/` are the proposal; real endpoints must 403 non-admins. Uday: `PATCH /me` (+ phone, job_title, notifications), retry endpoint, U-10, U-11, U-12 hosting. Nikhil: N-08, N-14, BRD:37. Team: agent hub removed from UI (tell Nikhil + Uday). Nikhil's laptop showed the old UI: he must be on `collaboration` (main is still 19 Nov), `npm install`, clear `node_modules/.vite`, unregister the MSW service worker.
+- **Last updated:** 2026-12-28 (R-34 moved to review)
+- **Current task:** R-34 Visual excellence (`review`); R-24 and R-25 (`in-progress`) next
+- **Branch:** `roop/R-34-visual-excellence`; also `roop/R-24-my-work`, `roop/R-25-supplier-360`
+- **Where I left off:** Approvals fixes merged (Opus review APPROVE, Approve-only block on options without an estimate). R-34 set to `review` for auto-merge. R-24 part 1 and R-25 Supplier 360 have reviewer APPROVE and passed the browser smoke test on a local combined tree. The measured screen pass is finishing in `r34-admin-r3` (`--measured`, `--evidence` branches).
+- **Next step:** confirm the auto-merge, then sync R-24 and R-25 with `collaboration` and move them to `review` one at a time; merge `--measured` and the evidence branches when that session reports.
+- **Blockers:**
+  - Nikhil + Uday: `CONTRACTS.md` sign-off for R-16, R-18, R-23, R-28, and for `GET /me/work-items` (not in the contract; uses `me.read` instead of the proposed `me.work_items.read`).
+  - Roop: acknowledge CONTRACTS 0.6 (Uday, `GET /internal/executions/{id}/`).
+  - Product gaps: `/admin/risk-weights` has no backend route (Uday/Nikhil); a supplier with no lifecycle row is returned as ACTIVE (`backend/apps/lifecycle/views.py`, Nikhil); alerts are always empty (no alert model); scorecard cost variance is hardcoded.
+
 ---
 
 ### R-01: Frontend scaffold + design system
@@ -293,7 +297,7 @@
 
 
 ### R-24: My work inbox, saved views, guided empty states
-- **Status:** todo
+- **Status:** in-progress
 - **Sprint:** S5 (15-20 Dec) | **Est:** 2.5d | **Depends:** R-22, R-23 (shell), N-16 (documents, for the expiry feed)
 - **Branch:** `roop/R-24-my-work`
 - **Model hint:** sonnet / medium
@@ -313,7 +317,7 @@
 
 
 ### R-25: Supplier 360 page and visual regression baseline
-- **Status:** todo
+- **Status:** in-progress
 - **Sprint:** S5 (15-20 Dec) | **Est:** 14h (FR-22 8 h, NFR-09 6 h) | **Depends:** R-20
 - **Priority:** Should; first Should to drop at the 10 Dec freeze
 - **Branch:** `roop/R-25-supplier-360`
@@ -447,3 +451,20 @@
 - **Done in:** -
 - **Notes:** Roop 7 Dec: "some pages have gaps in cards; login and a few pages very basic; make it a rich enterprise-level application; test at 100% window size and on big screens". Login and branding are in R-29. Plan: piece | runs as | model / effort | branch -- Overview, Supplier detail, Case detail | nested session | sonnet / medium | `--insight` ; AI Usage, Lifecycle, Integration, What-if, Reconciliation | nested session | sonnet / medium | `--admin` ; Risk list, Suppliers list, Approvals, Recommendations, Audit, Settings, Profile + shared PageHeader | nested session | sonnet / medium | `--lists` ; tests | test-runner | haiku / low ; design review | design:design-critique + reviewer-lite.
 
+### R-34: Visual excellence - design system v4 and page polish
+- **Status:** review
+- **Sprint:** S5 (22-26 Dec) | **Est:** 2d | **Depends:** R-27
+- **Branch:** `roop/R-34-visual-excellence`
+- **Model hint:** sonnet / medium
+- **Deliverables:** design system v4 per `docs/DESIGN_DIRECTION.md` (tokens, type scale, radius, depth, motion, self-hosted fonts); one shared version of every repeated component (page header, stat strip, chart card, tabs, segmented control, pagination, stage rail); restyled app shell and all screens; loading, empty, error and success states; motion with reduced-motion support; layout fixed at every width. Frontend only: no API, route, role or business-logic change.
+- **Acceptance:**
+  - [ ] v4 tokens are the only colour source: no raw palette classes or hex colours in `src/components`, `src/features`, `src/layout`, `src/pages` (guard test); fonts self-hosted, no Google Fonts request
+  - [ ] One of each shared component; the duplicate page headers, stat cards, chart cards and paginations are deleted
+  - [ ] Roop approved the pilot (app shell + Overview, before/after screenshots) before the other pages were restyled
+  - [ ] Every screen follows v4; before/after screenshots checked at 1440 light, 1440 dark and 375
+  - [ ] No horizontal page scroll, clipped content, card overflow or empty chart at 375, 768, 1366, 1440, 1920 and 2560 px (measured by script)
+  - [ ] WCAG 2.2 AA kept: axe tests green, contrast test covers the new tokens, visible focus, 24 px minimum targets, reduced motion respected
+  - [ ] No functionality removed: routes, roles, API calls, test ids and tour anchors unchanged; existing tests green (only style assertions updated)
+  - [ ] `python scripts/run_checks.py` green
+- **Done in:** -
+- **Notes:** 28 Dec: security review of approvals APPROVE (8b9e2fb); browser smoke test passed (24 routes, light/dark, 1440/375, mock, admin). Moved to `review`. Left before `done`: measured width/dark/axe pass and evidence, contrast test, tick boxes, delete `docs/design/r34/`. Roop 22 Dec: "Frontend UI/UX modernization & visual excellence" brief (elevate the existing identity, no random redesign, no removed features, no unnecessary dependencies). Audit 22 Dec found: page scrolls sideways at 375 px on AI Usage, Integrations, Lifecycle, What-if, Settings and Recommendations (60-column grid); "Suppliers by category" chart renders blank; 4 page headers, 5 stat cards, 4 paginations; muddy status tints; Google Fonts load late. Visual reference while building: `docs/design/r34/`. Plan: piece | runs as | model / effort | branch -- tokens, fonts, shared components, then duplicates + dialogs + forms + grid fix | nested session | sonnet / medium | `--foundation` ; app shell + Overview (pilot) | nested session | sonnet / medium | `--pilot` ; STOP: Roop approves the pilot ; risk list, case detail, approvals, recommendations, what-if | nested session | sonnet / medium | `--risk` ; suppliers, supplier detail, lifecycle, integrations, audit, reconciliation, AI usage, settings, profile, login, 404 | nested session | sonnet / medium | `--suppliers-admin` ; all suites | subagent test-runner | haiku / low | - ; review | subagent reviewer-lite | sonnet / medium | -. Findings 22 Dec to carry into the page pieces: (1) the real `GET /dashboard/summary` returns new cases and new exposure per day for 30 days, not running totals, so nothing may say "since <date>"; the pilot fixes the Overview. (2) The backend counts REJECTED as open (`backend/apps/portal/views.py` CLOSED_STATES), the Overview charts do not (`src/lib/overviewStats.ts`); not changed, Roop decides. (3) Lifecycle, Scorecard, AI usage and Billing pass skeletons as `StatStrip` values; use `loading={n}` so `aria-busy` returns. (4) Money assertions in the ImpactChain and RiskCaseDetail tests are substring matches now; anchor them. (5) Stale `gridFill` comment in `UsageTab.tsx`. (6) `features/approvals` changes need the `reviewer` subagent before done. (7) Final pass once against the real backend, not only the mock. Update 23 Dec: first real-backend trial done for all pages, results are in `docs/design/r34/PAGES.md`; repeat it after the page pieces. `reviewer-lite` on pilot rounds 2 to 4: APPROVE with minor findings, fixed in round 5 (merged as f2780ca, checked against the real backend). It asked for the `reviewer` subagent because the approvals link and badge changed: run that once over all approvals changes before done. Mock mode only: "Recovered value" stays fixed when a case recovers. Roop, 23 Dec, asked "Roll this look out to the other pages?", answered "continue where you have been left from..."; taken as the go-ahead for the roll-out. The page pieces are built in three rounds (section 0 of PAGES.md), with a stop after the first page of each. Remaining: `--risk`, `--suppliers-admin`, final checks at all widths, `scripts/run_checks.py`, delete `docs/design/r34/`. 27 Dec, Roop asked to finish all pending tasks in parallel. Plan: piece | runs as | model / effort | branch -- R-34 round 3 risk pages | nested session | sonnet / medium | `--risk-r3` ; R-34 round 3 admin pages | nested session | sonnet / medium | `--admin-r3` ; R-24 part 1 (GET /me/work + My work page) | nested session | sonnet / medium | `roop/R-24-my-work--part1` ; R-25 part 1 (Supplier 360) | nested session | sonnet / medium | `roop/R-25-supplier-360--page` ; R-29..R-33 acceptance check, contract blockers | subagent investigator | haiku / low | - . Held until round 3 merges: R-24 saved views and empty states, R-25 screenshots, measured pass at all widths, approvals review, run_checks.

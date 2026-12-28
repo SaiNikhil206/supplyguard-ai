@@ -51,7 +51,7 @@ export function ImpactChainCard({ caseId }: { caseId: string }) {
           </span>
         </div>
         {check.hasGap && (
-          <p role="note" className="rounded-md border border-warning/40 bg-warning/10 p-2 text-xs text-text" data-testid="chain-gap">
+          <p role="note" className="rounded-md border border-warning-line bg-warning-soft p-2 text-xs text-text" data-testid="chain-gap">
             Gap: purchase orders sum to {formatMoney(asMoney(check.poSum, check.currency))}, which is{' '}
             {formatMoney(asMoney(Math.abs(check.gap), check.currency))} {check.gap > 0 ? 'less' : 'more'} than the case exposure. Some exposure is not
             traced to a purchase order.
@@ -62,7 +62,7 @@ export function ImpactChainCard({ caseId }: { caseId: string }) {
   }
 
   return (
-    <Card data-tour="impact-chain" role="region" aria-labelledby={headingId} className="rounded-2xl border-border/60">
+    <Card data-tour="impact-chain" role="region" aria-labelledby={headingId} className="min-w-0">
       <CardHeader>
         <CardTitle id={headingId}>Impact chain</CardTitle>
         {q.isSuccess && <span className="text-xs text-muted">Event to customer orders</span>}
