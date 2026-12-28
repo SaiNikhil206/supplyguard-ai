@@ -7,7 +7,7 @@ import { ERP_STATUS_META, INTEGRATION_PAGE_ROLES, useErpStatus } from '@/feature
 import { cn } from '@/lib/utils';
 
 const PILL =
-  'inline-flex h-8 max-w-[14rem] items-center gap-2 rounded-full border border-border bg-card px-3 text-13 font-medium text-foreground';
+  'inline-flex h-8 max-w-[20rem] items-center gap-2 rounded-full border border-border bg-card px-3 text-13 font-medium text-foreground';
 
 /** Header pill: ERP source name (from the API) + connection state. Only for roles that may read it; it links to /integrations. */
 export function ErpStatusPill({ compact = false }: { compact?: boolean }) {

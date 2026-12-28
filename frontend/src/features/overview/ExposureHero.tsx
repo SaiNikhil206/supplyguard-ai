@@ -8,7 +8,7 @@ import { CompactMoney } from './money';
 import { recoveryRate } from '@/lib/overviewStats';
 
 const heroLink =
-  'rounded-sm underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white coarse:inline-flex coarse:min-h-11 coarse:items-center';
+  'inline-flex min-h-6 items-center rounded-sm underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white coarse:inline-flex coarse:min-h-11 coarse:items-center';
 
 /** The one strong moment on the page: value at risk, what was recovered and the exposure trend. */
 export function ExposureHero({ data, className }: { data: DashboardSummary; className?: string }) {
