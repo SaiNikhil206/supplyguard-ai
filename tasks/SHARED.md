@@ -53,7 +53,7 @@ There is no team lead. Each shared task has one **driver** who is accountable fo
 - **Notes:** -
 
 ### S-04: Security review
-- **Status:** todo
+- **Status:** in-progress
 - **Sprint:** S5 (22-23 Dec) | **Est:** 0.5d | **Depends:** U-04, U-11
 - **Driver:** Uday
 - **Branch:** `uday/S-04-security-review`
@@ -62,7 +62,7 @@ There is no team lead. Each shared task has one **driver** who is accountable fo
 - **Acceptance:**
   - [ ] TC-10 passes, secrets scan clean, every BRD 15.5 bullet has evidence
 - **Done in:** -
-- **Notes:** -
+- **Notes:** 2026-12-28 (in-progress): security review (reviewer verdict CHANGES REQUIRED). No secrets committed (tracked files, 40 Boomi exports, git history). Fixed on `uday/S-04-security-review` (b305a02, merged into `uday/U-10-execution`): S1 refuse published dev SECRET_KEY when DEBUG is off, ports bound to 127.0.0.1 (S3); S4 PO admin read-only; S6 TLS/HSTS/secure-cookie settings when DEBUG is off; S7 `security.cross_tenant_denied` audit on ERP routes; N5 render.yaml execution trigger. OPEN: B1 (blocker, Nikhil's `backend/apps/integrations/erp_store.py:348-354`: omitted change fields not compared with the approval; approval reusable with a second Idempotency-Key; sent to Nikhil); S2 mock-erp has no auth/approval gate (localhost, accepted for the demo); S5 real Django key is the default of Boomi process property SG_PP_Django (clear after demo, rotate keys, delete Boomi tokens sg-export / sg-export-2); BRD 15.5 bullets 5 and 7a not fully met (no TLS locally, accepted for the localhost demo); N-08 tenant checks not verifiable from the repo (`boomi/processes/correlation/` not committed). Acceptance boxes NOT ticked.
 
 ### S-05: Final submission package
 - **Status:** todo
