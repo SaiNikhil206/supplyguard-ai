@@ -81,3 +81,7 @@ The script also lists the case-number links on Risk (69x16). `RowLink` stretches
 ## Screenshots
 
 `screens/`: mock build, 1440 light, 1440 dark and 375 light, scaled to 720 px wide.
+
+## Tests on this branch
+
+Full Vitest (`--maxWorkers=2`): 70 files, 738 tests passed. Typecheck, lint and `npm run build` passed. `python scripts/run_checks.py` was not run (only the frontend steps, one by one).
