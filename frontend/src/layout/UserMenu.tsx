@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { Check, CircleHelp, LogOut, Moon, PanelLeft, Settings, Sun, UserRound } from 'lucide-react';
 import { useSidebarV2 } from './sidebarV2/prefs';
 import { useNavigate } from 'react-router-dom';
@@ -22,16 +23,30 @@ export function UserMenu() {
   const { start } = useTour();
   const [sidebarV2, setSidebarV2] = useSidebarV2();
   const role = me ? roleLabel(me.role) : undefined;
+  const restartTour = useRef(false);
+  const trigger = useRef<HTMLButtonElement>(null);
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
+        ref={trigger}
         // The name starts with what the button shows (WCAG 2.5.3 Label in Name).
         aria-label={[me?.user.full_name ?? 'Guest', me?.tenant.name, role, 'user menu'].filter(Boolean).join(', ')}
         className="flex items-center rounded-md py-1 pl-1 pr-1 transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring coarse:min-h-11 lg:pr-2"
       >
         <UserBadge name={me?.user.full_name} tenant={me?.tenant.name} role={role} />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-64">
+      <DropdownMenuContent
+        align="end"
+        className="w-64"
+        onCloseAutoFocus={(e) => {
+          if (!restartTour.current) return;
+          restartTour.current = false;
+          // As in PageHelp: started any earlier, the menu takes the focus back from the tour.
+          e.preventDefault();
+          trigger.current?.focus();
+          start();
+        }}
+      >
         <DropdownMenuLabel className="font-normal">
           <div className="text-sm font-semibold">{me?.user.full_name ?? 'Guest'}</div>
           <div className="text-xs text-muted">{me?.user.email}</div>
@@ -59,7 +74,7 @@ export function UserMenu() {
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuLabel className="text-xs font-semibold text-muted">Help</DropdownMenuLabel>
-        <DropdownMenuItem onSelect={() => window.setTimeout(start, 0)}>
+        <DropdownMenuItem onSelect={() => (restartTour.current = true)}>
           <CircleHelp aria-hidden="true" />
           Restart tour
         </DropdownMenuItem>

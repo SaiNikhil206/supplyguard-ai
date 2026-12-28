@@ -166,7 +166,9 @@ describe('guided tour', () => {
     await openApp('admin');
     await user.click(await screen.findByRole('button', { name: /user menu$/ }));
     await user.click(await screen.findByRole('menuitem', { name: 'Restart tour' }));
-    expect(await screen.findByRole('dialog', { name: 'Overview KPIs' })).toBeInTheDocument();
+    const first = await screen.findByRole('dialog', { name: 'Overview KPIs' });
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(first.contains(document.activeElement)).toBe(true);
     await user.click(screen.getByRole('button', { name: 'Skip' }));
     await waitFor(() => expect(popover()).toBeNull());
 
