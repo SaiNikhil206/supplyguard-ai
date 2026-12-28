@@ -131,7 +131,7 @@ describe('Supplier 360 sections', () => {
 
     const score = await region('Scorecard');
     expect(await within(score).findByText('B, 81 out of 100')).toBeInTheDocument();
-    expect(within(score).getByText('Delivered on time, Dec 2026')).toBeInTheDocument();
+    expect(within(score).getByText('Orders not late, Dec 2026')).toBeInTheDocument();
     expect(within(score).getByText('Not measured')).toBeInTheDocument();
 
     const trail = await within(await region('Audit trail')).findByRole('list', { name: 'Audit trail' });
@@ -148,8 +148,9 @@ describe('Supplier 360 sections', () => {
     expect(screen.getByText('No risk case is linked to this supplier.')).toBeInTheDocument();
     expect(screen.getByText('No lifecycle record for this supplier.')).toBeInTheDocument();
     expect(screen.getByText(/No document records for this supplier/)).toBeInTheDocument();
-    expect(screen.getByText('Not scored at this stage.')).toBeInTheDocument();
-    expect(screen.getByText('No audit events recorded for this supplier.')).toBeInTheDocument();
+    expect(screen.getByText('No lifecycle record for this supplier, so no score is shown.')).toBeInTheDocument();
+    expect(screen.queryByText('Not scored at this stage.')).not.toBeInTheDocument();
+    expect(screen.getByText('No supplier, stage request or offboarding events recorded.')).toBeInTheDocument();
   });
 
   it('gives no grade while the stage is unscored', async () => {
@@ -175,7 +176,16 @@ describe('Supplier 360 sections', () => {
     expect(screen.queryByText(/No document records/)).not.toBeInTheDocument();
     expect(screen.getByText('Under review')).toBeInTheDocument();
     expect(screen.getByText('Taken from the latest 100 cases only')).toBeInTheDocument();
-    expect(screen.getByText('None found in the most recent audit events searched.')).toBeInTheDocument();
+    expect(screen.getByText('None found in the latest 100 events of each record type.')).toBeInTheDocument();
+  });
+
+  it('states the search limit under a partial list of events', async () => {
+    populated();
+    server.use(http.get('*/api/v1/audit', () => page([auditRow(1, 'Supplier', 'SUP-1008', 'lifecycle.agent.suggested')], 'next')));
+    renderWithProviders({ path: PAGE });
+    const audit = await region('Audit trail');
+    expect(await within(audit).findByRole('list', { name: 'Audit trail' })).toBeInTheDocument();
+    expect(within(audit).getByText('Older events may exist: only the latest 100 events of each record type were searched.')).toBeInTheDocument();
   });
 
   it('asks for no audit events when the role may not read them', async () => {

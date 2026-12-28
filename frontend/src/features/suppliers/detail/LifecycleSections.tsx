@@ -91,14 +91,14 @@ function Score({ supplierId }: { supplierId: string }) {
             <Facts
               items={[
                 ['Grade', `${c.grade}, ${c.overall_score} out of 100`],
-                [latest ? `Delivered on time, ${month(latest.month)}` : 'Delivered on time, latest month', `${c.on_time_pct}%`],
+                [latest ? `Orders not late, ${month(latest.month)}` : 'Orders not late, latest month', `${c.on_time_pct}%`],
                 ['Quality estimate', `${c.quality_acceptance_pct}%`],
                 ['Cost variance', <span key="c" className="font-normal text-muted">Not measured</span>],
               ]}
             />
             <Nothing>
               The quality estimate is the supplier rating less 2 points per risk case that month, not an inspection result. A month without
-              purchase orders uses the on-time figure of the supplier record. The grade also rests on these estimates, a fixed cost value and
+              purchase orders uses the on-time figure of the supplier record; otherwise orders that are not yet due count as not late. The grade also rests on these estimates, a fixed cost value and
               approval response time, which has a default when there were no approvals.
             </Nothing>
           </>
@@ -116,7 +116,8 @@ export function ScorecardSection({ supplierId }: { supplierId: string }) {
       <Loaded query={query} what="the scorecard">
         {(all: LifecycleSupplier[]) => {
           const row = all.find((s) => s.id === supplierId);
-          return row && row.score !== null ? <Score supplierId={supplierId} /> : <Nothing>Not scored at this stage.</Nothing>;
+          if (!row) return <Nothing>No lifecycle record for this supplier, so no score is shown.</Nothing>;
+          return row.score === null ? <Nothing>Not scored at this stage.</Nothing> : <Score supplierId={supplierId} />;
         }}
       </Loaded>
     </Section>

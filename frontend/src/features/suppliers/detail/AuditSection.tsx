@@ -46,7 +46,7 @@ function Trail({ supplierId }: { supplierId: string }) {
           <>
             {events.length === 0 ? (
               <Nothing>
-                {truncated ? 'None found in the most recent audit events searched.' : 'No audit events recorded for this supplier.'}
+                {truncated ? 'None found in the latest 100 events of each record type.' : 'No supplier, stage request or offboarding events recorded.'}
               </Nothing>
             ) : (
               <ul aria-label="Audit trail" className="divide-y divide-border border-t border-border">
@@ -60,7 +60,7 @@ function Trail({ supplierId }: { supplierId: string }) {
                 ))}
               </ul>
             )}
-            {truncated && events.length > 0 && <Nothing>Older events may exist: only the most recent audit events were searched.</Nothing>}
+            {truncated && events.length > 0 && <Nothing>Older events may exist: only the latest 100 events of each record type were searched.</Nothing>}
           </>
         )}
       </Loaded>
