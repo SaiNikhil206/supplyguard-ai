@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -124,7 +124,70 @@ describe('Approval Center', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Reject' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Confirm rejection' }));
     expect(await screen.findByText('Recommendation rejected.')).toBeInTheDocument();
+  });
+
+  it('keeps the case queued after one reject and closes it after the last open option', async () => {
+    await loginAs('manager');
+    open();
+    await userEvent.type(await screen.findByLabelText('Comment'), 'Too expensive');
+    await userEvent.click(screen.getByRole('button', { name: 'Reject' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Confirm rejection' }));
+    await waitFor(() => expect(screen.queryByRole('radio', { name: /REC-000101/ })).not.toBeInTheDocument());
+    expect(screen.getByRole('radio', { name: /REC-000102/ })).toBeChecked();
+    expect(screen.getByRole('button', { name: 'Approve' })).toBeEnabled();
+    expect(screen.getByLabelText('Comment')).toHaveValue('');
+    const queue = screen.getByRole('list', { name: 'Pending approvals' });
+    await waitFor(() => expect(within(queue).getByText('Inventory transfer')).toBeInTheDocument());
+
+    await submitDecision('REC-000102', { decision: 'REJECT', comments: 'no' });
+    const last = await submitDecision('REC-000103', { decision: 'REJECT', comments: 'no' });
+    expect(last.case_status).toBe('REJECTED'); // only the unsupported option is left
+  });
+
+  it('shows data gaps in the option list and in the confirm dialog', async () => {
+    await loginAs('manager');
+    open();
+    const option = await screen.findByRole('radio', { name: /Inventory transfer.*Data gaps: Safety stock policy/ });
+    await userEvent.click(option);
+    await userEvent.click(screen.getByRole('button', { name: 'Approve' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Approve this recommendation?' });
+    expect(within(dialog).getByText('Safety stock policy for WH-PUNE-2 unknown')).toBeInTheDocument();
+  });
+
+  it('labels the queue row with an open option of the latest round', async () => {
+    const [first, second] = riskCaseDetail45.recommendations;
+    const recommendations = [
+      { ...first, id: 'REC-OLD', round: 1 },
+      { ...first, id: 'REC-DONE', round: 2, status: 'REJECTED' as const },
+      { ...second, id: 'REC-OPEN', rank: 2, round: 2 },
+    ];
+    server.use(http.get('*/api/v1/risk-cases/RC-000045', () => HttpResponse.json({ ...riskCaseDetail45, recommendations })));
+    await loginAs('manager');
+    open('/approvals');
+    const queue = await screen.findByRole('list', { name: 'Pending approvals' });
+    expect(await within(queue).findByText('Inventory transfer')).toBeInTheDocument();
+    expect(within(queue).queryByText('Alternate supplier')).not.toBeInTheDocument();
+  });
+
+  it('does not queue a case that is only ready for review', async () => {
+    server.use(
+      http.get('*/api/v1/risk-cases/RC-000045', () =>
+        HttpResponse.json({ ...riskCaseDetail45, status: 'RECOMMENDATION_READY' }),
+      ),
+    );
+    await loginAs('manager');
+    open('/approvals');
     expect(await screen.findByText('No approvals waiting')).toBeInTheDocument();
+  });
+
+  it('refuses a comment over 2000 characters before any dialog opens', async () => {
+    await loginAs('manager');
+    open();
+    fireEvent.change(await screen.findByLabelText('Comment'), { target: { value: 'x'.repeat(2001) } });
+    await userEvent.click(screen.getByRole('button', { name: 'Approve' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('at most 2000 characters');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await expect(submitDecision('REC-000101', { decision: 'APPROVE', comments: 'x'.repeat(2001) })).rejects.toMatchObject({ status: 400 });
   });
 
   describe('confirm dialog', () => {
@@ -176,7 +239,7 @@ describe('Approval Center', () => {
     await userEvent.click(await screen.findByRole('radio', { name: /Split order/ }));
     expect(screen.getByRole('button', { name: 'Approve' })).toBeDisabled();
     expect(screen.getByText(/cannot be approved/)).toBeInTheDocument();
-    expect(screen.getByText(/Alternate supplier lead time and unit price/)).toBeInTheDocument();
+    expect(screen.getByText(/are not in the ERP data/)).toBeInTheDocument();
   });
 
   it.each(['APPROVE', 'REJECT', 'REQUEST_CHANGES'] as const)('the mock rejects %s on an unsupported option with 422', async (decision) => {

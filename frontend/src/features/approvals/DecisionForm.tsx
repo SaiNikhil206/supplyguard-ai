@@ -3,7 +3,7 @@ import { Textarea } from '@/components/ui/Field';
 import { CircleCheck, CircleX, MessageSquareWarning, TriangleAlert } from 'lucide-react';
 import { ApiError } from '@/api/client';
 import { useDecision } from '@/api/approvals';
-import type { ApprovalDecision, RiskCaseDetail } from '@/api/types';
+import type { ApprovalDecision, Recommendation, RiskCaseDetail } from '@/api/types';
 import {
   Badge,
   Button,
@@ -19,10 +19,12 @@ import {
   TooltipTrigger,
 } from '@/components/ui';
 import { cn } from '@/lib/utils';
-import { latestRound } from '@/features/recommendations/format';
+import { openOptions } from '@/features/recommendations/format';
 import { OPTION_LABEL, unsupportedReason } from './format';
 
 export const ROLE_HINT = 'Only procurement managers can approve';
+/** Backend DecisionRequestSerializer: longer comments get a 400. */
+const COMMENT_LIMIT = 2000;
 
 export interface DecisionFormProps {
   riskCase: RiskCaseDetail;
@@ -71,17 +73,18 @@ function Gated({ reason, children }: { reason: string | null; children: ReactNod
 }
 
 export function DecisionForm({ riskCase, canDecide, actor, onNotice }: DecisionFormProps) {
-  // Only what the backend still accepts: the latest round, not yet decided (else 409).
-  const recs = latestRound(riskCase.recommendations).filter((r) => (r.status ?? 'PENDING') === 'PENDING');
+  const recs = openOptions(riskCase.recommendations);
   const firstApprovable = recs.find((r) => !unsupportedReason(r)) ?? recs[0];
   const [selectedId, setSelectedId] = useState(firstApprovable?.id ?? '');
   const [comments, setComments] = useState('');
   const [commentError, setCommentError] = useState('');
   const [serverError, setServerError] = useState('');
-  const [confirming, setConfirming] = useState<ApprovalDecision | null>(null);
+  // Holds the option as it was when the dialog opened, so a refetch cannot swap it under the approver.
+  const [confirming, setConfirming] = useState<{ decision: ApprovalDecision; rec: Recommendation } | null>(null);
   const decision = useDecision();
 
-  const selected = recs.find((r) => r.id === selectedId);
+  // A rejected option leaves the list while the form stays open: fall back to the next one.
+  const selected = recs.find((r) => r.id === selectedId) ?? firstApprovable;
   const unsupported = selected ? unsupportedReason(selected) : 'No recommendation to decide on.';
   const disabled = !canDecide || !!unsupported;
   const reason = !canDecide ? ROLE_HINT : unsupported;
@@ -101,19 +104,23 @@ export function DecisionForm({ riskCase, canDecide, actor, onNotice }: DecisionF
       setCommentError('A comment is required to reject or request changes.');
       return;
     }
+    if (comments.trim().length > COMMENT_LIMIT) {
+      setCommentError(`A comment can be at most ${COMMENT_LIMIT} characters.`);
+      return;
+    }
     setCommentError('');
     setServerError('');
-    setConfirming(d);
+    setConfirming({ decision: d, rec: selected });
   };
 
   /** Step 2: confirmed in the dialog. */
-  const submit = (d: ApprovalDecision) => {
-    if (!selected) return;
+  const submit = ({ decision: d, rec }: { decision: ApprovalDecision; rec: Recommendation }) => {
     decision.mutate(
-      { caseId: riskCase.id, recommendationId: selected.id, decision: d, comments: comments.trim(), actor },
+      { caseId: riskCase.id, recommendationId: rec.id, decision: d, comments: comments.trim(), actor },
       {
         onSuccess: () => {
           setConfirming(null);
+          setComments('');
           onNotice(SUCCESS_MESSAGE[d], 'success');
         },
         onError: (e) => {
@@ -152,7 +159,7 @@ export function DecisionForm({ riskCase, canDecide, actor, onNotice }: DecisionF
                 type="radio"
                 name="option"
                 value={r.id}
-                checked={selectedId === r.id}
+                checked={selected?.id === r.id}
                 onChange={() => setSelectedId(r.id)}
                 className="sr-only"
               />
@@ -160,7 +167,7 @@ export function DecisionForm({ riskCase, canDecide, actor, onNotice }: DecisionF
                 aria-hidden="true"
                 className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-input"
               >
-                {selectedId === r.id && <span className="h-2 w-2 rounded-full bg-primary" />}
+                {selected?.id === r.id && <span className="h-2 w-2 rounded-full bg-primary" />}
               </span>
               <span className="space-y-0.5">
                 <span className="flex flex-wrap items-center gap-2 font-medium">
@@ -180,6 +187,12 @@ export function DecisionForm({ riskCase, canDecide, actor, onNotice }: DecisionF
                   </span>
                 </span>
                 {r.trade_offs[0] && <span className="block text-muted">Trade-off: {r.trade_offs[0]}</span>}
+                {r.data_gaps.length > 0 && (
+                  <span className="flex items-start gap-1.5">
+                    <TriangleAlert aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
+                    Data gaps: {r.data_gaps.join('; ')}
+                  </span>
+                )}
               </span>
             </label>
           );
@@ -250,11 +263,11 @@ export function DecisionForm({ riskCase, canDecide, actor, onNotice }: DecisionF
       </div>
 
       <Dialog open={confirming !== null} onOpenChange={(o) => !o && !decision.isPending && setConfirming(null)}>
-        {confirming && selected && (
+        {confirming && (
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>{CONFIRM[confirming].title}</DialogTitle>
-              <DialogDescription>{CONFIRM[confirming].blurb}</DialogDescription>
+              <DialogTitle>{CONFIRM[confirming.decision].title}</DialogTitle>
+              <DialogDescription>{CONFIRM[confirming.decision].blurb}</DialogDescription>
             </DialogHeader>
             <dl className="space-y-2 rounded-xl bg-surface-2/60 p-4 text-sm">
               <div className="flex justify-between gap-4">
@@ -264,28 +277,40 @@ export function DecisionForm({ riskCase, canDecide, actor, onNotice }: DecisionF
               <div className="flex justify-between gap-4">
                 <dt className="text-muted">Option</dt>
                 <dd className="text-right font-medium">
-                  #{selected.rank} {OPTION_LABEL[selected.option_type]}
+                  #{confirming.rec.rank} {OPTION_LABEL[confirming.rec.option_type]}
                 </dd>
               </div>
               <div className="flex justify-between gap-4">
                 <dt className="text-muted">Purchase order</dt>
-                <dd className="font-mono">{selected.proposed_action.po_id || 'No action details'}</dd>
+                <dd className="font-mono">{confirming.rec.proposed_action.po_id || 'No action details'}</dd>
               </div>
               <div className="flex justify-between gap-4">
                 <dt className="text-muted">Lead time</dt>
                 <dd className="tabular-nums">
-                  {selected.estimated_lead_time_days === null ? 'Not available' : `${selected.estimated_lead_time_days} days`}
+                  {confirming.rec.estimated_lead_time_days === null ? 'Not available' : `${confirming.rec.estimated_lead_time_days} days`}
                 </dd>
               </div>
               <div className="flex justify-between gap-4">
                 <dt className="text-muted">Cost delta</dt>
                 <dd>
-                  <Money value={selected.estimated_cost_delta} />
+                  <Money value={confirming.rec.estimated_cost_delta} />
                 </dd>
               </div>
+              {confirming.rec.data_gaps.length > 0 && (
+                <div>
+                  <dt className="text-muted">Data gaps</dt>
+                  <dd className="mt-0.5">
+                    <ul className="list-disc pl-5">
+                      {confirming.rec.data_gaps.map((gap) => (
+                        <li key={gap}>{gap}</li>
+                      ))}
+                    </ul>
+                  </dd>
+                </div>
+              )}
               <div>
                 <dt className="text-muted">Comment</dt>
-                <dd className="mt-0.5">{comments.trim() || 'No comment'}</dd>
+                <dd className="mt-0.5 max-h-40 overflow-y-auto break-words">{comments.trim() || 'No comment'}</dd>
               </div>
             </dl>
             <DialogFooter>
@@ -293,11 +318,11 @@ export function DecisionForm({ riskCase, canDecide, actor, onNotice }: DecisionF
                 Cancel
               </Button>
               <Button
-                variant={confirming === 'REJECT' ? 'danger' : 'primary'}
+                variant={confirming.decision === 'REJECT' ? 'danger' : 'primary'}
                 loading={decision.isPending}
                 onClick={() => submit(confirming)}
               >
-                {CONFIRM[confirming].button}
+                {CONFIRM[confirming.decision].button}
               </Button>
             </DialogFooter>
           </DialogContent>

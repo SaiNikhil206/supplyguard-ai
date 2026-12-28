@@ -4,7 +4,8 @@ import { Monogram } from '@/features/risk/ui';
 import { latestExecution, type DecidedRow } from '@/api/approvals';
 import type { RiskCaseDetail } from '@/api/types';
 import { Badge, Money, Table, TableEmptyRow, TBody, TD, TH, THead, TR } from '@/components/ui';
-import { DECISION_LABEL, EXECUTION_LABEL, OPTION_LABEL, formatTime, sortedRecommendations, waitingTime } from './format';
+import { DECISION_LABEL, EXECUTION_LABEL, OPTION_LABEL, formatTime, waitingTime } from './format';
+import { openOptions } from '@/features/recommendations/format';
 
 const selectedRow = 'bg-primary/10';
 
@@ -37,7 +38,7 @@ export function QueueTable({
   return (
     <ul aria-label="Pending approvals" className="grid gap-3">
       {items.map((c) => {
-        const top = sortedRecommendations(c)[0];
+        const top = openOptions(c.recommendations)[0];
         const selected = selectedId === c.id;
         return (
           <li key={c.id}>
