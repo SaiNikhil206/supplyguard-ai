@@ -108,3 +108,18 @@ describe('EmptyState', () => {
     expect(screen.getByRole('button', { name: 'Secondary' })).toBeInTheDocument();
   });
 });
+
+describe('Table scroll region', () => {
+  it('is keyboard reachable when a capped table only scrolls downwards', () => {
+    const tall = vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(900);
+    const view = vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(500);
+    render(
+      <Table stickyHeader maxHeight="32rem" aria-label="Documents">
+        <tbody />
+      </Table>,
+    );
+    expect(screen.getByRole('region', { name: 'Documents (scrollable)' })).toHaveAttribute('tabindex', '0');
+    tall.mockRestore();
+    view.mockRestore();
+  });
+});
