@@ -116,6 +116,8 @@
 
 | Date | Commit | Member | Task | Status | Subject |
 |---|---|---|---|---|---|
+| 2026-12-28 | aac6198 | nikhil | N-08 | review | merge: N-08 Boomi correlation + impact orchestration process (auto-merge) |
+| 2026-12-28 | f08f72d | nikhil | N-08 | review | docs(boomi): set N-08 to review and record the approval rehearsal |
 | 2026-12-28 | c41ec83 | uday | U-10 | review | merge: U-10 Approved-action execution process (auto-merge) |
 | 2026-12-28 | 27d3177 | uday | U-10 | review | chore(tasks): handoff 2026-12-28 - N-08 move done, rehearsal passed, S-04 fixes |
 | 2026-12-28 | 24d735a | roop | R-34 | review | merge: R-34 Visual excellence - design system v4 and page polish (auto-merge) |
@@ -134,5 +136,3 @@
 | 2026-12-28 | 816d264 | roop | R-34 | in-progress | chore(tasks): record the decision on estimate-less options |
 | 2026-12-28 | cc79415 | nikhil | N-08 | in-progress | docs(boomi): record the 28 Dec N-08 runs on SG-Gateway-Test |
 | 2026-12-28 | bc6549b | roop | R-34 | in-progress | chore(tasks): record the R-34 approvals review verdict |
-| 2026-12-28 | b83309b | roop | R-34 | in-progress | chore(tasks): handoff R-34 - landing checks running |
-| 2026-12-28 | 9de68b3 | uday | U-10 | review | merge: U-10 Approved-action execution process (auto-merge) |
