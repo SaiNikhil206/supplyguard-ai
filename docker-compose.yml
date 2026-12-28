@@ -1,4 +1,5 @@
-# Root compose. U-02 provides db + backend; U-12 adds frontend and mock-erp.
+# Local stack: db, backend (Django), mock-erp (optional ERP stand-in) and frontend (Vite dev server).
+# See deploy/README.md and docs/INSTALL.md.
 services:
   db:
     image: postgres:16
@@ -43,6 +44,12 @@ services:
       OFFLINE_CORRELATION: ${OFFLINE_CORRELATION:-1}
       AGENT_INSTRUCTIONS_DIR: /app/boomi/agents
       AGENT_FIXTURE_DIR: /app/boomi/agents
+      # ERP (N-20): django = the ERP is Django's own tables (default, nothing else needed).
+      # To use the mock-erp service instead set in .env: ERP_PROVIDER=http (ERP_BASE_URL already
+      # points at it) and, if MOCK_ERP_API_KEY is set, ERP_API_KEY with the same value.
+      ERP_PROVIDER: ${ERP_PROVIDER:-django}
+      ERP_BASE_URL: ${ERP_BASE_URL:-http://mock-erp:8081}
+      ERP_API_KEY: ${ERP_API_KEY:-}
     volumes:
       - ./backend:/app
       - ./data:/data:ro
@@ -50,9 +57,48 @@ services:
       - ./boomi/agents:/app/boomi/agents:ro
     ports:
       - "${BACKEND_PORT:-8000}:8000"
+    healthcheck:
+      # migrate runs first on start, so allow time before failures count.
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3).status == 200 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 60s
     depends_on:
       db:
         condition: service_healthy
 
+  # ERP stand-in for ERP_PROVIDER=http, tests and chaos demos. Not needed with ERP_PROVIDER=django.
+  mock-erp:
+    build:
+      context: .
+      dockerfile: mock-erp/Dockerfile
+    environment:
+      MOCK_ERP_ENABLE_TEST_ENDPOINTS: ${MOCK_ERP_ENABLE_TEST_ENDPOINTS:-true}
+      # Empty = no key check (local only). Set it before exposing the service anywhere.
+      MOCK_ERP_API_KEY: ${MOCK_ERP_API_KEY:-}
+    ports:
+      - "${MOCK_ERP_PORT:-8081}:8081"
+
+  # Vite dev server. Talks to the backend through its /api proxy (no CORS involved).
+  frontend:
+    image: node:22-alpine
+    working_dir: /app
+    command: sh -c "npm ci && npm run dev -- --host 0.0.0.0 --port 5173"
+    environment:
+      VITE_API_BASE_URL: ${VITE_API_BASE_URL:-/api/v1}
+      # Dev-server proxy target, as seen from inside the container.
+      VITE_PROXY_TARGET: ${VITE_PROXY_TARGET:-http://backend:8000}
+    volumes:
+      - ./frontend:/app
+      # Keep Linux node_modules in a container volume, not on the host.
+      - frontend_node_modules:/app/node_modules
+    ports:
+      - "${FRONTEND_PORT:-5173}:5173"
+    depends_on:
+      backend:
+        condition: service_healthy
+
 volumes:
+  frontend_node_modules:
   pgdata:
