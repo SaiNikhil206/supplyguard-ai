@@ -115,11 +115,16 @@
 
 | Date | Commit | Member | Task | Status | Subject |
 |---|---|---|---|---|---|
+| 2026-12-28 | 9de68b3 | uday | U-10 | review | merge: U-10 Approved-action execution process (auto-merge) |
+| 2026-12-28 | b4290c3 | uday | U-10 | review | feat(boomi): move subscriber + N-08 to SG-Gateway-Test, free the BIMBA slots |
+| 2026-12-28 | 7be8fd1 | roop | R-24 | in-progress | fix(portal): tab deep links and role-aware wording for My work |
+| 2026-12-28 | 8321aa9 | roop | R-24 | in-progress | fix(frontend): finish the empty-state sweep and keep focus in saved views |
 | 2026-12-28 | 4f8d373 | uday | U-10 | review | merge: U-10 Approved-action execution process (auto-merge) |
 | 2026-12-28 | 3d58047 | uday | U-10 | review | chore(tasks): U-10, U-11, U-12 to review |
 | 2026-12-28 | f800f54 | uday | U-11 | in-progress | feat(workflow): sweep to re-dispatch stuck RUNNING executions + no-secrets-in-logs test |
 | 2026-12-28 | afcbfbf | uday | U-12 | in-progress | feat(deploy): compose with frontend + mock-erp, deploy README, render.yaml, INSTALL |
 | 2026-12-28 | 3c96f53 | roop | R-25 | in-progress | fix(suppliers): correct Supplier 360 wording from review |
+| 2026-12-28 | cce3b6d | roop | R-34 | in-progress | merge: R-34 approvals mock parity into the task branch |
 | 2026-12-28 | 9e87e31 | roop | R-24 | in-progress | feat(frontend): saved views and next actions on empty states |
 | 2026-12-28 | 51cc918 | roop | R-34 | in-progress | fix(mocks): block decisions on unsupported options like the backend |
 | 2026-12-28 | f7f309a | roop | R-34 | in-progress | merge: R-34 approval review fixes into the task branch |
@@ -130,8 +135,3 @@
 | 2026-12-27 | eaf0ff3 | roop | R-34 | in-progress | fix(frontend): decision wording, cap fallback and table row heights (R-34) |
 | 2026-12-27 | 708d62e | roop | R-34 | in-progress | fix(frontend): honest What-if headline, reconciliation wording and missing tests (R-34) |
 | 2026-12-27 | 2aa851f | roop | R-34 | in-progress | fix(frontend): keep the audit filters on one row, dates together (R-34) |
-| 2026-12-27 | 09690cb | roop | R-24 | in-progress | test(nav): account for the My work nav item |
-| 2026-12-27 | ec29510 | roop | R-34 | in-progress | fix(mocks): report missing single-source and delay inputs like the backend |
-| 2026-12-27 | 504de07 | roop | R-34 | in-progress | fix(frontend): filter row, readable audit details, chart labels and card heights from the screenshots (R-34) |
-| 2026-12-27 | 16fded0 | roop | R-25 | in-progress | refactor(suppliers): move non-component exports, reword the audit line |
-| 2026-12-27 | 7b3dc1b | roop | R-34 | in-progress | fix(frontend): checkbox targets, phone wrapping on Profile, Recommendations and Reconciliation (R-34) |
