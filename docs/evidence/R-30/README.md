@@ -13,10 +13,14 @@ Measured at 1366, 1440, 1920 and 2560 on 22 routes.
 | Supplier detail (pre-R-25) | Disruption history | 115 | stretched to the height of Risk score |
 | What-if | No simulation yet | 205 | empty state centred beside the form |
 | AI Usage, Billing | Credits this period | 91 | ring centred, card as tall as Invoices |
-| Approvals | one card | 61 | equal-height columns |
 | Profile | Personal details | 58 | equal to the right-hand column |
 
-The same five appear at the other widths. None was changed: each is a card stretched to its neighbour, which the v4 page rules ask for ("cards in one row end at the same height and are filled"), so the two rules conflict and need a design decision.
+The same four appear at the other widths. The v4 page rules ask for cards in one row to end at the same height **and be filled**, so a stretched card with blank space fails:
+
+- **Open, not fixed:** Supplier detail (Disruption history) and Profile (Personal details) are real misses.
+- **For Roop to decide:** What-if and Billing centre their content in the space, which may be intended.
+
+An earlier run also listed a card on Approvals; it was the comment box, which the script had not treated as content. Re-run at all four widths: no gap there.
 
 **Header: consistent** on 21 of 22 routes: shared `PageHeader`, 28px/600 title, 15px description, 32 px left. Exceptions: the risk case page has its own case header (by design), Profile is a centred narrow column (80 px).
 

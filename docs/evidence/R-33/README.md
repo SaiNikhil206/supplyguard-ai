@@ -12,4 +12,6 @@ Tree: `roop/R-34-visual-excellence--closeout` (collaboration with R-24 merged; R
 | Group collapses; pin and V2 choice survive reload | pass at 1366 and 1440 |
 | Rail fly-outs by keyboard | pass: Enter opens and focuses the first link, Escape returns to the group button |
 
+axe (WCAG 2.0 to 2.2 A and AA tags) with V2 on, expanded and collapsed, on the Overview: no violations, including the account card.
+
 Mock badge counts were seen as dots on the rail; their numbers were not checked.
