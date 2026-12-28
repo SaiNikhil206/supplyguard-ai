@@ -24,3 +24,11 @@ The one axe finding is the shared header's user menu button (R-34 app shell), no
 
 - Vitest, the 9 test files that touch the supplier pages: 97 tests passed (on the merged tree).
 - Real backend on SQLite, `GET /api/v1/suppliers/SUP-1001`: own tenant 200, another tenant 404, unknown id `SUP-999999` 404, with the same `NOT_FOUND` body.
+
+## Real backend, merged tree (SQLite, seeded TEN-ACME, admin)
+
+| Route | runs | horizontal overflow | console / HTTP errors | blank or crashed | axe violations | result |
+|---|---|---|---|---|---|---|
+| supplier-360 | 10 | 0 | 0 | 0 | label-content-name-mismatch (user menu) x8 | pass, axe open |
+
+First supplier in the list (60 seeded). The page states what is missing: insufficient evidence for a risk score, quality pass not available, no disruptions, no linked risk case. Picture: `screens/real-supplier-360-1440-light.jpg`.
