@@ -3,7 +3,9 @@ import { ArrowLeftRight, CircleHelp, Crown, Database, Sparkles, TriangleAlert } 
 import { Badge, EvidenceTag, Money } from '@/components/ui';
 import { cn } from '@/lib/utils';
 import type { EvidenceRef, Recommendation } from '@/api/types';
-import { OPTION_TYPE_LABEL, daysLabel, describeAction, isRecommended, isUnsupported } from './format';
+import { unsupportedReason } from '@/features/approvals/format';
+import { plainText } from '@/lib/caseText';
+import { OPTION_TYPE_LABEL, daysLabel, describeAction, isRecommended } from './format';
 
 function Metric({ label, children, large }: { label: string; children: ReactNode; large?: boolean }) {
   return (
@@ -73,17 +75,16 @@ function Evidence({ items }: { items: EvidenceRef[] }) {
 }
 
 /** Why an option cannot be approved, in full contrast. */
-function Blocked({ gaps }: { gaps: string[] }) {
+function Blocked({ reasons }: { reasons: string[] }) {
   return (
     <div role="note" className="flex gap-2.5 rounded-md border border-warning-line bg-warning-soft px-3 py-2.5 text-13">
       <TriangleAlert aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
       <div className="min-w-0">
         <p className="font-semibold">Cannot be approved yet</p>
         <ul>
-          {gaps.map((g) => (
-            <li key={g} className="break-words">
-              <EvidenceTag kind="MISSING_DATA" iconOnly className="sr-only" />
-              {g}
+          {reasons.map((r) => (
+            <li key={r} className="break-words">
+              {plainText(r)}
             </li>
           ))}
         </ul>
@@ -92,8 +93,32 @@ function Blocked({ gaps }: { gaps: string[] }) {
   );
 }
 
+/** Data the estimate was made without. A warning only: it does not block approval. */
+function Gaps({ items }: { items: string[] }) {
+  if (items.length === 0) return null;
+  return (
+    <section>
+      <h4 className="flex items-center gap-1.5 text-13 font-medium text-muted">
+        <TriangleAlert aria-hidden="true" className="h-4 w-4 shrink-0 text-warning" />
+        Data gaps
+      </h4>
+      <ul className="mt-2 space-y-1">
+        {items.map((g) => (
+          <li key={g} className="flex gap-2.5">
+            <EvidenceTag kind="MISSING_DATA" iconOnly className="mt-0.5" />
+            <span className="min-w-0 break-words">{plainText(g)}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export function OptionCard({ rec, className }: { rec: Recommendation; className?: string }) {
-  const unsupported = isUnsupported(rec);
+  const blocked = unsupportedReason(rec) !== null;
+  const reasons = rec.unsupported_reasons?.length
+    ? rec.unsupported_reasons.map((r) => r.message)
+    : ['The data does not support an estimate for this option.'];
   const top = isRecommended(rec);
   const label = OPTION_TYPE_LABEL[rec.option_type];
 
@@ -166,6 +191,7 @@ export function OptionCard({ rec, className }: { rec: Recommendation; className?
         <div className="grid flex-1 gap-x-8 gap-y-5 px-5 pb-4 pt-4 text-sm lg:grid-cols-2">
           <div className="min-w-0 space-y-5">
             {metrics}
+            <Gaps items={rec.data_gaps} />
             {steps}
           </div>
           <div className="min-w-0 space-y-5">
@@ -177,7 +203,8 @@ export function OptionCard({ rec, className }: { rec: Recommendation; className?
       ) : (
         <div className="flex-1 space-y-4 px-5 pb-4 pt-4 text-sm">
           {metrics}
-          {unsupported && <Blocked gaps={rec.data_gaps} />}
+          {blocked && <Blocked reasons={reasons} />}
+          <Gaps items={rec.data_gaps} />
           {steps}
           {tradeOffs}
         </div>

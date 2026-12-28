@@ -1,4 +1,5 @@
 import type { Money, OptionType, Recommendation } from '@/api/types';
+import { unsupportedReason } from '@/features/approvals/format';
 import { formatDate } from '@/features/risk/detail/format';
 
 export const OPTION_TYPE_LABEL: Record<OptionType, string> = {
@@ -27,14 +28,6 @@ export function describeAction(rec: Pick<Recommendation, 'option_type' | 'propos
   }
 }
 
-/**
- * The Recommendation type has no status field (CONTRACTS section 6), so an option
- * is treated as "not supported by data" when it lists any data_gaps.
- */
-export function isUnsupported(rec: Pick<Recommendation, 'data_gaps'>): boolean {
-  return rec.data_gaps.length > 0;
-}
-
 export function moneyNumber(m: Money | null): number | null {
   if (!m) return null;
   const n = Number(m.amount);
@@ -60,7 +53,7 @@ export function latestRound(recs: Recommendation[]): Recommendation[] {
   return recs.filter((r) => (r.round ?? 1) === round).sort((a, b) => a.rank - b.rank);
 }
 
-/** The option to call "Recommended": the first one, unless it has gaps or was turned down. */
+/** The option to call "Recommended": the first one, unless it cannot be approved or was turned down. */
 export function isRecommended(r: Recommendation): boolean {
-  return r.rank === 1 && !isUnsupported(r) && r.status !== 'REJECTED' && r.status !== 'CHANGES_REQUESTED';
+  return r.rank === 1 && !unsupportedReason(r) && r.status !== 'REJECTED' && r.status !== 'CHANGES_REQUESTED';
 }

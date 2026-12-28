@@ -109,4 +109,33 @@ describe('AI Recommendations', () => {
     await userEvent.selectOptions(await screen.findByRole('combobox', { name: 'Case' }), 'RC-000046');
     await waitFor(() => expect(router.state.location.search).toBe('?case=RC-000046'));
   });
+
+  it('warns about data gaps but blocks only what the backend marks unsupported', async () => {
+    const [first] = riskCaseDetail45.recommendations;
+    const gappy = { ...first, data_gaps: ['Capacity of SUP-1003 is not confirmed'] };
+    const refused = {
+      ...first,
+      id: 'REC-REFUSED',
+      rank: 2,
+      unsupported: true,
+      unsupported_reasons: [{ code: 'MISSING_DATA', message: 'The supplier is not qualified for this item.' }],
+      data_gaps: [],
+    };
+    server.use(
+      http.get('*/api/v1/risk-cases/RC-000045', () =>
+        HttpResponse.json({ ...riskCaseDetail45, recommendations: [gappy, refused] }),
+      ),
+    );
+    renderWithProviders({ path: '/recommendations?case=RC-000045' });
+    const [top, blocked] = await screen.findAllByRole('article');
+    expect(within(top).getByText('Recommended')).toBeInTheDocument();
+    expect(within(top).getByText('Capacity of SUP-1003 is not confirmed')).toBeInTheDocument();
+    expect(within(top).queryByText('Cannot be approved yet')).not.toBeInTheDocument();
+    expect(within(blocked).getByText('Cannot be approved yet')).toBeInTheDocument();
+    expect(within(blocked).getByText('The supplier is not qualified for this item.')).toBeInTheDocument();
+    const table = screen.getByRole('table', { name: /comparison/i });
+    expect(within(table).getByText('1 missing')).toBeInTheDocument();
+    expect(within(table).getByText('Cannot be approved')).toBeInTheDocument();
+    expect(within(table).queryByText('Complete')).not.toBeInTheDocument();
+  });
 });

@@ -58,6 +58,20 @@ describe('Approval Center', () => {
     expect(await screen.findByRole('radio', { name: /Alternate supplier.*No action details/ })).toBeInTheDocument();
   });
 
+  it('offers only the pending options of the latest round', async () => {
+    const [first] = riskCaseDetail45.recommendations;
+    const recommendations = [
+      { ...first, id: 'REC-OLD', round: 1 },
+      { ...first, id: 'REC-TURNED-DOWN', round: 2, status: 'CHANGES_REQUESTED' as const },
+      { ...first, id: 'REC-NEW', rank: 2, round: 2 },
+    ];
+    server.use(http.get('*/api/v1/risk-cases/RC-000045', () => HttpResponse.json({ ...riskCaseDetail45, recommendations })));
+    await loginAs('manager');
+    open();
+    expect(await screen.findByRole('radio', { name: /REC-NEW/ })).toBeChecked();
+    expect(screen.getAllByRole('radio')).toHaveLength(1);
+  });
+
   it('tells a viewer once why there is nothing to decide', async () => {
     await loginAs('viewer');
     open();
