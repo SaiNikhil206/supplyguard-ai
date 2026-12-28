@@ -89,11 +89,11 @@
 ## Where each member left off
 
 ### Roop
-- **Last updated:** 2026-12-28 (R-34 moved to review)
-- **Current task:** R-34 Visual excellence (`review`); R-24 and R-25 (`in-progress`) next
-- **Branch:** `roop/R-34-visual-excellence`; also `roop/R-24-my-work`, `roop/R-25-supplier-360`
-- **Where I left off:** Approvals fixes merged (Opus review APPROVE, Approve-only block on options without an estimate). R-34 set to `review` for auto-merge. R-24 part 1 and R-25 Supplier 360 have reviewer APPROVE and passed the browser smoke test on a local combined tree. The measured screen pass is finishing in `r34-admin-r3` (`--measured`, `--evidence` branches).
-- **Next step:** confirm the auto-merge, then sync R-24 and R-25 with `collaboration` and move them to `review` one at a time; merge `--measured` and the evidence branches when that session reports.
+- **Last updated:** 2026-12-28 (R-34 and R-24 landed at `review`)
+- **Current task:** R-25 Supplier 360 (`in-progress`); R-34 and R-24 are `review`
+- **Branch:** `roop/R-25-supplier-360`; close-out on `roop/R-34-visual-excellence--closeout`
+- **Where I left off:** R-34 (with screen-pass fixes and `docs/evidence/R-34/`) and R-24 (with `docs/evidence/R-24/`) are merged into `collaboration`. R-25 page is reviewed and has evidence on `roop/R-25-supplier-360--evidence`; its screenshot baseline diff is not done because `@playwright/test` is not installed. `r34-admin-r3` was sent the close-out: two WCAG 2.5.3 label findings, ISO dates on My work, and the browser checks missing for R-24 and R-29 to R-33 (start not confirmed).
+- **Next step:** Roop decides how to finish R-25 (install `@playwright/test` for the baseline, or land without it); then merge `--closeout`, tick proven boxes, set R-29 to R-33 status, delete `docs/design/r34/`.
 - **Blockers:**
 
 ### Nikhil
@@ -116,7 +116,12 @@
 
 | Date | Commit | Member | Task | Status | Subject |
 |---|---|---|---|---|---|
+| 2026-12-28 | 9aca7ad | roop | R-34 | review | merge: R-34 Visual excellence - design system v4 and page polish (auto-merge) |
+| 2026-12-28 | e74cb53 | roop | R-34 | review | chore(tasks): handoff R-34 - R-34 and R-24 landed at review |
+| 2026-12-28 | 23a7e22 | roop | R-24 | review | merge: R-24 My work inbox, saved views, guided empty states (auto-merge) |
+| 2026-12-28 | e83d180 | roop | R-24 | review | chore(tasks): move R-24 to review |
 | 2026-12-28 | 99148bc | roop | R-24 | in-progress | merge: R-24 screen-check evidence |
+| 2026-12-28 | 53e1213 | roop | R-34 | review | merge: R-34 Visual excellence - design system v4 and page polish (auto-merge) |
 | 2026-12-28 | c4bb681 | roop | R-34 | review | merge: R-34 measured screen pass, evidence and small fixes |
 | 2026-12-28 | a99842b | roop | R-24 | in-progress | chore(sync): merge collaboration into roop/R-24-my-work |
 | 2026-12-28 | 8784299 | nikhil | N-20 | review | merge: N-20 ERP inside Django (no mock-erp at runtime) (auto-merge) |
@@ -131,8 +136,3 @@
 | 2026-12-28 | aac6198 | nikhil | N-08 | review | merge: N-08 Boomi correlation + impact orchestration process (auto-merge) |
 | 2026-12-28 | f08f72d | nikhil | N-08 | review | docs(boomi): set N-08 to review and record the approval rehearsal |
 | 2026-12-28 | c41ec83 | uday | U-10 | review | merge: U-10 Approved-action execution process (auto-merge) |
-| 2026-12-28 | 27d3177 | uday | U-10 | review | chore(tasks): handoff 2026-12-28 - N-08 move done, rehearsal passed, S-04 fixes |
-| 2026-12-28 | 24d735a | roop | R-34 | review | merge: R-34 Visual excellence - design system v4 and page polish (auto-merge) |
-| 2026-12-28 | 8d469aa | roop | R-34 | review | chore(tasks): move R-34 to review |
-| 2026-12-28 | 8b9e2fb | roop | R-34 | in-progress | merge: R-34 approvals review fixes into the task branch |
-| 2026-12-28 | d7203c5 | roop | R-34 | in-progress | fix(frontend): preselect an option that can still be decided (R-34) |
