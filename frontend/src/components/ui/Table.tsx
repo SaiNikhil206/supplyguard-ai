@@ -35,7 +35,8 @@ export function Table({ className, density = 'comfortable', stickyHeader = false
     const el = wrapRef.current;
     if (!el) return;
     const check = () => {
-      setOverflows(el.scrollWidth > el.clientWidth + 1);
+      // Either direction: a sticky-header table capped in height scrolls down, and keyboard users must reach that too.
+      setOverflows(el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1);
       const left = el.scrollLeft > 1;
       const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 1;
       setEdge(left && right ? 'both' : left ? 'left' : right ? 'right' : undefined);
