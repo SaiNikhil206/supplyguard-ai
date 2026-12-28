@@ -9,12 +9,16 @@
 
 ## Handoff
 <!-- Overwrite this block at the end of EVERY session (run /handoff). Newest state only; history goes to progress/SESSION_LOG.md -->
-- **Last updated:** 2026-12-23 (R-34 pilot built, waiting for Roop's approval)
-- **Current task:** R-34 Visual excellence (`in-progress`)
-- **Branch:** `roop/R-34-visual-excellence`
-- **Where I left off:** Design system v4, shared components, new app shell and Overview (pilot, five rounds) are merged into the task branch. Every page was tried against the real backend with seed data (throwaway SQLite copy); the faults this showed in the shell and the Overview are fixed (currency of a USD company, styled error page, ERP status only for admins). Faults on other pages are listed in `docs/design/r34/PAGES.md`. Those pages have the new colours, fonts and shared parts but are not restyled yet.
-- **Next step:** when Roop approves the pilot, start the two page sessions `--risk` and `--suppliers-admin` with `docs/design/r34/PAGES.md` as their brief.
-- **Blockers:** Roop: approve the pilot; decide whether a rejected case counts as open (contract s7 and backend: yes; frontend: no, so the Overview shows two different numbers). Items for Nikhil and Uday from 1 Dec (S-06 contracts, U-12 hosting) were not rechecked.
+- **Last updated:** 2026-12-28 (R-34, R-24, R-25 built; landing checks running)
+- **Current task:** R-34 Visual excellence (`in-progress`); R-24 and R-25 (`in-progress`) wait for R-34 to land
+- **Branch:** `roop/R-34-visual-excellence`; also `roop/R-24-my-work`, `roop/R-25-supplier-360`
+- **Where I left off:** R-34 round 3 (risk, admin, mock parity) is merged into the R-34 branch and pushed; CI was green on it. R-24 part 1 (`GET /me/work-items`, My work page, saved views) has reviewer APPROVE. R-25 Supplier 360 page has reviewer APPROVE (screenshot baseline not done). Lint, typecheck, build, backend ruff and pytest passed on a local combination of the three; all 74 Vitest files passed one at a time (the full Vitest run hangs on this machine). Still running: Opus review of the R-34 approvals changes, and a browser smoke test plus measured screen pass in the `r34-admin-r3` session.
+- **Next step:** when the review says APPROVE and the smoke test is clean, set R-34 to `review`, push, confirm auto-merge; then sync R-24 and R-25 and move them to `review` one at a time. The width/dark/axe matrix, evidence screenshots, contrast test and deleting `docs/design/r34/` gate `done`, not `review`.
+- **Blockers:**
+  - Nikhil + Uday: `CONTRACTS.md` sign-off for R-16, R-18, R-23, R-28, and for `GET /me/work-items` (not in the contract; uses `me.read` instead of the proposed `me.work_items.read`).
+  - Roop: acknowledge CONTRACTS 0.6 (Uday, `GET /internal/executions/{id}/`); decide whether Reject / Request changes should work for options with no lead time or cost estimate (UI blocks them, backend accepts).
+  - Product gaps: `/admin/risk-weights` has no backend route (Uday/Nikhil); a supplier with no lifecycle row is returned as ACTIVE (`backend/apps/lifecycle/views.py`, Nikhil); alerts are always empty (no alert model); scorecard cost variance is hardcoded.
+
 ---
 
 ### R-01: Frontend scaffold + design system
@@ -293,7 +297,7 @@
 
 
 ### R-24: My work inbox, saved views, guided empty states
-- **Status:** todo
+- **Status:** in-progress
 - **Sprint:** S5 (15-20 Dec) | **Est:** 2.5d | **Depends:** R-22, R-23 (shell), N-16 (documents, for the expiry feed)
 - **Branch:** `roop/R-24-my-work`
 - **Model hint:** sonnet / medium
@@ -313,7 +317,7 @@
 
 
 ### R-25: Supplier 360 page and visual regression baseline
-- **Status:** todo
+- **Status:** in-progress
 - **Sprint:** S5 (15-20 Dec) | **Est:** 14h (FR-22 8 h, NFR-09 6 h) | **Depends:** R-20
 - **Priority:** Should; first Should to drop at the 10 Dec freeze
 - **Branch:** `roop/R-25-supplier-360`
