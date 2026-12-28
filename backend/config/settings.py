@@ -29,7 +29,25 @@ SECRET_KEY = env("SECRET_KEY", default="") or ("dev-insecure-secret-key" if DEBU
 if not SECRET_KEY:
     raise ImproperlyConfigured("SECRET_KEY must be set when DEBUG is off.")
 
+# The two dev keys are published in this repo (.env.example, the DEBUG fallback above): never
+# acceptable when DEBUG is off.
+_PUBLISHED_DEV_KEYS = {"dev-insecure-secret-key", "change-me-to-a-long-random-string"}
+if not DEBUG and SECRET_KEY in _PUBLISHED_DEV_KEYS:
+    raise ImproperlyConfigured("SECRET_KEY is a publicly known dev value; set a real secret.")
+
 ALLOWED_HOSTS = env("ALLOWED_HOSTS")
+
+# --- HTTPS hardening (only when DEBUG is off; Render/Vercel terminate TLS in front of Django) --
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SECURE_SSL_REDIRECT = env.bool("SECURE_SSL_REDIRECT", default=True)
+    SECURE_REDIRECT_EXEMPT = [r"^api/health$"]  # container healthcheck uses plain http
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = (
+        env.int("SECURE_HSTS_SECONDS", default=31536000) if SECURE_SSL_REDIRECT else 0
+    )
+    CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])
 
 # --- Applications -----------------------------------------------------------------------
 # One shell per bounded area so teammates can add models/views without editing settings.
