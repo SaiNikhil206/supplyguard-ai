@@ -20,10 +20,11 @@ from . import boomi, erp
 from .callback_serializers import (
     ExecutionResultRequestSerializer,
     ExecutionResultResponseSerializer,
+    ExecutionVerifyResponseSerializer,
     RiskCaseCreatedSerializer,
     RiskCaseRequestSerializer,
 )
-from .executions import apply_execution_result
+from .executions import apply_execution_result, execution_verification
 from .risk_cases import create_risk_case_from_snapshot
 from .serializers import (
     ErpStatusSerializer,
@@ -275,3 +276,18 @@ class ExecutionResultView(APIView):
             _tenant(request), execution_id, serializer.validated_data, actor=request.user
         )
         return Response(result.body, status=result.http_status)
+
+
+class ExecutionVerifyView(APIView):
+    """Boomi re-checks an execution (tenant-bound SYSTEM key) before it writes to the ERP."""
+
+    permission_key = "internal.execution-verify"
+    throttle_classes = [CredentialScopedThrottle]
+    throttle_scope = "execution_verify"
+
+    @extend_schema(
+        summary="Read-only verification of an execution for Boomi (404 for foreign/unknown ids)",
+        responses={200: ExecutionVerifyResponseSerializer},
+    )
+    def get(self, request, execution_id):
+        return Response(execution_verification(_tenant(request), execution_id))

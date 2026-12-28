@@ -1,0 +1,68 @@
+# Render Blueprint for SupplyGuard AI (backend + managed Postgres + mock-erp).
+# UNTESTED: written without a Render account. Expect small fixes on the first apply.
+# Secrets are never in this file: `sync: false` = you type the value in the Render dashboard,
+# `generateValue` = Render creates it, `fromDatabase` = taken from the database.
+# The frontend is NOT here: it goes to Vercel (frontend/vercel.json), see deploy/README.md.
+databases:
+  - name: supplyguard-db
+    databaseName: supplyguard
+    user: supplyguard
+    postgresMajorVersion: "16"
+    plan: free              # free Postgres expires after 30 days: use a paid plan for the demo month
+    ipAllowList: []         # internal connection only
+
+services:
+  - type: web
+    name: supplyguard-backend
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .        # repo root: the image copies backend/ and ai/schemas
+    plan: free
+    healthCheckPath: /api/health
+    # Same gunicorn flags as backend/Dockerfile; Render supplies $PORT. Free plan has no
+    # preDeployCommand, so migrate on start. Keep --timeout above BOOMI_EXECUTE_TIMEOUT + 10.
+    dockerCommand: sh -c "python manage.py migrate --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 3 --worker-class gthread --threads 4 --timeout 90"
+    envVars:
+      - key: DEBUG
+        value: "False"
+      - key: SECRET_KEY
+        sync: false             # long random string (python -c "import secrets;print(secrets.token_urlsafe(50))")
+      - key: DATABASE_URL
+        fromDatabase:
+          name: supplyguard-db
+          property: connectionString
+      - key: ALLOWED_HOSTS
+        sync: false             # your backend host, e.g. supplyguard-backend.onrender.com
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false             # the Vercel URL, e.g. https://supplyguard.vercel.app
+      - key: NUM_PROXIES
+        value: "1"              # Render's proxy sets X-Forwarded-For (throttles, failed-key counters)
+      - key: LOG_LEVEL
+        value: INFO
+      - key: ERP_PROVIDER
+        value: django           # the ERP is Django's own tables; mock-erp is optional
+      - key: AGENT_BACKEND
+        value: mock             # demo agents; set claude / boomi only with the keys below
+      - key: BOOMI_BASE_URL
+        sync: false
+      - key: BOOMI_API_KEY
+        sync: false
+      - key: BOOMI_EXECUTE_API_KEY
+        sync: false
+      - key: DEMO_USER_PASSWORD
+        sync: false
+
+  - type: web
+    name: supplyguard-mock-erp
+    runtime: docker
+    dockerfilePath: ./mock-erp/Dockerfile
+    dockerContext: .        # repo root: the image copies data/seed
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: "8081"
+      - key: MOCK_ERP_API_KEY
+        generateValue: true  # read it in the dashboard and copy it to the backend as ERP_API_KEY
+      - key: MOCK_ERP_ENABLE_TEST_ENDPOINTS
+        value: "false"
