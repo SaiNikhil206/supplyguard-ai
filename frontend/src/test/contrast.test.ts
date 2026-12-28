@@ -56,6 +56,11 @@ const TEXT_PAIRS: [string, string][] = [
   ['sidebar-muted', 'sidebar'],
   ['on-danger', 'danger-fill'],
   ['on-warning', 'warning-fill'],
+  // The hero card is a gradient: its text has to pass on both ends.
+  ...['hero-foreground', 'hero-muted', 'hero-line', 'hero-warn'].flatMap((t): [string, string][] => [
+    [t, 'hero-from'],
+    [t, 'hero-to'],
+  ]),
   ...['success', 'warning', 'danger', 'info', 'high'].flatMap((t): [string, string][] => [
     [t, `${t}-soft`],
     [t, 'card'],
@@ -68,6 +73,9 @@ describe.each([[':root'], ['.dark']])('contrast tokens in %s', (scope) => {
   it('input border on card and page >= 3:1 (WCAG 1.4.11)', () => {
     expect(ratio(scope, 'input', 'card')).toBeGreaterThanOrEqual(3);
     expect(ratio(scope, 'input', 'background')).toBeGreaterThanOrEqual(3);
+  });
+  it('chart series >= 3:1 on card (WCAG 1.4.11)', () => {
+    for (const n of [1, 2, 3, 4]) expect(ratio(scope, `chart-${n}`, 'card'), `chart-${n}`).toBeGreaterThanOrEqual(3);
   });
   it('focus ring visible on card and background >= 3:1 (WCAG 1.4.11 / 2.4.11)', () => {
     expect(ratio(scope, 'ring', 'card')).toBeGreaterThanOrEqual(3);
