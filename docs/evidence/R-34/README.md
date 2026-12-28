@@ -119,3 +119,10 @@ The script also lists the case-number links on Risk (69x16). `RowLink` stretches
 ## Tests on this branch
 
 Full Vitest (`--maxWorkers=2`): 70 files, 738 tests passed. Typecheck, lint and `npm run build` passed. `python scripts/run_checks.py` was not run (only the frontend steps, one by one).
+
+## Close-out (`--closeout`)
+
+The two WCAG 2.5.3 findings above are fixed: the user menu button is named "name, company, role, user menu" and its initials are drawn by CSS; the severity filter is named by its own text (label and count). axe re-run on login, overview and risk at 375 and 1440, light and dark: neither finding appears. The impact tree finding (intended tree pattern) is unchanged; the other routes were not re-run after the last change to the badge.
+
+Vitest 73 files / 782 tests passed before the badge change; the 10 shell, tour and auth files (105 tests) passed after it. Typecheck, lint and build pass.
+
