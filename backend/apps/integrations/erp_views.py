@@ -7,6 +7,7 @@ read). Rows of another tenant are 404. docs/CONTRACTS.md section 5.
 
 from __future__ import annotations
 
+import logging
 import time
 import uuid
 
@@ -18,9 +19,40 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.authentication import ApiKeyAuthentication
+from apps.core.models import PurchaseOrder, Supplier
 
 from . import erp_store as store
 from .erp_store import ErpApiError
+
+logger = logging.getLogger(__name__)
+CROSS_TENANT_ACTION = "security.cross_tenant_denied"  # same action name as apps.core.tenancy
+
+
+def _audit_cross_tenant(request, target: tuple[str, str]) -> None:
+    """Audit a denied cross-tenant attempt; never log secrets or the request body."""
+    try:
+        from apps.audit import record
+
+        record(
+            "SYSTEM",
+            CROSS_TENANT_ACTION,
+            (target[0], str(target[1])[:100]),
+            tenant=getattr(request, "tenant", None),
+            data={"path": request.path, "method": request.method},
+        )
+    except Exception:  # an audit failure must never change the answer
+        logger.exception("audit write failed for %s", CROSS_TENANT_ACTION)
+
+
+def _audit_if_foreign(request, model, erp_id: str) -> None:
+    """Called after a 404: audit only when the id exists in ANOTHER tenant."""
+    tenant = getattr(request, "tenant", None)
+    try:
+        foreign = model._base_manager.filter(erp_id=erp_id).exclude(tenant=tenant).exists()
+    except Exception:
+        return
+    if foreign:
+        _audit_cross_tenant(request, (model.__name__, erp_id))
 
 
 def _validation(message: str, errors=None) -> ErpApiError:
@@ -36,6 +68,7 @@ def _tenant_id(request) -> str:
         raise _validation("X-Tenant-ID is malformed", [{"loc": ["header", "x-tenant-id"]}])
     tenant = getattr(request, "tenant", None)
     if tenant is None or value != tenant.pk:
+        _audit_cross_tenant(request, ("Tenant", value))
         raise PermissionDenied("X-Tenant-ID does not match the tenant of this API key.")
     return value
 
@@ -91,7 +124,12 @@ class _ErpView(APIView):
 class SupplierView(_ErpView):
     @extend_schema(summary="ERP: one supplier of the tenant", responses={200: dict})
     def get(self, request, supplier_id):
-        return Response(store.get_supplier(_tenant_id(request), supplier_id))
+        try:
+            return Response(store.get_supplier(_tenant_id(request), supplier_id))
+        except ErpApiError as exc:
+            if exc.code == "NOT_FOUND":
+                _audit_if_foreign(request._request, Supplier, supplier_id)
+            raise
 
 
 class PurchaseOrderListView(_ErpView):
@@ -134,7 +172,12 @@ class PurchaseOrderView(_ErpView):
         responses={200: dict},
     )
     def get(self, request, po_id):
-        return Response(store.get_po(_tenant_id(request), po_id))
+        try:
+            return Response(store.get_po(_tenant_id(request), po_id))
+        except ErpApiError as exc:
+            if exc.code == "NOT_FOUND":
+                _audit_if_foreign(request._request, PurchaseOrder, po_id)
+            raise
 
     @extend_schema(
         summary="ERP: change a purchase order (reschedule, reassign or split); idempotent",
@@ -203,9 +246,14 @@ class PurchaseOrderView(_ErpView):
                 )
             if mode == "timeout":  # hang, THEN apply: the caller times out, the write still lands
                 time.sleep(delay if delay is not None else store.CHAOS_DEFAULT_DELAY)
-        result = store.apply_change(
-            request.tenant, po_id, change, key, correlation_id=str(cid), actor="SYSTEM"
-        )
+        try:
+            result = store.apply_change(
+                request.tenant, po_id, change, key, correlation_id=str(cid), actor="SYSTEM"
+            )
+        except ErpApiError as exc:
+            if exc.code == "NOT_FOUND":
+                _audit_if_foreign(request._request, PurchaseOrder, po_id)
+            raise
         self.log_extra["write_applied"] = result.status == 200 and not result.replayed
         self.log_extra["replayed"] = result.replayed
         headers = {"Idempotent-Replayed": "true"} if result.replayed else None
