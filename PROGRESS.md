@@ -40,7 +40,7 @@
 | N-05 | Supplier Risk Analyst agent (Agentstudio) | Nikhil | S2 (1-4 Dec) | done | 3/3 | 463571d |
 | N-06 | Recovery Planning agent (Agentstudio) | Nikhil | S2 (3-6 Dec) | done | 3/3 | cd470cf |
 | N-07 | Agent output validator + persistence | Nikhil | S2 (4-7 Dec) | done | 3/3 | a703e67 / 8c73e15 / 2188bec |
-| N-08 | Boomi correlation + impact orchestration process | Nikhil | S2 (3-7 Dec) | in-progress ⚠ overdue | 0/2 | - |
+| N-08 | Boomi correlation + impact orchestration process | Nikhil | S2 (3-7 Dec) | in-progress ⚠ overdue | 2/2 | - |
 | N-09 | Agent invocation wiring + offline fallback | Nikhil | S2-S3 (6-10 Dec) | done | 2/2 | e3c56e3 |
 | R-03 | Executive Overview + Supplier Intelligence screens | Roop | S2 (1-5 Dec) | done | 1/1 | `roop/R-04-risk-center` (wire session, 2026-11-25; run against real Django, sqlite + `load_seed --demo-users`, `VITE_API_MOCK=false`) |
 | R-04 | Risk Command Center + case detail | Roop | S2-S3 (4-10 Dec) | done | 1/2 | collaboration (R-04 wired to real API, live-checked 2026-11-27) |
@@ -96,12 +96,12 @@
 - **Blockers:** S-06 (Nikhil + Uday): contracts and endpoints for lifecycle (g), AI usage/billing/limits/capabilities (e, h), ERP status (a, h) - mock shapes in `frontend/src/mocks/handlers/` are the proposal; real endpoints must 403 non-admins. Uday: `PATCH /me` (+ phone, job_title, notifications), retry endpoint, U-10, U-11, U-12 hosting. Nikhil: N-08, N-14, BRD:37. Team: agent hub removed from UI (tell Nikhil + Uday). Nikhil's laptop showed the old UI: he must be on `collaboration` (main is still 19 Nov), `npm install`, clear `node_modules/.vite`, unregister the MSW service worker.
 
 ### Nikhil
-- **Last updated:** 2026-12-28 (N-08 deployed runs on SG-Gateway-Test recorded)
+- **Last updated:** 2026-12-28 (N-08 demo and TC-03 runs recorded; both acceptance boxes ticked)
 - **Current task:** N-08 `in-progress`
 - **Branch:** `nikhil/N-08-correlation` (docs piece `--retry-results`; advisor merges it)
-- **Where I left off:** N-08 revision 38 runs inside Uday's deployed `SG_Subscribe_Disruption` on `SG-Gateway-Test`: 201, redelivery 200, junk event ignored. About 9 s from publish to 201, over the < 5 s target. Changing N-08 or a `SG_Sub_Get_*` needs a subscriber redeploy.
-- **Next step:** run the SUP-1008 48 h demo scenario through the deployed chain; agree the Django publish timeout with Uday (suggested, not agreed). Acceptance boxes not met yet.
-- **Blockers:** none known for the demo run; Uday's `AGENT_BACKEND` value is not confirmed.
+- **Where I left off:** N-08 revision 38 runs inside Uday's deployed `SG_Subscribe_Disruption` on `SG-Gateway-Test`. Demo and TC-03 passed (publish to 201 about 6 s and 7 s). Stays on mock-erp for the demo, no N-08 change. Changing N-08 or a `SG_Sub_Get_*` needs a subscriber redeploy.
+- **Next step:** Nikhil decides whether N-08 moves to `review` (that triggers the auto-merge). Untested cases: BUILD_SPEC section 12.
+- **Blockers:** none known.
 
 ### Uday
 - **Last updated:** 2026-12-28 (U-10, U-11, U-12 set to review; ERP repoint to Django and the NOT RUN rows of U-10 still open)
@@ -115,6 +115,7 @@
 
 | Date | Commit | Member | Task | Status | Subject |
 |---|---|---|---|---|---|
+| 2026-12-28 | 35cf885 | nikhil | N-08 | in-progress | chore(sync): merge collaboration into nikhil/N-08-correlation |
 | 2026-12-28 | 816d264 | roop | R-34 | in-progress | chore(tasks): record the decision on estimate-less options |
 | 2026-12-28 | cc79415 | nikhil | N-08 | in-progress | docs(boomi): record the 28 Dec N-08 runs on SG-Gateway-Test |
 | 2026-12-28 | bc6549b | roop | R-34 | in-progress | chore(tasks): record the R-34 approvals review verdict |
@@ -134,4 +135,3 @@
 | 2026-12-28 | f7f309a | roop | R-34 | in-progress | merge: R-34 approval review fixes into the task branch |
 | 2026-12-28 | a691d68 | roop | R-34 | in-progress | fix(frontend): block only what the backend blocks; offer only open options (R-34) |
 | 2026-12-27 | 0cc1020 | roop | R-34 | in-progress | merge: R-34 mock-parity into the task branch |
-| 2026-12-27 | 2501507 | roop | R-34 | in-progress | merge: R-34 admin-r3 into the task branch |

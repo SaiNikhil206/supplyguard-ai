@@ -2,7 +2,7 @@
 
 Task N-08: Boomi process `SG_Disruption_Correlate`. Event (from Uday's `SG_Subscribe_Disruption` via a Process Call) -> 4 ERP reads (Process Calls to Uday's `SG_Sub_Get_*` Data Passthrough sub-processes) -> assemble the ERP snapshot -> `POST /api/v1/internal/risk-cases` -> done. Django then creates the case, computes impact and runs the agents.
 
-**Status 2026-12-28: N-08 (revision 38) is deployed on `SG-Gateway-Test` inside `SG_Subscribe_Disruption` and ran there (201, redelivery 200, invalid event ignored). Changing N-08 or any `SG_Sub_Get_*` needs a subscriber redeploy. Not yet tested with the SUP-1008 demo scenario; the simulate-to-case time is over the 5 s target (spec section 12).** History: on 2026-12-01 the spec was verified against Uday's four `SG_Sub_Get_*` exports (spec section 1c), before the N-08 build.
+**Status 2026-12-28: N-08 (revision 38) is deployed on `SG-Gateway-Test` inside `SG_Subscribe_Disruption` and ran there (201, redelivery 200, invalid event ignored). Changing N-08 or any `SG_Sub_Get_*` needs a subscriber redeploy. The SUP-1008 demo (about 6 s from publish to 201) and TC-03 (about 7 s) passed, inside N-08's 10 s acceptance limit but over the 5 s simulate target (spec section 12).** History: on 2026-12-01 the spec was verified against Uday's four `SG_Sub_Get_*` exports (spec section 1c), before the N-08 build.
 
 | File | What |
 |---|---|
@@ -16,7 +16,7 @@ Task N-08: Boomi process `SG_Disruption_Correlate`. Event (from Uday's `SG_Subsc
 - **Hand-off:** Uday adds a Process Call "Correlate" to `SG_Subscribe_Disruption`; N-08 uses Data Passthrough start and reuses `SG_JSON_Event_Disruption` (no own start profile). Uday's gateway (8077) is not used.
 - **Agents:** Django runs them and already queues them when `/internal/risk-cases` creates a case. `AGENT_BACKEND` decides which agents run (`mock` / `claude` / `boomi`); the default `none` does nothing. Boomi only creates the case.
 - **No environment extensions** (blocked): values typed straight into the connection / operation, except the API key, which is in `SG_PP_Django`.
-- **Timing:** N-08 itself ~1.2-1.9 s (demo), ~2.8-4.3 s (TC-03). The 5 s simulate path depends on the Event Streams hop (2-3 s measured); fallback `SG_Disruption_Direct`. Measured 2026-12-28 (deployed, not the demo scenario): subscriber run 4 s for a new case and 2 s for a redelivery; first publish to 201 about 9 s.
+- **Timing:** N-08 itself ~1.2-1.9 s (demo), ~2.8-4.3 s (TC-03). The 5 s simulate path depends on the Event Streams hop (2-3 s measured); fallback `SG_Disruption_Direct`. Measured 2026-12-28 (deployed): publish start to 201 about 6 s (demo) and 7 s (TC-03); 2 s subscriber run for a redelivery.
 
 ## Closed questions (2026-12-01)
 1. Listener URLs, Basic credential, Data Passthrough variants: closed, reads are Process Calls to the `SG_Sub_Get_*` sub-processes.
