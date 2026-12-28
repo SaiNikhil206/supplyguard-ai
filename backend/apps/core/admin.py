@@ -42,14 +42,14 @@ class SupplierAdmin(admin.ModelAdmin):
 
 
 @admin.register(PurchaseOrder)
-class PurchaseOrderAdmin(admin.ModelAdmin):
+class PurchaseOrderAdmin(ReadOnlyAdmin):
     list_display = ("erp_id", "tenant", "supplier", "status", "expected_date", "amount", "currency")
     list_filter = ("tenant", "status")
     search_fields = ("erp_id", "supplier__name")
 
 
 @admin.register(PurchaseOrderLine)
-class PurchaseOrderLineAdmin(admin.ModelAdmin):
+class PurchaseOrderLineAdmin(ReadOnlyAdmin):
     list_display = ("po", "line_no", "tenant", "item_id", "qty", "due_date", "unit_price")
     list_filter = ("tenant",)
     search_fields = ("po__erp_id", "item_id", "item_name")
