@@ -115,6 +115,16 @@
 
 | Date | Commit | Member | Task | Status | Subject |
 |---|---|---|---|---|---|
+| 2026-12-28 | cbd32c9 | uday | U-10 | review | merge: U-10 Approved-action execution process (auto-merge) |
+| 2026-12-28 | b305a02 | uday | S-04 | in-progress | fix(security): S-04 review fixes (dev-key reject, https hardening, loopback ports, read-only PO admin, ERP cross-tenant audit, render trigger) |
+| 2026-12-28 | 09ddb10 | roop | R-34 | in-progress | fix(frontend): drop a decided option at once; cover pending-only rules (R-34) |
+| 2026-12-28 | 1655b54 | roop | R-34 | in-progress | fix(frontend): approval screens match the backend decision rules (R-34) |
+| 2026-12-28 | 83faa07 | nikhil | N-08 | in-progress | docs(boomi): record the N-08 demo and TC-03 runs of 28 Dec |
+| 2026-12-28 | 35cf885 | nikhil | N-08 | in-progress | chore(sync): merge collaboration into nikhil/N-08-correlation |
+| 2026-12-28 | 816d264 | roop | R-34 | in-progress | chore(tasks): record the decision on estimate-less options |
+| 2026-12-28 | cc79415 | nikhil | N-08 | in-progress | docs(boomi): record the 28 Dec N-08 runs on SG-Gateway-Test |
+| 2026-12-28 | bc6549b | roop | R-34 | in-progress | chore(tasks): record the R-34 approvals review verdict |
+| 2026-12-28 | b83309b | roop | R-34 | in-progress | chore(tasks): handoff R-34 - landing checks running |
 | 2026-12-28 | 9de68b3 | uday | U-10 | review | merge: U-10 Approved-action execution process (auto-merge) |
 | 2026-12-28 | b4290c3 | uday | U-10 | review | feat(boomi): move subscriber + N-08 to SG-Gateway-Test, free the BIMBA slots |
 | 2026-12-28 | 7be8fd1 | roop | R-24 | in-progress | fix(portal): tab deep links and role-aware wording for My work |
@@ -125,13 +135,3 @@
 | 2026-12-28 | afcbfbf | uday | U-12 | in-progress | feat(deploy): compose with frontend + mock-erp, deploy README, render.yaml, INSTALL |
 | 2026-12-28 | 3c96f53 | roop | R-25 | in-progress | fix(suppliers): correct Supplier 360 wording from review |
 | 2026-12-28 | cce3b6d | roop | R-34 | in-progress | merge: R-34 approvals mock parity into the task branch |
-| 2026-12-28 | 9e87e31 | roop | R-24 | in-progress | feat(frontend): saved views and next actions on empty states |
-| 2026-12-28 | 51cc918 | roop | R-34 | in-progress | fix(mocks): block decisions on unsupported options like the backend |
-| 2026-12-28 | f7f309a | roop | R-34 | in-progress | merge: R-34 approval review fixes into the task branch |
-| 2026-12-28 | a691d68 | roop | R-34 | in-progress | fix(frontend): block only what the backend blocks; offer only open options (R-34) |
-| 2026-12-27 | 0cc1020 | roop | R-34 | in-progress | merge: R-34 mock-parity into the task branch |
-| 2026-12-27 | 2501507 | roop | R-34 | in-progress | merge: R-34 admin-r3 into the task branch |
-| 2026-12-27 | ecadef3 | roop | R-34 | in-progress | merge: R-34 risk-r3 into the task branch |
-| 2026-12-27 | eaf0ff3 | roop | R-34 | in-progress | fix(frontend): decision wording, cap fallback and table row heights (R-34) |
-| 2026-12-27 | 708d62e | roop | R-34 | in-progress | fix(frontend): honest What-if headline, reconciliation wording and missing tests (R-34) |
-| 2026-12-27 | 2aa851f | roop | R-34 | in-progress | fix(frontend): keep the audit filters on one row, dates together (R-34) |
