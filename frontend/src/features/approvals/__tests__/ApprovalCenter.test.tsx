@@ -144,6 +144,27 @@ describe('Approval Center', () => {
     expect(last.case_status).toBe('REJECTED'); // only the unsupported option is left
   });
 
+  it('drops a rejected option while the request is still in flight, keeping the case pending', async () => {
+    let release = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    server.use(
+      http.post('*/api/v1/recommendations/:id/decision', async () => {
+        await held;
+        return HttpResponse.json({}, { status: 201 });
+      }),
+    );
+    await loginAs('manager');
+    open();
+    await userEvent.type(await screen.findByLabelText('Comment'), 'Too expensive');
+    await userEvent.click(screen.getByRole('button', { name: 'Reject' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Confirm rejection' }));
+    // the open dialog hides the page from the accessibility tree
+    await waitFor(() => expect(screen.queryByRole('radio', { name: /REC-000101/, hidden: true })).not.toBeInTheDocument());
+    expect(screen.getByRole('radio', { name: /REC-000102/, hidden: true })).toBeInTheDocument();
+    expect(screen.getByText('Pending approval')).toBeInTheDocument();
+    release();
+  });
+
   it('shows data gaps in the option list and in the confirm dialog', async () => {
     await loginAs('manager');
     open();

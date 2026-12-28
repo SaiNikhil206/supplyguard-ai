@@ -43,6 +43,15 @@ describe('simulated case progression (demo mode)', () => {
     ]);
   });
 
+  it('the mock refuses a decision before the case reaches PENDING_APPROVAL', async () => {
+    await loginAs('manager');
+    const { caseId } = addSimulatedCase(SCENARIOS[0]);
+    await tick(3200);
+    expect(status(caseId)).toBe('RECOMMENDATION_READY');
+    const [rec] = riskCaseDetail(caseId)!.recommendations;
+    await expect(submitDecision(rec.id, { decision: 'APPROVE', comments: '' })).rejects.toMatchObject({ status: 409 });
+  });
+
   it('every non-empty scenario has affected POs summing to its exposure', async () => {
     for (const sc of SCENARIOS) {
       const { caseId } = addSimulatedCase(sc);

@@ -121,6 +121,8 @@ const OPTIMISTIC_STATUS: Record<ApprovalDecision, RiskCaseState> = {
   REQUEST_CHANGES: 'ANALYZING',
 };
 
+const OPTIMISTIC_REC_STATUS = { APPROVE: 'APPROVED', REJECT: 'REJECTED', REQUEST_CHANGES: 'CHANGES_REQUESTED' } as const;
+
 /** Like the backend: one rejection keeps the case pending while another option can still be decided. */
 function optimisticStatus(c: RiskCaseDetail, v: Pick<DecideVars, 'decision' | 'recommendationId'>): RiskCaseState {
   if (v.decision === 'REJECT') {
@@ -158,6 +160,10 @@ export function useDecision() {
         qc.setQueryData<RiskCaseDetail>(key, {
           ...previous,
           status: optimisticStatus(previous, v),
+          // The decided option stops being offered at once, not only after the refetch (a second click is a 409).
+          recommendations: previous.recommendations.map((r) =>
+            r.id === v.recommendationId ? { ...r, status: OPTIMISTIC_REC_STATUS[v.decision] } : r,
+          ),
           approvals: [
             ...previous.approvals,
             {
