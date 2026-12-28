@@ -61,3 +61,20 @@ def test_two_splits_at_once_get_different_new_po_ids():
     new_ids = {r[1].body["created_po"]["po_id"] for r in results}
     assert len(new_ids) == 2
     assert PurchaseOrder.objects.filter(tenant=tenant, split_from_po_id__gt="").count() == 2
+
+
+def test_two_keys_with_one_approval_apply_exactly_once():
+    tenant = make_tenant("TEN-CONC")
+    _po, _sup, alt, _bad = world(tenant)
+    change = {"supplier_id": alt.erp_id, "qty": 10}
+    change["approval_id"] = approve(tenant, "PO-910000", {"supplier_id": alt.erp_id, "qty": 10})
+    jobs = [
+        (lambda k=k: erp_store.apply_change(tenant, "PO-910000", dict(change), k))
+        for k in ("EXE-1", "EXE-2", "EXE-3")
+    ]
+    results = run_parallel(*jobs)
+    assert [r[0] for r in results] == ["ok"] * 3, results
+    statuses = sorted(r[1].status for r in results)
+    assert statuses == [200, 422, 422], statuses
+    assert PurchaseOrder.objects.filter(tenant=tenant, split_from_po_id="PO-910000").count() == 1
+    assert PurchaseOrder.objects.get(tenant=tenant, erp_id="PO-910000").lines.get().qty == 90
