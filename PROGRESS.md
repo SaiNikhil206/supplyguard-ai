@@ -8,7 +8,7 @@
 |---|---|---|---|---|---|---|---|---|
 | Roop | 19 | 4 | 6 | 0 | 2 | 12 | 61% | R-32 |
 | Nikhil | 11 | 1 | 6 | 0 | 2 | 5 | 55% | N-08 |
-| Uday | 1 | 0 | 8 | 0 | 3 | 11 | 8% | U-10 |
+| Uday | 1 | 0 | 11 | 0 | 0 | 11 | 8% | - |
 | Shared | 0 | 1 | 0 | 0 | 5 | 4 | 0% | S-01 |
 
 ## Task board
@@ -35,8 +35,8 @@
 | U-04 | Auth, tenant isolation, RBAC, users + settings APIs | Uday | S1 (24-27 Nov) | review ⚠ overdue | 3/3 | - |
 | U-05 | Audit service + correlation-id middleware | Uday | S1 (24-26 Nov) | review ⚠ overdue | 2/2 | - |
 | U-06 | Event intake + Boomi client (Django `apps/integrations`) | Uday | S1 (26-30 Nov) | review ⚠ overdue | 5/5 | - |
-| U-07 | Boomi ERP read processes + canonical profiles | Uday | S1 (25-30 Nov) | review ⚠ overdue | 1/3 | - |
-| U-12 | Local + hosted deployment | Uday | S1 tunnel (by 28 Nov), S4 hosted (15-20 Dec) | todo ⚠ overdue | 0/3 | - |
+| U-07 | Boomi ERP read processes + canonical profiles | Uday | S1 (25-30 Nov) | review ⚠ overdue | 2/3 | - |
+| U-12 | Local + hosted deployment | Uday | S1 tunnel (by 28 Nov), S4 hosted (15-20 Dec) | review ⚠ overdue | 0/3 | - |
 | N-05 | Supplier Risk Analyst agent (Agentstudio) | Nikhil | S2 (1-4 Dec) | done | 3/3 | 463571d |
 | N-06 | Recovery Planning agent (Agentstudio) | Nikhil | S2 (3-6 Dec) | done | 3/3 | cd470cf |
 | N-07 | Agent output validator + persistence | Nikhil | S2 (4-7 Dec) | done | 3/3 | a703e67 / 8c73e15 / 2188bec |
@@ -46,7 +46,7 @@
 | R-04 | Risk Command Center + case detail | Roop | S2-S3 (4-10 Dec) | done | 1/2 | collaboration (R-04 wired to real API, live-checked 2026-11-27) |
 | R-13 | Agent hub (home page of agent cards) | Roop | S2-S3 (1-14 Dec) | done | 3/4 | `ac53427` (3 pieces merged: data a31ee3b, ui 90ad323, nit fixes 2b106a5 via sub-branches; checks 2026-11-30: Vitest 237/237, lint, typecheck, build pass, reviewer-lite APPROVE) |
 | S-06 | CEO feedback: ERP-agnostic canonical layer + agent governance (backend/AI/contracts) | Shared | S2-S4 (1-20 Dec) | todo ⚠ overdue | 0/9 | - |
-| U-08 | Event Streams topics + disruption subscriber | Uday | S2 (1-3 Dec) | review ⚠ overdue | 1/2 | review 2026-11-24 on `uday/U-08-event-streams`: topics, subscription, publisher (shipment routing), subscriber (placeholder for N-08), Basic auth, Django end to end. Known gaps: no Boomi-side duplicate/header/tenant checks (see Notes), failure path / Event Streams down / SG_Disruption_Direct fallback not run, subscriber does not yet start N-08 (cross-account decision open). |
+| U-08 | Event Streams topics + disruption subscriber | Uday | S2 (1-3 Dec) | review ⚠ overdue | 1/2 | review 2026-11-24 on `uday/U-08-event-streams` (XML export of the subscriber, ES listen/publish operations, 4 event JSON profiles and the createDisruptionEvent operation added 2026-12-01 under `boomi/processes/export/`; the `SG_ES_Events` connection is not exported because it carries the token): topics, subscription, publisher (shipment routing), subscriber (placeholder for N-08), Basic auth, Django end to end. Known gaps: no Boomi-side duplicate/header/tenant checks (see Notes), failure path / Event Streams down / SG_Disruption_Direct fallback not run, subscriber does not yet start N-08 (cross-account decision open). |
 | U-09 | Boomi API Management | Uday | S2 (3-7 Dec) | review ⚠ overdue | 2/2 | - |
 | N-10 | Workflow app - state machine + decisions | Nikhil | S3 (8-11 Dec) | done | 3/3 | ab07ae2 |
 | N-11 | What-if simulator backend | Nikhil | S3 (11-14 Dec) | done | 2/2 | 1df1767 |
@@ -54,8 +54,8 @@
 | R-06 | Boomi Flow approval workflow | Roop | S3 (9-14 Dec) | done | 0/2 | collaboration (`boomi/flow/`: approval-flow-spec.md, test-plan.md, README.md, values.example.json; aligned to the real flat decision API) |
 | R-14 | Re-home existing pages under the Supplier Safeguard agent | Roop | S3 (8-14 Dec) | done | 4/4 | 9bc0835 |
 | R-15 | Supplier Lifecycle Management agent screens | Roop | S3-S4 (8-20 Dec) | done | 6/6 | 9d527e6 |
-| U-10 | Approved-action execution process | Uday | S3 (9-14 Dec) | todo ⚠ overdue | 0/2 | - |
-| U-11 | Error handling, retry, dead-letter | Uday | S3-S4 (12-17 Dec) | todo ⚠ overdue | 0/3 | - |
+| U-10 | Approved-action execution process | Uday | S3 (9-14 Dec) | review ⚠ overdue | 2/2 | - |
+| U-11 | Error handling, retry, dead-letter | Uday | S3-S4 (12-17 Dec) | review ⚠ overdue | 2/3 | - |
 | N-12 | Data Hub supplier golden record (OPTIONAL) | Nikhil | S4 (15-20 Dec) | todo ⚠ overdue | 0/2 | - |
 | R-07 | What-if Simulator UI | Roop | S4 (15-17 Dec) | done | 1/1 | `roop/R-07-what-if-ui` (in collaboration; live check 2026-11-27 on real Django + seed: `POST /what-if` SUP-1008 7 days 0.74 s cold, ~0.37 s warm; all response fields match the UI types) |
 | R-08 | Integration Center, Audit Center, Tenant Settings | Roop | S4 (16-20 Dec) | done | 0/1 | collaboration (wired to real API, live-checked 2026-11-27) |
@@ -104,17 +104,19 @@
 - **Blockers:** none known for the demo run; Uday's `AGENT_BACKEND` value is not confirmed.
 
 ### Uday
-- **Last updated:** 2026-11-19 (U-02 done and merged, review follow-ups applied)
-- **Current task:** -
-- **Branch:** `uday/U-02-backend-scaffold`
-- **Where I left off:** U-02 merged into collaboration; follow-up fixes (error body, accounts.User, compose/Docker hardening) pushed on the same branch. Everyone who ran the old scaffold must `docker compose down -v` once.
-- **Next step:** U-01 (manual Boomi checks) and S-01 (freeze contracts with Roop + Nikhil), which unblocks U-03.
-- **Blockers:** U-03 waits on S-01; U-01 needs the Boomi UI.
+- **Last updated:** 2026-12-28 (U-10, U-11, U-12 set to review; ERP repoint to Django and the NOT RUN rows of U-10 still open)
+- **Current task:** U-10 (review)
+- **Branch:** `uday/U-10-execution` (U-11 and U-12 work is merged into it: `uday/U-11-error-handling--sweep` f800f54, `uday/U-12-deploy-v2` afcbfbf)
+- **Where I left off (2026-12-28):** U-10 tested through the gateway on SG-Gateway-Test (TC-07, TC-06 process side, 11 negative rows, ERP 422 -> FAILED/BUSINESS PASS; boomi/TEST_LOG.md). NOT RUN: wrong Django key at result time, Django down, stale attempt, Event Streams down, ERP verification mismatch. U-11: sweep `workflow_redispatch_running` built (9 tests), TC-08 proven in the Boomi test log. U-12: compose, deploy/, .env.example, INSTALL.md written; `docker compose config` validates, nothing run from a fresh clone.
+- **Next step:** (1) finish the N-08 / subscriber move to SG-Gateway-Test once Nikhil confirms his clean N-08 package; (2) repoint the ERP to Django (N-20); (3) run the NOT RUN rows; (4) /done U-10. Before the demo: schedule the U-11 sweep (cron or manual) and run `docker compose up` from a fresh clone (U-12).
+- **Blockers:** Nikhil's clean N-08 package and the ERP alias coordination (shared connection with SG_Get_*); Standard (Test) licence slots shared by U-10 and N-08 (docs/BOOMI_ENV.md section 8); U-12 hosted deploy and HTTPS reachability for Boomi not done; rotate keys after demo; delete tokens `sg-export` / `sg-export-2` in Boomi; clear the real key in `SG_PP_Django` after demo.
 
 ## Recent tracked commits
 
 | Date | Commit | Member | Task | Status | Subject |
 |---|---|---|---|---|---|
+| 2026-12-28 | 816d264 | roop | R-34 | in-progress | chore(tasks): record the decision on estimate-less options |
+| 2026-12-28 | cc79415 | nikhil | N-08 | in-progress | docs(boomi): record the 28 Dec N-08 runs on SG-Gateway-Test |
 | 2026-12-28 | bc6549b | roop | R-34 | in-progress | chore(tasks): record the R-34 approvals review verdict |
 | 2026-12-28 | b83309b | roop | R-34 | in-progress | chore(tasks): handoff R-34 - landing checks running |
 | 2026-12-28 | 9de68b3 | uday | U-10 | review | merge: U-10 Approved-action execution process (auto-merge) |
@@ -133,5 +135,3 @@
 | 2026-12-28 | a691d68 | roop | R-34 | in-progress | fix(frontend): block only what the backend blocks; offer only open options (R-34) |
 | 2026-12-27 | 0cc1020 | roop | R-34 | in-progress | merge: R-34 mock-parity into the task branch |
 | 2026-12-27 | 2501507 | roop | R-34 | in-progress | merge: R-34 admin-r3 into the task branch |
-| 2026-12-27 | ecadef3 | roop | R-34 | in-progress | merge: R-34 risk-r3 into the task branch |
-| 2026-12-27 | eaf0ff3 | roop | R-34 | in-progress | fix(frontend): decision wording, cap fallback and table row heights (R-34) |

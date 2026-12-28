@@ -1,0 +1,526 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?><bns:Component xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bns="http://api.platform.boomi.com/" folderFullPath="Training-Visinigiri-UdayKiran/SupplyGuard" componentId="67ba41f5-3eab-49bb-8d8f-283885e31c23" version="7" name="SG_Execute_Approved_Action" type="process" createdDate="2026-12-23T05:46:58Z" createdBy="udaykiran.visinigiri@easystepin.com" modifiedDate="2026-12-23T07:12:28Z" modifiedBy="udaykiran.visinigiri@easystepin.com" deleted="false" currentVersion="true" folderName="SupplyGuard" folderId="Rjo4OTg1MDM5" branchName="main" branchId="Qjo1OTg5MzI"><bns:encryptedValues/><bns:description>SupplyGuard U-10: executes an approved recovery action. Verify with Django, write to ERP with idempotency key, re-read, report result, publish recovery.status.</bns:description><bns:object><process xmlns="" allowSimultaneous="true" enableUserLog="false" processLogOnErrorOnly="false" purgeDataImmediately="false" stopProcessingIfZeroDocuments="false" updateRunDates="false" workload="general"><shapes><shape image="start" name="shape1" shapetype="start" userlabel="" x="48.0" y="48.0"><configuration><connectoraction actionType="Listen" allowDynamicCredentials="NONE" connectorType="wss" hideSettings="true" operationId="7d9d4427-2967-4b28-9a9f-7bcd84b14843"><parameters/><dynamicProperties/></connectoraction></configuration><dragpoints><dragpoint name="shape1.dragpoint1" toShape="shape2" x="176.0" y="56.0"/></dragpoints></shape><shape image="dataprocess_icon" name="shape2" shapetype="dataprocess" userlabel="S2 Parse claims + format checks" x="224.0" y="48.0"><configuration><dataprocess><step index="1" key="1" name="Custom Scripting" processtype="12"><dataprocessscript language="groovy2" useCache="true"><script>import java.util.Properties
+import java.io.InputStream
+import java.io.ByteArrayInputStream
+import com.boomi.execution.ExecutionUtil
+import groovy.json.JsonSlurper
+import groovy.json.JsonOutput
+
+def sp = { String k, Object v -&gt; ExecutionUtil.setDynamicProcessProperty(k, (v == null ? "" : String.valueOf(v)), false) }
+
+for (int i = 0; i &lt; dataContext.getDataCount(); i++) {
+    InputStream is = dataContext.getStream(i)
+    Properties props = dataContext.getProperties(i)
+    String body = is.getText("UTF-8")
+    def d = null
+    try { d = new JsonSlurper().parseText(body) } catch (Exception ex) { d = null }
+    if (!(d instanceof Map)) { d = [:] }
+
+    String cid = d.correlation_id ? String.valueOf(d.correlation_id) : UUID.randomUUID().toString()
+    String tenant = d.tenant_id ? String.valueOf(d.tenant_id) : ""
+    String exe = d.execution_id ? String.valueOf(d.execution_id) : ""
+
+    sp("DPP_CID", cid)
+    sp("DPP_EXE", exe)
+    sp("DPP_CLAIM_TENANT", tenant)
+    sp("DPP_CLAIM_APR", d.approval_id)
+    sp("DPP_CLAIM_ATTEMPT", d.attempt)
+    sp("DPP_CLAIM_OPT", d.option_type)
+    sp("DPP_CLAIM_RC", d.risk_case_id)
+    sp("DPP_CLAIM_REC", d.recommendation_id)
+    sp("DPP_CLAIM_ACTION", (d.proposed_action == null ? "" : JsonOutput.toJson(d.proposed_action)))
+
+    sp("DPP_PUB", "true")
+    sp("DPP_STATUS", "")
+    sp("DPP_VERIFIED", "false")
+    sp("DPP_ERP_STATUS", "0")
+    sp("DPP_ROUTE", "")
+    sp("DPP_ECLASS", "")
+    sp("DPP_EMSG", "")
+    sp("DPP_DJ_STATUS", "")
+    sp("DPP_VFIELDS", "[]")
+
+    boolean tOk = tenant.matches("TEN-[A-Z0-9]+")
+    boolean eOk = exe.matches("EXE-[A-Za-z0-9-]+")
+    sp("DPP_FMT_OK", (tOk &amp;&amp; eOk) ? "true" : "false")
+    if (!tOk) {
+        sp("DPP_ERR_CODE", "VALIDATION_ERROR")
+        sp("DPP_ERR_MSG", "tenant_id is required and must match TEN-[A-Z0-9]+")
+        sp("DPP_ERR_DETAILS", "{\"field\":\"tenant_id\"}")
+    } else if (!eOk) {
+        sp("DPP_ERR_CODE", "VALIDATION_ERROR")
+        sp("DPP_ERR_MSG", "execution_id is required and must match EXE-...")
+        sp("DPP_ERR_DETAILS", "{\"field\":\"execution_id\"}")
+    }
+
+    dataContext.storeStream(new ByteArrayInputStream(body.getBytes("UTF-8")), props)
+}
+</script></dataprocessscript></step></dataprocess></configuration><dragpoints><dragpoint name="shape2.dragpoint1" toShape="shape3" x="352.0" y="56.0"/></dragpoints></shape><shape image="decision_icon" name="shape3" shapetype="decision" userlabel="S2a/b Tenant and execution_id valid?" x="400.0" y="48.0"><configuration><decision comparison="equals" name="S2a/b Tenant and execution_id valid?"><decisionvalue valueType="process"><processparameter processproperty="DPP_FMT_OK" processpropertydefaultvalue=""/></decisionvalue><decisionvalue valueType="static"><staticparameter staticproperty="true"/></decisionvalue></decision></configuration><dragpoints><dragpoint identifier="true" name="shape3.dragpoint1" text="True" toShape="shape4" x="528.0" y="56.0"/><dragpoint identifier="false" name="shape3.dragpoint2" text="False" toShape="shape46" x="528.0" y="56.0"/></dragpoints></shape><shape image="documentproperties_icon" name="shape4" shapetype="documentproperties" userlabel="Load Django and ERP keys from Process Property components" x="576.0" y="48.0"><configuration><documentproperties><documentproperty defaultValue="" isDynamicCredential="false" isTradingPartner="false" name="Dynamic Process Property - DPP_DJ_KEY" persist="false" propertyId="process.DPP_DJ_KEY" shouldEncrypt="false"><sourcevalues><parametervalue key="1" usesEncryption="false" valueType="definedparameter"><definedprocessparameter componentId="0ae1acd6-0ac1-4e64-948b-67266add26f6" componentName="SG_PP_Django" propertyKey="36c726bd-9bfc-41e6-ae68-1cae97c6e403" propertyLabel="django_api_key"/></parametervalue></sourcevalues></documentproperty><documentproperty defaultValue="" isDynamicCredential="false" isTradingPartner="false" name="Dynamic Process Property - DPP_ERP_KEY" persist="false" propertyId="process.DPP_ERP_KEY" shouldEncrypt="false"><sourcevalues><parametervalue key="1" usesEncryption="false" valueType="definedparameter"><definedprocessparameter componentId="c6baf0f6-881f-4b59-9c19-1a743af341b1" componentName="SG_PP_MockERP" propertyKey="5e1f0c52-3b0a-4f43-9c11-7a2d6e9b8c01" propertyLabel="erp_api_key"/></parametervalue></sourcevalues></documentproperty></documentproperties></configuration><dragpoints><dragpoint name="shape4.dragpoint1" toShape="shape5" x="704.0" y="56.0"/></dragpoints></shape><shape image="catcherrors_icon" name="shape5" shapetype="catcherrors" userlabel="S2c Try/Catch (retry 0)" x="752.0" y="48.0"><configuration><catcherrors catchAll="true" retryCount="0"/></configuration><dragpoints><dragpoint identifier="default" name="shape5.dragpoint1" text="Try" toShape="shape6" x="880.0" y="56.0"/><dragpoint identifier="error" name="shape5.dragpoint2" text="Catch" toShape="shape45" x="880.0" y="56.0"/></dragpoints></shape><shape image="connectoraction_icon" name="shape6" shapetype="connectoraction" userlabel="S2c Django GET execution verify" x="928.0" y="48.0"><configuration><connectoraction actionType="Get" allowDynamicCredentials="NONE" connectionId="9a97aef5-c1d9-43d3-92b2-e3ec76479636" connectorType="http" hideSettings="false" operationId="b256b5c8-c809-48bc-abd8-4c173f2f3372" parameter-profile="EMBEDDED|HttpParameterChooser|b256b5c8-c809-48bc-abd8-4c173f2f3372"><parameters><parametervalue elementToSetId="1000000" elementToSetName="X-Api-Key" key="0" usesEncryption="false" valueType="process"><processparameter processproperty="DPP_DJ_KEY" processpropertydefaultvalue=""/></parametervalue><parametervalue elementToSetId="1000001" elementToSetName="X-Correlation-ID" key="1" usesEncryption="false" valueType="process"><processparameter processproperty="DPP_CID" processpropertydefaultvalue=""/></parametervalue><parametervalue elementToSetId="2000001" elementToSetName="exe" key="2" usesEncryption="false" valueType="process"><processparameter processproperty="DPP_EXE" processpropertydefaultvalue=""/></parametervalue></parameters><dynamicProperties/></connectoraction></configuration><dragpoints><dragpoint name="shape6.dragpoint1" toShape="shape7" x="1056.0" y="56.0"/></dragpoints></shape><shape image="documentproperties_icon" name="shape7" shapetype="documentproperties" userlabel="Save verify status + body" x="1104.0" y="48.0"><configuration><documentproperties><documentproperty defaultValue="" isDynamicCredential="false" isTradingPartner="false" name="Dynamic Process Property - DPP_V_STATUS" persist="false" propertyId="process.DPP_V_STATUS" shouldEncrypt="false"><sourcevalues><parametervalue key="1" valueType="track"><trackparameter defaultValue="" propertyId="meta.base.applicationstatuscode" propertyName="Base - Application Status Code"/></parametervalue></sourcevalues></documentproperty><documentproperty defaultValue="" isDynamicCredential="false" isTradingPartner="false" name="Dynamic Process Property - DPP_V_DOC" persist="false" propertyId="process.DPP_V_DOC" shouldEncrypt="false"><sourcevalues><parametervalue key="1" valueType="current"/></sourcevalues></documentproperty></documentproperties></configuration><dragpoints><dragpoint name="shape7.dragpoint1" toShape="shape8" x="1232.0" y="56.0"/></dragpoints></shape><shape image="dataprocess_icon" name="shape8" shapetype="dataprocess" userlabel="S2c compare + S2d replace claims with verified values" x="1280.0" y="48.0"><configuration><dataprocess><step index="1" key="1" name="Custom Scripting" processtype="12"><dataprocessscript language="groovy2" useCache="true"><script>import java.util.Properties
+import java.io.InputStream
+import java.io.ByteArrayInputStream
+import com.boomi.execution.ExecutionUtil
+import groovy.json.JsonSlurper
+import groovy.json.JsonOutput
+
+def gp = { String k -&gt; String v = ExecutionUtil.getDynamicProcessProperty(k); return (v == null ? "" : v) }
+def sp = { String k, Object v -&gt; ExecutionUtil.setDynamicProcessProperty(k, (v == null ? "" : String.valueOf(v)), false) }
+def str = { Object x -&gt; (x == null ? "" : String.valueOf(x)) }
+def canon
+canon = { Object x -&gt;
+    if (x instanceof Map) {
+        def m = new TreeMap()
+        x.each { k, val -&gt; m.put(String.valueOf(k), canon(val)) }
+        return m
+    } else if (x instanceof List) {
+        return x.collect { canon(it) }
+    }
+    return x
+}
+def cj = { Object x -&gt; JsonOutput.toJson(canon(x)) }
+
+for (int i = 0; i &lt; dataContext.getDataCount(); i++) {
+    InputStream is = dataContext.getStream(i)
+    Properties props = dataContext.getProperties(i)
+    String content = is.getText("UTF-8")
+
+    String st = gp("DPP_V_STATUS")
+    String reason = ""
+    def v = null
+    if (st != "200") {
+        reason = (st == "404") ? "NOT_FOUND" : ((st == "401" || st == "403") ? "AUTH" : "UNREACHABLE")
+    } else {
+        try { v = new JsonSlurper().parseText(gp("DPP_V_DOC")) } catch (Exception ex) { v = null }
+        if (!(v instanceof Map)) { reason = "UNREACHABLE" }
+    }
+    if (reason == "") {
+        String capr = gp("DPP_CLAIM_APR")
+        String cact = gp("DPP_CLAIM_ACTION")
+        def claimAct = null
+        try { claimAct = (cact == "" ? null : new JsonSlurper().parseText(cact)) } catch (Exception ex) { claimAct = null }
+        if (str(v.status) != "RUNNING") { reason = "NOT_RUNNING" }
+        else if (v.approved != true) { reason = "NOT_APPROVED" }
+        else if (capr == "" || str(v.approval_id) != capr) { reason = "MISMATCH:approval_id" }
+        else if (str(v.attempt) != gp("DPP_CLAIM_ATTEMPT")) { reason = "MISMATCH:attempt" }
+        else if (str(v.tenant_id) != gp("DPP_CLAIM_TENANT")) { reason = "MISMATCH:tenant_id" }
+        else if (!(v.proposed_action instanceof Map) || claimAct == null || cj(v.proposed_action) != cj(claimAct)) { reason = "MISMATCH:proposed_action" }
+        else if (str(v.option_type) != gp("DPP_CLAIM_OPT")) { reason = "MISMATCH:option_type" }
+        else if (str(v.risk_case_id) != gp("DPP_CLAIM_RC")) { reason = "MISMATCH:risk_case_id" }
+        else if (str(v.recommendation_id) != gp("DPP_CLAIM_REC")) { reason = "MISMATCH:recommendation_id" }
+    }
+
+    if (reason == "") {
+        sp("DPP_V_OK", "true")
+        sp("DPP_TENANT", str(v.tenant_id))
+        sp("DPP_APR", str(v.approval_id))
+        sp("DPP_ATTEMPT", str(v.attempt))
+        sp("DPP_OPT", str(v.option_type))
+        sp("DPP_RC", str(v.risk_case_id))
+        sp("DPP_REC", str(v.recommendation_id))
+        sp("DPP_PO", str(v.proposed_action.po_id))
+        sp("DPP_ACTION", JsonOutput.toJson(v.proposed_action))
+        sp("DPP_CLAIM_TENANT", "")
+        sp("DPP_CLAIM_APR", "")
+        sp("DPP_CLAIM_ATTEMPT", "")
+        sp("DPP_CLAIM_OPT", "")
+        sp("DPP_CLAIM_RC", "")
+        sp("DPP_CLAIM_REC", "")
+        sp("DPP_CLAIM_ACTION", "")
+    } else {
+        sp("DPP_V_OK", "false")
+        sp("DPP_ERR_CODE", "EXECUTION_NOT_VERIFIED")
+        sp("DPP_ERR_MSG", "execution could not be verified with Django; nothing was written")
+        sp("DPP_ERR_DETAILS", JsonOutput.toJson([reason: reason]))
+    }
+    dataContext.storeStream(new ByteArrayInputStream(content.getBytes("UTF-8")), props)
+}
+</script></dataprocessscript></step></dataprocess></configuration><dragpoints><dragpoint name="shape8.dragpoint1" toShape="shape9" x="1408.0" y="56.0"/></dragpoints></shape><shape image="decision_icon" name="shape9" shapetype="decision" userlabel="Verified?" x="1456.0" y="48.0"><configuration><decision comparison="equals" name="Verified?"><decisionvalue valueType="process"><processparameter processproperty="DPP_V_OK" processpropertydefaultvalue=""/></decisionvalue><decisionvalue valueType="static"><staticparameter staticproperty="true"/></decisionvalue></decision></configuration><dragpoints><dragpoint identifier="true" name="shape9.dragpoint1" text="True" toShape="shape10" x="1584.0" y="56.0"/><dragpoint identifier="false" name="shape9.dragpoint2" text="False" toShape="shape46" x="1584.0" y="56.0"/></dragpoints></shape><shape image="dataprocess_icon" name="shape10" shapetype="dataprocess" userlabel="S3 Validate + build PATCH body" x="1632.0" y="48.0"><configuration><dataprocess><step index="1" key="1" name="Custom Scripting" processtype="12"><dataprocessscript language="groovy2" useCache="true"><script>import java.util.Properties
+import java.io.InputStream
+import java.io.ByteArrayInputStream
+import com.boomi.execution.ExecutionUtil
+import groovy.json.JsonSlurper
+import groovy.json.JsonOutput
+
+def gp = { String k -&gt; String v = ExecutionUtil.getDynamicProcessProperty(k); return (v == null ? "" : v) }
+def sp = { String k, Object v -&gt; ExecutionUtil.setDynamicProcessProperty(k, (v == null ? "" : String.valueOf(v)), false) }
+def str = { Object x -&gt; (x == null ? "" : String.valueOf(x)) }
+def isInt = { Object x -&gt; ((x instanceof Integer || x instanceof Long) &amp;&amp; x &gt; 0) }
+
+for (int i = 0; i &lt; dataContext.getDataCount(); i++) {
+    InputStream is = dataContext.getStream(i)
+    Properties props = dataContext.getProperties(i)
+    String content = is.getText("UTF-8")
+
+    String apr = gp("DPP_APR")
+    String opt = gp("DPP_OPT")
+    String po = gp("DPP_PO")
+    String rc = gp("DPP_RC")
+    def act = null
+    try { act = new JsonSlurper().parseText(gp("DPP_ACTION")) } catch (Exception ex) { act = null }
+    def chg = (act instanceof Map &amp;&amp; act.change instanceof Map) ? act.change : [:]
+
+    String ec = ""
+    String em = ""
+    if (!apr.matches("APR-[A-Za-z0-9-]+")) { ec = "VALIDATION"; em = "approval_id missing or malformed; no ERP write without an approval" }
+    else if (opt == "INVENTORY_TRANSFER") { ec = "BUSINESS"; em = "option_type INVENTORY_TRANSFER is not supported by the ERP write API" }
+    else if (!(opt == "ALTERNATE_SUPPLIER" || opt == "SPLIT_ORDER" || opt == "REVISED_SCHEDULE")) { ec = "VALIDATION"; em = "unknown option_type" }
+    else if (!po.matches("PO-[0-9]+")) { ec = "VALIDATION"; em = "po_id missing or malformed" }
+    else if (opt == "REVISED_SCHEDULE" &amp;&amp; !str(chg.expected_date).matches("[0-9]{4}-[0-9]{2}-[0-9]{2}")) { ec = "VALIDATION"; em = "change.expected_date missing or not an ISO date" }
+    else if (opt == "ALTERNATE_SUPPLIER" &amp;&amp; !str(chg.supplier_id).matches("SUP-[0-9]+")) { ec = "VALIDATION"; em = "change.supplier_id missing or malformed" }
+    else if (opt == "ALTERNATE_SUPPLIER" &amp;&amp; chg.qty != null &amp;&amp; !isInt(chg.qty)) { ec = "VALIDATION"; em = "change.qty must be a positive integer" }
+    else if (opt == "SPLIT_ORDER" &amp;&amp; (!str(chg.supplier_id).matches("SUP-[0-9]+") || !isInt(chg.qty))) { ec = "VALIDATION"; em = "change.supplier_id and a positive integer change.qty are required" }
+
+    if (ec == "") {
+        def body = new LinkedHashMap()
+        ["expected_date", "supplier_id", "qty", "item_id"].each { k -&gt; if (chg[k] != null) { body.put(k, chg[k]) } }
+        body.put("approval_id", apr)
+        body.put("reason", "SupplyGuard " + rc + " " + opt)
+        sp("DPP_VALID", "true")
+        sp("DPP_ERP_T0", System.currentTimeMillis())
+        sp("DPP_EXP_DATE", chg.expected_date)
+        sp("DPP_EXP_SUPPLIER", chg.supplier_id)
+        sp("DPP_EXP_QTY", chg.qty)
+        sp("DPP_EXP_ITEM", chg.item_id)
+        dataContext.storeStream(new ByteArrayInputStream(JsonOutput.toJson(body).getBytes("UTF-8")), props)
+    } else {
+        sp("DPP_VALID", "false")
+        sp("DPP_STATUS", "FAILED")
+        sp("DPP_VERIFIED", "false")
+        sp("DPP_ERP_STATUS", "0")
+        sp("DPP_ECLASS", ec)
+        sp("DPP_EMSG", em)
+        dataContext.storeStream(new ByteArrayInputStream(content.getBytes("UTF-8")), props)
+    }
+}
+</script></dataprocessscript></step></dataprocess></configuration><dragpoints><dragpoint name="shape10.dragpoint1" toShape="shape11" x="1760.0" y="56.0"/></dragpoints></shape><shape image="decision_icon" name="shape11" shapetype="decision" userlabel="S3a Valid?" x="1808.0" y="48.0"><configuration><decision comparison="equals" name="S3a Valid?"><decisionvalue valueType="process"><processparameter processproperty="DPP_VALID" processpropertydefaultvalue=""/></decisionvalue><decisionvalue valueType="static"><staticparameter staticproperty="true"/></decisionvalue></decision></configuration><dragpoints><dragpoint identifier="true" name="shape11.dragpoint1" text="True" toShape="shape12" x="1936.0" y="56.0"/><dragpoint identifier="false" name="shape11.dragpoint2" text="False" toShape="shape28" x="1936.0" y="56.0"/></dragpoints></shape><shape image="documentproperties_icon" name="shape12" shapetype="documentproperties" userlabel="Stage = ERP_WRITE + ERP request header values (DDPs)" x="48.0" y="176.0"><configuration><documentproperties><documentproperty defaultValue="" isDynamicCredential="false" isTradingPartner="false" name="Dynamic Process Property - DPP_STAGE" persist="false" propertyId="process.DPP_STAGE" shouldEncrypt="false"><sourcevalues><parametervalue key="1" valueType="static"><staticparameter staticproperty="ERP_WRITE"/></parametervalue></sourcevalues></documentproperty><documentproperty defaultValue="" isDynamicCredential="false" isTradingPartner="false" name="Dynamic Document Property - apikey" persist="false" propertyId="dynamicdocument.apikey" shouldEncrypt="false"><sourcevalues><parametervalue key="1" valueType="process"><processparameter processproperty="DPP_ERP_KEY" processpropertydefaultvalue=""/></parametervalue></sourcevalues></documentproperty><documentproperty defaultValue="" isDynamicCredential="false" isTradingPartner="false" name="Dynamic Document Property - cid" persist="false" propertyId="dynamicdocument.cid" shouldEncrypt="false"><sourcevalues><parametervalue key="1" valueType="process"><processparameter processproperty="DPP_CID" processpropertydefaultvalue=""/></parametervalue></sourcevalues></documentproperty><documentproperty defaultValue="" isDynamicCredential="false" isTradingPartner="false" name="Dynamic Document Property - idem" persist="false" propertyId="dynamicdocument.idem" shouldEncrypt="false"><sourcevalues><parametervalue key="1" valueType="process"><processparameter processproperty="DPP_EXE" processpropertydefaultvalue=""/></parametervalue></sourcevalues></documentproperty><documentproperty defaultValue="" isDynamicCredential="false" isTradingPartner="false" name="Dynamic Document Property - tid" persist="false" propertyId="dynamicdocument.tid" shouldEncrypt="false"><sourcevalues><parametervalue key="1" valueType="process"><processparameter processproperty="DPP_TENANT" processpropertydefaultvalue=""/></parametervalue></sourcevalues></documentproperty><documentproperty defaultValue="" isDynamicCredential="false" isTradingPartner="false" name="Dynamic Document Property - po" persist="false" propertyId="dynamicdocument.po" shouldEncrypt="false"><sourcevalues><parametervalue key="1" valueType="process"><processparameter processproperty="DPP_PO" processpropertydefaultvalue=""/></parametervalue></sourcevalues></documentproperty><documentproperty defaultValue="" isDynamicCredential="false" isTradingPartner="false" name="Dynamic Document Property - X-Api-Key" persist="false" propertyId="dynamicdocument.X-Api-Key" shouldEncrypt="false"><sourcevalues><parametervalue key="1" valueType="process"><processparameter processproperty="DPP_ERP_KEY" processpropertydefaultvalue=""/></parametervalue></sourcevalues></documentproperty><documentproperty defaultValue="" isDynamicCredential="false" isTradingPartner="false" name="Dynamic Document Property - X-Correlation-ID" persist="false" propertyId="dynamicdocument.X-Correlation-ID" shouldEncrypt="false"><sourcevalues><parametervalue key="1" valueType="process"><processparameter processproperty="DPP_CID" processpropertydefaultvalue=""/></parametervalue></sourcevalues></documentproperty><documentproperty defaultValue="" isDynamicCredential="false" isTradingPartner="false" name="Dynamic Document Property - Idempotency-Key" persist="false" propertyId="dynamicdocument.Idempotency-Key" shouldEncrypt="false"><sourcevalues><parametervalue key="1" valueType="process"><processparameter processproperty="DPP_EXE" processpropertydefaultvalue=""/></parametervalue></sourcevalues></documentproperty><documentproperty defaultValue="" isDynamicCredential="false" isTradingPartner="false" name="Dynamic Document Property - X-Tenant-ID" persist="false" propertyId="dynamicdocument.X-Tenant-ID" shouldEncrypt="false"><sourcevalues><parametervalue key="1" valueType="process"><processparameter processproperty="DPP_TENANT" processpropertydefaultvalue=""/></parametervalue></sourcevalues></documentproperty></documentproperties></configuration><dragpoints><dragpoint name="shape12.dragpoint1" toShape="shape13" x="176.0" y="184.0"/></dragpoints></shape><shape image="catcherrors_icon" name="shape13" shapetype="catcherrors" userlabel="S4 Try/Catch ERP (retry 0)" x="224.0" y="176.0"><configuration><catcherrors catchAll="true" retryCount="0"/></configuration><dragpoints><dragpoint identifier="default" name="shape13.dragpoint1" text="Try" toShape="shape14" x="352.0" y="184.0"/><dragpoint identifier="error" name="shape13.dragpoint2" text="Catch" toShape="shape24" x="352.0" y="184.0"/></dragpoints></shape><shape image="connectoraction_icon" name="shape14" shapetype="connectoraction" userlabel="S4 ERP PATCH purchase order (POST alias)" x="400.0" y="176.0"><configuration><connectoraction actionType="Send" allowDynamicCredentials="NONE" connectionId="b7da0424-b5b9-41ef-8950-23648c510874" connectorType="http" hideSettings="false" operationId="2bf286e5-fa1f-480c-beb2-9b573a4c6e5f" parameter-profile="EMBEDDED|HttpParameterChooser|2bf286e5-fa1f-480c-beb2-9b573a4c6e5f"><parameters/><dynamicProperties/></connectoraction></configuration><dragpoints><dragpoint name="shape14.dragpoint1" toShape="shape15" x="528.0" y="184.0"/></dragpoints></shape><shape image="documentproperties_icon" name="shape15" shapetype="documentproperties" userlabel="Save ERP status + response" x="576.0" y="176.0"><configuration><documentproperties><documentproperty defaultValue="" isDynamicCredential="false" isTradingPartner="false" name="Dynamic Process Property - DPP_ERP_STATUS" persist="false" propertyId="process.DPP_ERP_STATUS" shouldEncrypt="false"><sourcevalues><parametervalue key="1" valueType="track"><trackparameter defaultValue="" propertyId="meta.base.applicationstatuscode" propertyName="Base - Application Status Code"/></parametervalue></sourcevalues></documentproperty><documentproperty defaultValue="" isDynamicCredential="false" isTradingPartner="false" name="Dynamic Process Property - DPP_PATCH_RESP" persist="false" propertyId="process.DPP_PATCH_RESP" shouldEncrypt="false"><sourcevalues><parametervalue key="1" valueType="current"/></sourcevalues></documentproperty><documentproperty defaultValue="" isDynamicCredential="false" isTradingPartner="false" name="Dynamic Process Property - DPP_STAGE" persist="false" propertyId="process.DPP_STAGE" shouldEncrypt="false"><sourcevalues><parametervalue key="1" valueType="static"><staticparameter staticproperty="ERP_VERIFY"/></parametervalue></sourcevalues></documentproperty></documentproperties></configuration><dragpoints><dragpoint name="shape15.dragpoint1" toShape="shape16" x="704.0" y="184.0"/></dragpoints></shape><shape image="decision_icon" name="shape16" shapetype="decision" userlabel="S5 ERP status 200?" x="752.0" y="176.0"><configuration><decision comparison="equals" name="S5 ERP status 200?"><decisionvalue valueType="process"><processparameter processproperty="DPP_ERP_STATUS" processpropertydefaultvalue=""/></decisionvalue><decisionvalue valueType="static"><staticparameter staticproperty="200"/></decisionvalue></decision></configuration><dragpoints><dragpoint identifier="true" name="shape16.dragpoint1" text="True" toShape="shape17" x="880.0" y="184.0"/><dragpoint identifier="false" name="shape16.dragpoint2" text="False" toShape="shape26" x="880.0" y="184.0"/></dragpoints></shape><shape image="connectoraction_icon" name="shape17" shapetype="connectoraction" userlabel="S6 ERP GET purchase order (re-read)" x="928.0" y="176.0"><configuration><connectoraction actionType="Get" allowDynamicCredentials="NONE" connectionId="b7da0424-b5b9-41ef-8950-23648c510874" connectorType="http" hideSettings="false" operationId="14667133-627c-4fa7-8cef-8aaeda351b4b" parameter-profile="EMBEDDED|HttpParameterChooser|14667133-627c-4fa7-8cef-8aaeda351b4b"><parameters><parametervalue elementToSetId="1000000" elementToSetName="X-Api-Key" key="0" usesEncryption="false" valueType="process"><processparameter processproperty="DPP_ERP_KEY" processpropertydefaultvalue=""/></parametervalue><parametervalue elementToSetId="1000001" elementToSetName="X-Correlation-ID" key="1" usesEncryption="false" valueType="process"><processparameter processproperty="DPP_CID" processpropertydefaultvalue=""/></parametervalue><parametervalue elementToSetId="1000003" elementToSetName="X-Tenant-ID" key="2" usesEncryption="false" valueType="process"><processparameter processproperty="DPP_TENANT" processpropertydefaultvalue=""/></parametervalue><parametervalue elementToSetId="2000001" elementToSetName="po" key="3" usesEncryption="false" valueType="process"><processparameter processproperty="DPP_PO" processpropertydefaultvalue=""/></parametervalue></parameters><dynamicProperties/></connectoraction></configuration><dragpoints><dragpoint name="shape17.dragpoint1" toShape="shape18" x="1056.0" y="184.0"/></dragpoints></shape><shape image="documentproperties_icon" name="shape18" shapetype="documentproperties" userlabel="Save re-read status + PO" x="1104.0" y="176.0"><configuration><documentproperties><documentproperty defaultValue="" isDynamicCredential="false" isTradingPartner="false" name="Dynamic Process Property - DPP_RE_STATUS" persist="false" propertyId="process.DPP_RE_STATUS" shouldEncrypt="false"><sourcevalues><parametervalue key="1" valueType="track"><trackparameter defaultValue="" propertyId="meta.base.applicationstatuscode" propertyName="Base - Application Status Code"/></parametervalue></sourcevalues></documentproperty><documentproperty defaultValue="" isDynamicCredential="false" isTradingPartner="false" name="Dynamic Process Property - DPP_PO1_DOC" persist="false" propertyId="process.DPP_PO1_DOC" shouldEncrypt="false"><sourcevalues><parametervalue key="1" valueType="current"/></sourcevalues></documentproperty></documentproperties></configuration><dragpoints><dragpoint name="shape18.dragpoint1" toShape="shape19" x="1232.0" y="184.0"/></dragpoints></shape><shape image="dataprocess_icon" name="shape19" shapetype="dataprocess" userlabel="Read change_type and created PO" x="1280.0" y="176.0"><configuration><dataprocess><step index="1" key="1" name="Custom Scripting" processtype="12"><dataprocessscript language="groovy2" useCache="true"><script>import java.util.Properties
+import java.io.InputStream
+import java.io.ByteArrayInputStream
+import com.boomi.execution.ExecutionUtil
+import groovy.json.JsonSlurper
+
+def gp = { String k -&gt; String v = ExecutionUtil.getDynamicProcessProperty(k); return (v == null ? "" : v) }
+def sp = { String k, Object v -&gt; ExecutionUtil.setDynamicProcessProperty(k, (v == null ? "" : String.valueOf(v)), false) }
+def str = { Object x -&gt; (x == null ? "" : String.valueOf(x)) }
+
+for (int i = 0; i &lt; dataContext.getDataCount(); i++) {
+    InputStream is = dataContext.getStream(i)
+    Properties props = dataContext.getProperties(i)
+    String content = is.getText("UTF-8")
+
+    def d = null
+    try { d = new JsonSlurper().parseText(gp("DPP_PATCH_RESP")) } catch (Exception ex) { d = null }
+    String ct = (d instanceof Map) ? str(d.change_type) : ""
+    String cpo = (d instanceof Map &amp;&amp; d.created_po instanceof Map) ? str(d.created_po.po_id) : ""
+    sp("DPP_CHANGE_TYPE", ct)
+    sp("DPP_PO2", cpo)
+    sp("DPP_NEED_PO2", (ct == "SPLIT" &amp;&amp; cpo != "") ? "true" : "false")
+    dataContext.storeStream(new ByteArrayInputStream(content.getBytes("UTF-8")), props)
+}
+</script></dataprocessscript></step></dataprocess></configuration><dragpoints><dragpoint name="shape19.dragpoint1" toShape="shape20" x="1408.0" y="184.0"/></dragpoints></shape><shape image="decision_icon" name="shape20" shapetype="decision" userlabel="Split - read new PO too?" x="1456.0" y="176.0"><configuration><decision comparison="equals" name="Split - read new PO too?"><decisionvalue valueType="process"><processparameter processproperty="DPP_NEED_PO2" processpropertydefaultvalue=""/></decisionvalue><decisionvalue valueType="static"><staticparameter staticproperty="true"/></decisionvalue></decision></configuration><dragpoints><dragpoint identifier="true" name="shape20.dragpoint1" text="True" toShape="shape21" x="1584.0" y="184.0"/><dragpoint identifier="false" name="shape20.dragpoint2" text="False" toShape="shape23" x="1584.0" y="184.0"/></dragpoints></shape><shape image="connectoraction_icon" name="shape21" shapetype="connectoraction" userlabel="S6 ERP GET new PO (split)" x="1632.0" y="176.0"><configuration><connectoraction actionType="Get" allowDynamicCredentials="NONE" connectionId="b7da0424-b5b9-41ef-8950-23648c510874" connectorType="http" hideSettings="false" operationId="14667133-627c-4fa7-8cef-8aaeda351b4b" parameter-profile="EMBEDDED|HttpParameterChooser|14667133-627c-4fa7-8cef-8aaeda351b4b"><parameters><parametervalue elementToSetId="1000000" elementToSetName="X-Api-Key" key="0" usesEncryption="false" valueType="process"><processparameter processproperty="DPP_ERP_KEY" processpropertydefaultvalue=""/></parametervalue><parametervalue elementToSetId="1000001" elementToSetName="X-Correlation-ID" key="1" usesEncryption="false" valueType="process"><processparameter processproperty="DPP_CID" processpropertydefaultvalue=""/></parametervalue><parametervalue elementToSetId="1000003" elementToSetName="X-Tenant-ID" key="2" usesEncryption="false" valueType="process"><processparameter processproperty="DPP_TENANT" processpropertydefaultvalue=""/></parametervalue><parametervalue elementToSetId="2000001" elementToSetName="po" key="3" usesEncryption="false" valueType="process"><processparameter processproperty="DPP_PO2" processpropertydefaultvalue=""/></parametervalue></parameters><dynamicProperties/></connectoraction></configuration><dragpoints><dragpoint name="shape21.dragpoint1" toShape="shape22" x="1760.0" y="184.0"/></dragpoints></shape><shape image="documentproperties_icon" name="shape22" shapetype="documentproperties" userlabel="Save new PO status + body" x="1808.0" y="176.0"><configuration><documentproperties><documentproperty defaultValue="" isDynamicCredential="false" isTradingPartner="false" name="Dynamic Process Property - DPP_RE2_STATUS" persist="false" propertyId="process.DPP_RE2_STATUS" shouldEncrypt="false"><sourcevalues><parametervalue key="1" valueType="track"><trackparameter defaultValue="" propertyId="meta.base.applicationstatuscode" propertyName="Base - Application Status Code"/></parametervalue></sourcevalues></documentproperty><documentproperty defaultValue="" isDynamicCredential="false" isTradingPartner="false" name="Dynamic Process Property - DPP_PO2_DOC" persist="false" propertyId="process.DPP_PO2_DOC" shouldEncrypt="false"><sourcevalues><parametervalue key="1" valueType="current"/></sourcevalues></documentproperty></documentproperties></configuration><dragpoints><dragpoint name="shape22.dragpoint1" toShape="shape23" x="1936.0" y="184.0"/></dragpoints></shape><shape image="dataprocess_icon" name="shape23" shapetype="dataprocess" userlabel="V Verify only the fields this action changed" x="1984.0" y="176.0"><configuration><dataprocess><step index="1" key="1" name="Custom Scripting" processtype="12"><dataprocessscript language="groovy2" useCache="true"><script>import java.util.Properties
+import java.io.InputStream
+import java.io.ByteArrayInputStream
+import com.boomi.execution.ExecutionUtil
+import groovy.json.JsonSlurper
+import groovy.json.JsonOutput
+
+def gp = { String k -&gt; String v = ExecutionUtil.getDynamicProcessProperty(k); return (v == null ? "" : v) }
+def sp = { String k, Object v -&gt; ExecutionUtil.setDynamicProcessProperty(k, (v == null ? "" : String.valueOf(v)), false) }
+def str = { Object x -&gt; (x == null ? "" : String.valueOf(x)) }
+
+for (int i = 0; i &lt; dataContext.getDataCount(); i++) {
+    InputStream is = dataContext.getStream(i)
+    Properties props = dataContext.getProperties(i)
+    String content = is.getText("UTF-8")
+
+    String ct = gp("DPP_CHANGE_TYPE")
+    String fail = ""
+    def vf = []
+    def po1 = null
+    def po2 = null
+    String cls = "BUSINESS"
+    int rs = -1
+    try { rs = Integer.parseInt(gp("DPP_RE_STATUS")) } catch (Exception ex) { rs = -1 }
+    if (rs &lt;= 0) { fail = "re-read failed (ERP unreachable)"; cls = "DOWNSTREAM" }
+    else if (rs != 200) { fail = "re-read failed" }
+    else {
+        try { po1 = new JsonSlurper().parseText(gp("DPP_PO1_DOC")) } catch (Exception ex) { po1 = null }
+        if (!(po1 instanceof Map)) { fail = "re-read failed" }
+    }
+    if (fail == "") {
+        if (ct == "RESCHEDULE") {
+            String ed = gp("DPP_EXP_DATE")
+            if (str(po1.status) != "OPEN") { fail = "status expected OPEN, found " + str(po1.status) }
+            def lines = (po1.lines instanceof List) ? po1.lines : []
+            lines.each { ln -&gt; if (fail == "" &amp;&amp; str(ln.due_date) != ed) { fail = "due_date expected " + ed + ", found " + str(ln.due_date) } }
+            if (fail == "") { vf.add("due_date") }
+        } else if (ct == "REASSIGN") {
+            if (str(po1.supplier_id) != gp("DPP_EXP_SUPPLIER")) { fail = "supplier_id expected " + gp("DPP_EXP_SUPPLIER") + ", found " + str(po1.supplier_id) }
+            else { vf.add("supplier_id") }
+        } else if (ct == "SPLIT") {
+            int rs2 = -1
+            try { rs2 = Integer.parseInt(gp("DPP_RE2_STATUS")) } catch (Exception ex) { rs2 = -1 }
+            if (rs2 &lt;= 0) { fail = "re-read of the new PO failed (ERP unreachable)"; cls = "DOWNSTREAM" }
+            else if (rs2 != 200) { fail = "re-read of the new PO failed" }
+            else {
+                try { po2 = new JsonSlurper().parseText(gp("DPP_PO2_DOC")) } catch (Exception ex) { po2 = null }
+                if (!(po2 instanceof Map)) { fail = "re-read of the new PO failed" }
+                else if (str(po2.supplier_id) != gp("DPP_EXP_SUPPLIER")) { fail = "new PO supplier_id expected " + gp("DPP_EXP_SUPPLIER") + ", found " + str(po2.supplier_id) }
+                else if (str(po2.split_from_po_id) != gp("DPP_PO")) { fail = "new PO split_from_po_id expected " + gp("DPP_PO") + ", found " + str(po2.split_from_po_id) }
+                else {
+                    boolean hit = false
+                    def l2 = (po2.lines instanceof List) ? po2.lines : []
+                    l2.each { ln -&gt; if (str(ln.qty) == gp("DPP_EXP_QTY")) { hit = true } }
+                    if (!hit) { fail = "new PO line qty expected " + gp("DPP_EXP_QTY") }
+                    else { vf.add("supplier_id"); vf.add("split_from_po_id"); vf.add("qty") }
+                }
+            }
+        } else { fail = "unknown change_type '" + ct + "'" }
+        if (fail == "") {
+            String lca = (po1.last_change instanceof Map) ? str(po1.last_change.approval_id) : ""
+            if (lca != gp("DPP_APR")) { fail = "last_change.approval_id expected " + gp("DPP_APR") + ", found " + lca }
+            else { vf.add("approval_id") }
+        }
+    }
+    if (fail == "") {
+        sp("DPP_STATUS", "SUCCEEDED")
+        sp("DPP_VERIFIED", "true")
+        sp("DPP_ECLASS", "")
+        sp("DPP_EMSG", "")
+        sp("DPP_VFIELDS", JsonOutput.toJson(vf))
+    } else {
+        if (fail.length() &gt; 400) { fail = fail.substring(0, 400) }
+        sp("DPP_STATUS", "FAILED")
+        sp("DPP_VERIFIED", "false")
+        sp("DPP_ECLASS", cls)
+        sp("DPP_EMSG", "ERP change not verified: " + fail)
+    }
+    dataContext.storeStream(new ByteArrayInputStream(content.getBytes("UTF-8")), props)
+}
+</script></dataprocessscript></step></dataprocess></configuration><dragpoints><dragpoint name="shape23.dragpoint1" toShape="shape28" x="2112.0" y="184.0"/></dragpoints></shape><shape image="documentproperties_icon" name="shape24" shapetype="documentproperties" userlabel="Catch: save error message" x="224.0" y="304.0"><configuration><documentproperties><documentproperty defaultValue="" isDynamicCredential="false" isTradingPartner="false" name="Dynamic Process Property - DPP_CATCH_MSG" persist="false" propertyId="process.DPP_CATCH_MSG" shouldEncrypt="false"><sourcevalues><parametervalue key="1" valueType="track"><trackparameter defaultValue="" propertyId="meta.base.catcherrorsmessage" propertyName="Base - Try/Catch Message"/></parametervalue></sourcevalues></documentproperty></documentproperties></configuration><dragpoints><dragpoint name="shape24.dragpoint1" toShape="shape25" x="352.0" y="312.0"/></dragpoints></shape><shape image="dataprocess_icon" name="shape25" shapetype="dataprocess" userlabel="S4c Classify ERP exception" x="400.0" y="304.0"><configuration><dataprocess><step index="1" key="1" name="Custom Scripting" processtype="12"><dataprocessscript language="groovy2" useCache="true"><script>import java.util.Properties
+import java.io.InputStream
+import java.io.ByteArrayInputStream
+import com.boomi.execution.ExecutionUtil
+
+def gp = { String k -&gt; String v = ExecutionUtil.getDynamicProcessProperty(k); return (v == null ? "" : v) }
+def sp = { String k, Object v -&gt; ExecutionUtil.setDynamicProcessProperty(k, (v == null ? "" : String.valueOf(v)), false) }
+
+for (int i = 0; i &lt; dataContext.getDataCount(); i++) {
+    InputStream is = dataContext.getStream(i)
+    Properties props = dataContext.getProperties(i)
+    String content = is.getText("UTF-8")
+
+    String stage = gp("DPP_STAGE")
+    String cm = gp("DPP_CATCH_MSG").toLowerCase()
+    sp("DPP_STATUS", "FAILED")
+    sp("DPP_VERIFIED", "false")
+    if (stage == "ERP_VERIFY") {
+        sp("DPP_ECLASS", "BUSINESS")
+        sp("DPP_EMSG", "ERP change not verified: re-read failed")
+    } else if (cm.contains("timed out") || cm.contains("timeout")) {
+        sp("DPP_ERP_STATUS", "0")
+        sp("DPP_ECLASS", "TRANSIENT")
+        sp("DPP_EMSG", "ERP did not answer in time (timeout); the write may have been applied")
+    } else {
+        sp("DPP_ERP_STATUS", "0")
+        sp("DPP_ECLASS", "DOWNSTREAM")
+        sp("DPP_EMSG", "ERP unreachable")
+    }
+    dataContext.storeStream(new ByteArrayInputStream(content.getBytes("UTF-8")), props)
+}
+</script></dataprocessscript></step></dataprocess></configuration><dragpoints><dragpoint name="shape25.dragpoint1" toShape="shape28" x="528.0" y="312.0"/></dragpoints></shape><shape image="dataprocess_icon" name="shape26" shapetype="dataprocess" userlabel="S5 Map ERP error (409 IN_FLIGHT or class)" x="752.0" y="304.0"><configuration><dataprocess><step index="1" key="1" name="Custom Scripting" processtype="12"><dataprocessscript language="groovy2" useCache="true"><script>import java.util.Properties
+import java.io.InputStream
+import java.io.ByteArrayInputStream
+import com.boomi.execution.ExecutionUtil
+import groovy.json.JsonSlurper
+import groovy.json.JsonOutput
+
+def gp = { String k -&gt; String v = ExecutionUtil.getDynamicProcessProperty(k); return (v == null ? "" : v) }
+def sp = { String k, Object v -&gt; ExecutionUtil.setDynamicProcessProperty(k, (v == null ? "" : String.valueOf(v)), false) }
+def str = { Object x -&gt; (x == null ? "" : String.valueOf(x)) }
+
+for (int i = 0; i &lt; dataContext.getDataCount(); i++) {
+    InputStream is = dataContext.getStream(i)
+    Properties props = dataContext.getProperties(i)
+    String content = is.getText("UTF-8")
+
+    int code = 0
+    try { code = Integer.parseInt(gp("DPP_ERP_STATUS")) } catch (Exception ex) { code = 0 }
+    def d = null
+    try { d = new JsonSlurper().parseText(gp("DPP_PATCH_RESP")) } catch (Exception ex) { d = null }
+    def err = (d instanceof Map &amp;&amp; d.error instanceof Map) ? d.error : [:]
+    String reason = (err.details instanceof Map) ? str(err.details.reason) : ""
+    String msg = str(err.message)
+    if (msg.length() &gt; 500) { msg = msg.substring(0, 500) }
+
+    if (code == 409 &amp;&amp; reason == "IN_FLIGHT") {
+        sp("DPP_ROUTE", "INFLIGHT")
+        sp("DPP_ERR_CODE", "ERP_IN_FLIGHT")
+        sp("DPP_ERR_MSG", "another run of this execution is in progress; not reported")
+        sp("DPP_ERR_DETAILS", "{\"reason\":\"IN_FLIGHT\"}")
+    } else {
+        String ec = "BUSINESS"
+        String em = (msg == "" ? "ERP error " + code : msg)
+        String raw = gp("DPP_PATCH_RESP").toLowerCase()
+        if (code &lt;= 0) {
+            sp("DPP_ERP_STATUS", "0")
+            long t0 = 0L
+            try { t0 = Long.parseLong(gp("DPP_ERP_T0")) } catch (Exception ex) { t0 = 0L }
+            long elapsed = (t0 &gt; 0L) ? (System.currentTimeMillis() - t0) : 0L
+            if (elapsed &gt;= 20000L || raw.contains("read timed out") || (raw.contains("timed out") &amp;&amp; !raw.contains("connect"))) {
+                ec = "TRANSIENT"; em = "ERP did not answer in time (timeout); the write may have been applied"
+            } else {
+                ec = "DOWNSTREAM"; em = "ERP unreachable"
+            }
+        }
+        else if (code == 400) { ec = "VALIDATION" }
+        else if (code == 401) { ec = "AUTH"; em = "ERP rejected the integration credential" }
+        else if (code == 409 &amp;&amp; reason == "RESET_DURING_REQUEST") { ec = "TRANSIENT" }
+        else if (code &gt;= 500) { ec = "DOWNSTREAM"; em = "ERP error " + code }
+        sp("DPP_ROUTE", "REPORT")
+        sp("DPP_STATUS", "FAILED")
+        sp("DPP_VERIFIED", "false")
+        sp("DPP_ECLASS", ec)
+        sp("DPP_EMSG", em)
+    }
+    dataContext.storeStream(new ByteArrayInputStream(content.getBytes("UTF-8")), props)
+}
+</script></dataprocessscript></step></dataprocess></configuration><dragpoints><dragpoint name="shape26.dragpoint1" toShape="shape27" x="880.0" y="312.0"/></dragpoints></shape><shape image="decision_icon" name="shape27" shapetype="decision" userlabel="ERP 409 IN_FLIGHT?" x="928.0" y="304.0"><configuration><decision comparison="equals" name="ERP 409 IN_FLIGHT?"><decisionvalue valueType="process"><processparameter processproperty="DPP_ROUTE" processpropertydefaultvalue=""/></decisionvalue><decisionvalue valueType="static"><staticparameter staticproperty="INFLIGHT"/></decisionvalue></decision></configuration><dragpoints><dragpoint identifier="true" name="shape27.dragpoint1" text="True" toShape="shape46" x="1056.0" y="312.0"/><dragpoint identifier="false" name="shape27.dragpoint2" text="False" toShape="shape28" x="1056.0" y="312.0"/></dragpoints></shape><shape image="dataprocess_icon" name="shape28" shapetype="dataprocess" userlabel="R Build Django result body" x="48.0" y="432.0"><configuration><dataprocess><step index="1" key="1" name="Custom Scripting" processtype="12"><dataprocessscript language="groovy2" useCache="true"><script>import java.util.Properties
+import java.io.InputStream
+import java.io.ByteArrayInputStream
+import com.boomi.execution.ExecutionUtil
+import groovy.json.JsonSlurper
+import groovy.json.JsonOutput
+
+def gp = { String k -&gt; String v = ExecutionUtil.getDynamicProcessProperty(k); return (v == null ? "" : v) }
+def sp = { String k, Object v -&gt; ExecutionUtil.setDynamicProcessProperty(k, (v == null ? "" : String.valueOf(v)), false) }
+
+for (int i = 0; i &lt; dataContext.getDataCount(); i++) {
+    InputStream is = dataContext.getStream(i)
+    Properties props = dataContext.getProperties(i)
+
+    String status = gp("DPP_STATUS")
+    if (status != "SUCCEEDED") { status = "FAILED"; sp("DPP_STATUS", "FAILED") }
+    boolean ok = (status == "SUCCEEDED")
+    int attempt = 1
+    try { attempt = Integer.parseInt(gp("DPP_ATTEMPT")) } catch (Exception ex) { attempt = 1 }
+    int erp = 0
+    try { erp = Integer.parseInt(gp("DPP_ERP_STATUS")) } catch (Exception ex) { erp = 0 }
+    String ec = gp("DPP_ECLASS")
+    String em = gp("DPP_EMSG")
+    if (!ok) {
+        if (ec == "") { ec = "BUSINESS"; sp("DPP_ECLASS", ec) }
+        if (em == "") { em = "execution failed"; sp("DPP_EMSG", em) }
+        if (em.length() &gt; 2000) { em = em.substring(0, 2000) }
+    }
+    def vfields = []
+    try { vfields = new JsonSlurper().parseText(gp("DPP_VFIELDS")) } catch (Exception ex) { vfields = [] }
+    def payload = null
+    if (ok) {
+        String cpo = gp("DPP_PO2")
+        payload = [change_type: gp("DPP_CHANGE_TYPE"), po_id: gp("DPP_PO"), created_po_id: (cpo == "" ? null : cpo), verified_fields: vfields]
+    }
+    def out = [status: status, attempt: attempt, verified: (ok &amp;&amp; gp("DPP_VERIFIED") == "true"),
+               response_status: (erp &gt; 0 ? erp : null), response_payload: payload,
+               error_class: (ok ? null : ec), error: (ok ? null : em)]
+    dataContext.storeStream(new ByteArrayInputStream(JsonOutput.toJson(out).getBytes("UTF-8")), props)
+}
+</script></dataprocessscript></step></dataprocess></configuration><dragpoints><dragpoint name="shape28.dragpoint1" toShape="shape29" x="176.0" y="440.0"/></dragpoints></shape><shape image="documentproperties_icon" name="shape29" shapetype="documentproperties" userlabel="Django request header values (DDPs)" x="48.0" y="560.0"><configuration><documentproperties><documentproperty defaultValue="" isDynamicCredential="false" isTradingPartner="false" name="Dynamic Document Property - apikey" persist="false" propertyId="dynamicdocument.apikey" shouldEncrypt="false"><sourcevalues><parametervalue key="1" valueType="process"><processparameter processproperty="DPP_DJ_KEY" processpropertydefaultvalue=""/></parametervalue></sourcevalues></documentproperty><documentproperty defaultValue="" isDynamicCredential="false" isTradingPartner="false" name="Dynamic Document Property - cid" persist="false" propertyId="dynamicdocument.cid" shouldEncrypt="false"><sourcevalues><parametervalue key="1" valueType="process"><processparameter processproperty="DPP_CID" processpropertydefaultvalue=""/></parametervalue></sourcevalues></documentproperty><documentproperty defaultValue="" isDynamicCredential="false" isTradingPartner="false" name="Dynamic Document Property - exe" persist="false" propertyId="dynamicdocument.exe" shouldEncrypt="false"><sourcevalues><parametervalue key="1" valueType="process"><processparameter processproperty="DPP_EXE" processpropertydefaultvalue=""/></parametervalue></sourcevalues></documentproperty><documentproperty defaultValue="" isDynamicCredential="false" isTradingPartner="false" name="Dynamic Document Property - X-Api-Key" persist="false" propertyId="dynamicdocument.X-Api-Key" shouldEncrypt="false"><sourcevalues><parametervalue key="1" valueType="process"><processparameter processproperty="DPP_DJ_KEY" processpropertydefaultvalue=""/></parametervalue></sourcevalues></documentproperty><documentproperty defaultValue="" isDynamicCredential="false" isTradingPartner="false" name="Dynamic Document Property - X-Correlation-ID" persist="false" propertyId="dynamicdocument.X-Correlation-ID" shouldEncrypt="false"><sourcevalues><parametervalue key="1" valueType="process"><processparameter processproperty="DPP_CID" processpropertydefaultvalue=""/></parametervalue></sourcevalues></documentproperty></documentproperties></configuration><dragpoints><dragpoint name="shape29.dragpoint1" toShape="shape30" x="176.0" y="568.0"/></dragpoints></shape><shape image="catcherrors_icon" name="shape30" shapetype="catcherrors" userlabel="S7 Try/Catch Django result (retry 2)" x="224.0" y="432.0"><configuration><catcherrors catchAll="true" retryCount="2"/></configuration><dragpoints><dragpoint identifier="default" name="shape30.dragpoint1" text="Try" toShape="shape31" x="352.0" y="440.0"/><dragpoint identifier="error" name="shape30.dragpoint2" text="Catch" toShape="shape34" x="352.0" y="440.0"/></dragpoints></shape><shape image="connectoraction_icon" name="shape31" shapetype="connectoraction" userlabel="S7 Django POST execution result" x="400.0" y="432.0"><configuration><connectoraction actionType="Send" allowDynamicCredentials="NONE" connectionId="9a97aef5-c1d9-43d3-92b2-e3ec76479636" connectorType="http" hideSettings="false" operationId="b3c79cb6-1a42-4636-acef-bb5e587ebad4" parameter-profile="EMBEDDED|HttpParameterChooser|b3c79cb6-1a42-4636-acef-bb5e587ebad4"><parameters/><dynamicProperties/></connectoraction></configuration><dragpoints><dragpoint name="shape31.dragpoint1" toShape="shape32" x="528.0" y="440.0"/></dragpoints></shape><shape image="documentproperties_icon" name="shape32" shapetype="documentproperties" userlabel="Save Django status + body" x="576.0" y="432.0"><configuration><documentproperties><documentproperty defaultValue="" isDynamicCredential="false" isTradingPartner="false" name="Dynamic Process Property - DPP_DJ_STATUS" persist="false" propertyId="process.DPP_DJ_STATUS" shouldEncrypt="false"><sourcevalues><parametervalue key="1" valueType="track"><trackparameter defaultValue="" propertyId="meta.base.applicationstatuscode" propertyName="Base - Application Status Code"/></parametervalue></sourcevalues></documentproperty><documentproperty defaultValue="" isDynamicCredential="false" isTradingPartner="false" name="Dynamic Process Property - DPP_DJ_BODY" persist="false" propertyId="process.DPP_DJ_BODY" shouldEncrypt="false"><sourcevalues><parametervalue key="1" valueType="current"/></sourcevalues></documentproperty></documentproperties></configuration><dragpoints><dragpoint name="shape32.dragpoint1" toShape="shape33" x="704.0" y="440.0"/></dragpoints></shape><shape image="dataprocess_icon" name="shape33" shapetype="dataprocess" userlabel="S8 Read case_status / retryable" x="752.0" y="432.0"><configuration><dataprocess><step index="1" key="1" name="Custom Scripting" processtype="12"><dataprocessscript language="groovy2" useCache="true"><script>import java.util.Properties
+import java.io.InputStream
+import java.io.ByteArrayInputStream
+import com.boomi.execution.ExecutionUtil
+import groovy.json.JsonSlurper
+
+def gp = { String k -&gt; String v = ExecutionUtil.getDynamicProcessProperty(k); return (v == null ? "" : v) }
+def sp = { String k, Object v -&gt; ExecutionUtil.setDynamicProcessProperty(k, (v == null ? "" : String.valueOf(v)), false) }
+def str = { Object x -&gt; (x == null ? "" : String.valueOf(x)) }
+
+for (int i = 0; i &lt; dataContext.getDataCount(); i++) {
+    InputStream is = dataContext.getStream(i)
+    Properties props = dataContext.getProperties(i)
+    String content = is.getText("UTF-8")
+
+    def d = null
+    try { d = new JsonSlurper().parseText(gp("DPP_DJ_BODY")) } catch (Exception ex) { d = null }
+    sp("DPP_DJ_CASE", (d instanceof Map) ? str(d.case_status) : "")
+    sp("DPP_DJ_RETRY", (d instanceof Map) ? str(d.retryable) : "")
+    dataContext.storeStream(new ByteArrayInputStream(content.getBytes("UTF-8")), props)
+}
+</script></dataprocessscript></step></dataprocess></configuration><dragpoints><dragpoint name="shape33.dragpoint1" toShape="shape35" x="880.0" y="440.0"/></dragpoints></shape><shape image="documentproperties_icon" name="shape34" shapetype="documentproperties" userlabel="Catch: Django unreachable (status 0)" x="400.0" y="560.0"><configuration><documentproperties><documentproperty defaultValue="" isDynamicCredential="false" isTradingPartner="false" name="Dynamic Process Property - DPP_DJ_STATUS" persist="false" propertyId="process.DPP_DJ_STATUS" shouldEncrypt="false"><sourcevalues><parametervalue key="1" valueType="static"><staticparameter staticproperty="0"/></parametervalue></sourcevalues></documentproperty></documentproperties></configuration><dragpoints><dragpoint name="shape34.dragpoint1" toShape="shape35" x="528.0" y="568.0"/></dragpoints></shape><shape image="branch_icon" name="shape35" shapetype="branch" userlabel="Publish then respond" x="928.0" y="432.0"><configuration><branch numBranches="2"/></configuration><dragpoints><dragpoint identifier="1" name="shape35.dragpoint1" text="1" toShape="shape36" x="1056.0" y="440.0"/><dragpoint identifier="2" name="shape35.dragpoint2" text="2" toShape="shape42" x="1056.0" y="440.0"/></dragpoints></shape><shape image="dataprocess_icon" name="shape36" shapetype="dataprocess" userlabel="S9 Build recovery.status event" x="1104.0" y="432.0"><configuration><dataprocess><step index="1" key="1" name="Custom Scripting" processtype="12"><dataprocessscript language="groovy2" useCache="true"><script>import java.util.Properties
+import java.io.InputStream
+import java.io.ByteArrayInputStream
+import com.boomi.execution.ExecutionUtil
+import groovy.json.JsonOutput
+
+def gp = { String k -&gt; String v = ExecutionUtil.getDynamicProcessProperty(k); return (v == null ? "" : v) }
+
+for (int i = 0; i &lt; dataContext.getDataCount(); i++) {
+    InputStream is = dataContext.getStream(i)
+    Properties props = dataContext.getProperties(i)
+
+    String now = new Date().format("yyyy-MM-dd'T'HH:mm:ss'Z'", TimeZone.getTimeZone("UTC"))
+    def out = [risk_case_id: gp("DPP_RC"), execution_id: gp("DPP_EXE"), status: gp("DPP_STATUS"),
+               correlation_id: gp("DPP_CID"), time: now]
+    dataContext.storeStream(new ByteArrayInputStream(JsonOutput.toJson(out).getBytes("UTF-8")), props)
+}
+</script></dataprocessscript></step></dataprocess></configuration><dragpoints><dragpoint name="shape36.dragpoint1" toShape="shape37" x="1232.0" y="440.0"/></dragpoints></shape><shape image="catcherrors_icon" name="shape37" shapetype="catcherrors" userlabel="S9 Try/Catch publish (retry 0)" x="1280.0" y="432.0"><configuration><catcherrors catchAll="true" retryCount="0"/></configuration><dragpoints><dragpoint identifier="default" name="shape37.dragpoint1" text="Try" toShape="shape38" x="1408.0" y="440.0"/><dragpoint identifier="error" name="shape37.dragpoint2" text="Catch" toShape="shape40" x="1408.0" y="440.0"/></dragpoints></shape><shape image="connectoraction_icon" name="shape38" shapetype="connectoraction" userlabel="Publish recovery.status" x="1456.0" y="432.0"><configuration><connectoraction actionType="Produce" allowDynamicCredentials="NONE" connectionId="51e2935e-43b3-477e-8bf7-f642b7dfc125" connectorType="officialboomi-X3979C-events-prod" hideSettings="false" operationId="421460aa-495d-45ed-992a-be99425a2d0f"><parameters/><dynamicProperties/></connectoraction></configuration><dragpoints><dragpoint name="shape38.dragpoint1" toShape="shape39" x="1584.0" y="440.0"/></dragpoints></shape><shape image="stop_icon" name="shape39" shapetype="stop" userlabel="" x="1632.0" y="432.0"><configuration><stop continue="true"/></configuration><dragpoints/></shape><shape image="documentproperties_icon" name="shape40" shapetype="documentproperties" userlabel="Catch: event_published = false" x="1456.0" y="560.0"><configuration><documentproperties><documentproperty defaultValue="" isDynamicCredential="false" isTradingPartner="false" name="Dynamic Process Property - DPP_PUB" persist="false" propertyId="process.DPP_PUB" shouldEncrypt="false"><sourcevalues><parametervalue key="1" valueType="static"><staticparameter staticproperty="false"/></parametervalue></sourcevalues></documentproperty></documentproperties></configuration><dragpoints><dragpoint name="shape40.dragpoint1" toShape="shape41" x="1584.0" y="568.0"/></dragpoints></shape><shape image="stop_icon" name="shape41" shapetype="stop" userlabel="" x="1632.0" y="560.0"><configuration><stop continue="true"/></configuration><dragpoints/></shape><shape image="dataprocess_icon" name="shape42" shapetype="dataprocess" userlabel="S10 Build response body" x="1104.0" y="688.0"><configuration><dataprocess><step index="1" key="1" name="Custom Scripting" processtype="12"><dataprocessscript language="groovy2" useCache="true"><script>import java.util.Properties
+import java.io.InputStream
+import java.io.ByteArrayInputStream
+import com.boomi.execution.ExecutionUtil
+import groovy.json.JsonOutput
+
+def gp = { String k -&gt; String v = ExecutionUtil.getDynamicProcessProperty(k); return (v == null ? "" : v) }
+
+for (int i = 0; i &lt; dataContext.getDataCount(); i++) {
+    InputStream is = dataContext.getStream(i)
+    Properties props = dataContext.getProperties(i)
+
+    boolean ok = (gp("DPP_STATUS") == "SUCCEEDED")
+    int erp = 0
+    try { erp = Integer.parseInt(gp("DPP_ERP_STATUS")) } catch (Exception ex) { erp = 0 }
+    int dj = 0
+    try { dj = Integer.parseInt(gp("DPP_DJ_STATUS")) } catch (Exception ex) { dj = 0 }
+    if (erp &lt; 0) { erp = 0 }
+    if (dj &lt; 0) { dj = 0 }
+    String cs = gp("DPP_DJ_CASE")
+    String rt = gp("DPP_DJ_RETRY")
+    def out = [correlation_id: gp("DPP_CID"), execution_id: gp("DPP_EXE"), status: (ok ? "SUCCEEDED" : "FAILED"),
+               verified: (ok &amp;&amp; gp("DPP_VERIFIED") == "true"), error_class: (ok ? null : gp("DPP_ECLASS")),
+               error: (ok ? null : gp("DPP_EMSG")), erp_status: erp,
+               django: [http_status: dj, case_status: (cs == "" ? null : cs), retryable: (rt == "true")],
+               event_published: (gp("DPP_PUB") == "true")]
+    dataContext.storeStream(new ByteArrayInputStream(JsonOutput.toJson(out).getBytes("UTF-8")), props)
+}
+</script></dataprocessscript></step></dataprocess></configuration><dragpoints><dragpoint name="shape42.dragpoint1" toShape="shape43" x="1232.0" y="696.0"/></dragpoints></shape><shape image="notify_icon" name="shape43" shapetype="notify" userlabel="Log result" x="1280.0" y="688.0"><configuration><notify disableEvent="true" enableUserLog="false" perExecution="false" title="SG_Execute_Approved_Action"><notifyMessage>SG_Execute cid={1} tenant={2} exe={3} po={4} opt={5} erp_status={6} status={7} verified={8} django={9}</notifyMessage><notifyMessageLevel>INFO</notifyMessageLevel><notifyParameters><parametervalue key="0" valueType="process"><processparameter processproperty="DPP_CID" processpropertydefaultvalue=""/></parametervalue><parametervalue key="1" valueType="process"><processparameter processproperty="DPP_TENANT" processpropertydefaultvalue=""/></parametervalue><parametervalue key="2" valueType="process"><processparameter processproperty="DPP_EXE" processpropertydefaultvalue=""/></parametervalue><parametervalue key="3" valueType="process"><processparameter processproperty="DPP_PO" processpropertydefaultvalue=""/></parametervalue><parametervalue key="4" valueType="process"><processparameter processproperty="DPP_OPT" processpropertydefaultvalue=""/></parametervalue><parametervalue key="5" valueType="process"><processparameter processproperty="DPP_ERP_STATUS" processpropertydefaultvalue=""/></parametervalue><parametervalue key="6" valueType="process"><processparameter processproperty="DPP_STATUS" processpropertydefaultvalue=""/></parametervalue><parametervalue key="7" valueType="process"><processparameter processproperty="DPP_VERIFIED" processpropertydefaultvalue=""/></parametervalue><parametervalue key="8" valueType="process"><processparameter processproperty="DPP_DJ_STATUS" processpropertydefaultvalue=""/></parametervalue></notifyParameters></notify></configuration><dragpoints><dragpoint name="shape43.dragpoint1" toShape="shape44" x="1408.0" y="696.0"/></dragpoints></shape><shape image="returndocuments_icon" name="shape44" shapetype="returndocuments" userlabel="Return response" x="1456.0" y="688.0"><configuration><returndocuments/></configuration><dragpoints/></shape><shape image="dataprocess_icon" name="shape45" shapetype="dataprocess" userlabel="S2c Catch: Django unreachable" x="752.0" y="816.0"><configuration><dataprocess><step index="1" key="1" name="Custom Scripting" processtype="12"><dataprocessscript language="groovy2" useCache="true"><script>import java.util.Properties
+import java.io.InputStream
+import java.io.ByteArrayInputStream
+import com.boomi.execution.ExecutionUtil
+
+def sp = { String k, Object v -&gt; ExecutionUtil.setDynamicProcessProperty(k, (v == null ? "" : String.valueOf(v)), false) }
+
+for (int i = 0; i &lt; dataContext.getDataCount(); i++) {
+    InputStream is = dataContext.getStream(i)
+    Properties props = dataContext.getProperties(i)
+    String content = is.getText("UTF-8")
+
+    sp("DPP_ERR_CODE", "EXECUTION_NOT_VERIFIED")
+    sp("DPP_ERR_MSG", "execution could not be verified with Django; nothing was written")
+    sp("DPP_ERR_DETAILS", "{\"reason\":\"UNREACHABLE\"}")
+    dataContext.storeStream(new ByteArrayInputStream(content.getBytes("UTF-8")), props)
+}
+</script></dataprocessscript></step></dataprocess></configuration><dragpoints><dragpoint name="shape45.dragpoint1" toShape="shape46" x="880.0" y="824.0"/></dragpoints></shape><shape image="dataprocess_icon" name="shape46" shapetype="dataprocess" userlabel="E Build error body" x="48.0" y="816.0"><configuration><dataprocess><step index="1" key="1" name="Custom Scripting" processtype="12"><dataprocessscript language="groovy2" useCache="true"><script>import java.util.Properties
+import java.io.InputStream
+import java.io.ByteArrayInputStream
+import com.boomi.execution.ExecutionUtil
+import groovy.json.JsonSlurper
+import groovy.json.JsonOutput
+
+def gp = { String k -&gt; String v = ExecutionUtil.getDynamicProcessProperty(k); return (v == null ? "" : v) }
+
+for (int i = 0; i &lt; dataContext.getDataCount(); i++) {
+    InputStream is = dataContext.getStream(i)
+    Properties props = dataContext.getProperties(i)
+
+    def det = [:]
+    try { det = new JsonSlurper().parseText(gp("DPP_ERR_DETAILS")) } catch (Exception ex) { det = [:] }
+    def out = [error: [code: gp("DPP_ERR_CODE"), message: gp("DPP_ERR_MSG"), details: det, correlation_id: gp("DPP_CID")]]
+    dataContext.storeStream(new ByteArrayInputStream(JsonOutput.toJson(out).getBytes("UTF-8")), props)
+}
+</script></dataprocessscript></step></dataprocess></configuration><dragpoints><dragpoint name="shape46.dragpoint1" toShape="shape47" x="176.0" y="824.0"/></dragpoints></shape><shape image="notify_icon" name="shape47" shapetype="notify" userlabel="Log rejected" x="224.0" y="816.0"><configuration><notify disableEvent="true" enableUserLog="false" perExecution="false" title="SG_Execute_Approved_Action"><notifyMessage>SG_Execute rejected cid={1} code={2} details={3}</notifyMessage><notifyMessageLevel>INFO</notifyMessageLevel><notifyParameters><parametervalue key="0" valueType="process"><processparameter processproperty="DPP_CID" processpropertydefaultvalue=""/></parametervalue><parametervalue key="1" valueType="process"><processparameter processproperty="DPP_ERR_CODE" processpropertydefaultvalue=""/></parametervalue><parametervalue key="2" valueType="process"><processparameter processproperty="DPP_ERR_DETAILS" processpropertydefaultvalue=""/></parametervalue></notifyParameters></notify></configuration><dragpoints><dragpoint name="shape47.dragpoint1" toShape="shape48" x="352.0" y="824.0"/></dragpoints></shape><shape image="returndocuments_icon" name="shape48" shapetype="returndocuments" userlabel="Return error body" x="400.0" y="816.0"><configuration><returndocuments/></configuration><dragpoints/></shape></shapes></process></bns:object><bns:processOverrides/></bns:Component>
