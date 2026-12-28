@@ -1,0 +1,1 @@
+{"error":{"code":"VALIDATION_ERROR","message":"tenant_id is required and must match TEN-[A-Z0-9]+","details":{"field":"tenant_id"},"correlation_id":"9a1f5c37-6e20-4b94-8d1a-5c7e3b2f0a64"}}

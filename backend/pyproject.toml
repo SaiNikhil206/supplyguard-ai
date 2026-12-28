@@ -25,6 +25,7 @@ env = [
     # Pinned high so the suite is unthrottled; dedicated tests lower them.
     "EVENTS_THROTTLE_RATE=100000/min",
     "SIMULATE_THROTTLE_RATE=100000/min",
+    "EXECUTION_VERIFY_THROTTLE_RATE=100000/min",
     # Pinned (N-20) so a demo `.env` (real agents, offline correlation, another ERP or execution
     # trigger) cannot change what the suite tests. Tests that need another value override them.
     "AGENT_BACKEND=none",

@@ -61,6 +61,12 @@ def _execution_path():
     return f"{API}internal/executions/{running_execution(_matrix_tenant()).id}/result"
 
 
+def _verify_path():
+    from tests.test_execution_callback import running_execution
+
+    return f"{API}internal/executions/{running_execution(_matrix_tenant()).id}/"
+
+
 def _execution_body():
     return {"status": "FAILED", "attempt": 1, "error_class": "TRANSIENT", "error": "ERP timeout"}
 
@@ -88,6 +94,7 @@ EXPECTED = {
     "internal.risk-cases": {"POST": {"SYSTEM"}},
     "internal.analysis": {"POST": {"SYSTEM"}},
     "internal.execution-result": {"POST": {"SYSTEM"}},
+    "internal.execution-verify": {"GET": {"SYSTEM"}},
     "integrations.status": {"GET": {"ADMIN"}},
     "lifecycle.read": {"GET": _ALL4},
     "lifecycle.write": {"POST": {"ADMIN", "PROCUREMENT_MANAGER"}},
@@ -111,7 +118,7 @@ EXPECTED_ROUTED = {
     "events.create", "demo.simulate", "integrations.status", "erp.status.read",
     "executions.retry", "me.update", "erp.read", "erp.write", "erp.test.read", "erp.test.write",
     "executions.reconciliation.read", "executions.reconciliation.run",
-    "internal.risk-cases", "internal.execution-result",
+    "internal.risk-cases", "internal.execution-result", "internal.execution-verify",
     "recommendations.decision", "what-if", "internal.analysis",
     "suppliers.read", "dashboard.read", "risk-cases.read",
     "lifecycle.read", "lifecycle.write", "lifecycle.checklist",
@@ -151,6 +158,7 @@ ROUTES = {
     "suppliers.read": (API + "suppliers", None),
     "dashboard.read": (API + "dashboard/summary", None),
     "risk-cases.read": (API + "risk-cases", None),
+    "internal.execution-verify": (_verify_path, None),
     "agents.read": (API + "agents", None),
     "ai-governance.read": (API + "admin/ai-capabilities", None),
     "ai-limits.write": (API + "admin/ai-limits", lambda: _LIMITS_BODY),
@@ -394,6 +402,7 @@ def test_matrix_shape_and_roles():
     }
     assert system_keys == {
         "events.create", "internal.risk-cases", "internal.analysis", "internal.execution-result",
+        "internal.execution-verify",
         "erp.read", "erp.write", "erp.test.read", "erp.test.write",
     }
 

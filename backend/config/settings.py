@@ -141,6 +141,8 @@ REST_FRAMEWORK = {
         # Event intake and the demo trigger, per credential (apps/integrations/throttles.py).
         "events": env("EVENTS_THROTTLE_RATE", default="300/min"),
         "simulate": env("SIMULATE_THROTTLE_RATE", default="10/min"),
+        # Boomi verification read before each ERP write, per credential.
+        "execution_verify": env("EXECUTION_VERIFY_THROTTLE_RATE", default="300/min"),
     },
     # Number of trusted reverse proxies in front of Django (0 = none, 1 = behind the U-12
     # proxy). The client IP for throttles and failed-credential counters is read from
@@ -232,6 +234,19 @@ BOOMI_BASE_URL = env("BOOMI_BASE_URL", default="").strip()
 BOOMI_API_KEY = env("BOOMI_API_KEY", default="")  # secret: never log it
 # 'apikey' -> X-Api-Key header; 'basic' -> BOOMI_API_KEY is 'user:password' (HTTP Basic).
 BOOMI_AUTH_MODE = env("BOOMI_AUTH_MODE", default="apikey").strip().lower()
+# Execution process SG_Execute_Approved_Action (U-10). Gateway keys are per API: empty falls
+# back to BOOMI_API_KEY. Secret: never log it.
+BOOMI_EXECUTE_PATH = env(
+    "BOOMI_EXECUTE_PATH", default="/ws/rest-sg/supplyguard/v1/executions/ApprovedAction/"
+)
+BOOMI_EXECUTE_API_KEY = env("BOOMI_EXECUTE_API_KEY", default="")
+# Execution dispatch is synchronous and is NEVER retried (a retry could repeat an ERP write):
+# read timeout in seconds. A read timeout / 504 leaves the execution RUNNING (outcome unknown).
+BOOMI_EXECUTE_TIMEOUT = env.float("BOOMI_EXECUTE_TIMEOUT", default=40)
+if BOOMI_EXECUTE_TIMEOUT <= 0:
+    from django.core.exceptions import ImproperlyConfigured
+
+    raise ImproperlyConfigured("BOOMI_EXECUTE_TIMEOUT must be greater than 0 (seconds).")
 # PLACEHOLDER path until U-08/U-09 define the real Boomi listener / gateway route.
 BOOMI_EVENT_PATH = env("BOOMI_EVENT_PATH", default="/ws/simple/createDisruptionEvent")
 BOOMI_TIMEOUT_CONNECT = env.float("BOOMI_TIMEOUT_CONNECT", default=3)
