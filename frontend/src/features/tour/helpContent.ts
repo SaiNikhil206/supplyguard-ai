@@ -1,3 +1,5 @@
+import type { Role } from '@/api/types';
+
 export interface PageHelpEntry {
   /** One line: what the page is for. */
   purpose: string;
@@ -25,7 +27,11 @@ const HELP: Record<string, PageHelpEntry> = {
 
 const FALLBACK: PageHelpEntry = { purpose: 'SupplyGuard AI finds supplier disruptions and guides the recovery.', action: 'Use the sidebar to open a page.' };
 
-export function helpForPath(pathname: string): PageHelpEntry {
+/** For roles that never receive approval or failed-execution items (R-24). */
+const MY_WORK_READER: PageHelpEntry = { purpose: 'Expired and expiring supplier documents that need attention.', action: 'Open an item to see the document.' };
+
+export function helpForPath(pathname: string, role?: Role): PageHelpEntry {
+  if (pathname === '/my-work' && (role === 'VIEWER' || role === 'OPS_MANAGER')) return MY_WORK_READER;
   if (pathname === '/') return HELP['/'];
   const key = Object.keys(HELP)
     .filter((k) => k !== '/' && (pathname === k || pathname.startsWith(`${k}/`)))

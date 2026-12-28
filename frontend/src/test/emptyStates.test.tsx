@@ -51,14 +51,23 @@ describe('empty states (R-24)', () => {
     await visit(path, title, action, role);
   });
 
-  it('reconciliation offers a first run', async () => {
+  it('reconciliation offers a run', async () => {
     server.use(
       empty('/executions/reconciliation', {
         ...page,
         run: { id: 'REC-RUN-1', started_at: '2026-12-03T02:00:00Z', finished_at: '2026-12-03T02:00:41Z', trigger: 'SCHEDULED', checked_count: 0, drift_count: 0, drift_by_kind: { MISSING: 0, PARTIAL: 0, CHANGED_AFTER_WRITE: 0 }, status: 'COMPLETED' },
       }),
     );
-    await visit('/reconciliation', 'No drift found', 'Run the first check', 'button');
+    await visit('/reconciliation', 'No drift found', 'Run a check', 'button');
+  });
+
+  it('a viewer with no offboardings is sent to the pipeline, not offered to start one', async () => {
+    await loginAs('viewer');
+    renderWithProviders({ path: '/lifecycle?tab=offboarding' });
+    const main = await screen.findByRole('main');
+    expect(await within(main).findByText('No offboardings')).toBeInTheDocument();
+    expect(within(main).getByRole('link', { name: 'Open the pipeline' })).toBeInTheDocument();
+    expect(within(main).queryByRole('button', { name: /offboarding/i })).not.toBeInTheDocument();
   });
 
   it('billing without invoices links to usage', async () => {

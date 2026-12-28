@@ -53,6 +53,25 @@ describe('My work (R-24)', () => {
     expect(screen.queryByText('Approval needed')).not.toBeInTheDocument();
   });
 
+  it.each([
+    ['manager', true],
+    ['viewer', false],
+  ])('words the empty state and page help for a %s', async (username, decides) => {
+    server.use(
+      http.get('*/api/v1/me/work-items', () =>
+        HttpResponse.json({ count: 0, next: null, previous: null, results: [], counts_by_kind: zeroCounts }),
+      ),
+    );
+    await loginAs(username);
+    const user = userEvent.setup();
+    renderWithProviders({ path: '/my-work' });
+    expect(await screen.findByRole('heading', { name: 'Nothing is waiting for you' })).toBeInTheDocument();
+    expect(screen.queryAllByText(/approvals, failed executions/i).length > 0).toBe(decides);
+    await user.click(screen.getByRole('button', { name: 'Help for this page' }));
+    const dialog = await screen.findByRole('dialog', { name: 'About this page' });
+    expect(/approvals/i.test(dialog.textContent ?? '')).toBe(decides);
+  });
+
   it('filters by type', async () => {
     await loginAs('manager');
     const user = userEvent.setup();

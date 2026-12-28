@@ -125,6 +125,16 @@ def test_item_shape(tenant_a):
     }
 
 
+def test_lifecycle_items_link_to_their_tab(tenant_a):
+    _stage_request(tenant_a)
+    _doc(tenant_a, 5)
+    routes = {i["kind"]: i["route"] for i in _get(tenant_a)["results"]}
+    assert routes == {
+        "STAGE_REQUEST": "/lifecycle?tab=approvals",
+        "DOCUMENT_EXPIRING": "/lifecycle?tab=documents",
+    }
+
+
 def test_document_window_is_30_days_inclusive(tenant_a):
     at_30 = _doc(tenant_a, 30)
     at_today = _doc(tenant_a, 0)

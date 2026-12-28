@@ -51,7 +51,7 @@ export function buildWorkItems(user: MockUser): WorkItem[] {
         title: `${DOC_LABEL[d.type]} for ${d.supplier_name} ${expired ? 'expired' : 'expires'} on ${d.expires_on}`,
         due_at: midnight(expires),
         waiting_since: midnight(expired ? expires + DAY : expires - WINDOW_DAYS * DAY),
-        route: '/lifecycle',
+        route: '/lifecycle?tab=documents',
       }),
     );
   }
@@ -76,7 +76,7 @@ export function buildWorkItems(user: MockUser): WorkItem[] {
         item('STAGE_REQUEST', 'StageRequest', r.id, {
           title: `Stage request: ${r.supplier_name} to ${stage}`,
           waiting_since: r.requested_at,
-          route: '/lifecycle',
+          route: '/lifecycle?tab=approvals',
         }),
       );
     }

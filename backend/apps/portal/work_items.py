@@ -121,7 +121,7 @@ def _stage_request_items(tenant, user):
             r.id,
             title=f"Stage request: {r.supplier.name} to {Stage(r.to_stage).label}",
             waiting_since=r.created_at,
-            route="/lifecycle",
+            route="/lifecycle?tab=approvals",
         )
         for r in pending
     ]
@@ -159,7 +159,7 @@ def _document_items(tenant):
                 ),
                 due_at=_midnight(doc.expires_on),
                 waiting_since=_midnight(since),
-                route="/lifecycle",
+                route="/lifecycle?tab=documents",
             )
         )
     return items

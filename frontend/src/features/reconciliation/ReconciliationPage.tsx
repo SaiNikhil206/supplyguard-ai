@@ -232,7 +232,7 @@ export function ReconciliationPage() {
               filtered ? (
                 <EmptyState icon={<SearchX />} title="No drift items match" description="Change or clear the filters." action={<Button variant="secondary" size="sm" onClick={clear}>Show all drift items</Button>} />
               ) : (
-                <EmptyState icon={<FileCheck2 />} title="No drift found" description="Run a reconciliation to compare the ERP with the approved changes." action={<Button variant="secondary" size="sm" disabled={running || run.isPending} onClick={() => run.mutate(undefined, { onSuccess: () => toast.success('Reconciliation started') })}>Run the first check</Button>} />
+                <EmptyState icon={<FileCheck2 />} title="No drift found" description="Run a reconciliation to compare the ERP with the approved changes." action={<Button variant="secondary" size="sm" disabled={running || run.isPending} onClick={() => run.mutate(undefined, { onSuccess: () => toast.success('Reconciliation started') })}>Run a check</Button>} />
               )
             ) : (
               <Table aria-label="Drift items">

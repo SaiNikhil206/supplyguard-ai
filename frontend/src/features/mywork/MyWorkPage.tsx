@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CircleCheckBig, SearchX } from 'lucide-react';
 import { ApiError } from '@/api/client';
+import { useAuth } from '@/auth/AuthProvider';
 import { Badge, Button, Card, EmptyState, ErrorState, PageHeader, Select, SeverityBadge, Skeleton, type BadgeTone } from '@/components/ui';
 import { Pagination } from '@/components/ui/Pagination';
 import { formatDate } from '@/features/risk/detail/format';
@@ -52,6 +53,9 @@ export function MyWorkPage() {
   const [kind, setKind] = useState<WorkKind | ''>('');
   const [page, setPage] = useState(1);
   const q = useWorkItems(kind, page);
+  const { hasRole } = useAuth();
+  // Approval and failed-execution items only ever reach these roles.
+  const decides = hasRole('ADMIN', 'PROCUREMENT_MANAGER');
   const counts = q.data?.counts_by_kind;
   const total = counts ? WORK_KINDS.reduce((sum, k) => sum + (counts[k] ?? 0), 0) : 0;
 
@@ -88,7 +92,7 @@ export function MyWorkPage() {
         <EmptyState
           icon={<CircleCheckBig />}
           title="Nothing is waiting for you"
-          description="New approvals, failed executions and expiring documents show up here."
+          description={decides ? 'New approvals, failed executions and expiring documents show up here.' : 'Expired and expiring supplier documents show up here.'}
           action={
             <Button asChild variant="secondary">
               <Link to="/risk">View risk cases</Link>
