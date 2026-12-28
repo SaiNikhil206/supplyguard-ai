@@ -75,7 +75,7 @@ describe('Risk case detail /risk/:id', () => {
     for (const label of ['Facts', 'Estimates', 'Missing data']) {
       expect(within(slot).getAllByText(label).length).toBeGreaterThan(0);
     }
-    expect(screen.getByText('4 recovery options proposed')).toBeInTheDocument();
+    expect(screen.getByText('5 recovery options proposed')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Review in AI Recommendations/ })).toHaveAttribute(
       'href',
       '/recommendations?case=RC-000045',
@@ -98,7 +98,7 @@ describe('Risk case detail /risk/:id', () => {
     renderWithProviders({ path: '/risk/RC-000045' });
     const slot = await screen.findByTestId('analysis-slot');
     expect(slot).toHaveTextContent(/Analysis pending/);
-    expect(screen.getByText('4 recovery options proposed')).toBeInTheDocument();
+    expect(screen.getByText('5 recovery options proposed')).toBeInTheDocument();
   });
 
   it('shows one decision card and no placeholder numbers while a case is being analysed', async () => {
