@@ -85,9 +85,12 @@ export function DecisionForm({ riskCase, canDecide, actor, onNotice }: DecisionF
 
   // A rejected option leaves the list while the form stays open: fall back to the next one.
   const selected = recs.find((r) => r.id === selectedId) ?? firstApprovable;
-  const unsupported = selected ? unsupportedReason(selected) : 'No recommendation to decide on.';
-  const disabled = !canDecide || !!unsupported;
-  const reason = !canDecide ? ROLE_HINT : unsupported;
+  const nothing = 'No recommendation to decide on.';
+  const approveBlock = selected ? unsupportedReason(selected) : nothing;
+  // The backend takes no decision at all on an unsupported option; a missing estimate only stops Approve.
+  const otherBlock = !selected ? nothing : selected.unsupported ? approveBlock : null;
+  const approveReason = !canDecide ? ROLE_HINT : approveBlock;
+  const otherReason = !canDecide ? ROLE_HINT : otherBlock;
 
   if (recs.length === 0) {
     return (
@@ -133,7 +136,8 @@ export function DecisionForm({ riskCase, canDecide, actor, onNotice }: DecisionF
     );
   };
 
-  const describedBy = reason ? 'decision-reason' : undefined;
+  const approveDescribedBy = approveReason ? 'decision-reason' : undefined;
+  const otherDescribedBy = otherReason ? 'decision-reason' : undefined;
 
   return (
     <div className="space-y-4">
@@ -224,10 +228,13 @@ export function DecisionForm({ riskCase, canDecide, actor, onNotice }: DecisionF
         )}
       </div>
 
-      {canDecide && reason && (
+      {canDecide && approveReason && (
         <p id="decision-reason" className="flex items-start gap-2 text-sm">
           <TriangleAlert aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
-          {reason}
+          <span>
+            {approveReason}
+            {!otherReason && ' You can still reject it or request changes.'}
+          </span>
         </p>
       )}
       {serverError && (
@@ -237,25 +244,25 @@ export function DecisionForm({ riskCase, canDecide, actor, onNotice }: DecisionF
       )}
 
       <div className="flex flex-wrap gap-2">
-        <Gated reason={reason}>
-          <Button disabled={disabled} aria-describedby={describedBy} onClick={() => request('APPROVE')}>
+        <Gated reason={approveReason}>
+          <Button disabled={!!approveReason} aria-describedby={approveDescribedBy} onClick={() => request('APPROVE')}>
             <CircleCheck aria-hidden="true" className="h-4 w-4" />
             Approve
           </Button>
         </Gated>
-        <Gated reason={reason}>
+        <Gated reason={otherReason}>
           <Button
             variant="secondary"
-            disabled={disabled}
-            aria-describedby={describedBy}
+            disabled={!!otherReason}
+            aria-describedby={otherDescribedBy}
             onClick={() => request('REQUEST_CHANGES')}
           >
             <MessageSquareWarning aria-hidden="true" className="h-4 w-4" />
             Request changes
           </Button>
         </Gated>
-        <Gated reason={reason}>
-          <Button variant="danger-outline" disabled={disabled} aria-describedby={describedBy} onClick={() => request('REJECT')}>
+        <Gated reason={otherReason}>
+          <Button variant="danger-outline" disabled={!!otherReason} aria-describedby={otherDescribedBy} onClick={() => request('REJECT')}>
             <CircleX aria-hidden="true" className="h-4 w-4" />
             Reject
           </Button>

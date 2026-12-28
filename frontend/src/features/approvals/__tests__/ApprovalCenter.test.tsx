@@ -140,7 +140,8 @@ describe('Approval Center', () => {
     await waitFor(() => expect(within(queue).getByText('Inventory transfer')).toBeInTheDocument());
 
     await submitDecision('REC-000102', { decision: 'REJECT', comments: 'no' });
-    const last = await submitDecision('REC-000103', { decision: 'REJECT', comments: 'no' });
+    await submitDecision('REC-000103', { decision: 'REJECT', comments: 'no' });
+    const last = await submitDecision('REC-000105', { decision: 'REJECT', comments: 'no' });
     expect(last.case_status).toBe('REJECTED'); // only the unsupported option is left
   });
 
@@ -259,7 +260,10 @@ describe('Approval Center', () => {
     open();
     await userEvent.click(await screen.findByRole('radio', { name: /Split order/ }));
     expect(screen.getByRole('button', { name: 'Approve' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Reject' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Request changes' })).toBeDisabled();
     expect(screen.getByText(/cannot be approved/)).toBeInTheDocument();
+    expect(screen.queryByText(/You can still reject/)).not.toBeInTheDocument();
     expect(screen.getByText(/are not in the ERP data/)).toBeInTheDocument();
   });
 
@@ -270,6 +274,24 @@ describe('Approval Center', () => {
       code: 'BUSINESS_RULE',
       details: { reason: 'UNSUPPORTED_OPTION' },
     });
+  });
+
+  it.each([
+    ['Reject', 'Confirm rejection', 'Recommendation rejected.'],
+    ['Request changes', 'Confirm request for changes', 'Changes requested.'],
+  ])('blocks only Approve on an option with no estimate: %s goes through', async (action, confirm, done) => {
+    await loginAs('manager');
+    open();
+    await userEvent.click(await screen.findByRole('radio', { name: /REC-000105/ }));
+    const approve = screen.getByRole('button', { name: 'Approve' });
+    expect(approve).toBeDisabled();
+    expect(approve).toHaveAccessibleDescription(
+      'This option cannot be approved. There is no lead time or cost estimate. The ERP cannot execute a transfer. You can still reject it or request changes.',
+    );
+    await userEvent.type(screen.getByLabelText('Comment'), 'Need a transfer quote');
+    await userEvent.click(screen.getByRole('button', { name: action }));
+    await userEvent.click(await screen.findByRole('button', { name: confirm }));
+    expect(await screen.findByText(done)).toBeInTheDocument();
   });
 
   it('shows a 409 when the recommendation was already decided elsewhere', async () => {
@@ -286,7 +308,7 @@ describe('Approval Center', () => {
   it('shows a failed execution, then retries it successfully', async () => {
     await loginAs('manager');
     open();
-    await userEvent.click(await screen.findByRole('radio', { name: /Inventory transfer/ }));
+    await userEvent.click(await screen.findByRole('radio', { name: /REC-000102/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Approve' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Confirm approval' }));
     await waitFor(() => expect(screen.getByTestId('execution-status')).toHaveTextContent('Failed'), { timeout: 3000 });

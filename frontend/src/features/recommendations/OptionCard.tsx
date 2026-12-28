@@ -3,7 +3,7 @@ import { ArrowLeftRight, CircleHelp, Crown, Database, Sparkles, TriangleAlert } 
 import { Badge, EvidenceTag, Money } from '@/components/ui';
 import { cn } from '@/lib/utils';
 import type { EvidenceRef, Recommendation } from '@/api/types';
-import { unsupportedReason } from '@/features/approvals/format';
+import { missingEstimateReasons, unsupportedReason } from '@/features/approvals/format';
 import { plainText } from '@/lib/caseText';
 import { OPTION_TYPE_LABEL, daysLabel, describeAction, isRecommended } from './format';
 
@@ -118,7 +118,9 @@ export function OptionCard({ rec, className }: { rec: Recommendation; className?
   const blocked = unsupportedReason(rec) !== null;
   const reasons = rec.unsupported_reasons?.length
     ? rec.unsupported_reasons.map((r) => r.message)
-    : ['The data does not support an estimate for this option.'];
+    : rec.unsupported
+      ? ['The data does not support an estimate for this option.']
+      : missingEstimateReasons(rec);
   const top = isRecommended(rec);
   const label = OPTION_TYPE_LABEL[rec.option_type];
 

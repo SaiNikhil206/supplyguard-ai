@@ -120,7 +120,7 @@ describe('mock dashboard summary', () => {
     expect(added.cases_trend[29].value).toBeGreaterThan(0);
 
     // One rejection keeps the case open; it closes with the last option that can still be decided.
-    for (const id of ['REC-000101', 'REC-000102', 'REC-000103']) {
+    for (const id of ['REC-000101', 'REC-000102', 'REC-000103', 'REC-000105']) {
       await submitDecision(id, { decision: 'REJECT', comments: 'Not this one' });
     }
     const decided = await getDashboardSummary();
