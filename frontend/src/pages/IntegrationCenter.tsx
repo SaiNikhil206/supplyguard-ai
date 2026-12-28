@@ -7,7 +7,7 @@ import {
   useIntegrationStatus,
 } from '@/api/admin/integrations';
 import { StatStrip } from '@/components/patterns';
-import { Button, ErrorState, PageHeader, Skeleton } from '@/components/ui';
+import { Button, EmptyState, ErrorState, PageHeader, Skeleton } from '@/components/ui';
 import { ConnectionCard } from '@/features/admin/integrations/ConnectionCard';
 import { ErpCard } from '@/features/admin/integrations/ErpCard';
 import { OverallState } from '@/features/admin/integrations/OverallState';
@@ -121,15 +121,14 @@ export default function IntegrationCenter() {
       {data && !q.isError && data.connections.length === 0 && (
         <>
           <ErpCard />
-          <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-border bg-card/40 px-6 py-16 text-center">
-          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 text-primary">
-            <Plug className="h-6 w-6" aria-hidden="true" />
-          </span>
-          <h2 className="text-lg font-semibold">No integrations configured</h2>
-          <p className="max-w-sm text-sm text-muted">
-            Connections appear here once the tenant integrations are set up.
-          </p>
-        </div>
+          <div className="rounded-lg border border-dashed border-border bg-card/40">
+            <EmptyState
+              icon={<Plug />}
+              title="No integrations configured"
+              description="Connections appear here once the tenant integrations are set up."
+              action={<Button variant="secondary" size="sm" onClick={() => void q.refetch()}>Check again</Button>}
+            />
+          </div>
         </>
       )}
 

@@ -137,7 +137,7 @@ export default function ApprovalCenter() {
                 </div>
               </div>
               <div className="max-h-[32rem] overflow-y-auto p-3">
-                <QueueTable items={visible} noMatch={pending.length > 0 && visible.length === 0} selectedId={selectedId} onSelect={select} />
+                <QueueTable items={visible} noMatch={pending.length > 0 && visible.length === 0} selectedId={selectedId} onSelect={select} onClearSearch={() => setQuery("")} />
               </div>
               {(pending.length === 0 || visible.length > 0) && (
                 <p className="border-t border-border/60 px-4 py-2.5 text-center text-xs text-muted">

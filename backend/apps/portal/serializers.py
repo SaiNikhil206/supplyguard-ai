@@ -251,3 +251,23 @@ class ImpactChainSerializer(serializers.Serializer):
     total_exposure = _MoneySerializer()
     exposure_check = ExposureCheckSerializer()
     levels = ImpactLevelSerializer(many=True)
+
+
+class WorkItemSerializer(serializers.Serializer):
+    id = serializers.CharField()
+    kind = serializers.CharField()
+    title = serializers.CharField()
+    severity = serializers.CharField(allow_null=True)
+    entity_type = serializers.CharField()
+    entity_id = serializers.CharField()
+    due_at = serializers.DateTimeField(allow_null=True)
+    waiting_since = serializers.DateTimeField()
+    route = serializers.CharField()
+
+
+class WorkItemsPageSerializer(serializers.Serializer):
+    count = serializers.IntegerField()
+    next = serializers.CharField(allow_null=True)
+    previous = serializers.CharField(allow_null=True)
+    results = WorkItemSerializer(many=True)
+    counts_by_kind = serializers.DictField(child=serializers.IntegerField())

@@ -297,7 +297,7 @@
 
 
 ### R-24: My work inbox, saved views, guided empty states
-- **Status:** in-progress
+- **Status:** review
 - **Sprint:** S5 (15-20 Dec) | **Est:** 2.5d | **Depends:** R-22, R-23 (shell), N-16 (documents, for the expiry feed)
 - **Branch:** `roop/R-24-my-work`
 - **Model hint:** sonnet / medium
@@ -313,7 +313,7 @@
   - [ ] Empty states checked on each list page with an empty tenant
   - [ ] Vitest + axe; screenshots in `docs/evidence/`
 - **Done in:** -
-- **Notes:** Implements FR-10, FR-11, FR-13, light FR-09. First item to cut. FR-12 (command bar) is 2027.
+- **Notes:** 28 Dec: moved to `review` (reviewer APPROVE; 762 frontend and 54 portal tests pass). Left before `done`: `GET /me/work-items` sign-off in CONTRACTS (Nikhil, Uday), empty-tenant check on the remaining list views, ISO dates in item titles, tick boxes (evidence in `docs/evidence/R-24/`). Implements FR-10, FR-11, FR-13, light FR-09. First item to cut. FR-12 (command bar) is 2027.
 
 
 ### R-25: Supplier 360 page and visual regression baseline

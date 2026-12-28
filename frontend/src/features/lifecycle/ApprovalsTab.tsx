@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useState } from 'react';
 import { ArrowRight, CheckCheck } from 'lucide-react';
 import { ApiError } from '@/api/client';
@@ -112,12 +113,12 @@ export function ApprovalsTab() {
   const docs = useDocuments();
   const [active, setActive] = useState<{ request: StageRequest; decision: 'approve' | 'reject' } | null>(null);
 
-  if (!canRequestStage(me?.role)) return <EmptyState title="Approvals are for Admin and Procurement Manager" description="Your role can view the pipeline but not decide stage changes." />;
+  if (!canRequestStage(me?.role)) return <EmptyState title="Approvals are for Admin and Procurement Manager" description="Your role can view the pipeline but not decide stage changes." action={<Button asChild variant="secondary" size="sm"><Link to="?tab=pipeline">Open the pipeline</Link></Button>} />;
   if (q.isPending) return <Skeleton className="h-48 w-full" aria-busy="true" />;
   if (q.isError) return <ErrorState message="Could not load stage requests." onRetry={() => void q.refetch()} />;
 
   const pending = q.data.filter((r) => r.status === 'PENDING');
-  if (pending.length === 0) return <EmptyState icon={<CheckCheck />} title="No pending approvals" description="Stage requests waiting for a decision appear here." />;
+  if (pending.length === 0) return <EmptyState icon={<CheckCheck />} title="No pending approvals" description="Stage requests waiting for a decision appear here." action={<Button asChild variant="secondary" size="sm"><Link to="?tab=pipeline">Open the pipeline</Link></Button>} />;
 
   return (
     <div className="space-y-4">

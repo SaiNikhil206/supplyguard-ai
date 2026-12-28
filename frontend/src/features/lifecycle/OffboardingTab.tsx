@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useState, type FormEvent } from 'react';
 import { LogOut } from 'lucide-react';
 import { ApiError } from '@/api/client';
@@ -168,7 +169,7 @@ export function OffboardingTab() {
         )}
       </div>
       {q.data.length === 0 ? (
-        <EmptyState icon={<LogOut />} title="No offboardings" description="Nobody is being offboarded right now." />
+        <EmptyState icon={<LogOut />} title="No offboardings" description="Nobody is being offboarded right now." action={canEdit ? <Button variant="secondary" size="sm" onClick={() => setOpen(true)}>Start the first offboarding</Button> : <Button asChild variant="secondary" size="sm"><Link to="?tab=pipeline">Open the pipeline</Link></Button>} />
       ) : (
         <ul className={FLOW_GRID}>
           {q.data.map((o) => (

@@ -1,5 +1,6 @@
 import {
   LayoutDashboard,
+  Inbox,
   Factory,
   ShieldAlert,
   Sparkles,
@@ -37,6 +38,7 @@ export const navGroups: NavGroup[] = ['Overview', 'Supplier safeguard', 'Governa
 /** One static nav: every group is always rendered; only the active highlight moves. */
 export const navItems: NavItem[] = [
   { path: '/', label: 'Overview', short: 'Overview', icon: LayoutDashboard, group: 'Overview', end: true },
+  { path: '/my-work', label: 'My work', short: 'My work', icon: Inbox, group: 'Overview' },
   { path: '/suppliers', label: 'Suppliers', short: 'Suppliers', icon: Factory, group: 'Supplier safeguard' },
   { path: '/risk', label: 'Risk Command Center', short: 'Risk Command Center', icon: ShieldAlert, group: 'Supplier safeguard' },
   { path: '/recommendations', label: 'Recommendations', short: 'Recommendations', icon: Sparkles, group: 'Supplier safeguard' },

@@ -1,3 +1,5 @@
+import type { Role } from '@/api/types';
+
 export interface PageHelpEntry {
   /** One line: what the page is for. */
   purpose: string;
@@ -8,6 +10,7 @@ export interface PageHelpEntry {
 /** Longest matching path prefix wins. */
 const HELP: Record<string, PageHelpEntry> = {
   '/': { purpose: 'A summary of supplier risk, exposed spend and approvals across your tenant.', action: 'Open a KPI or card to drill into the cases behind it.' },
+  '/my-work': { purpose: 'Approvals, failed executions and expiring documents waiting for you.', action: 'Open an item to act on it.' },
   '/suppliers': { purpose: 'All suppliers with risk level and performance in one list.', action: 'Open a supplier to see its history and open cases.' },
   '/risk': { purpose: 'Every disruption-driven risk case, ranked by severity.', action: 'Open a case to see its impact chain and AI analysis.' },
   '/recommendations': { purpose: 'AI-recommended recovery options for open cases, with evidence.', action: 'Open a recommendation to review it before approval.' },
@@ -24,7 +27,11 @@ const HELP: Record<string, PageHelpEntry> = {
 
 const FALLBACK: PageHelpEntry = { purpose: 'SupplyGuard AI finds supplier disruptions and guides the recovery.', action: 'Use the sidebar to open a page.' };
 
-export function helpForPath(pathname: string): PageHelpEntry {
+/** For roles that never receive approval or failed-execution items (R-24). */
+const MY_WORK_READER: PageHelpEntry = { purpose: 'Expired and expiring supplier documents that need attention.', action: 'Open an item to see the document.' };
+
+export function helpForPath(pathname: string, role?: Role): PageHelpEntry {
+  if (pathname === '/my-work' && (role === 'VIEWER' || role === 'OPS_MANAGER')) return MY_WORK_READER;
   if (pathname === '/') return HELP['/'];
   const key = Object.keys(HELP)
     .filter((k) => k !== '/' && (pathname === k || pathname.startsWith(`${k}/`)))

@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { StatStrip } from '@/components/patterns/StatStrip';
 import { CalendarDays, Coins, Download, Receipt, TrendingUp } from 'lucide-react';
 import { ChartCard } from '@/components/patterns';
@@ -120,7 +121,7 @@ export function BillingTab() {
               ) : b.invoices.length === 0 ? (
                 <TR>
                   <TD colSpan={5}>
-                    <EmptyState title="No invoices yet" description="Invoices appear after the first billing period closes." />
+                    <EmptyState title="No invoices yet" description="Invoices appear after the first billing period closes." action={<Button asChild variant="secondary" size="sm"><Link to="?tab=usage">View usage</Link></Button>} />
                   </TD>
                 </TR>
               ) : (

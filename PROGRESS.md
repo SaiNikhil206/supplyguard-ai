@@ -6,7 +6,7 @@
 
 | Member | Done | In progress | Review | Blocked | Pending | Overdue | % | Next |
 |---|---|---|---|---|---|---|---|---|
-| Roop | 19 | 6 | 7 | 0 | 0 | 13 | 59% | R-24 |
+| Roop | 19 | 5 | 8 | 0 | 0 | 13 | 59% | R-25 |
 | Nikhil | 11 | 0 | 7 | 0 | 2 | 5 | 55% | N-12 |
 | Uday | 1 | 0 | 11 | 0 | 0 | 11 | 8% | - |
 | Shared | 0 | 2 | 0 | 0 | 4 | 4 | 0% | S-01 |
@@ -78,7 +78,7 @@
 | R-12 | Marketplace accelerator package | Roop | S5-S6 (24-30 Dec) | done | 0/1 | collaboration (`boomi/marketplace/`: listing, install guide, config templates, architecture, components list, dry-run checklist) |
 | R-19 | Frontend hosting on Vercel | Roop | S5 (1-7 Dec) | done | 4/4 | cfa147b |
 | R-20 | Calm color pass + keyboard accessibility | Roop | S5 (1-7 Dec) | done | 4/4 | 0fbd8b2 |
-| R-24 | My work inbox, saved views, guided empty states | Roop | S5 (15-20 Dec) | in-progress ⚠ overdue | 0/5 | - |
+| R-24 | My work inbox, saved views, guided empty states | Roop | S5 (15-20 Dec) | review ⚠ overdue | 0/5 | - |
 | R-25 | Supplier 360 page and visual regression baseline | Roop | S5 (15-20 Dec) | in-progress ⚠ overdue | 0/4 | - |
 | R-34 | Visual excellence - design system v4 and page polish | Roop | S5 (22-26 Dec) | review ⚠ overdue | 0/8 | - |
 | S-03 | End-to-end demo dry run | Shared | S5 (24 Dec) | todo ⚠ overdue | 0/1 | - |
@@ -116,7 +116,7 @@
 
 | Date | Commit | Member | Task | Status | Subject |
 |---|---|---|---|---|---|
-| 2026-12-28 | 53e1213 | roop | R-34 | review | merge: R-34 Visual excellence - design system v4 and page polish (auto-merge) |
+| 2026-12-28 | 99148bc | roop | R-24 | in-progress | merge: R-24 screen-check evidence |
 | 2026-12-28 | c4bb681 | roop | R-34 | review | merge: R-34 measured screen pass, evidence and small fixes |
 | 2026-12-28 | a99842b | roop | R-24 | in-progress | chore(sync): merge collaboration into roop/R-24-my-work |
 | 2026-12-28 | 8784299 | nikhil | N-20 | review | merge: N-20 ERP inside Django (no mock-erp at runtime) (auto-merge) |

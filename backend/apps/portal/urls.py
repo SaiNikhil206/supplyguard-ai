@@ -1,7 +1,13 @@
 from django.urls import path
 from rest_framework.routers import SimpleRouter
 
-from .views import DashboardSummaryView, ImpactChainView, RiskCaseViewSet, SupplierViewSet
+from .views import (
+    DashboardSummaryView,
+    ImpactChainView,
+    RiskCaseViewSet,
+    SupplierViewSet,
+    WorkItemsView,
+)
 
 router = SimpleRouter(trailing_slash=False)
 router.register("suppliers", SupplierViewSet, basename="portal-supplier")
@@ -14,5 +20,6 @@ urlpatterns = [
         ImpactChainView.as_view(),
         name="portal-risk-case-impact-chain",
     ),
+    path("me/work-items", WorkItemsView.as_view(), name="portal-me-work-items"),
     *router.urls,
 ]

@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { ListCard } from '@/components/patterns/ListCard';
 import { formatDate } from '@/features/risk/detail/format';
 import { useIsNarrow } from '@/lib/useMediaQuery';
 import { FileText } from 'lucide-react';
-import { Badge, EmptyState, ErrorState, Select, Skeleton, Table, TBody, TD, TH, THead, TR, type BadgeTone } from '@/components/ui';
+import { Badge, Button, EmptyState, ErrorState, Select, Skeleton, Table, TBody, TD, TH, THead, TR, type BadgeTone } from '@/components/ui';
 import { useDocuments } from './api';
 import { DOC_LABEL, sortDocumentsByUrgency } from './logic';
 import type { DocumentStatus } from './types';
@@ -23,7 +24,7 @@ export function DocumentsTab() {
 
   if (q.isPending) return <Skeleton className="h-64 w-full" aria-busy="true" />;
   if (q.isError) return <ErrorState message="Could not load documents." onRetry={() => void q.refetch()} />;
-  if (q.data.length === 0) return <EmptyState icon={<FileText />} title="No documents on file" description="Qualification and compliance documents will be listed here." />;
+  if (q.data.length === 0) return <EmptyState icon={<FileText />} title="No documents on file" description="Qualification and compliance documents will be listed here." action={<Button asChild variant="secondary" size="sm"><Link to="?tab=pipeline">Open the pipeline</Link></Button>} />;
 
   const badge = (s: DocumentStatus) => <Badge tone={STATUS_TONE[s]}>{STATUS_LABEL[s]}</Badge>;
   const expiry = (date: string | null) => (date ? formatDate(date) : 'Not on file');
@@ -43,7 +44,7 @@ export function DocumentsTab() {
       }
     >
       {rows.length === 0 ? (
-        <EmptyState icon={<FileText />} title="No documents with this status." description="Pick another status or clear the filter." />
+        <EmptyState icon={<FileText />} title="No documents with this status." description="Pick another status or clear the filter." action={<Button variant="secondary" size="sm" onClick={() => setStatus('')}>Show all documents</Button>} />
       ) : narrow ? (
         <ul aria-label="Supplier documents" className="divide-y divide-border">
           {rows.map((d) => (
