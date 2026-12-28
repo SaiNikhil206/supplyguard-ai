@@ -12,12 +12,15 @@ export function UserBadge({ name, tenant, role }: UserBadgeProps) {
   return (
     <div className="flex items-center gap-2.5" data-testid="user-badge">
       <Avatar className="h-8 w-8">
-        <AvatarFallback aria-hidden="true" className="bg-primary text-xs font-semibold text-primary-foreground">
-          {initialsOf(name)}
-        </AvatarFallback>
+        {/* Drawn by CSS: initials are a picture of the person, not words of the button's label (WCAG 2.5.3). */}
+        <AvatarFallback
+          aria-hidden="true"
+          data-initials={initialsOf(name)}
+          className="bg-primary text-xs font-semibold text-primary-foreground after:content-[attr(data-initials)]"
+        />
       </Avatar>
       <div className="hidden text-left leading-tight lg:block">
-        <div className="text-sm font-medium text-foreground">{name ?? 'Guest'}</div>
+        <div className="text-sm font-medium text-foreground">{name ?? 'Guest'}</div>{' '}
         <div className="text-xs text-muted">{[tenant, role].filter(Boolean).join(', ') || 'Not signed in'}</div>
       </div>
     </div>

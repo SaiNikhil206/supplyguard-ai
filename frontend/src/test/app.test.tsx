@@ -95,10 +95,10 @@ describe('app shell (authenticated)', () => {
     const trigger = await screen.findByRole('button', { name: /user menu$/ });
     expect(trigger.querySelector('svg')).toBeNull();
     // Label in Name (WCAG 2.5.3): the visible name and company come first in the button's name.
-    const badge = within(trigger).getByTestId('user-badge');
-    for (const line of Array.from(badge.querySelector('.leading-tight')!.children)) {
-      expect(trigger.getAttribute('aria-label')).toContain(line.textContent);
-    }
+    // As axe reads it: all the text the button draws, in order, punctuation aside.
+    const words = (s: string | null) => (s ?? '').replace(/\W+/g, ' ').trim().toLowerCase();
+    expect(words(trigger.textContent)).not.toBe('');
+    expect(words(trigger.getAttribute('aria-label'))).toContain(words(trigger.textContent));
     await userEvent.click(trigger);
     const menu = await screen.findByRole('menu');
     expect(within(menu).getByRole('menuitem', { name: 'Profile' })).toBeInTheDocument();
