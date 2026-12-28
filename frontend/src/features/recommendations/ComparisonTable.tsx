@@ -1,6 +1,7 @@
 import { CircleCheck, TriangleAlert } from 'lucide-react';
 import type { Recommendation } from '@/api/types';
 import { Money, Table, TBody, TD, TH, THead, TR } from '@/components/ui';
+import { unsupportedReason } from '@/features/approvals/format';
 import { useIsNarrow } from '@/lib/useMediaQuery';
 import { cn } from '@/lib/utils';
 import { OPTION_TYPE_LABEL, bestIds, daysLabel, describeAction, isRecommended, moneyNumber } from './format';
@@ -29,16 +30,14 @@ const shareOf = (v: number, all: (number | null)[]) => {
   return max > 0 ? (Math.max(v, 0) / max) * 100 : 0;
 };
 
-function Data({ gaps }: { gaps: string[] }) {
-  return gaps.length === 0 ? (
+function Data({ rec }: { rec: Recommendation }) {
+  const blocked = unsupportedReason(rec) !== null;
+  const gaps = rec.data_gaps.length;
+  const Icon = blocked || gaps ? TriangleAlert : CircleCheck;
+  return (
     <span className="flex items-center gap-1.5 text-13">
-      <CircleCheck aria-hidden="true" className="h-4 w-4 shrink-0 text-success" />
-      Complete
-    </span>
-  ) : (
-    <span className="flex items-center gap-1.5 text-13">
-      <TriangleAlert aria-hidden="true" className="h-4 w-4 shrink-0 text-warning" />
-      {gaps.length} missing
+      <Icon aria-hidden="true" className={cn('h-4 w-4 shrink-0', blocked || gaps ? 'text-warning' : 'text-success')} />
+      {blocked ? 'Cannot be approved' : gaps ? `${gaps} missing` : 'Complete'}
     </span>
   );
 }
@@ -101,7 +100,7 @@ export function ComparisonTable({ recs }: { recs: Recommendation[] }) {
                       {top && <span className="text-xs font-semibold text-primary">Recommended</span>}
                     </span>
                     {!narrow && <span className="line-clamp-2 text-13 text-muted">{describeAction(r)}</span>}
-                    {narrow && <Data gaps={r.data_gaps} />}
+                    {narrow && <Data rec={r} />}
                   </span>
                 </span>
               </th>
@@ -109,7 +108,7 @@ export function ComparisonTable({ recs }: { recs: Recommendation[] }) {
               <TD>{cost(r)}</TD>
               {!narrow && (
                 <TD>
-                  <Data gaps={r.data_gaps} />
+                  <Data rec={r} />
                 </TD>
               )}
             </TR>
