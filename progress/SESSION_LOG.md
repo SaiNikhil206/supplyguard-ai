@@ -321,6 +321,14 @@ Template:
 - Key finding: ERP execution is stubbed at baseline. Verdict: feasible with cuts (about 246 of 486 h).
 - Roop approved V2 on 4 Dec. Added R-23, R-24, R-25, R-26 to ROOP.md. Cross-team items wait for Nikhil and Uday.
 
+## 2026-12-28 16:46 - uday - U-10
+- Branch: uday/U-10-execution @ 0a22f24 (docs commit on top)
+- Did: N-08 move to SG-Gateway-Test done (SG_Subscribe_Disruption v3 -> SG_Disruption_Correlate rev 38, package m1228.122145; BIMBA keeps only SG_Publish_Event; BOOMI_ENV.md section 8). Demo rehearsal passed: RC-000026 -> option 1 -> EXE-000022 SUCCEEDED, RECOVERED, PO-1001 SUP-2001 at 84.00 (one POST, Idempotency-Key EXE-000022), PO-1002 unchanged; tc03 RC-000027 CLOSED. S-04 security review fixes merged (b305a02); S-04 set to in-progress with open B1, S2, S5.
+- Tests: no code run in this docs session; evidence is the live rehearsal (EXE-000022, RC-000027) and the Boomi test log.
+- Status now: review (U-10); S-04 in-progress
+- Next: wait for Nikhil's B1 fix; run the U-10 NOT RUN rows and the U-11 sweep by hand before the demo; after the demo clear SG_PP_Django default key, rotate Django keys, delete tokens sg-export / sg-export-2.
+- Blockers: Nikhil's B1 fix (erp_store.py approval comparison and reuse); U-12 hosted deploy not done; S-02 milestone merge is Uday's and not done.
+- Models used: advisor haiku 5.5 (docs update only)
 ## 2026-12-23 01:20 - roop - R-34
 - Branch: roop/R-34-visual-excellence @ 774c563 (frontend)
 - Did: design system v4 with shared components; new app shell and Overview (pilot, four rounds); trial of all pages against the real backend with seed data; page brief `docs/design/r34/PAGES.md`
