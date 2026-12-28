@@ -116,6 +116,15 @@
 
 | Date | Commit | Member | Task | Status | Subject |
 |---|---|---|---|---|---|
+| 2026-12-28 | 8784299 | nikhil | N-20 | review | merge: N-20 ERP inside Django (no mock-erp at runtime) (auto-merge) |
+| 2026-12-28 | eba0fd1 | roop | R-25 | in-progress | docs(evidence): real-backend screen checks (R-25) |
+| 2026-12-28 | c9f5ef5 | roop | R-24 | in-progress | docs(evidence): real-backend screen checks (R-24) |
+| 2026-12-28 | eb7f45f | roop | R-34 | in-progress | docs(evidence): R-34 768 px run and corrected notes (R-34) |
+| 2026-12-28 | 616974b | nikhil | N-20 | review | merge collaboration into N-20 approval fix |
+| 2026-12-28 | fa72ac0 | nikhil | N-20 | review | fix(erp): approval must equal the change and is used once (B1, N-20) |
+| 2026-12-28 | f6417f1 | roop | R-25 | in-progress | docs(evidence): screen checks on mocks (R-25) |
+| 2026-12-28 | da45b45 | roop | R-24 | in-progress | docs(evidence): screen checks on mocks (R-24) |
+| 2026-12-28 | 03365d6 | roop | R-34 | in-progress | docs(evidence): R-34 test results for the screen pass (R-34) |
 | 2026-12-28 | aac6198 | nikhil | N-08 | review | merge: N-08 Boomi correlation + impact orchestration process (auto-merge) |
 | 2026-12-28 | f08f72d | nikhil | N-08 | review | docs(boomi): set N-08 to review and record the approval rehearsal |
 | 2026-12-28 | c41ec83 | uday | U-10 | review | merge: U-10 Approved-action execution process (auto-merge) |
@@ -127,12 +136,3 @@
 | 2026-12-28 | 3f25a35 | roop | R-34 | in-progress | docs(evidence): R-34 measured screen pass, matrix script and screenshots (R-34) |
 | 2026-12-28 | 16fb448 | roop | R-34 | in-progress | fix(frontend): block only Approve on an option without an estimate (R-34) |
 | 2026-12-28 | cbd32c9 | uday | U-10 | review | merge: U-10 Approved-action execution process (auto-merge) |
-| 2026-12-28 | b305a02 | uday | S-04 | in-progress | fix(security): S-04 review fixes (dev-key reject, https hardening, loopback ports, read-only PO admin, ERP cross-tenant audit, render trigger) |
-| 2026-12-28 | 4b5d8b7 | roop | R-34 | in-progress | fix(frontend): small targets, capped-table keyboard scroll, ERP pill width; contrast pairs for hero and charts (R-34) |
-| 2026-12-28 | 09ddb10 | roop | R-34 | in-progress | fix(frontend): drop a decided option at once; cover pending-only rules (R-34) |
-| 2026-12-28 | 1655b54 | roop | R-34 | in-progress | fix(frontend): approval screens match the backend decision rules (R-34) |
-| 2026-12-28 | 83faa07 | nikhil | N-08 | in-progress | docs(boomi): record the N-08 demo and TC-03 runs of 28 Dec |
-| 2026-12-28 | 35cf885 | nikhil | N-08 | in-progress | chore(sync): merge collaboration into nikhil/N-08-correlation |
-| 2026-12-28 | 816d264 | roop | R-34 | in-progress | chore(tasks): record the decision on estimate-less options |
-| 2026-12-28 | cc79415 | nikhil | N-08 | in-progress | docs(boomi): record the 28 Dec N-08 runs on SG-Gateway-Test |
-| 2026-12-28 | bc6549b | roop | R-34 | in-progress | chore(tasks): record the R-34 approvals review verdict |
