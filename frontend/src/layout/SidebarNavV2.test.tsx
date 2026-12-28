@@ -39,13 +39,13 @@ describe('SidebarNavV2 (R-33 beta)', () => {
     expect(nav).not.toHaveAttribute('data-sidebar-version');
     expect(screen.queryByTestId('beta-chip')).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'User menu' }));
+    await user.click(screen.getByRole('button', { name: /user menu$/ }));
     await user.click(await screen.findByRole('menuitemcheckbox', { name: /Try new sidebar \(beta\)/ }));
     await waitFor(() => expect(screen.getByRole('navigation', { name: 'Main' })).toHaveAttribute('data-sidebar-version', 'v2'));
     expect(screen.getByTestId('beta-chip')).toHaveTextContent('Beta');
     expect(localStorage.getItem(V2_KEY)).toBe('1');
 
-    await user.click(screen.getByRole('button', { name: 'User menu' }));
+    await user.click(screen.getByRole('button', { name: /user menu$/ }));
     await user.click(await screen.findByRole('menuitemcheckbox', { name: /Try new sidebar \(beta\)/ }));
     await waitFor(() => expect(screen.getByRole('navigation', { name: 'Main' })).not.toHaveAttribute('data-sidebar-version'));
     expect(localStorage.getItem(V2_KEY)).toBe('0');

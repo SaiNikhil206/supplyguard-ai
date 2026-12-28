@@ -25,7 +25,8 @@ export function UserMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        aria-label="User menu"
+        // The name starts with what the button shows (WCAG 2.5.3 Label in Name).
+        aria-label={[me?.user.full_name ?? 'Guest', me?.tenant.name, role, 'user menu'].filter(Boolean).join(', ')}
         className="flex items-center rounded-md py-1 pl-1 pr-1 transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring coarse:min-h-11 lg:pr-2"
       >
         <UserBadge name={me?.user.full_name} tenant={me?.tenant.name} role={role} />

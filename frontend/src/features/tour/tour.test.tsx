@@ -164,7 +164,7 @@ describe('guided tour', () => {
     writeTourState('USR-1', { status: 'completed', step: 9 });
     const user = userEvent.setup();
     await openApp('admin');
-    await user.click(await screen.findByRole('button', { name: 'User menu' }));
+    await user.click(await screen.findByRole('button', { name: /user menu$/ }));
     await user.click(await screen.findByRole('menuitem', { name: 'Restart tour' }));
     expect(await screen.findByRole('dialog', { name: 'Overview KPIs' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Skip' }));
@@ -172,7 +172,14 @@ describe('guided tour', () => {
 
     await user.click(screen.getByRole('button', { name: 'Help for this page' }));
     await user.click(await screen.findByRole('button', { name: 'Restart tour' }));
-    expect(await screen.findByRole('dialog', { name: 'Overview KPIs' })).toBeInTheDocument();
+    const card = await screen.findByRole('dialog', { name: 'Overview KPIs' });
+    // The help popover must not pull focus back to its button after the tour has taken it.
+    await waitFor(() => expect(card.contains(document.activeElement)).toBe(true));
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(card.contains(document.activeElement)).toBe(true);
+    // Leaving the tour returns focus to the help button it was started from.
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Help for this page' })).toHaveFocus());
   });
 });
 
@@ -191,7 +198,7 @@ describe('page help (WCAG 3.2.6 consistent help)', () => {
     await openApp('admin', path);
     const btn = await screen.findByRole('button', { name: 'Help for this page' });
     // Same slot on every page: the app header, next to the user menu.
-    expect(btn.closest('header')).toBe(screen.getByRole('button', { name: 'User menu' }).closest('header'));
+    expect(btn.closest('header')).toBe(screen.getByRole('button', { name: /user menu$/ }).closest('header'));
   });
 
   it('opens a popover with purpose, key action and restart', async () => {
@@ -208,7 +215,7 @@ describe('page help (WCAG 3.2.6 consistent help)', () => {
 describe('demo banner', () => {
   it('is hidden unless VITE_DEMO_BANNER=true', async () => {
     await openApp('admin');
-    await screen.findByRole('button', { name: 'User menu' });
+    await screen.findByRole('button', { name: /user menu$/ });
     expect(screen.queryByRole('region', { name: 'Demo notice' })).toBeNull();
   });
 });

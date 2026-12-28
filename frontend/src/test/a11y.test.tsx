@@ -27,7 +27,7 @@ describe('keyboard accessibility (R-20)', () => {
     await user.tab();
     expect(within(nav).getByRole('link', { name: 'Overview' })).toHaveFocus();
 
-    const order = [skip, nav, screen.getByRole('button', { name: /Switch to (dark|light) mode/ }), screen.getByRole('button', { name: 'User menu' }), screen.getByRole('main')];
+    const order = [skip, nav, screen.getByRole('button', { name: /Switch to (dark|light) mode/ }), screen.getByRole('button', { name: /user menu$/ }), screen.getByRole('main')];
     const pos = (el: HTMLElement) => order.findIndex((o) => o === el || o.contains(el));
     // Walk focus forward until it leaves the header; each stop must be at or after the previous region.
     let last = 0;
@@ -67,7 +67,7 @@ describe('keyboard accessibility (R-20)', () => {
   it('user menu opens with Enter and closes with Escape, returning focus', async () => {
     const user = userEvent.setup();
     await shell('/');
-    const trigger = screen.getByRole('button', { name: 'User menu' });
+    const trigger = screen.getByRole('button', { name: /user menu$/ });
     trigger.focus();
     await user.keyboard('{Enter}');
     expect(await screen.findByRole('menu')).toBeInTheDocument();
