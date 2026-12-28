@@ -116,6 +116,8 @@
 
 | Date | Commit | Member | Task | Status | Subject |
 |---|---|---|---|---|---|
+| 2026-12-28 | 24d735a | roop | R-34 | review | merge: R-34 Visual excellence - design system v4 and page polish (auto-merge) |
+| 2026-12-28 | 8d469aa | roop | R-34 | review | chore(tasks): move R-34 to review |
 | 2026-12-28 | 8b9e2fb | roop | R-34 | in-progress | merge: R-34 approvals review fixes into the task branch |
 | 2026-12-28 | d7203c5 | roop | R-34 | in-progress | fix(frontend): preselect an option that can still be decided (R-34) |
 | 2026-12-28 | 3f25a35 | roop | R-34 | in-progress | docs(evidence): R-34 measured screen pass, matrix script and screenshots (R-34) |
@@ -134,5 +136,3 @@
 | 2026-12-28 | 9de68b3 | uday | U-10 | review | merge: U-10 Approved-action execution process (auto-merge) |
 | 2026-12-28 | b4290c3 | uday | U-10 | review | feat(boomi): move subscriber + N-08 to SG-Gateway-Test, free the BIMBA slots |
 | 2026-12-28 | 7be8fd1 | roop | R-24 | in-progress | fix(portal): tab deep links and role-aware wording for My work |
-| 2026-12-28 | 8321aa9 | roop | R-24 | in-progress | fix(frontend): finish the empty-state sweep and keep focus in saved views |
-| 2026-12-28 | 4f8d373 | uday | U-10 | review | merge: U-10 Approved-action execution process (auto-merge) |
