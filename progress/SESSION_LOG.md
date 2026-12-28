@@ -338,3 +338,12 @@ Template:
 - Next: Roop approves the pilot, then start the two page sessions
 - Blockers: Roop (pilot approval; does a rejected case count as open?)
 - Models used: advisor opus; one sonnet session (pilot)
+
+## 2026-12-28 - roop - R-34
+- Branch: roop/R-34-visual-excellence @ f0459f5 (also roop/R-24-my-work @ 6cb78d1, roop/R-25-supplier-360 @ 057e751)
+- Did: merged R-34 round 3 (risk, admin, mock parity) into the task branch; built R-24 part 1 (work-items API, My work page, saved views) and the R-25 Supplier 360 page
+- Tests: on the three branches combined: lint, typecheck, build, ruff pass; Vitest 74/74 files pass one at a time (full run hangs locally); backend pytest 1482 passed, 8 skipped, excluding test_agents.py and test_ai_governance.py (anthropic not installed; CI runs them)
+- Status now: in-progress
+- Next: R-34 to review once the approvals review approves and the browser smoke test is clean, then R-24 and R-25
+- Blockers: Nikhil + Uday (CONTRACTS sign-off); Roop (reject without estimate; ack CONTRACTS 0.6)
+- Models used: advisor sonnet 5.6; five nested sessions; test-runner, reviewer-lite, reviewer

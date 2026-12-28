@@ -43,6 +43,15 @@ describe('simulated case progression (demo mode)', () => {
     ]);
   });
 
+  it('the mock refuses a decision before the case reaches PENDING_APPROVAL', async () => {
+    await loginAs('manager');
+    const { caseId } = addSimulatedCase(SCENARIOS[0]);
+    await tick(3200);
+    expect(status(caseId)).toBe('RECOMMENDATION_READY');
+    const [rec] = riskCaseDetail(caseId)!.recommendations;
+    await expect(submitDecision(rec.id, { decision: 'APPROVE', comments: '' })).rejects.toMatchObject({ status: 409 });
+  });
+
   it('every non-empty scenario has affected POs summing to its exposure', async () => {
     for (const sc of SCENARIOS) {
       const { caseId } = addSimulatedCase(sc);
@@ -110,7 +119,10 @@ describe('mock dashboard summary', () => {
     expect(Number(added.exposure.amount)).toBeGreaterThan(Number(before.exposure.amount));
     expect(added.cases_trend[29].value).toBeGreaterThan(0);
 
-    await submitDecision('REC-000101', { decision: 'REJECT', comments: 'Not this one' });
+    // One rejection keeps the case open; it closes with the last option that can still be decided.
+    for (const id of ['REC-000101', 'REC-000102', 'REC-000103', 'REC-000105']) {
+      await submitDecision(id, { decision: 'REJECT', comments: 'Not this one' });
+    }
     const decided = await getDashboardSummary();
     expect(decided.open_cases).toBe(added.open_cases - 1);
     expect(decided.open_cases).toBe(await listed());

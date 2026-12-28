@@ -31,7 +31,7 @@ const CASE_STATES: string[] = [
   'RECEIVED', 'ANALYZING', 'RECOMMENDATION_READY', 'PENDING_APPROVAL', 'APPROVED',
   'REJECTED', 'EXECUTING', 'EXECUTION_FAILED', 'RECOVERED', 'CLOSED',
 ];
-const PENDING: RiskCaseState[] = ['PENDING_APPROVAL', 'RECOMMENDATION_READY'];
+const PENDING: RiskCaseState[] = ['PENDING_APPROVAL'];
 
 interface ExecRec {
   exec: Execution;
@@ -159,6 +159,8 @@ function settle() {
   }
 }
 
+const REC_STATUS_AFTER = { APPROVE: 'APPROVED', REJECT: 'REJECTED', REQUEST_CHANGES: 'CHANGES_REQUESTED' } as const;
+
 function view(id: string): RiskCaseDetail | undefined {
   const base = riskCaseDetail(id);
   if (!base) return undefined;
@@ -168,6 +170,10 @@ function view(id: string): RiskCaseDetail | undefined {
     ...base,
     status: s.status ?? base.status,
     updated_at: s.updatedAt ?? base.updated_at,
+    recommendations: base.recommendations.map((r) => {
+      const decided = s.approvals.find((a) => a.recommendation_id === r.id);
+      return decided ? { ...r, status: REC_STATUS_AFTER[decided.decision] } : r;
+    }),
     approvals: [...base.approvals, ...s.approvals],
     executions: [...base.executions, ...s.executions.map((r) => r.exec)],
     timeline: [...base.timeline, ...s.timeline],
@@ -193,14 +199,6 @@ function findRecommendation(recId: string): { rec: Recommendation; caseId: strin
 export function currentCases(): RiskCaseListItem[] {
   settle();
   return listView();
-}
-
-/** Same rule the UI applies: no estimate means the data does not support the option. */
-export function unsupportedReason(rec: Recommendation): string | null {
-  if (rec.estimated_lead_time_days === null || rec.estimated_cost_delta === null) {
-    return rec.data_gaps[0] ?? 'Data does not support an estimate for this option.';
-  }
-  return null;
 }
 
 // ---- small copies of the base handlers' private helpers ----
@@ -303,20 +301,27 @@ export const approvalHandlers: HttpHandler[] = [
         comments: ['This field is required.'],
       });
     }
+    if (comments.trim().length > 2000) {
+      return errorResponse(400, 'VALIDATION_ERROR', 'comments are too long.', request, {
+        comments: ['Ensure this field has no more than 2000 characters.'],
+      });
+    }
     settle();
     const recId = String(params.id);
     const found = findRecommendation(recId);
     if (!found) return errorResponse(404, 'NOT_FOUND', `Recommendation ${recId} not found.`, request);
     const current = view(found.caseId);
-    if (!current || !PENDING.includes(current.status) || current.approvals.length > 0) {
-      return errorResponse(409, 'CONFLICT', `Recommendation ${recId} has already been decided.`, request);
-    }
-    const reason = unsupportedReason(found.rec);
-    if (body.decision === 'APPROVE' && reason) {
-      return errorResponse(422, 'BUSINESS_RULE', `Option cannot be approved: ${reason}`, request, {
-        data_gaps: found.rec.data_gaps,
+    const alreadyDecided = () => errorResponse(409, 'CONFLICT', `Recommendation ${recId} has already been decided.`, request);
+    if (!current || !PENDING.includes(current.status)) return alreadyDecided();
+    // Like the backend: an unsupported option takes no decision at all (approve, reject or request changes).
+    if (found.rec.unsupported) {
+      return errorResponse(422, 'BUSINESS_RULE', 'Unsupported option.', request, {
+        reason: 'UNSUPPORTED_OPTION',
+        unsupported_reasons: found.rec.unsupported_reasons ?? [],
       });
     }
+    const recStatus = current.recommendations.find((r) => r.id === recId)?.status ?? 'PENDING';
+    if (recStatus !== 'PENDING') return alreadyDecided();
 
     const now = new Date().toISOString();
     const s = caseState(found.caseId);
@@ -329,8 +334,17 @@ export const approvalHandlers: HttpHandler[] = [
       decided_at: now,
     };
     s.approvals.push(approval);
-    s.status = STATUS_AFTER[body.decision];
-    s.updatedAt = now;
+    // Like the backend: a rejection closes the case only when no other option can still be decided.
+    const latest = Math.max(1, ...current.recommendations.map((r) => r.round ?? 1));
+    const stillOpen =
+      body.decision === 'REJECT' &&
+      view(found.caseId)!.recommendations.some(
+        (r) => (r.round ?? 1) === latest && (r.status ?? 'PENDING') === 'PENDING' && !r.unsupported,
+      );
+    if (!stillOpen) {
+      s.status = STATUS_AFTER[body.decision];
+      s.updatedAt = now;
+    }
     s.timeline.push({ at: now, actor: user.name, action: `DECISION_${body.decision}`, detail: `${approval.id} on ${recId}` });
 
     let execution: Execution | null = null;
@@ -354,9 +368,9 @@ export const approvalHandlers: HttpHandler[] = [
         approval_id: approval.id,
         recommendation_id: recId,
         decision: body.decision,
-        recommendation_status: body.decision === 'APPROVE' ? 'APPROVED' : body.decision === 'REJECT' ? 'REJECTED' : 'CHANGES_REQUESTED',
+        recommendation_status: REC_STATUS_AFTER[body.decision],
         risk_case_id: found.caseId,
-        case_status: s.status,
+        case_status: s.status ?? current.status,
         execution_id: execution?.id ?? null,
         decided_by: user.name,
         decided_at: now,

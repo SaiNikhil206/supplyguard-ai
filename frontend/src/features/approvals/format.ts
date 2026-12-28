@@ -22,16 +22,30 @@ export const EXECUTION_LABEL: Record<ExecutionStatus, string> = {
 
 export const NOT_APPROVABLE = 'This option cannot be approved because the data does not support an estimate';
 
-/** Reason an option cannot be approved, or null. Mirrors the backend BUSINESS_RULE check (PROVISIONAL). */
+/** What is missing from an option's estimate, one sentence each. Empty when both figures are there. */
+export function missingEstimateReasons(rec: Recommendation): string[] {
+  const missing = [
+    rec.estimated_lead_time_days === null ? 'lead time' : null,
+    rec.estimated_cost_delta === null ? 'cost' : null,
+  ].filter(Boolean);
+  if (missing.length === 0) return [];
+  const why = [`There is no ${missing.join(' or ')} estimate.`];
+  if (rec.option_type === 'INVENTORY_TRANSFER') why.push('The ERP cannot execute a transfer.');
+  return why;
+}
+
+/**
+ * Reason an option cannot be approved, or null. Approve is deliberately stricter than the backend: it refuses
+ * only `unsupported` options (for every decision); here an option without a lead time or cost estimate cannot be
+ * approved either, but can still be rejected or sent back.
+ */
 export function unsupportedReason(rec: Recommendation): string | null {
   if (rec.unsupported) {
     const why = rec.unsupported_reasons?.[0]?.message ?? rec.data_gaps[0];
     return why ? `${NOT_APPROVABLE}: ${why}` : `${NOT_APPROVABLE}.`;
   }
-  if (rec.estimated_lead_time_days === null || rec.estimated_cost_delta === null) {
-    return rec.data_gaps[0] ? `${NOT_APPROVABLE}: ${rec.data_gaps[0]}` : `${NOT_APPROVABLE}.`;
-  }
-  return null;
+  const missing = missingEstimateReasons(rec);
+  return missing.length ? `This option cannot be approved. ${missing.join(' ')}` : null;
 }
 
 export function sortedRecommendations(c: RiskCaseDetail): Recommendation[] {

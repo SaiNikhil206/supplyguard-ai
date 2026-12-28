@@ -11,12 +11,12 @@ describe('AI Recommendations', () => {
     await loginAs('admin');
   });
 
-  it('renders 4 option cards in rank order for ?case=RC-000045', async () => {
+  it('renders 5 option cards in rank order for ?case=RC-000045', async () => {
     renderWithProviders({ path: '/recommendations?case=RC-000045' });
     expect(await screen.findByRole('heading', { level: 1, name: 'AI Recommendations' })).toBeInTheDocument();
     const cards = await screen.findAllByRole('article');
-    expect(cards).toHaveLength(4);
-    expect(cards.map((c) => c.getAttribute('data-rank'))).toEqual(['1', '2', '3', '4']);
+    expect(cards).toHaveLength(5);
+    expect(cards.map((c) => c.getAttribute('data-rank'))).toEqual(['1', '2', '3', '4', '5']);
     expect(within(cards[0]).getByText('Move 400 units of PO-1001 to SUP-1003')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Go to approval' })).toHaveAttribute('href', '/approvals?case=RC-000045');
   });
@@ -24,8 +24,8 @@ describe('AI Recommendations', () => {
   it('renders the comparison table with best markers', async () => {
     renderWithProviders({ path: '/recommendations?case=RC-000045' });
     const table = await screen.findByRole('table', { name: /comparison/i });
-    expect(within(table).getAllByRole('row')).toHaveLength(5);
-    const row = within(table).getByRole('row', { name: /Inventory transfer/ });
+    expect(within(table).getAllByRole('row')).toHaveLength(6);
+    const row = within(table).getAllByRole('row', { name: /Inventory transfer/ })[0];
     expect(within(row).getByText('1 day')).toBeInTheDocument();
     expect(within(row).getAllByText(/Best/).length).toBeGreaterThan(0);
   });
@@ -42,6 +42,8 @@ describe('AI Recommendations', () => {
     const cards = await screen.findAllByRole('article');
     expect(within(cards[0]).queryByText(/cannot be approved/)).not.toBeInTheDocument();
     expect(within(cards[3]).getByText('Cannot be approved yet')).toBeInTheDocument();
+    // no estimate, not marked unsupported: still says why it cannot be approved
+    expect(within(cards[4]).getByText('The ERP cannot execute a transfer.')).toBeInTheDocument();
   });
 
   it('shows the no-viable-option reason', async () => {
@@ -77,7 +79,7 @@ describe('AI Recommendations', () => {
     const d = { ...riskCaseDetail45, analysis: null, status: 'PENDING_APPROVAL' as const };
     server.use(http.get('*/api/v1/risk-cases/RC-000045', () => HttpResponse.json(d)));
     renderWithProviders({ path: '/recommendations?case=RC-000045' });
-    expect(await screen.findAllByRole('article')).toHaveLength(4);
+    expect(await screen.findAllByRole('article')).toHaveLength(5);
     expect(screen.getByText('Analysis pending')).toBeInTheDocument();
   });
 
