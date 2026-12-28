@@ -1,8 +1,10 @@
 import { useMemo, useRef, useState, type MouseEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { Search, SearchX, Workflow } from 'lucide-react';
+import { SavedViews } from '@/features/savedViews/SavedViews';
 import { useAuth } from '@/auth/AuthProvider';
 import { ListCard } from '@/components/patterns/ListCard';
-import { EmptyState, ErrorState, Input, Select, Skeleton } from '@/components/ui';
+import { Button, EmptyState, ErrorState, Input, Select, Skeleton } from '@/components/ui';
 import { PipelineBoard } from './PipelineBoard';
 import { useLifecycleSuppliers, useStageRequests } from './api';
 import { RequestStageDialog } from './RequestStageDialog';
@@ -38,22 +40,19 @@ export function PipelineTab() {
       </div>
     );
   if (q.isError) return <ErrorState message="Could not load the supplier pipeline." onRetry={() => void q.refetch()} />;
-  if (q.data.length === 0) return <EmptyState icon={<Workflow />} title="No suppliers in the pipeline yet" description="Suppliers appear here as soon as they are added." />;
+  if (q.data.length === 0) return <EmptyState icon={<Workflow />} title="No suppliers in the pipeline yet" description="Suppliers appear here as soon as they are added." action={<Button asChild variant="secondary" size="sm"><Link to="/suppliers">View suppliers</Link></Button>} />;
 
   const filtered = !!(search || category);
+  const clearFilters = () => {
+    setSearch('');
+    setCategory('');
+  };
   const none = filterSuppliers(q.data, search, category).length === 0;
 
   return (
     <>
       <ListCard
-        onClearFilters={
-          filtered
-            ? () => {
-                setSearch('');
-                setCategory('');
-              }
-            : undefined
-        }
+        onClearFilters={filtered ? clearFilters : undefined}
         filters={
           <>
             <div className="relative w-full sm:w-72">
@@ -68,11 +67,19 @@ export function PipelineTab() {
                 </option>
               ))}
             </Select>
+            <SavedViews
+              screen="LIFECYCLE"
+              filters={{ search, category }}
+              onApply={(view) => {
+                setSearch(view.search ?? '');
+                setCategory(view.category ?? '');
+              }}
+            />
           </>
         }
       >
         {none ? (
-          <EmptyState icon={<SearchX />} title="No suppliers match these filters" description="Try a different search or clear the filters." />
+          <EmptyState icon={<SearchX />} title="No suppliers match these filters" description="Try a different search or clear the filters." action={<Button variant="secondary" size="sm" onClick={clearFilters}>Show all suppliers</Button>} />
         ) : (
           <PipelineBoard columns={columns} pendingIds={pendingIds} canRequest={canRequest} onRequest={openFor} />
         )}

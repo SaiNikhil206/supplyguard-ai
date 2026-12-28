@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
+import { SavedViews } from '@/features/savedViews/SavedViews';
 import { BellRing, LoaderCircle, ShieldCheck } from 'lucide-react';
 import { ApiError } from '@/api/client';
 import { listRiskCases } from '@/api/endpoints';
@@ -7,7 +8,7 @@ import { useRiskCases } from '@/api/queries';
 import { useClampPage } from '@/api/useClampPage';
 import type { RiskCaseState, Severity } from '@/api/types';
 import { useAuth } from '@/auth/AuthProvider';
-import { EmptyState, ErrorState, PageHeader, Skeleton, toast } from '@/components/ui';
+import { Button, EmptyState, ErrorState, PageHeader, Skeleton, toast } from '@/components/ui';
 import { CaseFilters } from './CaseFilters';
 import { SEVERITIES, STATES } from './filterOptions';
 import { CaseCardList } from './CaseCardList';
@@ -92,6 +93,13 @@ export function RiskInbox() {
     ['severity', 'status', 'page'].forEach((k) => next.delete(k));
     setParams(next);
   };
+  const applyView = (view: Record<string, string>) => {
+    setNote(null);
+    const next = new URLSearchParams(params);
+    ['severity', 'status', 'page'].forEach((k) => next.delete(k));
+    Object.entries(view).forEach(([k, v]) => next.set(k, v));
+    setParams(next);
+  };
   const now = dataUpdatedAt; // relative times refresh with every poll
 
   // Old rows of an empty result would read "No risk cases yet" while the next view loads.
@@ -136,12 +144,21 @@ export function RiskInbox() {
     );
   } else if (data.count === 0) {
     body = filtered ? (
-      <EmptyState title="No cases match these filters" description="Try a different severity or status, or clear the filters." />
+      <EmptyState
+        title="No cases match these filters"
+        description="Try a different severity or status, or clear the filters."
+        action={<Button variant="secondary" size="sm" onClick={clearFilters}>Show all cases</Button>}
+      />
     ) : (
       <EmptyState
         icon={<ShieldCheck />}
         title="No risk cases yet"
         description="Cases appear here when a supplier disruption is detected."
+        action={
+          <Button asChild variant="secondary" size="sm">
+              <Link to="/suppliers">View suppliers</Link>
+            </Button>
+        }
       />
     );
   } else {
@@ -186,7 +203,12 @@ export function RiskInbox() {
       </p>
 
       <ListCard
-        filters={<CaseFilters status={status} onStatus={(s) => setFilter('status', s)} />}
+        filters={
+          <>
+            <CaseFilters status={status} onStatus={(s) => setFilter('status', s)} />
+            <SavedViews screen="RISK_CASES" filters={{ severity, status }} onApply={applyView} />
+          </>
+        }
         onClearFilters={filtered ? clearFilters : undefined}
         aside={
           note && (

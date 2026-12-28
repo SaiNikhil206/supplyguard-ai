@@ -213,7 +213,7 @@ export function UsersPanel() {
         />
       )}
       {users.data && users.data.length === 0 && (
-        <EmptyState icon={<Users />} title="No users yet" description="Add the first user to start collaborating." />
+        <EmptyState icon={<Users />} title="No users yet" description="Add the first user to start collaborating." action={<Button variant="secondary" size="sm" onClick={() => setOpen(true)}>Add your first user</Button>} />
       )}
       {users.data && users.data.length > 0 && (
         <Card className="overflow-hidden p-0">

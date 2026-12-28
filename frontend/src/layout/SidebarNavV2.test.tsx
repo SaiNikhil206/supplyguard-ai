@@ -185,6 +185,8 @@ describe('SidebarNavV2 (R-33 beta)', () => {
     await user.keyboard('{ArrowDown}');
     expect(within(nav).getByRole('link', { name: 'Overview' })).toHaveFocus();
     await user.keyboard('{ArrowDown}');
+    expect(within(nav).getByRole('link', { name: 'My work' })).toHaveFocus();
+    await user.keyboard('{ArrowDown}');
     expect(within(nav).getByRole('button', { name: 'Supplier safeguard' })).toHaveFocus();
     await user.keyboard('{ArrowLeft}');
     expect(within(nav).getByRole('button', { name: 'Supplier safeguard' })).toHaveAttribute('aria-expanded', 'false');

@@ -1,9 +1,10 @@
 import clsx from 'clsx';
+import { Link } from 'react-router-dom';
 import { CircleCheck, Clock } from 'lucide-react';
 import { Monogram } from '@/features/risk/ui';
 import { latestExecution, type DecidedRow } from '@/api/approvals';
 import type { RiskCaseDetail } from '@/api/types';
-import { Badge, Money, Table, TableEmptyRow, TBody, TD, TH, THead, TR } from '@/components/ui';
+import { Badge, Button, EmptyState, Money, Table, TableEmptyRow, TBody, TD, TH, THead, TR } from '@/components/ui';
 import { DECISION_LABEL, EXECUTION_LABEL, OPTION_LABEL, formatTime, waitingTime } from './format';
 import { openOptions } from '@/features/recommendations/format';
 
@@ -14,7 +15,9 @@ export function QueueTable({
   selectedId,
   onSelect,
   noMatch,
+  onClearSearch,
 }: {
+  onClearSearch?: () => void;
   /** A search hides every waiting case. */
   noMatch?: boolean;
   items: RiskCaseDetail[];
@@ -22,17 +25,27 @@ export function QueueTable({
   onSelect: (id: string) => void;
 }) {
   if (noMatch) {
-    return <p className="px-4 py-8 text-center text-sm text-muted">No cases match your search</p>;
+    return (
+      <EmptyState
+        compact
+        title="No cases match your search"
+        action={onClearSearch && <Button variant="secondary" size="sm" onClick={onClearSearch}>Clear search</Button>}
+      />
+    );
   }
   if (items.length === 0) {
     return (
-      <div className="flex flex-col items-center gap-2 px-4 py-8 text-center">
-        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-success-soft text-success">
-          <CircleCheck aria-hidden="true" className="h-6 w-6" />
-        </span>
-        <p className="font-semibold">No approvals waiting</p>
-        <p className="text-sm text-muted">You are all caught up. New recommendations appear here.</p>
-      </div>
+      <EmptyState
+        compact
+        icon={<CircleCheck />}
+        title="No approvals waiting"
+        description="You are all caught up. New recommendations appear here."
+        action={
+          <Button asChild variant="secondary" size="sm">
+            <Link to="/risk">Open risk cases</Link>
+          </Button>
+        }
+      />
     );
   }
   return (

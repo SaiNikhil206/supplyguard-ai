@@ -72,7 +72,7 @@ export function CaseRecommendations({ caseId }: { caseId: string }) {
           </Alert>
         ) : (
           <Card>
-            <EmptyState icon={<Sparkles />} title="No recommendations yet" description="Recovery options appear here when the AI has finished this case." />
+            <EmptyState icon={<Sparkles />} title="No recommendations yet" description="Recovery options appear here when the AI has finished this case." action={<Button asChild variant="secondary" size="sm"><Link to={`/risk/${c.id}`}>Open the case</Link></Button>} />
           </Card>
         )
       ) : (

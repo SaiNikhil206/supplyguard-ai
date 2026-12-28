@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { ScrollText, Search, SearchX } from "lucide-react";
 import { Button, EmptyState, Input, PageHeader, Select, Skeleton } from "@/components/ui";
 import { ListCard } from "@/components/patterns/ListCard";
@@ -172,9 +172,9 @@ export default function AuditCenter() {
         ) : q.data.results.length > 0 ? (
           <AuditTable events={q.data.results} onTrace={openTrace} />
         ) : hasFilters || correlationId ? (
-          <EmptyState icon={<SearchX />} title="No audit events match" description="Widen the date range or clear the filters." />
+          <EmptyState icon={<SearchX />} title="No audit events match" description="Widen the date range or clear the filters." action={<Button variant="secondary" size="sm" onClick={clear}>Show all events</Button>} />
         ) : (
-          <EmptyState icon={<ScrollText />} title="No audit events yet" description="Events appear here as soon as something happens." />
+          <EmptyState icon={<ScrollText />} title="No audit events yet" description="Events appear here as soon as something happens." action={<Button asChild variant="secondary" size="sm"><Link to="/risk">Open risk cases</Link></Button>} />
         )}
       </ListCard>
     </section>

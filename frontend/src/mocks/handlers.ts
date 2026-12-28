@@ -25,6 +25,7 @@ import { createErpStatusHandlers } from './handlers/erpStatus';
 import { impactChainHandlers } from './handlers/impactChain';
 import { createRiskScoreHandlers, riskFields } from './handlers/riskScore';
 import { createReconciliationHandlers } from './handlers/reconciliation';
+import { createWorkItemHandlers } from './handlers/workItems';
 
 export const ACCESS_TTL_SECONDS = 15 * 60;
 export const REFRESH_TTL_SECONDS = 7 * 24 * 3600;
@@ -323,4 +324,5 @@ export const handlers: HttpHandler[] = [
   ...impactChainHandlers,
   ...createRiskScoreHandlers({ protectedRoute, errorResponse }), // R-28: supplier risk score + /admin/risk-weights
   ...createReconciliationHandlers({ protectedRoute, errorResponse }), // R-28: FR-21 reconciliation report
+  ...createWorkItemHandlers({ protectedRoute, errorResponse }), // R-24: My work inbox (PROPOSED)
 ];

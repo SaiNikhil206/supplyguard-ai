@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { CircleHelp } from 'lucide-react';
+import { useAuth } from '@/auth/AuthProvider';
 import { Button } from '@/components/ui';
 import { useTour } from './context';
 import { helpForPath } from './helpContent';
@@ -11,7 +12,8 @@ export function PageHelp() {
   const { pathname } = useLocation();
   const { start } = useTour();
   const [open, setOpen] = useState(false);
-  const help = helpForPath(pathname);
+  const { me } = useAuth();
+  const help = helpForPath(pathname, me?.role);
 
   return (
     <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
