@@ -168,7 +168,7 @@ export default function ApprovalCenter() {
                   {pending.length === 0 && (
                     <Link
                       to="/risk"
-                      className="rounded-sm text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="inline-flex min-h-6 items-center rounded-sm text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       Review open risk cases
                     </Link>

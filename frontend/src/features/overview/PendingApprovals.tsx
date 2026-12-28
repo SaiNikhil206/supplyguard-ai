@@ -41,7 +41,7 @@ export function PendingApprovals({ cases }: { cases: RiskCaseListItem[] }) {
         <span>{waiting(first.updated_at)}</span>
       </div>
       <p className="mt-3 text-lg font-semibold leading-snug tracking-[-0.01em]">
-        <Link to={caseHref(first.id)} className="rounded-sm hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <Link to={caseHref(first.id)} className="inline-block min-h-6 rounded-sm hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           {caseName(first)}
         </Link>
       </p>
