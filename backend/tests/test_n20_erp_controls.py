@@ -213,3 +213,30 @@ def test_reset_restores_only_the_callers_erp_tables(tenant_a, tenant_b, client, 
     assert AuditEvent.objects.count() >= audits
     assert acme_client.get(f"{URL}/suppliers/{sup}", **h).status_code == 200
     assert line_item
+
+
+def test_reset_makes_a_used_approval_usable_again(controls):
+    call_command("load_seed", verbosity=0)
+    from apps.tenants.models import Tenant
+
+    acme = Tenant.objects.get(pk="TEN-ACME")
+    c = api_key_client(acme)
+    h = {"HTTP_X_TENANT_ID": "TEN-ACME"}
+    po = c.get(f"{URL}/purchase-orders/PO-1001", **h).json()
+    change = {"expected_date": "2027-02-01"}
+    aid = approve(acme, "PO-1001", change)
+    body = {**change, "approval_id": aid}
+
+    def send(key):
+        return c.patch(
+            f"{URL}/purchase-orders/PO-1001", body, format="json", HTTP_IDEMPOTENCY_KEY=key, **h
+        )
+
+    assert send("K-1").status_code == 200
+    again = send("K-2")
+    assert again.status_code == 422
+    assert again.json()["error"]["details"]["reason"] == "APPROVAL_ALREADY_USED"
+    assert c.post(f"{URL}/_reset", **h).status_code == 200
+    back = c.get(f"{URL}/purchase-orders/PO-1001", **h).json()
+    assert back["expected_date"] == po["expected_date"]  # data is back at seed
+    assert send("K-3").status_code == 200  # so the approval can be used again

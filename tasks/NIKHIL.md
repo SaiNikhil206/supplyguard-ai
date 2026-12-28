@@ -27,7 +27,7 @@
   - [x] Opt-in trigger finishes an approved case without Boomi; INVENTORY_TRANSFER fails clearly
   - [ ] Boomi: Uday changes the ERP connection URL and key (BOOMI_ENV.md s10)
 - **Done in:** -
-- **Notes:** Default execution trigger is unchanged (Uday's `BoomiExecutionTrigger` is the production path). `docs/CONTRACTS.md` s5 changed (changelog 0.5): Roop and Uday to confirm. mock-erp is kept for tests and `ERP_PROVIDER=http`. Follow-up: `POST` on the PO path = PATCH (Boomi HTTP Client has no PATCH); `/erp/_requests`, `_reset`, `_chaos` behind `ERP_TEST_ENDPOINTS` (off, 404).
+- **Notes:** Default execution trigger is unchanged (Uday's `BoomiExecutionTrigger` is the production path). `docs/CONTRACTS.md` s5 changed (changelog 0.5): Roop and Uday to confirm. mock-erp is kept for tests and `ERP_PROVIDER=http`. Follow-up: `POST` on the PO path = PATCH (Boomi HTTP Client has no PATCH); `/erp/_requests`, `_reset`, `_chaos` behind `ERP_TEST_ENDPOINTS` (off, 404). B1 fix (S-04 review): the ERP change must equal the approved change in both directions (an approved field that is not sent is refused `CHANGE_NOT_APPROVED`), and an approval is applied once (`APPROVAL_ALREADY_USED`, found via the stored 200 idempotency row under the PO row lock; no migration).
 
 ### N-01: Agent I/O JSON schemas + fixtures
 - **Status:** done

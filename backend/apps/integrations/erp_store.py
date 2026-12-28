@@ -345,13 +345,31 @@ def _check_approval(tenant: Tenant, po: PurchaseOrder, change: dict) -> Approval
     if action.get("po_id") != po.erp_id:
         raise refusal
     approved = action.get("change") if isinstance(action.get("change"), dict) else {}
+    # The request must BE the approved change, in both directions: a field that was approved but
+    # is not sent (a split without its qty would move the whole PO) is refused like one that was
+    # not approved. None and missing are the same.
     for field in CHANGE_FIELDS:
-        if change.get(field) is not None and str(approved.get(field)) != str(change[field]):
+        sent, allowed = change.get(field), approved.get(field)
+        if (None if sent is None else str(sent)) != (None if allowed is None else str(allowed)):
             raise ErpApiError(
                 "BUSINESS_RULE",
                 f"{field} differs from the approved action",
                 {"reason": "CHANGE_NOT_APPROVED", "field": field},
             )
+    # An approval authorises one change. The caller holds the row lock of the PO this approval is
+    # bound to (see _locked_attempt), so two requests with different keys cannot both pass this
+    # check: the second waits for the lock, then sees the first one's committed 200 answer.
+    # A refused or failed attempt stores a non-200 answer and does not count. The test reset
+    # deletes the stored answers, which makes the approval usable again with the data back at seed.
+    used = ErpIdempotencyKey.objects.filter(
+        tenant=tenant, status_code=200, body__po__last_change__approval_id=approval.pk
+    ).exists()
+    if used:
+        raise ErpApiError(
+            "BUSINESS_RULE",
+            "approval_id was already applied; an approval authorises one change",
+            {"reason": "APPROVAL_ALREADY_USED"},
+        )
     return approval
 
 
