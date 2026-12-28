@@ -61,6 +61,7 @@ ROLE_MATRIX: dict[str, Rule] = {
     "demo.simulate": _rule({"POST": (ADMIN,)}),
     "internal.risk-cases": _rule({"POST": (SYSTEM,)}),
     "internal.execution-result": _rule({"POST": (SYSTEM,)}),
+    "internal.execution-verify": _rule({"GET": (SYSTEM,)}),
     # --- N-20: the ERP inside Django (/api/v1/erp/*), Boomi only (SYSTEM + X-Tenant-ID) ---
     "erp.read": _rule({"GET": (SYSTEM,)}),
     # POST is the same change for clients without PATCH (Boomi HTTP Client): same code path.

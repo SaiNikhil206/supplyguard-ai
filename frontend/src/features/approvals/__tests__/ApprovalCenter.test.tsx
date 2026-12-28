@@ -179,11 +179,12 @@ describe('Approval Center', () => {
     expect(screen.getByText(/Alternate supplier lead time and unit price/)).toBeInTheDocument();
   });
 
-  it('the mock rejects approving an unsupported option with 422', async () => {
+  it.each(['APPROVE', 'REJECT', 'REQUEST_CHANGES'] as const)('the mock rejects %s on an unsupported option with 422', async (decision) => {
     await loginAs('manager');
-    await expect(submitDecision('REC-000104', { decision: 'APPROVE', comments: '' })).rejects.toMatchObject({
+    await expect(submitDecision('REC-000104', { decision, comments: 'why' })).rejects.toMatchObject({
       status: 422,
       code: 'BUSINESS_RULE',
+      details: { reason: 'UNSUPPORTED_OPTION' },
     });
   });
 
