@@ -8,7 +8,7 @@
 |---|---|---|---|---|---|---|---|---|
 | Roop | 19 | 4 | 6 | 0 | 2 | 12 | 61% | R-32 |
 | Nikhil | 11 | 0 | 6 | 0 | 3 | 5 | 55% | N-08 |
-| Uday | 1 | 1 | 8 | 0 | 2 | 11 | 8% | U-10 |
+| Uday | 1 | 0 | 11 | 0 | 0 | 11 | 8% | - |
 | Shared | 0 | 1 | 0 | 0 | 5 | 4 | 0% | S-01 |
 
 ## Task board
@@ -36,7 +36,7 @@
 | U-05 | Audit service + correlation-id middleware | Uday | S1 (24-26 Nov) | review ⚠ overdue | 2/2 | - |
 | U-06 | Event intake + Boomi client (Django `apps/integrations`) | Uday | S1 (26-30 Nov) | review ⚠ overdue | 5/5 | - |
 | U-07 | Boomi ERP read processes + canonical profiles | Uday | S1 (25-30 Nov) | review ⚠ overdue | 2/3 | - |
-| U-12 | Local + hosted deployment | Uday | S1 tunnel (by 28 Nov), S4 hosted (15-20 Dec) | todo ⚠ overdue | 0/3 | - |
+| U-12 | Local + hosted deployment | Uday | S1 tunnel (by 28 Nov), S4 hosted (15-20 Dec) | review ⚠ overdue | 0/3 | - |
 | N-05 | Supplier Risk Analyst agent (Agentstudio) | Nikhil | S2 (1-4 Dec) | done | 3/3 | 463571d |
 | N-06 | Recovery Planning agent (Agentstudio) | Nikhil | S2 (3-6 Dec) | done | 3/3 | cd470cf |
 | N-07 | Agent output validator + persistence | Nikhil | S2 (4-7 Dec) | done | 3/3 | a703e67 / 8c73e15 / 2188bec |
@@ -54,8 +54,8 @@
 | R-06 | Boomi Flow approval workflow | Roop | S3 (9-14 Dec) | done | 0/2 | collaboration (`boomi/flow/`: approval-flow-spec.md, test-plan.md, README.md, values.example.json; aligned to the real flat decision API) |
 | R-14 | Re-home existing pages under the Supplier Safeguard agent | Roop | S3 (8-14 Dec) | done | 4/4 | 9bc0835 |
 | R-15 | Supplier Lifecycle Management agent screens | Roop | S3-S4 (8-20 Dec) | done | 6/6 | 9d527e6 |
-| U-10 | Approved-action execution process | Uday | S3 (9-14 Dec) | in-progress ⚠ overdue | 2/2 | - |
-| U-11 | Error handling, retry, dead-letter | Uday | S3-S4 (12-17 Dec) | todo ⚠ overdue | 0/3 | - |
+| U-10 | Approved-action execution process | Uday | S3 (9-14 Dec) | review ⚠ overdue | 2/2 | - |
+| U-11 | Error handling, retry, dead-letter | Uday | S3-S4 (12-17 Dec) | review ⚠ overdue | 2/3 | - |
 | N-12 | Data Hub supplier golden record (OPTIONAL) | Nikhil | S4 (15-20 Dec) | todo ⚠ overdue | 0/2 | - |
 | R-07 | What-if Simulator UI | Roop | S4 (15-17 Dec) | done | 1/1 | `roop/R-07-what-if-ui` (in collaboration; live check 2026-11-27 on real Django + seed: `POST /what-if` SUP-1008 7 days 0.74 s cold, ~0.37 s warm; all response fields match the UI types) |
 | R-08 | Integration Center, Audit Center, Tenant Settings | Roop | S4 (16-20 Dec) | done | 0/1 | collaboration (wired to real API, live-checked 2026-11-27) |
@@ -104,17 +104,22 @@
 - **Blockers:** U-07, U-10, U-11.
 
 ### Uday
-- **Last updated:** 2026-12-23 (U-10 process built, deployed to SG-Gateway-Test and tested through the gateway; Django-to-Boomi leg and Nikhil's ERP alias still open)
-- **Current task:** U-10 (in-progress)
-- **Branch:** `uday/U-10-execution` (pushed, tip 26a69ed; piece branches `--fixtrigger`, `--verifyapi`, `--specfix` all merged)
-- **Where I left off (2026-12-23):** Built in Boomi (SupplyGuard folder): HTTP ops `SG_HTTP_GET_ExecutionVerify`, `SG_HTTP_GET_PurchaseOrder`, `SG_HTTP_POST_PurchaseOrderUpdate` (POST alias of PATCH), `SG_HTTP_POST_ExecutionResult`; `SG_ES_Publish_RecoveryStatus`; `SG_PP_MockERP`; process `SG_Execute_Approved_Action` (about 46 shapes, Groovy for JSON, built and pushed via the Platform API with PowerShell scripts because Git Bash is gone); `SG_API_Execute` (base `supplyguard/v1/executions`, plan `SG_Standard_Plan`, subscription six on `supplyguard-django`, key in `.env` as `BOOMI_EXECUTE_API_KEY`). Deployed to SG-Gateway-Test: the API package AND the process package separately (the API package does not include the process). The API gateway is its own Windows service `Gateway - ESI-PC28.easystepin.com`; it needed a restart to learn the new API. FINDING: HTTP Client POST/PUT send an empty body when values come via the step Parameters tab; fix = set Dynamic Document Properties upstream (named like the replacement variables; for header variables set both the variable name and the real header name), steps keep empty `<parameters/>`. Same cause as N-08's empty body. TESTS (via gateway :8077, real RUNNING executions created with the real approval service): TC-07 core PASS (EXE-000002, PO-1024 date, last_change.approval_id, case RECOVERED), supplier switch PASS (EXE-000006), split PASS (EXE-000007), 11 negative rows PASS (no approval, approval/proposed_action/attempt/tenant/recommendation/option mismatch, extra/missing change key, NOT_RUNNING, NOT_FOUND) with 0 ERP writes, TC-06 process side PASS, ERP 422 business rule -> FAILED/BUSINESS PASS. All logged in `boomi/TEST_LOG.md`. The test ERP was a scratch copy with the POST alias (`run_erp_with_post_alias.py` in the session scratchpad); `mock-erp/` itself is still unchanged. NOT RUN: wrong Django key, Django unreachable, ERP in-flight/chaos, unsupported option, idempotent re-send, RC-FORGED, verified-values row. Django side (earlier): `BoomiExecutionTrigger` (`apps/integrations/execution_trigger.py`, sync, 40 s, no retry, timeout = unknown outcome stays RUNNING), read-only `GET /api/v1/internal/executions/<id>/` verify endpoint (+throttle), gunicorn gthread. Spec `boomi/processes/execution/README.md` rewritten (verify-first S2c, exact `proposed_action` equality, one new connection `SG_HTTP_Django` shared with N-08); Opus re-review APPROVE. Also done this week: U-07 XML export (33 of 34 SG_* components in `boomi/processes/export/`, SG_ES_Events deliberately not), original Boomi runtime restored as Windows service `Atom - SG-Original`, BIMBA SNMP undeployed (Standard Test licences 2/1), four `SG_Sub_Get_*` Data Passthrough processes deployed for Nikhil's N-08, Nikhil invited with Standard User role. NOT built: `SG_Execute_Approved_Action` in Boomi, `SG_API_Execute`, TC-06/TC-07 (all NOT RUN).
-- **Next step:** (1) DONE 2026-12-23: backend recreated with `BOOMI_EXECUTE_API_KEY` + `WORKFLOW_EXECUTION_TRIGGER=...BoomiExecutionTrigger` (`restart` does not re-read `.env`, use `docker compose up -d --no-deps --force-recreate backend`), one approval ran end to end (EXE-000008, case RECOVERED), reject sends nothing; (2) get Nikhil to add `POST /erp/purchase-orders/{po_id}` to mock-erp and N-20; (3) run the remaining NOT RUN rows (needs stopping Django, changing `SG_PP_Django`, chaos); (4) fix the stale export XML if the process changes again, then `/done`. Environment extensions are blocked, so keys stay in `SG_PP_Django`; never export that component and clear its default key after the demo.
-- **Blockers:** U-10 and N-08 cannot be deployed at the same time (Standard (Test) licences: 3 deployed / 0 available with U-10 live, see docs/BOOMI_ENV.md section 8; decide how the demo handles it); Nikhil must add the ERP POST alias (mock-erp + N-20) and apply the DDP fix to N-08's POST; git is not installed on this PC (Git for Windows was removed), so nothing from 2026-12-23 is committed or pushed yet: commit `tasks/UDAY.md`, `boomi/TEST_LOG.md`, `boomi/processes/execution/` first once git is back; `SG_PP_Django` holds the real Django key as its default (clear after demo, revoke key 1); no Postgres test run yet (6 lock tests skipped); CONTRACTS v0.5 (verify endpoint) needs Roop's and Nikhil's ack; tell Nikhil `SG_HTTP_Django` takes the last free slot and N-08 must reuse it; U-08 "within 2 s" wording is Uday's call; U-11 must add the reconciliation sweep for lost callbacks; tokens `sg-export` / `sg-export-2` in Boomi and `BOOMI_USERNAME`/`BOOMI_API_TOKEN` in `.env` to delete; rotate keys after demo.
+- **Last updated:** 2026-12-28 (U-10, U-11, U-12 set to review; ERP repoint to Django and the NOT RUN rows of U-10 still open)
+- **Current task:** U-10 (review)
+- **Branch:** `uday/U-10-execution` (U-11 and U-12 work is merged into it: `uday/U-11-error-handling--sweep` f800f54, `uday/U-12-deploy-v2` afcbfbf)
+- **Where I left off (2026-12-28):** U-10 tested through the gateway on SG-Gateway-Test (TC-07, TC-06 process side, 11 negative rows, ERP 422 -> FAILED/BUSINESS PASS; boomi/TEST_LOG.md). NOT RUN: wrong Django key at result time, Django down, stale attempt, Event Streams down, ERP verification mismatch. U-11: sweep `workflow_redispatch_running` built (9 tests), TC-08 proven in the Boomi test log. U-12: compose, deploy/, .env.example, INSTALL.md written; `docker compose config` validates, nothing run from a fresh clone.
+- **Next step:** (1) finish the N-08 / subscriber move to SG-Gateway-Test once Nikhil confirms his clean N-08 package; (2) repoint the ERP to Django (N-20); (3) run the NOT RUN rows; (4) /done U-10. Before the demo: schedule the U-11 sweep (cron or manual) and run `docker compose up` from a fresh clone (U-12).
+- **Blockers:** Nikhil's clean N-08 package and the ERP alias coordination (shared connection with SG_Get_*); Standard (Test) licence slots shared by U-10 and N-08 (docs/BOOMI_ENV.md section 8); U-12 hosted deploy and HTTPS reachability for Boomi not done; rotate keys after demo; delete tokens `sg-export` / `sg-export-2` in Boomi; clear the real key in `SG_PP_Django` after demo.
 
 ## Recent tracked commits
 
 | Date | Commit | Member | Task | Status | Subject |
 |---|---|---|---|---|---|
+| 2026-12-28 | 4f8d373 | uday | U-10 | review | merge: U-10 Approved-action execution process (auto-merge) |
+| 2026-12-28 | 3d58047 | uday | U-10 | review | chore(tasks): U-10, U-11, U-12 to review |
+| 2026-12-28 | f800f54 | uday | U-11 | in-progress | feat(workflow): sweep to re-dispatch stuck RUNNING executions + no-secrets-in-logs test |
+| 2026-12-28 | afcbfbf | uday | U-12 | in-progress | feat(deploy): compose with frontend + mock-erp, deploy README, render.yaml, INSTALL |
+| 2026-12-28 | 3c96f53 | roop | R-25 | in-progress | fix(suppliers): correct Supplier 360 wording from review |
 | 2026-12-28 | 9e87e31 | roop | R-24 | in-progress | feat(frontend): saved views and next actions on empty states |
 | 2026-12-28 | 51cc918 | roop | R-34 | in-progress | fix(mocks): block decisions on unsupported options like the backend |
 | 2026-12-28 | f7f309a | roop | R-34 | in-progress | merge: R-34 approval review fixes into the task branch |
@@ -130,8 +135,3 @@
 | 2026-12-27 | 504de07 | roop | R-34 | in-progress | fix(frontend): filter row, readable audit details, chart labels and card heights from the screenshots (R-34) |
 | 2026-12-27 | 16fded0 | roop | R-25 | in-progress | refactor(suppliers): move non-component exports, reword the audit line |
 | 2026-12-27 | 7b3dc1b | roop | R-34 | in-progress | fix(frontend): checkbox targets, phone wrapping on Profile, Recommendations and Reconciliation (R-34) |
-| 2026-12-27 | accdab9 | roop | R-34 | in-progress | fix(mocks): match MSW mocks to the built backend |
-| 2026-12-27 | ab4d635 | roop | R-34 | in-progress | docs(design): list the open corrections to the round 2 pages (R-34) |
-| 2026-12-27 | 1aa0ba2 | roop | R-34 | in-progress | feat(frontend): restyle Settings, narrow forms and save bar only on change (R-34) |
-| 2026-12-27 | 7037ad1 | roop | R-34 | in-progress | feat(frontend): restyle AI Usage and Billing (R-34) |
-| 2026-12-27 | 51b1a7a | roop | R-34 | in-progress | feat(frontend): restyle Supplier Lifecycle, board that fits and short columns (R-34) |
