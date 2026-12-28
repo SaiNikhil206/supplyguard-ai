@@ -1,8 +1,10 @@
 /** Empty tenant: every list page says what is missing and offers a next action (R-24). */
 import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { server } from '@/mocks/server';
+import { buildBilling } from '@/mocks/handlers/aiUsage';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { loginAs } from '@/test/loginAs';
 
@@ -27,6 +29,7 @@ describe('empty states (R-24)', () => {
       empty('/lifecycle/documents', { results: [] }),
       empty('/lifecycle/offboardings', { results: [] }),
       empty('/lifecycle/stage-requests'),
+      empty('/users'),
     );
   });
 
@@ -43,7 +46,31 @@ describe('empty states (R-24)', () => {
     ['/lifecycle?tab=scorecard', 'No suppliers to score', 'Open the pipeline', 'link'],
     ['/lifecycle?tab=offboarding', 'No offboardings', 'Start the first offboarding', 'button'],
     ['/lifecycle?tab=approvals', 'No pending approvals', 'Open the pipeline', 'link'],
+    ['/recommendations', 'No cases with recommendations', 'Open Risk Command Center', 'link'],
   ] as const)('%s offers a next action', async (path, title, action, role) => {
     await visit(path, title, action, role);
+  });
+
+  it('reconciliation offers a first run', async () => {
+    server.use(
+      empty('/executions/reconciliation', {
+        ...page,
+        run: { id: 'REC-RUN-1', started_at: '2026-12-03T02:00:00Z', finished_at: '2026-12-03T02:00:41Z', trigger: 'SCHEDULED', checked_count: 0, drift_count: 0, drift_by_kind: { MISSING: 0, PARTIAL: 0, CHANGED_AFTER_WRITE: 0 }, status: 'COMPLETED' },
+      }),
+    );
+    await visit('/reconciliation', 'No drift found', 'Run the first check', 'button');
+  });
+
+  it('billing without invoices links to usage', async () => {
+    server.use(http.get('*/api/v1/admin/billing', () => HttpResponse.json({ ...buildBilling(), invoices: [] })));
+    await visit('/admin/ai-usage?tab=billing', 'No invoices yet', 'View usage', 'link');
+  });
+
+  it('users tab offers the first user', async () => {
+    await loginAs('admin');
+    renderWithProviders({ path: '/settings' });
+    await userEvent.click(await screen.findByRole('tab', { name: /Users & roles/ }));
+    expect(await screen.findByText('No users yet')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Add your first user' })).toBeInTheDocument();
   });
 });

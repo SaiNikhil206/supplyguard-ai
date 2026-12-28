@@ -179,7 +179,7 @@ export function UsageTab({ range, onRange }: { range: RangeState; onRange: (r: R
     <div className="space-y-5">
       {picker}
       {d && d.totals.runs === 0 ? (
-        <EmptyState icon={<Activity />} title="No AI usage in this period" description="Pick a longer range, or run an analysis to see usage here." action={<Button variant="secondary" size="sm" onClick={() => onRange({ ...range, preset: 'custom' })}>Choose dates</Button>} />
+        <EmptyState icon={<Activity />} title="No AI usage in this period" description="Pick a longer range, or run an analysis to see usage here." action={range.preset === 'custom' ? undefined : <Button variant="secondary" size="sm" onClick={() => onRange({ ...range, preset: 'custom' })}>Choose dates</Button>} />
       ) : (
         <>
           <section aria-label="Usage summary" data-testid="usage-kpis">

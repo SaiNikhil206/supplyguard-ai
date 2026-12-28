@@ -33,6 +33,7 @@ describe('saved views (R-24, FR-11)', () => {
     await saveView(user, 'High risk');
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(await picker()).toHaveDisplayValue('High risk');
+    await waitFor(async () => expect(await picker()).toHaveFocus());
     first.unmount();
 
     const { router } = renderWithProviders({ path: '/suppliers' });
@@ -43,7 +44,16 @@ describe('saved views (R-24, FR-11)', () => {
 
     await user.click(screen.getByRole('button', { name: 'Delete view High risk' }));
     expect(screen.queryByRole('combobox', { name: 'Saved views' })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Save view' })).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Save view' })).toHaveFocus());
+  });
+
+  it('returns focus to Save view on cancel', async () => {
+    await loginAs('manager');
+    const user = userEvent.setup();
+    renderWithProviders({ path: '/suppliers?risk_level=HIGH' });
+    await user.click(await screen.findByRole('button', { name: 'Save view' }));
+    await user.click(await screen.findByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Save view' })).toHaveFocus());
   });
 
   it('applying a view fills the search box', async () => {

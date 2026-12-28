@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Bookmark, Trash2 } from 'lucide-react';
 import { useAuth } from '@/auth/AuthProvider';
 import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Field, Input, Select, toast } from '@/components/ui';
@@ -28,6 +28,15 @@ function Views({ storageKey, filters, onApply }: Props & { storageKey: string })
   const [error, setError] = useState('');
 
   const current = setFilters(filters);
+  // The dialog has no Radix trigger and the buttons come and go, so focus is put back by hand.
+  const root = useRef<HTMLDivElement>(null);
+  const deleted = useRef(false);
+  const find = (selector: string) => root.current?.querySelector<HTMLElement>(selector);
+  useEffect(() => {
+    if (!deleted.current) return;
+    deleted.current = false;
+    (root.current?.querySelector<HTMLElement>('select') ?? root.current?.querySelector<HTMLElement>('[data-save-view]'))?.focus();
+  }, [views]);
   const matches = views.filter((v) => sameFilters(v.filters, current));
   const active = matches.find((v) => v.id === chosen) ?? matches[0];
 
@@ -69,11 +78,13 @@ function Views({ storageKey, filters, onApply }: Props & { storageKey: string })
   };
 
   const remove = (view: SavedView) => {
-    if (store(views.filter((v) => v.id !== view.id))) toast.success(`Deleted view ${view.name}`);
+    if (!store(views.filter((v) => v.id !== view.id))) return;
+    deleted.current = true;
+    toast.success(`Deleted view ${view.name}`);
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div ref={root} className="flex flex-wrap items-center gap-2">
       {views.length > 0 && (
         <Select aria-label="Saved views" className="w-44" value={active?.id ?? ''} onChange={(e) => apply(e.target.value)}>
           <option value="">Saved views</option>
@@ -90,13 +101,18 @@ function Views({ storageKey, filters, onApply }: Props & { storageKey: string })
         </Button>
       )}
       {!active && Object.keys(current).length > 0 && (
-        <Button type="button" variant="ghost" onClick={() => setOpen(true)}>
+        <Button type="button" variant="ghost" data-save-view onClick={() => setOpen(true)}>
           <Bookmark aria-hidden="true" className="h-4 w-4" />
           Save view
         </Button>
       )}
       <Dialog open={open} onOpenChange={(o) => (o ? setOpen(true) : close())}>
-        <DialogContent>
+        <DialogContent
+          onCloseAutoFocus={(e) => {
+            e.preventDefault();
+            (find('[data-save-view]') ?? find('select'))?.focus();
+          }}
+        >
           <form onSubmit={save} noValidate aria-label="Save view" className="space-y-4">
             <DialogHeader>
               <DialogTitle>Save view</DialogTitle>
