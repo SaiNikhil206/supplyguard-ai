@@ -116,7 +116,10 @@
 
 | Date | Commit | Member | Task | Status | Subject |
 |---|---|---|---|---|---|
+| 2026-12-28 | 23a7e22 | roop | R-24 | review | merge: R-24 My work inbox, saved views, guided empty states (auto-merge) |
+| 2026-12-28 | e83d180 | roop | R-24 | review | chore(tasks): move R-24 to review |
 | 2026-12-28 | 99148bc | roop | R-24 | in-progress | merge: R-24 screen-check evidence |
+| 2026-12-28 | 53e1213 | roop | R-34 | review | merge: R-34 Visual excellence - design system v4 and page polish (auto-merge) |
 | 2026-12-28 | c4bb681 | roop | R-34 | review | merge: R-34 measured screen pass, evidence and small fixes |
 | 2026-12-28 | a99842b | roop | R-24 | in-progress | chore(sync): merge collaboration into roop/R-24-my-work |
 | 2026-12-28 | 8784299 | nikhil | N-20 | review | merge: N-20 ERP inside Django (no mock-erp at runtime) (auto-merge) |
@@ -133,6 +136,3 @@
 | 2026-12-28 | c41ec83 | uday | U-10 | review | merge: U-10 Approved-action execution process (auto-merge) |
 | 2026-12-28 | 27d3177 | uday | U-10 | review | chore(tasks): handoff 2026-12-28 - N-08 move done, rehearsal passed, S-04 fixes |
 | 2026-12-28 | 24d735a | roop | R-34 | review | merge: R-34 Visual excellence - design system v4 and page polish (auto-merge) |
-| 2026-12-28 | 8d469aa | roop | R-34 | review | chore(tasks): move R-34 to review |
-| 2026-12-28 | 8b9e2fb | roop | R-34 | in-progress | merge: R-34 approvals review fixes into the task branch |
-| 2026-12-28 | d7203c5 | roop | R-34 | in-progress | fix(frontend): preselect an option that can still be decided (R-34) |
