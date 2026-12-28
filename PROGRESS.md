@@ -7,7 +7,7 @@
 | Member | Done | In progress | Review | Blocked | Pending | Overdue | % | Next |
 |---|---|---|---|---|---|---|---|---|
 | Roop | 19 | 6 | 7 | 0 | 0 | 13 | 59% | R-24 |
-| Nikhil | 11 | 0 | 6 | 0 | 3 | 5 | 55% | N-08 |
+| Nikhil | 11 | 0 | 7 | 0 | 2 | 5 | 55% | N-12 |
 | Uday | 1 | 0 | 11 | 0 | 0 | 11 | 8% | - |
 | Shared | 0 | 2 | 0 | 0 | 4 | 4 | 0% | S-01 |
 
@@ -40,7 +40,7 @@
 | N-05 | Supplier Risk Analyst agent (Agentstudio) | Nikhil | S2 (1-4 Dec) | done | 3/3 | 463571d |
 | N-06 | Recovery Planning agent (Agentstudio) | Nikhil | S2 (3-6 Dec) | done | 3/3 | cd470cf |
 | N-07 | Agent output validator + persistence | Nikhil | S2 (4-7 Dec) | done | 3/3 | a703e67 / 8c73e15 / 2188bec |
-| N-08 | Boomi correlation + impact orchestration process | Nikhil | S2 (3-7 Dec) | todo ⚠ overdue | 0/2 | - |
+| N-08 | Boomi correlation + impact orchestration process | Nikhil | S2 (3-7 Dec) | review ⚠ overdue | 2/2 | - |
 | N-09 | Agent invocation wiring + offline fallback | Nikhil | S2-S3 (6-10 Dec) | done | 2/2 | e3c56e3 |
 | R-03 | Executive Overview + Supplier Intelligence screens | Roop | S2 (1-5 Dec) | done | 1/1 | `roop/R-04-risk-center` (wire session, 2026-11-25; run against real Django, sqlite + `load_seed --demo-users`, `VITE_API_MOCK=false`) |
 | R-04 | Risk Command Center + case detail | Roop | S2-S3 (4-10 Dec) | done | 1/2 | collaboration (R-04 wired to real API, live-checked 2026-11-27) |
@@ -97,12 +97,12 @@
 - **Blockers:**
 
 ### Nikhil
-- **Last updated:** 2026-11-27 (review tasks closed; 11 of 14 done)
-- **Current task:** - (N-01..N-07, N-09, N-10, N-11, N-13 `done`; N-08 `todo`, N-12 optional `todo`, N-14 `todo`)
-- **Branch:** `nikhil/N-13-ai-tests--close` (docs only; advisor merges it into `nikhil/N-13-ai-tests`)
-- **Where I left off:** Review tasks closed with deferred acceptance: N-01 box 1 waits for the S-01 freeze, N-03 compose box needs Docker (re-check at U-12). Everything else in the 11 closed tasks is ticked or recorded in Notes.
-- **Next step:** 11 of 14 done. Remaining: N-08 Boomi build (blocked on U-07), N-14 (blocked on U-10/U-11), N-12 optional.
-- **Blockers:** U-07, U-10, U-11.
+- **Last updated:** 2026-12-28 (N-08 set to `review`; approval rehearsal on RC-000026 passed)
+- **Current task:** N-08 `review`
+- **Branch:** `nikhil/N-08-correlation` (docs piece `--retry-results`; advisor merges it)
+- **Where I left off:** N-08 revision 38 runs inside Uday's deployed `SG_Subscribe_Disruption` on `SG-Gateway-Test`. Demo and TC-03 passed (publish to 201 about 6 s and 7 s). Stays on mock-erp for the demo, no N-08 change. Changing N-08 or a `SG_Sub_Get_*` needs a subscriber redeploy.
+- **Next step:** N-14 (end-to-end tests), then the demo run on the app's screens with Uday and Roop. N-08 untested cases: BUILD_SPEC section 12.
+- **Blockers:** none known.
 
 ### Uday
 - **Last updated:** 2026-12-28 (N-08 move done, demo rehearsal passed, S-04 security fixes merged; U-10 stays review)
