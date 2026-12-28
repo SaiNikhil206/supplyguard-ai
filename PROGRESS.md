@@ -116,6 +116,9 @@
 
 | Date | Commit | Member | Task | Status | Subject |
 |---|---|---|---|---|---|
+| 2026-12-28 | 53e1213 | roop | R-34 | review | merge: R-34 Visual excellence - design system v4 and page polish (auto-merge) |
+| 2026-12-28 | c4bb681 | roop | R-34 | review | merge: R-34 measured screen pass, evidence and small fixes |
+| 2026-12-28 | a99842b | roop | R-24 | in-progress | chore(sync): merge collaboration into roop/R-24-my-work |
 | 2026-12-28 | 8784299 | nikhil | N-20 | review | merge: N-20 ERP inside Django (no mock-erp at runtime) (auto-merge) |
 | 2026-12-28 | eba0fd1 | roop | R-25 | in-progress | docs(evidence): real-backend screen checks (R-25) |
 | 2026-12-28 | c9f5ef5 | roop | R-24 | in-progress | docs(evidence): real-backend screen checks (R-24) |
@@ -133,6 +136,3 @@
 | 2026-12-28 | 8d469aa | roop | R-34 | review | chore(tasks): move R-34 to review |
 | 2026-12-28 | 8b9e2fb | roop | R-34 | in-progress | merge: R-34 approvals review fixes into the task branch |
 | 2026-12-28 | d7203c5 | roop | R-34 | in-progress | fix(frontend): preselect an option that can still be decided (R-34) |
-| 2026-12-28 | 3f25a35 | roop | R-34 | in-progress | docs(evidence): R-34 measured screen pass, matrix script and screenshots (R-34) |
-| 2026-12-28 | 16fb448 | roop | R-34 | in-progress | fix(frontend): block only Approve on an option without an estimate (R-34) |
-| 2026-12-28 | cbd32c9 | uday | U-10 | review | merge: U-10 Approved-action execution process (auto-merge) |
