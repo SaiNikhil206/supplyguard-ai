@@ -25,3 +25,20 @@ An earlier run also listed a card on Approvals; it was the comment box, which th
 **Header: consistent** on 21 of 22 routes: shared `PageHeader`, 28px/600 title, 15px description, 32 px left. Exceptions: the risk case page has its own case header (by design), Profile is a centred narrow column (80 px).
 
 **Tables: mostly consistent**: header font 12 to 13px/500; header row 29 to 40 px; rows 37 to 112 px. Lists (Suppliers, Risk, Audit) are 56 to 58. Outside the 52 to 58 px rule: Documents 49, AI capability detail 37, Reconciliation 64 to 112, Limits 61 to 89, Decision history 81, Recommendations comparison 60. Only Documents and Capability detail have a sticky header. One left-aligned number column found in the Recommendations comparison.
+
+## Follow-up fixes (`--r30`, 29 Dec 2026)
+
+This section supersedes the Profile, sticky header, number column and risk case header findings above. Mock build, admin, headless Edge.
+
+| Item | Result |
+|---|---|
+| Profile empty space | fixed: who you are moved into the Personal details card; no gap over 24 px at 1366, 1440, 1920, 2560 or 375 |
+| Sticky table headers | fixed: on by default in `ui/Table`. Where a table scrolls inside its region (Suppliers, Audit, Documents, Risk in a short window, Reconciliation at 375) the header stayed at the top |
+| Number columns | fixed: Recommendations comparison (lead time, extra cost) and Limits overrides are right-aligned |
+| Risk case header | now the shared `PageHeader`; title, supplier, event type, times, severity, ID, exposure, orders and stage rail are all kept; 32 px left like other pages (centred at 2560) |
+| axe, light and dark, 1440 and 375, on 12 routes | only the impact tree finding (intended pattern) |
+
+Behaviour to know: a long table now scrolls inside a region of up to 70% of the window height.
+
+Still open: Supplier detail (replaced by R-25, not checked here); What-if and Billing (design call for Roop); Profile keeps its centred narrow column; table row heights still vary (37 to 112 px).
+
