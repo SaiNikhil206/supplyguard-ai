@@ -355,3 +355,12 @@ Template:
 - Next: R-34 to review once the approvals review approves and the browser smoke test is clean, then R-24 and R-25
 - Blockers: Nikhil + Uday (CONTRACTS sign-off); Roop (reject without estimate; ack CONTRACTS 0.6)
 - Models used: advisor sonnet 5.6; five nested sessions; test-runner, reviewer-lite, reviewer
+
+## 2026-12-30 - roop - R-25
+- Branch: roop/R-25-supplier-360 (and R-34, R-24 landed earlier in this session)
+- Did: landed R-34, R-24 and R-25 in collaboration; screen pass, close-out and R-30 polish with evidence in docs/evidence/; Playwright screenshot baseline; ticked proven boxes for R-24, R-25, R-29 to R-34
+- Tests: frontend 798 passed, typecheck, lint, build ok; visual diff 4/4; run_checks green in the auto-merge gate
+- Status now: review (R-30 in-progress)
+- Next: Roop decides the open design calls, then mark tasks done
+- Blockers: Nikhil + Uday (CONTRACTS sign-off for R-16/18/23/28 and GET /me/work-items); Roop (pilot approval, What-if and Billing cards, ack CONTRACTS 0.6)
+- Models used: advisor sonnet 5.6; five nested sessions; test-runner, reviewer, reviewer-lite
