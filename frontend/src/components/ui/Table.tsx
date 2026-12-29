@@ -17,7 +17,7 @@ const TableContext = createContext<TableCtx>({ density: 'comfortable', sticky: f
 export interface TableProps extends HTMLAttributes<HTMLTableElement> {
   /** Row padding. `comfortable` (default) = py-3 cells, `compact` = py-1.5 cells. */
   density?: TableDensity;
-  /** Keep the header row pinned while the body scrolls (inside a region capped at `maxHeight`). */
+  /** Keep the header row pinned while the body scrolls (inside a region capped at `maxHeight`). On by default. */
   stickyHeader?: boolean;
   /** Scroll-region max height when `stickyHeader` is on. Any CSS length. Default 70vh. */
   maxHeight?: string;
@@ -25,7 +25,7 @@ export interface TableProps extends HTMLAttributes<HTMLTableElement> {
   zebra?: boolean;
 }
 
-export function Table({ className, density = 'comfortable', stickyHeader = false, maxHeight = '70vh', zebra = false, ...rest }: TableProps) {
+export function Table({ className, density = 'comfortable', stickyHeader = true, maxHeight = '70vh', zebra = false, ...rest }: TableProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [overflows, setOverflows] = useState(false);
   /** Which side still hides columns; drives the edge shadow. */
@@ -64,7 +64,7 @@ export function Table({ className, density = 'comfortable', stickyHeader = false
         'data-[scroll=right]:shadow-[inset_-14px_0_10px_-12px_hsl(var(--shadow)/0.3)]',
         'data-[scroll=left]:shadow-[inset_14px_0_10px_-12px_hsl(var(--shadow)/0.3)]',
         'data-[scroll=both]:shadow-[inset_14px_0_10px_-12px_hsl(var(--shadow)/0.3),inset_-14px_0_10px_-12px_hsl(var(--shadow)/0.3)]',
-        stickyHeader && 'overflow-y-auto', overflows && 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring')}
+        stickyHeader && 'overflow-y-auto scroll-pt-10', overflows && 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring')}
       {...(overflows ? { role: 'region', tabIndex: 0, 'aria-label': label ? `${label} (scrollable)` : 'Scrollable table' } : {})}
     >
       <TableContext.Provider value={{ density, sticky: stickyHeader }}>
