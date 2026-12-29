@@ -32,6 +32,14 @@ describe('My work (R-24)', () => {
     expect(await serious(container)).toEqual([]);
   });
 
+  it('writes dates as words, not as 2026-10-23, and joins facts without middle dots', async () => {
+    await loginAs('manager');
+    renderWithProviders({ path: '/my-work' });
+    const list = await screen.findByRole('list', { name: 'Work items' });
+    expect(list.textContent).toMatch(/(expired|expires) on \d{1,2} \w{3,4} \d{4}/);
+    expect(list.textContent).not.toMatch(/\d{4}-\d{2}-\d{2}|·/);
+  });
+
   it('has a nav entry marked current', async () => {
     await loginAs('manager');
     renderWithProviders({ path: '/my-work' });

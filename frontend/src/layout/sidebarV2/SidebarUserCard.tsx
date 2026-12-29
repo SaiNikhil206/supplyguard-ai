@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { CircleHelp, LogOut, Moon, Sun, UserRound, type LucideIcon } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -54,12 +55,17 @@ export function SidebarUserCard({ collapsed = false }: { collapsed?: boolean }) 
   const name = me?.user.full_name ?? 'Guest';
   const themeLabel = theme === 'dark' ? 'Light theme' : 'Dark theme';
   const ThemeIcon = theme === 'dark' ? Sun : Moon;
+  const restartTour = useRef(false);
+  const trigger = useRef<HTMLButtonElement>(null);
 
   const avatar = (
     <Avatar className="h-8 w-8 shrink-0">
-      <AvatarFallback aria-hidden="true" className="bg-primary text-xs font-semibold text-primary-foreground">
-        {initialsOf(me?.user.full_name)}
-      </AvatarFallback>
+      {/* Drawn by CSS, as in UserBadge: initials are not words of the button's label (WCAG 2.5.3). */}
+      <AvatarFallback
+        aria-hidden="true"
+        data-initials={initialsOf(me?.user.full_name)}
+        className="bg-primary text-xs font-semibold text-primary-foreground after:content-[attr(data-initials)]"
+      />
     </Avatar>
   );
 
@@ -67,13 +73,26 @@ export function SidebarUserCard({ collapsed = false }: { collapsed?: boolean }) 
     return (
       <DropdownMenu>
         <DropdownMenuTrigger
+          ref={trigger}
           aria-label="Account quick links"
           data-testid="sidebar-user-card"
           className={cn('mx-auto flex rounded-full p-0.5', focusRing)}
         >
           {avatar}
         </DropdownMenuTrigger>
-        <DropdownMenuContent side="right" align="end" className="w-56">
+        <DropdownMenuContent
+          side="right"
+          align="end"
+          className="w-56"
+          onCloseAutoFocus={(e) => {
+            if (!restartTour.current) return;
+            restartTour.current = false;
+            // As in UserMenu: started any earlier, the menu takes the focus back from the tour.
+            e.preventDefault();
+            trigger.current?.focus();
+            start();
+          }}
+        >
           <DropdownMenuLabel className="font-normal">
             <div className="text-sm font-semibold">{name}</div>
             <div className="text-xs text-muted">{[role, me?.tenant.name].filter(Boolean).join(', ')}</div>
@@ -83,7 +102,7 @@ export function SidebarUserCard({ collapsed = false }: { collapsed?: boolean }) 
             <UserRound aria-hidden="true" />
             Profile
           </DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => window.setTimeout(start, 0)}>
+          <DropdownMenuItem onSelect={() => (restartTour.current = true)}>
             <CircleHelp aria-hidden="true" />
             Help / Restart tour
           </DropdownMenuItem>

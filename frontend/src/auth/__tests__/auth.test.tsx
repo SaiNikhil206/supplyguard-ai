@@ -48,7 +48,7 @@ describe('auth flow', () => {
   it('sign out returns to login and protected pages are unreachable', async () => {
     await loginAs('admin');
     const { router } = renderWithProviders({ path: '/' });
-    await userEvent.click(await screen.findByRole('button', { name: 'User menu' }));
+    await userEvent.click(await screen.findByRole('button', { name: /user menu$/ }));
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Logout' }));
     expect(await screen.findByRole('button', { name: /Sign in/ })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/login');

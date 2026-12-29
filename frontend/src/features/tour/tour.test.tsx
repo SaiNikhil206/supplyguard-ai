@@ -164,15 +164,47 @@ describe('guided tour', () => {
     writeTourState('USR-1', { status: 'completed', step: 9 });
     const user = userEvent.setup();
     await openApp('admin');
-    await user.click(await screen.findByRole('button', { name: 'User menu' }));
+    await user.click(await screen.findByRole('button', { name: /user menu$/ }));
     await user.click(await screen.findByRole('menuitem', { name: 'Restart tour' }));
-    expect(await screen.findByRole('dialog', { name: 'Overview KPIs' })).toBeInTheDocument();
+    const first = await screen.findByRole('dialog', { name: 'Overview KPIs' });
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(first.contains(document.activeElement)).toBe(true);
     await user.click(screen.getByRole('button', { name: 'Skip' }));
     await waitFor(() => expect(popover()).toBeNull());
+    await waitFor(() => expect(screen.getByRole('button', { name: /user menu$/ })).toHaveFocus());
 
     await user.click(screen.getByRole('button', { name: 'Help for this page' }));
     await user.click(await screen.findByRole('button', { name: 'Restart tour' }));
-    expect(await screen.findByRole('dialog', { name: 'Overview KPIs' })).toBeInTheDocument();
+    const card = await screen.findByRole('dialog', { name: 'Overview KPIs' });
+    // The help popover must not pull focus back to its button after the tour has taken it.
+    await waitFor(() => expect(card.contains(document.activeElement)).toBe(true));
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(card.contains(document.activeElement)).toBe(true);
+    // Leaving the tour returns focus to the help button it was started from.
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Help for this page' })).toHaveFocus());
+  });
+});
+
+describe('restart from the collapsed V2 sidebar', () => {
+  it('moves focus into the tour, returns it to the account button, and names that button by what it shows', async () => {
+    vi.stubEnv('VITE_TOUR_AUTOSTART', 'false');
+    writeTourState('USR-1', { status: 'completed', step: 9 });
+    localStorage.setItem('sg.sidebar.v2:USR-1', '1');
+    localStorage.setItem('sg.sidebar.collapsed', '1');
+    const user = userEvent.setup();
+    await openApp('admin');
+
+    const account = await screen.findByRole('button', { name: 'Account quick links' });
+    // Initials are drawn by CSS: no visible words that the name would have to contain (WCAG 2.5.3).
+    expect(account).toHaveTextContent('');
+    await user.click(account);
+    await user.click(await screen.findByRole('menuitem', { name: 'Help / Restart tour' }));
+    const card = await screen.findByRole('dialog', { name: 'Overview KPIs' });
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(card.contains(document.activeElement)).toBe(true);
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(account).toHaveFocus());
   });
 });
 
@@ -191,7 +223,7 @@ describe('page help (WCAG 3.2.6 consistent help)', () => {
     await openApp('admin', path);
     const btn = await screen.findByRole('button', { name: 'Help for this page' });
     // Same slot on every page: the app header, next to the user menu.
-    expect(btn.closest('header')).toBe(screen.getByRole('button', { name: 'User menu' }).closest('header'));
+    expect(btn.closest('header')).toBe(screen.getByRole('button', { name: /user menu$/ }).closest('header'));
   });
 
   it('opens a popover with purpose, key action and restart', async () => {
@@ -208,7 +240,7 @@ describe('page help (WCAG 3.2.6 consistent help)', () => {
 describe('demo banner', () => {
   it('is hidden unless VITE_DEMO_BANNER=true', async () => {
     await openApp('admin');
-    await screen.findByRole('button', { name: 'User menu' });
+    await screen.findByRole('button', { name: /user menu$/ });
     expect(screen.queryByRole('region', { name: 'Demo notice' })).toBeNull();
   });
 });
