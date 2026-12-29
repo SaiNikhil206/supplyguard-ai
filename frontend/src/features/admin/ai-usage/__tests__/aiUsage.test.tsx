@@ -220,6 +220,15 @@ describe('AI Usage & Billing page', () => {
     expect(await screen.findByLabelText('Daily token cap')).toBeInTheDocument();
   });
 
+  it('right-aligns the number columns of the per-capability limits', async () => {
+    await loginAs('admin');
+    open('?tab=limits');
+    const table = await screen.findByRole('table', { name: 'Per-capability overrides' });
+    const headers = within(table).getAllByRole('columnheader').slice(1, -2);
+    expect(headers.length).toBeGreaterThan(0);
+    for (const th of headers) expect(th).toHaveClass('text-right');
+  });
+
   it('opens straight on the tab named in the URL', async () => {
     open('?tab=limits');
     expect(await screen.findByLabelText('Daily token cap')).toBeInTheDocument();

@@ -161,7 +161,9 @@ function LimitsEditor({ data, canEdit }: { data: AiLimits; canEdit: boolean }) {
               <TR>
                 <TH>Capability</TH>
                 {CAP_KEYS.map((k) => (
-                  <TH key={k}>{CAP_LABEL[k]}</TH>
+                  <TH key={k} numeric>
+                    {CAP_LABEL[k]}
+                  </TH>
                 ))}
                 <TH>State</TH>
                 <TH>Status</TH>
@@ -181,11 +183,12 @@ function LimitsEditor({ data, canEdit }: { data: AiLimits; canEdit: boolean }) {
                       const eff = effectiveCap(data, c, k);
                       const id = `limit-${c}-${k}`;
                       return (
-                        <TD key={k} className="min-w-44">
+                        <TD key={k} numeric className="min-w-44">
                           {canEdit ? (
                             <div className="space-y-1">
                               <Input
                                 id={id}
+                                className="text-right tabular-nums"
                                 type="number"
                                 inputMode="decimal"
                                 min={0}

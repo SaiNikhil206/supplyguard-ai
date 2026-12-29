@@ -67,9 +67,9 @@ export function ProfilePage() {
 
       <form onSubmit={onSubmit} noValidate className="grid gap-5 lg:grid-cols-2" aria-label="Profile form">
         <Card data-testid="personal-details">
-          <div data-testid="profile-identity" className="flex items-center gap-4 border-b border-border px-5 py-4">
-            <Avatar className="h-14 w-14">
-              <AvatarFallback aria-hidden="true" className="bg-primary text-lg font-semibold text-primary-foreground">
+          <div data-testid="profile-identity" className="flex items-center gap-4 border-b border-border px-5 py-3">
+            <Avatar className="h-10 w-10">
+              <AvatarFallback aria-hidden="true" className="bg-primary text-sm font-semibold text-primary-foreground">
                 {initialsOf(user.full_name)}
               </AvatarFallback>
             </Avatar>
