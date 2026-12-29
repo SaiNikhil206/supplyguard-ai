@@ -30,6 +30,18 @@ describe('AI Recommendations', () => {
     expect(within(row).getAllByText(/Best/).length).toBeGreaterThan(0);
   });
 
+  it('right-aligns the lead time and extra cost columns', async () => {
+    renderWithProviders({ path: '/recommendations?case=RC-000045' });
+    const table = await screen.findByRole('table', { name: /comparison/i });
+    for (const name of ['Lead time', 'Extra cost']) {
+      expect(within(table).getByRole('columnheader', { name })).toHaveClass('text-right');
+    }
+    const row = within(table).getAllByRole('row', { name: /Inventory transfer/ })[0];
+    const cells = within(row).getAllByRole('cell');
+    for (const cell of cells.slice(0, 2)) expect(cell).toHaveClass('text-right');
+    expect(within(cells[0]).getByText('1 day').parentElement).toHaveClass('flex-row-reverse');
+  });
+
   it('shows Not available for a null cost', async () => {
     renderWithProviders({ path: '/recommendations?case=RC-000045' });
     const card = (await screen.findAllByRole('article'))[3];

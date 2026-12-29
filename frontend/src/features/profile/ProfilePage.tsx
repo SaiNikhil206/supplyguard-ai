@@ -65,22 +65,19 @@ export function ProfilePage() {
     <section className="mx-auto max-w-5xl space-y-5">
       <PageHeader title="Profile" description="Your details, notifications and appearance." />
 
-      <Card className="flex items-center gap-4 px-5 py-4">
-        <Avatar className="h-14 w-14">
-          <AvatarFallback aria-hidden="true" className="bg-primary text-lg font-semibold text-primary-foreground">
-            {initialsOf(user.full_name)}
-          </AvatarFallback>
-        </Avatar>
-        <div className="min-w-0">
-          <p className="line-clamp-2 break-words text-lg font-semibold">{user.full_name}</p>
-          <p className="line-clamp-2 break-words text-muted">
-            {[roleLabel(me.role), me.tenant.name].filter(Boolean).join(', ')}
-          </p>
-        </div>
-      </Card>
-
       <form onSubmit={onSubmit} noValidate className="grid gap-5 lg:grid-cols-2" aria-label="Profile form">
-        <Card>
+        <Card data-testid="personal-details">
+          <div data-testid="profile-identity" className="flex items-center gap-4 border-b border-border px-5 py-3">
+            <Avatar className="h-10 w-10">
+              <AvatarFallback aria-hidden="true" className="bg-primary text-sm font-semibold text-primary-foreground">
+                {initialsOf(user.full_name)}
+              </AvatarFallback>
+            </Avatar>
+            <div className="min-w-0">
+              <p className="line-clamp-2 break-words text-lg font-semibold">{user.full_name}</p>
+              <p className="line-clamp-2 break-words text-muted">{[roleLabel(me.role), me.tenant.name].filter(Boolean).join(', ')}</p>
+            </div>
+          </div>
           <CardHeader>
             <CardHeading title="Personal details" description="Shown to teammates on approvals and audit entries." />
           </CardHeader>
