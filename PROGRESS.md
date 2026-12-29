@@ -116,6 +116,8 @@
 
 | Date | Commit | Member | Task | Status | Subject |
 |---|---|---|---|---|---|
+| 2026-12-29 | cfa27e4 | roop | R-34 | review | merge: R-34 Visual excellence - design system v4 and page polish (auto-merge) |
+| 2026-12-30 | 7a32e11 | roop | R-34 | review | docs(demo): bring the demo script and notes up to date with the app |
 | 2026-12-29 | 8749e2c | roop | R-25 | review | merge: R-25 Supplier 360 page and visual regression baseline (auto-merge) |
 | 2026-12-30 | c03ed98 | roop | R-25 | review | chore(tasks): handoff R-25 - move to review |
 | 2026-12-30 | f4cabc5 | roop | R-25 | in-progress | fix(frontend): table region name and pinned total, re-record baseline (R-25) |
@@ -134,5 +136,3 @@
 | 2026-12-28 | a219004 | roop | R-34 | review | docs(evidence): close-out browser checks for R-24, R-29 to R-34 (R-34) |
 | 2026-12-28 | de13b93 | roop | R-34 | review | fix(frontend): draw avatar initials with CSS so the user menu name matches its text (R-34) |
 | 2026-12-28 | dc05467 | roop | R-34 | review | fix(frontend): keep focus in the tour restarted from the user menu (R-34) |
-| 2026-12-28 | 34f44c0 | roop | R-34 | review | fix(frontend): label in name, readable My work dates, tour focus after page-help restart (R-34) |
-| 2026-12-28 | 9aca7ad | roop | R-34 | review | merge: R-34 Visual excellence - design system v4 and page polish (auto-merge) |
