@@ -116,9 +116,15 @@
 
 | Date | Commit | Member | Task | Status | Subject |
 |---|---|---|---|---|---|
+| 2026-12-29 | 92040f3 | roop | R-34 | review | merge: R-34 Visual excellence - design system v4 and page polish (auto-merge) |
+| 2026-12-30 | 748956b | roop | R-34 | review | merge: R-30 polish - sticky headers, aligned numbers, profile and risk case layout |
+| 2026-12-29 | 8d0a961 | roop | R-30 | in-progress | fix(frontend): fill the profile card, right-align limit columns, record R-30 follow-up checks (R-30) |
+| 2026-12-29 | afe9e6a | roop | R-25 | in-progress | test(frontend): record the visual regression baseline (R-25) |
+| 2026-12-29 | 9a247a3 | roop | R-25 | in-progress | test(frontend): add visual regression setup in Edge (R-25) |
 | 2026-12-29 | 343a92d | roop | R-34 | review | merge: R-34 Visual excellence - design system v4 and page polish (auto-merge) |
 | 2026-12-29 | f08a088 | roop | R-34 | review | merge: R-34 close-out (label names, My work dates, tour focus) |
 | 2026-12-29 | 4993d75 | roop | R-34 | review | fix(frontend): collapsed V2 sidebar keeps focus in the restarted tour and hides initials from its name (R-34) |
+| 2026-12-29 | ba95daf | roop | R-30 | in-progress | fix(frontend): sticky table headers, right-aligned comparison numbers, filled profile card, shared case header (R-30) |
 | 2026-12-28 | 2848fb0 | roop | R-34 | review | docs(evidence): correct R-30 findings, V2 axe result and final test run (R-34) |
 | 2026-12-28 | a219004 | roop | R-34 | review | docs(evidence): close-out browser checks for R-24, R-29 to R-34 (R-34) |
 | 2026-12-28 | de13b93 | roop | R-34 | review | fix(frontend): draw avatar initials with CSS so the user menu name matches its text (R-34) |
@@ -130,9 +136,3 @@
 | 2026-12-28 | e83d180 | roop | R-24 | review | chore(tasks): move R-24 to review |
 | 2026-12-28 | 99148bc | roop | R-24 | in-progress | merge: R-24 screen-check evidence |
 | 2026-12-28 | 53e1213 | roop | R-34 | review | merge: R-34 Visual excellence - design system v4 and page polish (auto-merge) |
-| 2026-12-28 | c4bb681 | roop | R-34 | review | merge: R-34 measured screen pass, evidence and small fixes |
-| 2026-12-28 | a99842b | roop | R-24 | in-progress | chore(sync): merge collaboration into roop/R-24-my-work |
-| 2026-12-28 | 8784299 | nikhil | N-20 | review | merge: N-20 ERP inside Django (no mock-erp at runtime) (auto-merge) |
-| 2026-12-28 | eba0fd1 | roop | R-25 | in-progress | docs(evidence): real-backend screen checks (R-25) |
-| 2026-12-28 | c9f5ef5 | roop | R-24 | in-progress | docs(evidence): real-backend screen checks (R-24) |
-| 2026-12-28 | eb7f45f | roop | R-34 | in-progress | docs(evidence): R-34 768 px run and corrected notes (R-34) |
