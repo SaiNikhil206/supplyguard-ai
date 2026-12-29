@@ -68,8 +68,14 @@ describe('Table', () => {
     expect(container.firstElementChild).toHaveStyle({ maxHeight: '300px' });
   });
 
-  it('is not sticky by default', () => {
-    sample();
+  it('is sticky by default and keeps focused rows clear of the header', () => {
+    const { container } = sample();
+    expect(screen.getByRole('columnheader', { name: 'Name' })).toHaveClass('sticky', 'top-0');
+    expect(container.firstElementChild).toHaveClass('overflow-y-auto', 'scroll-pt-10');
+  });
+
+  it('can turn the sticky header off', () => {
+    sample({ stickyHeader: false });
     expect(screen.getByRole('columnheader', { name: 'Name' })).not.toHaveClass('sticky');
   });
 

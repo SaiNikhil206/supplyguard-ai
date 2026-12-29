@@ -22,6 +22,12 @@ describe('Profile page', () => {
     expect(screen.queryByLabelText(/password/i)).not.toBeInTheDocument();
   });
 
+  it('shows who you are inside the personal details card, so no card is left part empty', async () => {
+    renderWithProviders({ path: '/profile' });
+    const card = (await screen.findByLabelText('Display name')).closest('[data-testid="personal-details"]') as HTMLElement;
+    expect(within(card).getByTestId('profile-identity')).toHaveTextContent('Asha Admin');
+  });
+
   it('saves edits via PATCH /me, toasts, and updates the signed-in user in the header', async () => {
     let body: Record<string, unknown> | undefined;
     server.events.on('request:start', async ({ request }) => {
