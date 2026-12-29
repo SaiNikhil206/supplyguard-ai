@@ -10,13 +10,13 @@ import { OPTION_TYPE_LABEL, bestIds, daysLabel, describeAction, isRecommended, m
 function Cell({ children, share, best }: { children: React.ReactNode; share: number | null; best: boolean }) {
   return (
     <>
-      <span className="flex items-baseline justify-between gap-2">
+      <span className="flex flex-row-reverse items-baseline justify-between gap-2">
         <span className={cn('whitespace-nowrap tabular-nums', best ? 'font-bold' : 'font-medium')}>{children}</span>
         {best && <span className="text-xs font-semibold text-success">Best</span>}
       </span>
       {share !== null && (
         <span aria-hidden="true" className="mt-1.5 block h-1.5 rounded-full bg-surface-3">
-          <span className="block h-full rounded-full bg-primary" style={{ width: `${share}%` }} />
+          <span className="ml-auto block h-full rounded-full bg-primary" style={{ width: `${share}%` }} />
         </span>
       )}
     </>
@@ -73,8 +73,8 @@ export function ComparisonTable({ recs }: { recs: Recommendation[] }) {
       <THead>
         <TR>
           <TH>Option</TH>
-          <TH className={narrow ? '' : 'w-32 xl:w-48'}>Lead time</TH>
-          <TH className={narrow ? '' : 'w-32 xl:w-48'}>Extra cost</TH>
+          <TH numeric className={narrow ? '' : 'w-32 xl:w-48'}>Lead time</TH>
+          <TH numeric className={narrow ? '' : 'w-32 xl:w-48'}>Extra cost</TH>
           {!narrow && <TH className="w-36">Data</TH>}
         </TR>
       </THead>
@@ -104,8 +104,8 @@ export function ComparisonTable({ recs }: { recs: Recommendation[] }) {
                   </span>
                 </span>
               </th>
-              <TD>{lead(r)}</TD>
-              <TD>{cost(r)}</TD>
+              <TD numeric>{lead(r)}</TD>
+              <TD numeric>{cost(r)}</TD>
               {!narrow && (
                 <TD>
                   <Data rec={r} />

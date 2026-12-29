@@ -38,6 +38,21 @@ describe('Risk case detail /risk/:id', () => {
     expect(screen.getByTestId('total-exposure')).toHaveTextContent(/^₹12,50,000$/);
   });
 
+  it('uses the shared page header and keeps everything the case header showed', async () => {
+    renderWithProviders({ path: '/risk/RC-000045' });
+    const title = await screen.findByRole('heading', { level: 1, name: riskCaseDetail45.title });
+    const header = within(title.closest('header') as HTMLElement);
+    expect(title.closest('header')).toHaveAttribute('data-tour', 'page-header');
+    const meta = within(header.getByTestId('page-header-meta'));
+    expect(meta.getByText('RC-000045')).toBeInTheDocument();
+    expect(meta.getByTestId('header-exposure')).toHaveTextContent('₹12,50,000');
+    expect(meta.getByText('Purchase orders')).toBeInTheDocument();
+    expect(header.getByText('Factory outage')).toBeInTheDocument();
+    expect(header.getByText(/^Created/)).toBeInTheDocument();
+    expect(header.getByText(/^Updated/)).toBeInTheDocument();
+    expect(header.getByTestId('compact-stepper')).toBeInTheDocument();
+  });
+
   it('links to the supplier page', async () => {
     renderWithProviders({ path: '/risk/RC-000045' });
     const link = await screen.findByRole('link', { name: riskCaseDetail45.supplier_name ?? '' });
