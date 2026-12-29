@@ -49,7 +49,7 @@ function Rows({ items }: { items: SupplierDisruption[] }) {
 export function DisruptionHistory({ items }: { items: SupplierDisruption[] }) {
   const sorted = [...items].sort((a, b) => new Date(b.event_time).getTime() - new Date(a.event_time).getTime());
   return (
-    <Card className="flex flex-1 flex-col overflow-hidden">
+    <Card className="flex flex-col overflow-hidden">
       <div className="px-5 pb-3 pt-4">
         <h2 className="text-base font-semibold">Disruption history</h2>
         <p className="text-13 text-muted">Most recent first</p>

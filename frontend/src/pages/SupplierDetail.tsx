@@ -145,7 +145,7 @@ export default function SupplierDetail() {
           ]}
         />
       </section>
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-12 xl:items-start">
         <div className="min-w-0 xl:col-span-7">
           <RiskScorePanel supplierId={s.id} level={s.risk_level} />
         </div>
@@ -154,11 +154,13 @@ export default function SupplierDetail() {
           <DisruptionHistory items={s.disruption_history} />
         </div>
       </div>
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+      {/* Columns, not a grid: a card is as tall as its own data, never stretched to a neighbour. */}
+      <div className="gap-5 xl:columns-2 [&>*]:mb-5 [&>*]:break-inside-avoid xl:[&>*:last-child]:mb-0">
+        {/* This order lets the two columns come out about equally tall. */}
         <ExposureSection supplier={s} />
-        <CasesSection supplierId={s.id} />
-        <LifecycleSection supplierId={s.id} />
         <ScorecardSection supplierId={s.id} />
+        <LifecycleSection supplierId={s.id} />
+        <CasesSection supplierId={s.id} />
       </div>
       <AuditSection supplierId={s.id} />
     </section>
