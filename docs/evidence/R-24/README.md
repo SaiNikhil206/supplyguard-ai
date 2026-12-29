@@ -42,3 +42,20 @@ The one axe finding is the shared header's user menu button (R-34 app shell), no
 Empty on this seed, with the R-24 next action shown: Risk Command Center ("View suppliers"), Approvals queue ("Open risk cases"), Recommendations ("Open Risk Command Center"), Reconciliation ("Run a check"), AI usage ("Choose dates"), invoices ("View usage"), stage approvals ("Open the pipeline"). Decision history is empty with no action.
 Not empty, so their empty state was not seen: Suppliers (60), Lifecycle pipeline and documents, Audit, My work (4 items). No empty tenant was used, and filtered-to-nothing states were not tried.
 My work shows ISO dates in item titles against the real backend too.
+
+## Empty states not covered by emptyStates.test.tsx (close-out)
+
+Tree: `roop/R-34-visual-excellence--closeout` (collaboration with R-24 merged; R-25 not in it). Mock build unless a line says real backend, admin user, installed Microsoft Edge (headless), 28 Dec 2026. Script-driven checks; no screen reader, no manual pointer testing.
+
+Real backend (SQLite, seeded TEN-ACME) unless noted.
+
+| View | What it shows |
+|---|---|
+| AI usage tab | "No AI usage in this period", button "Choose dates" |
+| Limits | never empty (four capabilities); "All capabilities are within their limits." |
+| Audit trace, unknown correlation id | "No audit events match this correlation id.", "Back to all events" |
+| Supplier disruption history | "No disruptions recorded", "View all risk cases" |
+| Filtered documents | "No documents with this status." with "Clear filters". The seed has every status, so MISSING rows were removed from the response in the browser |
+| Filtered reconciliation | "No drift items match", "Show all drift items" |
+
+My work wording fixed: item titles show dates as "23 Oct 2026", and facts are joined with commas instead of middle dots.

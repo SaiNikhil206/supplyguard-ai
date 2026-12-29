@@ -39,7 +39,6 @@ export function SeveritySummary({
           value: counts[s].count ?? '-',
           icon: <SeverityIcon severity={s} />,
           pressed: severity === s,
-          ariaLabel: label,
           onClick: () => onSeverity(severity === s ? undefined : s),
         };
       })}

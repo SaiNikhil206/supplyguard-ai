@@ -60,10 +60,12 @@ describe('Risk Command Center inbox', () => {
     it('severity filter writes the URL and narrows the list, and resets the page', async () => {
       const { router } = open('/risk?page=2');
       await screen.findByText(/No|of 6/);
-      await userEvent.click(await screen.findByRole('button', { name: 'High' }));
+      await userEvent.click(await screen.findByRole('button', { name: /^High/ }));
       await waitFor(() => expect(router.state.location.search).toBe('?severity=HIGH'));
       await waitFor(() => expect(rows()).toHaveLength(2));
-      expect(screen.getByRole('button', { name: 'High' })).toHaveAttribute('aria-pressed', 'true');
+      expect(screen.getByRole('button', { name: /^High/ })).toHaveAttribute('aria-pressed', 'true');
+      // Label in Name (WCAG 2.5.3): the count on the cell is part of what the button is called.
+      expect(screen.getByRole('button', { name: /^High/ })).toHaveAccessibleName(/\d/);
       expect(screen.queryByRole('link', { name: 'RC-000044' })).not.toBeInTheDocument();
     });
 

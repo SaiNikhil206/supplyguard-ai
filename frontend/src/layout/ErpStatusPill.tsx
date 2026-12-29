@@ -40,7 +40,7 @@ export function ErpStatusPill({ compact = false }: { compact?: boolean }) {
       data.last_error ? `Last error: ${data.last_error}` : null,
     ]
       .filter(Boolean)
-      .join(' · ');
+      .join('. ');
   }
   const label = state ? `ERP: ${name}, ${state}` : name;
   // Detail pages on phones: a round dot-only target, with the same accessible name and behaviour.
