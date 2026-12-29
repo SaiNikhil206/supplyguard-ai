@@ -3,3 +3,6 @@ coverage
 *.local
 .env
 *.tsbuildinfo
+dist-visual
+test-results
+playwright-report

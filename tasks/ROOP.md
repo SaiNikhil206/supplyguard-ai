@@ -9,11 +9,11 @@
 
 ## Handoff
 <!-- Overwrite this block at the end of EVERY session (run /handoff). Newest state only; history goes to progress/SESSION_LOG.md -->
-- **Last updated:** 2026-12-28 (R-34 and R-24 landed at `review`)
-- **Current task:** R-25 Supplier 360 (`in-progress`); R-34 and R-24 are `review`
-- **Branch:** `roop/R-25-supplier-360`; close-out on `roop/R-34-visual-excellence--closeout`
-- **Where I left off:** R-34 (with screen-pass fixes and `docs/evidence/R-34/`) and R-24 (with `docs/evidence/R-24/`) are merged into `collaboration`. R-25 page is reviewed and has evidence on `roop/R-25-supplier-360--evidence`; its screenshot baseline diff is not done because `@playwright/test` is not installed. `r34-admin-r3` was sent the close-out: two WCAG 2.5.3 label findings, ISO dates on My work, and the browser checks missing for R-24 and R-29 to R-33 (start not confirmed).
-- **Next step:** Roop decides how to finish R-25 (install `@playwright/test` for the baseline, or land without it); then merge `--closeout`, tick proven boxes, set R-29 to R-33 status, delete `docs/design/r34/`.
+- **Last updated:** 2026-12-30 (R-25 landed; Roop's build tasks are at `review` except R-30)
+- **Current task:** R-30 Enterprise polish (`in-progress`)
+- **Branch:** `collaboration` (all session branches merged)
+- **Where I left off:** R-24, R-25, R-29, R-31, R-32, R-33, R-34 are merged into `collaboration` at `review`, boxes ticked where tests or `docs/evidence/` prove them. R-30 has four open items: stretched cards on What-if and Billing, row heights outside v4, line length not judged.
+- **Next step:** Roop: answer the design calls (empty space on What-if and Billing; pilot approval for the R-34 box), then delete `docs/design/r34/` and mark `done`. Existing checkouts run `npm ci` in `frontend/`.
 - **Blockers:**
   - Nikhil + Uday: `CONTRACTS.md` sign-off for R-16, R-18, R-23, R-28, and for `GET /me/work-items` (not in the contract; uses `me.read` instead of the proposed `me.work_items.read`).
   - Roop: acknowledge CONTRACTS 0.6 (Uday, `GET /internal/executions/{id}/`).
@@ -317,7 +317,7 @@
 
 
 ### R-25: Supplier 360 page and visual regression baseline
-- **Status:** in-progress
+- **Status:** review
 - **Sprint:** S5 (15-20 Dec) | **Est:** 14h (FR-22 8 h, NFR-09 6 h) | **Depends:** R-20
 - **Priority:** Should; first Should to drop at the 10 Dec freeze
 - **Branch:** `roop/R-25-supplier-360`
@@ -326,12 +326,12 @@
   - Supplier 360 page (FR-22): profile, risk score and factors (when FR-04 exists, else a stated gap), open POs and exposure, cases and disruption history, lifecycle stage and documents, scorecard and audit trail. Reuses existing APIs (`portal/views.py:120-141`); sections lacking data say so; tenant-scoped.
   - Visual regression baseline (NFR-09): Playwright screenshot comparison (dev dependency only, no new UI library) for main screens, light and dark, 1440 px and 375 px.
 - **Acceptance:**
-  - [ ] Page opens from the supplier list; sections without data state it
-  - [ ] Foreign or unknown supplier id returns the same 404 (NFR-01)
-  - [ ] Vitest and axe clean on the page; keyboard reachable
-  - [ ] Baseline screenshots committed; diff run passes locally or in CI
+  - [x] Page opens from the supplier list; sections without data state it
+  - [x] Foreign or unknown supplier id returns the same 404 (NFR-01)
+  - [x] Vitest and axe clean on the page; keyboard reachable
+  - [x] Baseline screenshots committed; diff run passes locally or in CI
 - **Done in:** -
-- **Notes:** Implements FR-22 and NFR-09. Advisor estimate; Roop confirms by 6 Dec.
+- **Notes:** 30 Dec: reviewer APPROVE; page and Playwright baseline (64 pictures, installed Edge, Windows only, not run in CI; `npm run test:visual`). axe test has contrast off (covered by the token contrast test). Run `npm ci` in existing checkouts. Implements FR-22 and NFR-09. Advisor estimate; Roop confirms by 6 Dec.
 
 ### R-26: December enhancement plan (BRD V2 review package)
 - **Status:** review

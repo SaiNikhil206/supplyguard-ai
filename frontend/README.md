@@ -155,3 +155,8 @@ All live in `src/components/ui` and are exported from `@/components/ui`. New pro
 - **`Card`** slots: `CardHeader`, `CardBody`, `CardFooter`; `CardHeading` stacks a title and description inside the header.
 - **`EmptyState`**: `icon`, `title`, `description`, `action` (primary), `secondaryAction`, `compact`.
 - **`FormSection`**: settings layout with title and description on the left, fields on the right (stacks below `lg`).
+
+## Visual regression (NFR-09)
+
+`npm run test:visual` builds in mock mode and compares screenshots in the installed Microsoft Edge (light and dark, 1440 and 375 px).
+Record or refresh the pictures with `npm run test:visual -- --update-snapshots`; they are kept per platform in `visual/baseline/`.

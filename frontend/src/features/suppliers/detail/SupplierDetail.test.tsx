@@ -200,7 +200,7 @@ describe('SupplierDetail with real data shapes', () => {
     expect(await screen.findByRole('heading', { level: 1, name })).toBeInTheDocument();
     expect(screen.getByText('On hold')).toBeInTheDocument();
     expect(screen.getByText('1 day')).toBeInTheDocument();
-    expect(screen.getByText(/\$96,500/)).toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: 'Supplier performance' })).getByText(/\$96,500/)).toBeInTheDocument();
     expect(screen.getByText('No contact email on file')).toBeInTheDocument();
     expect(screen.getByText('No disruptions recorded')).toBeInTheDocument();
     expect(await screen.findByTestId('not-yet-scored')).toHaveTextContent('Rated Critical in the supplier data');

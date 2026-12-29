@@ -22,7 +22,8 @@ export function AffectedPosTable({ pos, flags = [] }: { pos: AffectedPO[]; flags
           </span>
         )}
       </CardHeader>
-      <Table aria-labelledby="pos-heading">
+      {/* Not capped in height: the total in the footer must stay in view. */}
+      <Table aria-labelledby="pos-heading" stickyHeader={false}>
         <THead>
           <tr>
             <TH>Order</TH>

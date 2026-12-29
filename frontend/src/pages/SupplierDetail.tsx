@@ -7,6 +7,9 @@ import { useCrumbLabel } from '@/layout/crumbLabel';
 import type { SupplierDetail as SupplierDetailData } from '@/api/types';
 import { StatStrip } from '@/components/patterns';
 import { Badge, Button, Card, EmptyState, ErrorState, Money, PageHeader, Skeleton } from '@/components/ui';
+import { AuditSection } from '@/features/suppliers/detail/AuditSection';
+import { CasesSection, ExposureSection } from '@/features/suppliers/detail/CaseSections';
+import { LifecycleSection, ScorecardSection } from '@/features/suppliers/detail/LifecycleSections';
 import { DisruptionHistory } from '@/features/suppliers/detail/DisruptionHistory';
 import { RiskScorePanel } from '@/features/suppliers/riskScore/RiskScorePanel';
 import { countryName } from '@/features/suppliers/list/risk';
@@ -151,6 +154,13 @@ export default function SupplierDetail() {
           <DisruptionHistory items={s.disruption_history} />
         </div>
       </div>
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+        <ExposureSection supplier={s} />
+        <CasesSection supplierId={s.id} />
+        <LifecycleSection supplierId={s.id} />
+        <ScorecardSection supplierId={s.id} />
+      </div>
+      <AuditSection supplierId={s.id} />
     </section>
   );
 }

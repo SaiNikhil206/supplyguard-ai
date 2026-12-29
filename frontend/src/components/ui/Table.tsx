@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, useState, type HTMLAttributes, type ReactNode, type TdHTMLAttributes, type ThHTMLAttributes } from 'react';
+import { createContext, useContext, useEffect, useId, useRef, useState, type HTMLAttributes, type ReactNode, type TdHTMLAttributes, type ThHTMLAttributes } from 'react';
 import { cn } from '@/lib/utils';
 
 /**
@@ -54,6 +54,13 @@ export function Table({ className, density = 'comfortable', stickyHeader = true,
   }, []);
 
   const label = rest['aria-label'];
+  const labelledBy = rest['aria-labelledby'];
+  const suffixId = useId();
+  const regionName = label
+    ? { 'aria-label': `${label} (scrollable)` }
+    : labelledBy
+      ? { 'aria-labelledby': `${labelledBy} ${suffixId}` }
+      : { 'aria-label': 'Scrollable table' };
   return (
     <div
       ref={wrapRef}
@@ -65,7 +72,7 @@ export function Table({ className, density = 'comfortable', stickyHeader = true,
         'data-[scroll=left]:shadow-[inset_14px_0_10px_-12px_hsl(var(--shadow)/0.3)]',
         'data-[scroll=both]:shadow-[inset_14px_0_10px_-12px_hsl(var(--shadow)/0.3),inset_-14px_0_10px_-12px_hsl(var(--shadow)/0.3)]',
         stickyHeader && 'overflow-y-auto scroll-pt-10', overflows && 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring')}
-      {...(overflows ? { role: 'region', tabIndex: 0, 'aria-label': label ? `${label} (scrollable)` : 'Scrollable table' } : {})}
+      {...(overflows ? { role: 'region', tabIndex: 0, ...regionName } : {})}
     >
       <TableContext.Provider value={{ density, sticky: stickyHeader }}>
         <table
@@ -78,6 +85,11 @@ export function Table({ className, density = 'comfortable', stickyHeader = true,
           {...rest}
         />
       </TableContext.Provider>
+      {overflows && !label && labelledBy && (
+        <span id={suffixId} hidden>
+          (scrollable)
+        </span>
+      )}
     </div>
   );
 }
