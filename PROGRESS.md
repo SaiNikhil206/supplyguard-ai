@@ -6,7 +6,7 @@
 
 | Member | Done | In progress | Review | Blocked | Pending | Overdue | % | Next |
 |---|---|---|---|---|---|---|---|---|
-| Roop | 19 | 5 | 8 | 0 | 0 | 13 | 59% | R-25 |
+| Roop | 19 | 2 | 11 | 0 | 0 | 13 | 59% | R-25 |
 | Nikhil | 11 | 0 | 7 | 0 | 2 | 5 | 55% | N-12 |
 | Uday | 1 | 0 | 11 | 0 | 0 | 11 | 8% | - |
 | Shared | 0 | 2 | 0 | 0 | 4 | 4 | 0% | S-01 |
@@ -66,11 +66,11 @@
 | R-26 | December enhancement plan (BRD V2 review package) | Roop | S4 (3-6 Dec) | review ⚠ overdue | 4/5 | - |
 | R-27 | WCAG 2.2 AA upgrade and UI review fixes | Roop | S4 (4-9 Dec) | done | 6/6 | c824aa1 |
 | R-28 | Frontend for BRD V2 backend features on mocks | Roop | S4 (4-10 Dec) | review ⚠ overdue | 4/4 | - |
-| R-29 | EasyStepIn branding ("SupplyGuard AI by EasyStepIn") | Roop | S4 (7-9 Dec) | in-progress ⚠ overdue | 0/4 | - |
+| R-29 | EasyStepIn branding ("SupplyGuard AI by EasyStepIn") | Roop | S4 (7-9 Dec) | review ⚠ overdue | 3/4 | - |
 | R-30 | Enterprise polish - no card gaps, richer pages, big-screen layouts | Roop | S4 (7-10 Dec) | in-progress ⚠ overdue | 0/5 | - |
-| R-31 | Hash routing for the whole app | Roop | S4 (7-8 Dec) | in-progress ⚠ overdue | 0/4 | - |
-| R-32 | Guided product tour and in-page help | Roop | S4 (8-10 Dec) | in-progress ⚠ overdue | 0/4 | - |
-| R-33 | Advanced sidebar (test version, behind a toggle) | Roop | S4 (8-10 Dec) | review ⚠ overdue | 0/3 | - |
+| R-31 | Hash routing for the whole app | Roop | S4 (7-8 Dec) | review ⚠ overdue | 4/4 | - |
+| R-32 | Guided product tour and in-page help | Roop | S4 (8-10 Dec) | review ⚠ overdue | 3/4 | - |
+| R-33 | Advanced sidebar (test version, behind a toggle) | Roop | S4 (8-10 Dec) | review ⚠ overdue | 3/3 | - |
 | N-13 | AI governance + approval tests | Nikhil | S5 (21-24 Dec) | done | 2/2 | 2cfa029 |
 | N-14 | End-to-end integration tests | Nikhil | S5 (22-26 Dec) | todo ⚠ overdue | 0/2 | - |
 | N-16 | AI governance backend (S-06 c/d/e: agent registry, usage and cost, budget stop) | Nikhil | S5 | review ⚠ overdue | 4/4 | - |
@@ -78,9 +78,9 @@
 | R-12 | Marketplace accelerator package | Roop | S5-S6 (24-30 Dec) | done | 0/1 | collaboration (`boomi/marketplace/`: listing, install guide, config templates, architecture, components list, dry-run checklist) |
 | R-19 | Frontend hosting on Vercel | Roop | S5 (1-7 Dec) | done | 4/4 | cfa147b |
 | R-20 | Calm color pass + keyboard accessibility | Roop | S5 (1-7 Dec) | done | 4/4 | 0fbd8b2 |
-| R-24 | My work inbox, saved views, guided empty states | Roop | S5 (15-20 Dec) | review ⚠ overdue | 0/5 | - |
+| R-24 | My work inbox, saved views, guided empty states | Roop | S5 (15-20 Dec) | review ⚠ overdue | 4/5 | - |
 | R-25 | Supplier 360 page and visual regression baseline | Roop | S5 (15-20 Dec) | in-progress ⚠ overdue | 0/4 | - |
-| R-34 | Visual excellence - design system v4 and page polish | Roop | S5 (22-26 Dec) | review ⚠ overdue | 0/8 | - |
+| R-34 | Visual excellence - design system v4 and page polish | Roop | S5 (22-26 Dec) | review ⚠ overdue | 2/8 | - |
 | S-03 | End-to-end demo dry run | Shared | S5 (24 Dec) | todo ⚠ overdue | 0/1 | - |
 | S-04 | Security review | Shared | S5 (22-23 Dec) | in-progress ⚠ overdue | 0/1 | - |
 | R-11 | Demo script, deck, video storyboard | Roop | S6 (27-31 Dec) | done | 0/2 | collaboration (`docs/DEMO_SCRIPT.md`, `docs/demo/`: DECK_OUTLINE, QA_PREP, VIDEO_SHOT_LIST) |
@@ -116,6 +116,9 @@
 
 | Date | Commit | Member | Task | Status | Subject |
 |---|---|---|---|---|---|
+| 2026-12-30 | f4cabc5 | roop | R-25 | in-progress | fix(frontend): table region name and pinned total, re-record baseline (R-25) |
+| 2026-12-29 | a7c41c7 | roop | R-34 | review | merge: R-34 Visual excellence - design system v4 and page polish (auto-merge) |
+| 2026-12-30 | e11d397 | roop | R-34 | review | chore(tasks): tick R-24 and R-29 to R-34 boxes that have evidence |
 | 2026-12-29 | 92040f3 | roop | R-34 | review | merge: R-34 Visual excellence - design system v4 and page polish (auto-merge) |
 | 2026-12-30 | 748956b | roop | R-34 | review | merge: R-30 polish - sticky headers, aligned numbers, profile and risk case layout |
 | 2026-12-29 | 8d0a961 | roop | R-30 | in-progress | fix(frontend): fill the profile card, right-align limit columns, record R-30 follow-up checks (R-30) |
@@ -133,6 +136,3 @@
 | 2026-12-28 | 9aca7ad | roop | R-34 | review | merge: R-34 Visual excellence - design system v4 and page polish (auto-merge) |
 | 2026-12-28 | e74cb53 | roop | R-34 | review | chore(tasks): handoff R-34 - R-34 and R-24 landed at review |
 | 2026-12-28 | 23a7e22 | roop | R-24 | review | merge: R-24 My work inbox, saved views, guided empty states (auto-merge) |
-| 2026-12-28 | e83d180 | roop | R-24 | review | chore(tasks): move R-24 to review |
-| 2026-12-28 | 99148bc | roop | R-24 | in-progress | merge: R-24 screen-check evidence |
-| 2026-12-28 | 53e1213 | roop | R-34 | review | merge: R-34 Visual excellence - design system v4 and page polish (auto-merge) |
