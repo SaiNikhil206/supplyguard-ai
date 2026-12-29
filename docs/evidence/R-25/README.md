@@ -18,7 +18,7 @@ The one axe finding is the shared header's user menu button (R-34 app shell), no
 | Unknown supplier id | pass in the UI: "Supplier not found" |
 | Foreign supplier id returns the same 404 | see the API check below |
 | Keyboard reachable | pass: Tab reaches the contact link, both case links, Lifecycle link and Audit link |
-| Baseline screenshots and a diff run | NOT met: `@playwright/test` is not installed and nothing may be installed. `screens/` are reference pictures, not a diffing baseline |
+| Baseline screenshots and a diff run | met, locally on Windows (30 Dec): baseline in `frontend/visual/baseline/win32/`, `npm run test:visual` passed. CI does not run it. `screens/` are separate reference pictures |
 
 ## Tests and API check
 

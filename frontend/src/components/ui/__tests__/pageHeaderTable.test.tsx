@@ -129,3 +129,19 @@ describe('Table scroll region', () => {
     view.mockRestore();
   });
 });
+
+describe('Table scroll region named by a heading', () => {
+  it('takes its name from aria-labelledby', () => {
+    const wide = vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(900);
+    render(
+      <>
+        <h3 id="orders">Affected purchase orders</h3>
+        <Table aria-labelledby="orders" stickyHeader={false}>
+          <tbody />
+        </Table>
+      </>,
+    );
+    expect(screen.getByRole('region', { name: 'Affected purchase orders (scrollable)' })).toHaveAttribute('tabindex', '0');
+    wide.mockRestore();
+  });
+});
