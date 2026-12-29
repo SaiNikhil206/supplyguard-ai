@@ -12,7 +12,7 @@ Draft answers by Roop. Answers marked **OWNER: Nikhil/Uday — confirm** need th
 4. **What if a Boomi service is down?**
    Each one has a documented fallback with the same contracts (CONTRACTS section 8): e.g. Agentstudio -> Django calls Claude with the same schemas; Flow -> SaaS Approval Center. We say openly which path ran.
 5. **Is the ERP real?**
-   No - a mock ERP (FastAPI) with realistic supplier/PO/inventory/alternate-supplier endpoints and a chaos mode for failure tests. Real ERP = new Boomi connector, same canonical model.
+   No - a demo ERP built into the Django backend (`/api/v1/erp/`) with supplier/PO/inventory/alternate-supplier endpoints and, when test endpoints are enabled, a chaos mode. A separate mock ERP service (FastAPI) is optional. Real ERP = new Boomi connector, same canonical model.
 
 ## AI governance and hallucination control
 6. **How do you stop the AI from hallucinating?**
@@ -30,7 +30,7 @@ Draft answers by Roop. Answers marked **OWNER: Nikhil/Uday — confirm** need th
 11. **How is tenant isolation enforced?**
    Tenant comes only from the JWT claim (users) or the API key mapping (Boomi/system); never from body or query. Every tenant-owned query is filtered; a mismatching `tenant_id` in an event is a 403. **OWNER: Uday — confirm** enforcement point (middleware/mixin) and tests.
 12. **Roles?**
-   Admin, Procurement Manager (approves), Ops Manager (what-if, can't approve), Viewer (read-only), System (API key, event intake + callbacks). Can demo with the `viewer` login.
+   Admin, Procurement Manager (approves), Ops Manager (what-if, can't approve), Viewer (read-only), System (API key, event intake + callbacks). Can demo with the `acme.viewer` login (`viewer` in mock mode).
 13. **Secrets and keys?**
    No secrets in git or logs; `.env` + `.env.example`; Boomi API keys managed in API Management with rate limits. Refresh token in localStorage is a known hackathon trade-off; plan is httpOnly cookies. **OWNER: Uday — confirm** key rotation story.
 14. **Audit - can you prove who did what?**
@@ -57,4 +57,4 @@ Draft answers by Roop. Answers marked **OWNER: Nikhil/Uday — confirm** need th
 ## Items needing owner input (summary)
 - Nikhil: Q6, Q7, Q9, Q10, Q16, Q21
 - Uday: Q2, Q3, Q11, Q13, Q15, Q16, Q17, Q21
-- Also in DEMO_SCRIPT: reset command names (Uday: Django demo reset; Nikhil: mock ERP seed reload), Postman fallback collection path (Uday).
+- Also in DEMO_SCRIPT: Postman fallback collection path (Uday).
