@@ -17,8 +17,12 @@ const KIND: Record<WorkKind, { label: string; tone: BadgeTone; action: string }>
   RISK_ALERT: { label: 'Risk alert', tone: 'warning', action: 'Open' },
 };
 
+/** Titles are written by the server, with dates as 2026-10-23. */
+const readableDates = (text: string) => text.replace(/\b\d{4}-\d{2}-\d{2}\b/g, formatDate);
+
 function WorkRow({ item }: { item: WorkItem }) {
   const kind = KIND[item.kind];
+  const title = readableDates(item.title);
   return (
     <li className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3" data-testid={`work-item-${item.id}`}>
       <div className="min-w-0 flex-1 basis-64 space-y-1">
@@ -26,20 +30,20 @@ function WorkRow({ item }: { item: WorkItem }) {
           <Badge tone={kind.tone}>{kind.label}</Badge>
           {item.severity && <SeverityBadge severity={item.severity} size="sm" />}
         </div>
-        <p className="break-words text-sm font-medium text-foreground">{item.title}</p>
+        <p className="break-words text-sm font-medium text-foreground">{title}</p>
         <p className="text-xs text-muted">
-          <span className="font-mono">{item.entity_id}</span> · Waiting since{' '}
+          <span className="font-mono">{item.entity_id}</span>, waiting since{' '}
           <time dateTime={item.waiting_since}>{formatDate(item.waiting_since)}</time>
           {item.due_at && (
             <>
-              {' '}· Expiry date <time dateTime={item.due_at}>{formatDate(item.due_at)}</time>
+              {', '}expiry date <time dateTime={item.due_at}>{formatDate(item.due_at)}</time>
             </>
           )}
         </p>
       </div>
       <Link
         to={item.route}
-        aria-label={`${kind.action}: ${item.title}`}
+        aria-label={`${kind.action}: ${title}`}
         className="inline-flex min-h-6 items-center text-sm font-medium text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         {kind.action}
