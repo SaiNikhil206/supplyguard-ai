@@ -116,6 +116,8 @@
 
 | Date | Commit | Member | Task | Status | Subject |
 |---|---|---|---|---|---|
+| 2026-12-30 | 516525e | roop | R-34 | review | merge: R-34 Visual excellence - design system v4 and page polish (auto-merge) |
+| 2026-12-30 | e2de97f | roop | R-34 | review | chore(tasks): handoff R-34 - approval flow checked, demo script corrected |
 | 2026-12-30 | 3390414 | roop | R-34 | review | merge: R-34 Visual excellence - design system v4 and page polish (auto-merge) |
 | 2026-12-30 | 81c3d0f | roop | R-34 | review | merge: R-34 approval-check fixes and refreshed visual baseline |
 | 2026-12-30 | a9f50dd | roop | R-34 | review | test(frontend): re-record Supplier 360 pictures after the approval check fixes (R-34) |
@@ -134,5 +136,3 @@
 | 2026-12-29 | 9a247a3 | roop | R-25 | in-progress | test(frontend): add visual regression setup in Edge (R-25) |
 | 2026-12-29 | 343a92d | roop | R-34 | review | merge: R-34 Visual excellence - design system v4 and page polish (auto-merge) |
 | 2026-12-29 | f08a088 | roop | R-34 | review | merge: R-34 close-out (label names, My work dates, tour focus) |
-| 2026-12-29 | 4993d75 | roop | R-34 | review | fix(frontend): collapsed V2 sidebar keeps focus in the restarted tour and hides initials from its name (R-34) |
-| 2026-12-29 | ba95daf | roop | R-30 | in-progress | fix(frontend): sticky table headers, right-aligned comparison numbers, filled profile card, shared case header (R-30) |
