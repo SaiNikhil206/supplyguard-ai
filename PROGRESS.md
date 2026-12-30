@@ -67,7 +67,7 @@
 | R-27 | WCAG 2.2 AA upgrade and UI review fixes | Roop | S4 (4-9 Dec) | done | 6/6 | c824aa1 |
 | R-28 | Frontend for BRD V2 backend features on mocks | Roop | S4 (4-10 Dec) | review ⚠ overdue | 4/4 | - |
 | R-29 | EasyStepIn branding ("SupplyGuard AI by EasyStepIn") | Roop | S4 (7-9 Dec) | review ⚠ overdue | 3/4 | - |
-| R-30 | Enterprise polish - no card gaps, richer pages, big-screen layouts | Roop | S4 (7-10 Dec) | in-progress ⚠ overdue | 0/5 | - |
+| R-30 | Enterprise polish - no card gaps, richer pages, big-screen layouts | Roop | S4 (7-10 Dec) | in-progress ⚠ overdue | 2/5 | - |
 | R-31 | Hash routing for the whole app | Roop | S4 (7-8 Dec) | review ⚠ overdue | 4/4 | - |
 | R-32 | Guided product tour and in-page help | Roop | S4 (8-10 Dec) | review ⚠ overdue | 3/4 | - |
 | R-33 | Advanced sidebar (test version, behind a toggle) | Roop | S4 (8-10 Dec) | review ⚠ overdue | 3/3 | - |
@@ -89,12 +89,12 @@
 ## Where each member left off
 
 ### Roop
-- **Last updated:** 2026-12-30 (R-25 landed; Roop's build tasks are at `review` except R-30)
-- **Current task:** R-30 Enterprise polish (`in-progress`)
-- **Branch:** `collaboration` (all session branches merged)
-- **Where I left off:** R-24, R-25, R-29, R-31, R-32, R-33, R-34 are merged into `collaboration` at `review`, boxes ticked where tests or `docs/evidence/` prove them. R-30 has four open items: stretched cards on What-if and Billing, row heights outside v4, line length not judged.
-- **Next step:** Roop: answer the design calls (empty space on What-if and Billing; pilot approval for the R-34 box), then delete `docs/design/r34/` and mark `done`. Existing checkouts run `npm ci` in `frontend/`.
-- **Blockers:**
+- **Last updated:** 2026-12-30 (approval flow tested as manager; demo script corrected)
+- **Current task:** R-30 (`in-progress`); S-05 final submission due 31 Dec
+- **Branch:** `collaboration`
+- **Where I left off:** All session work is merged into `collaboration`. Approve, reject, request changes and viewer checks pass in a browser (Django on SQLite, canned agents). `docs/DEMO_SCRIPT.md` and `docs/demo/` notes corrected from code reading, not from a run. `docs/demo/FEATURE_WALKTHROUGH.md` is still untracked and out of date.
+- **Next step:** One full demo rehearsal with the real `.env`: set `WORKFLOW_EXECUTION_TRIGGER` (the default stub leaves approved cases in `EXECUTING`) and `AGENT_BACKEND`; then S-05 submission (video, deck, form, tag `v1.0`). Existing checkouts run `npm ci` in `frontend/`.
+- **Blockers:** Roop: S-05 and S-03; R-34 pilot approval; What-if and Billing card gaps (R-30); ack CONTRACTS 0.6. Nikhil + Uday: CONTRACTS sign-off for R-16, R-18, R-23, R-28 and `GET /me/work-items`; live Boomi chain for R-04, R-06, R-08, R-12. Product gaps: `/admin/risk-weights` has no backend route; a supplier with no lifecycle row is returned as ACTIVE; on SQLite two analyses at once fail with `database is locked` and stay in ANALYZING (Nikhil); alerts always empty.
 
 ### Nikhil
 - **Last updated:** 2026-12-28 (N-08 set to `review`; approval rehearsal on RC-000026 passed)

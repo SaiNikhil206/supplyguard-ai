@@ -364,3 +364,12 @@ Template:
 - Next: Roop decides the open design calls, then mark tasks done
 - Blockers: Nikhil + Uday (CONTRACTS sign-off for R-16/18/23/28 and GET /me/work-items); Roop (pilot approval, What-if and Billing cards, ack CONTRACTS 0.6)
 - Models used: advisor sonnet 5.6; five nested sessions; test-runner, reviewer, reviewer-lite
+
+## 2026-12-30 - roop - R-34
+- Branch: roop/R-34-visual-excellence (merged into collaboration)
+- Did: approval flow tested as manager and viewer, four defects fixed; visual baseline refreshed; demo script and notes corrected
+- Tests: frontend 801 passed, lint, typecheck, build ok; visual diff 4/4; auto-merge gate green
+- Status now: review (R-30 in-progress)
+- Next: full demo rehearsal with the real .env, then S-05 submission
+- Blockers: Roop (S-03, S-05, design calls, CONTRACTS 0.6 ack); Nikhil + Uday (CONTRACTS sign-off, live Boomi)
+- Models used: advisor sonnet 5.6; nested sessions; reviewer-lite, investigator, docs-writer
