@@ -9,12 +9,12 @@
 
 ## Handoff
 <!-- Overwrite this block at the end of EVERY session (run /handoff). Newest state only; history goes to progress/SESSION_LOG.md -->
-- **Last updated:** 2026-12-30 (R-25 landed; Roop's build tasks are at `review` except R-30)
-- **Current task:** R-30 Enterprise polish (`in-progress`)
-- **Branch:** `collaboration` (all session branches merged)
-- **Where I left off:** R-24, R-25, R-29, R-31, R-32, R-33, R-34 are merged into `collaboration` at `review`, boxes ticked where tests or `docs/evidence/` prove them. R-30 has four open items: stretched cards on What-if and Billing, row heights outside v4, line length not judged.
-- **Next step:** Roop: answer the design calls (empty space on What-if and Billing; pilot approval for the R-34 box), then delete `docs/design/r34/` and mark `done`. Existing checkouts run `npm ci` in `frontend/`.
-- **Blockers:**
+- **Last updated:** 2026-12-30 (approval flow tested as manager; demo script corrected)
+- **Current task:** R-30 (`in-progress`); S-05 final submission due 31 Dec
+- **Branch:** `collaboration`
+- **Where I left off:** All session work is merged into `collaboration`. Approve, reject, request changes and viewer checks pass in a browser (Django on SQLite, canned agents). `docs/DEMO_SCRIPT.md` and `docs/demo/` notes corrected from code reading, not from a run. `docs/demo/FEATURE_WALKTHROUGH.md` is still untracked and out of date.
+- **Next step:** One full demo rehearsal with the real `.env`: set `WORKFLOW_EXECUTION_TRIGGER` (the default stub leaves approved cases in `EXECUTING`) and `AGENT_BACKEND`; then S-05 submission (video, deck, form, tag `v1.0`). Existing checkouts run `npm ci` in `frontend/`.
+- **Blockers:** Roop: S-05 and S-03; R-34 pilot approval; What-if and Billing card gaps (R-30); ack CONTRACTS 0.6. Nikhil + Uday: CONTRACTS sign-off for R-16, R-18, R-23, R-28 and `GET /me/work-items`; live Boomi chain for R-04, R-06, R-08, R-12. Product gaps: `/admin/risk-weights` has no backend route; a supplier with no lifecycle row is returned as ACTIVE; on SQLite two analyses at once fail with `database is locked` and stay in ANALYZING (Nikhil); alerts always empty.
   - Nikhil + Uday: `CONTRACTS.md` sign-off for R-16, R-18, R-23, R-28, and for `GET /me/work-items` (not in the contract; uses `me.read` instead of the proposed `me.work_items.read`).
   - Roop: acknowledge CONTRACTS 0.6 (Uday, `GET /internal/executions/{id}/`).
   - Product gaps: `/admin/risk-weights` has no backend route (Uday/Nikhil); a supplier with no lifecycle row is returned as ACTIVE (`backend/apps/lifecycle/views.py`, Nikhil); alerts are always empty (no alert model); scorecard cost variance is hardcoded.
@@ -445,11 +445,11 @@
 - **Acceptance:**
   - [ ] No card has more than 24 px of unintended empty space and no grid leaves an orphan card at 1366, 1440, 1920 or 2560 px (Vitest layout checks where possible; advisor visual check)
   - [ ] Every page has a consistent header (title, context line, primary action) and consistent card anatomy
-  - [ ] Tables are dense and readable (sticky header, aligned numbers, row hover, truncation with tooltip)
-  - [ ] Large screens use the space well (no over-stretched lines; grids add columns instead of stretching)
+  - [x] Tables are dense and readable (sticky header, aligned numbers, row hover, truncation with tooltip)
+  - [x] Large screens use the space well (no over-stretched lines; grids add columns instead of stretching)
   - [ ] Lint, typecheck, tests, build green; axe clean; WCAG 2.2 AA kept
 - **Done in:** -
-- **Notes:** 30 Dec: in `collaboration` but not met: stretched cards on What-if and Billing (Roop design call), Supplier detail replaced by R-25 and not re-measured, row heights outside v4, line length not judged (`docs/evidence/R-30/`). Roop 7 Dec: "some pages have gaps in cards; login and a few pages very basic; make it a rich enterprise-level application; test at 100% window size and on big screens". Login and branding are in R-29. Plan: piece | runs as | model / effort | branch -- Overview, Supplier detail, Case detail | nested session | sonnet / medium | `--insight` ; AI Usage, Lifecycle, Integration, What-if, Reconciliation | nested session | sonnet / medium | `--admin` ; Risk list, Suppliers list, Approvals, Recommendations, Audit, Settings, Profile + shared PageHeader | nested session | sonnet / medium | `--lists` ; tests | test-runner | haiku / low ; design review | design:design-critique + reviewer-lite.
+- **Notes:** 30 Dec (later): Supplier 360 gaps and line length fixed (81c3d0f); table and large-screen boxes ticked. Only What-if and Billing card gaps wait for Roop; card anatomy not measured; impact tree axe finding. 30 Dec: in `collaboration` but not met: stretched cards on What-if and Billing (Roop design call), Supplier detail replaced by R-25 and not re-measured, row heights outside v4, line length not judged (`docs/evidence/R-30/`). Roop 7 Dec: "some pages have gaps in cards; login and a few pages very basic; make it a rich enterprise-level application; test at 100% window size and on big screens". Login and branding are in R-29. Plan: piece | runs as | model / effort | branch -- Overview, Supplier detail, Case detail | nested session | sonnet / medium | `--insight` ; AI Usage, Lifecycle, Integration, What-if, Reconciliation | nested session | sonnet / medium | `--admin` ; Risk list, Suppliers list, Approvals, Recommendations, Audit, Settings, Profile + shared PageHeader | nested session | sonnet / medium | `--lists` ; tests | test-runner | haiku / low ; design review | design:design-critique + reviewer-lite.
 
 ### R-34: Visual excellence - design system v4 and page polish
 - **Status:** review
