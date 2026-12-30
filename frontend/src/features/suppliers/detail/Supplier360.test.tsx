@@ -234,3 +234,21 @@ describe('Supplier 360 sections', () => {
     expect(reached.size).toBe(wanted.length);
   });
 });
+
+describe('Supplier 360 layout (R-30)', () => {
+  beforeEach(async () => {
+    await loginAs('admin');
+  });
+
+  it('keeps every card at its own height, so none is stretched over empty space', async () => {
+    populated();
+    renderWithProviders({ path: PAGE });
+    await settled();
+    const orders = await region('Open orders and exposure');
+    expect(orders.parentElement).toHaveClass('xl:columns-2');
+    expect(orders.firstElementChild).not.toHaveClass('h-full');
+    const history = screen.getByRole('heading', { name: 'Disruption history' }).closest('.rounded-lg');
+    expect(history).not.toHaveClass('flex-1');
+    expect((await screen.findByText(/The quality estimate is/)).closest('.max-w-\\[68ch\\]')).not.toBeNull();
+  });
+});

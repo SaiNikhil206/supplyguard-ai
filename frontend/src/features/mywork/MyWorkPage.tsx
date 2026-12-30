@@ -7,6 +7,7 @@ import { Badge, Button, Card, EmptyState, ErrorState, PageHeader, Select, Severi
 import { Pagination } from '@/components/ui/Pagination';
 import { formatDate } from '@/features/risk/detail/format';
 import { useWorkItems, WORK_KINDS, WORK_PAGE_SIZE, type WorkItem, type WorkKind } from './api';
+import { plainText } from '@/lib/caseText';
 
 const KIND: Record<WorkKind, { label: string; tone: BadgeTone; action: string }> = {
   CASE_NEEDS_APPROVAL: { label: 'Approval needed', tone: 'warning', action: 'Open case' },
@@ -22,7 +23,7 @@ const readableDates = (text: string) => text.replace(/\b\d{4}-\d{2}-\d{2}\b/g, f
 
 function WorkRow({ item }: { item: WorkItem }) {
   const kind = KIND[item.kind];
-  const title = readableDates(item.title);
+  const title = readableDates(plainText(item.title));
   return (
     <li className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3" data-testid={`work-item-${item.id}`}>
       <div className="min-w-0 flex-1 basis-64 space-y-1">

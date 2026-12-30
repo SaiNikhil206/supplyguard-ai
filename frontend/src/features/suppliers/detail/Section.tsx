@@ -8,7 +8,7 @@ export function Section({ title, description, children }: { title: string; descr
   const id = useId();
   return (
     <section aria-labelledby={id} className="min-w-0">
-      <Card className="h-full overflow-hidden">
+      <Card className="overflow-hidden">
         <div className="px-5 pb-3 pt-4">
           <h2 id={id} className="text-base font-semibold">
             {title}
@@ -44,7 +44,9 @@ export function Loaded<T>({ query, what, children }: { query: UseQueryResult<T>;
 }
 
 /** A plain sentence where a section has nothing to show. */
-export const Nothing = ({ children }: { children: ReactNode }) => <p className="border-t border-border px-5 py-4 text-13 text-muted">{children}</p>;
+export const Nothing = ({ children }: { children: ReactNode }) => <p className="border-t border-border px-5 py-4 text-13 text-muted">
+    <span className="block max-w-[68ch]">{children}</span>
+  </p>;
 
 /** Term and value rows. */
 export function Facts({ items }: { items: [string, ReactNode][] }) {

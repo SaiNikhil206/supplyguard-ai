@@ -60,7 +60,7 @@ export function CasePanel({ caseId, canDecide, actor, onNotice }: CasePanelProps
         </div>
         <StatusBadge status={c.status} />
       </header>
-      {c.analysis && <p className="max-w-[80ch] text-sm">{plainText(c.analysis.summary)}</p>}
+      {c.analysis && <p className="max-w-[68ch] text-sm">{plainText(c.analysis.summary)}</p>}
 
       {isPending(c) && <DecisionForm key={c.id} riskCase={c} canDecide={canDecide} actor={actor} onNotice={onNotice} />}
 

@@ -71,7 +71,8 @@ export function Table({ className, density = 'comfortable', stickyHeader = true,
         'data-[scroll=right]:shadow-[inset_-14px_0_10px_-12px_hsl(var(--shadow)/0.3)]',
         'data-[scroll=left]:shadow-[inset_14px_0_10px_-12px_hsl(var(--shadow)/0.3)]',
         'data-[scroll=both]:shadow-[inset_14px_0_10px_-12px_hsl(var(--shadow)/0.3),inset_-14px_0_10px_-12px_hsl(var(--shadow)/0.3)]',
-        stickyHeader && 'overflow-y-auto scroll-pt-10', overflows && 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring')}
+        stickyHeader && 'overflow-y-auto scroll-pt-10', // Drawn inside the region: a card with overflow-hidden would clip anything outside it (WCAG 2.4.7).
+        overflows && 'focus-visible:[outline-style:solid] focus-visible:outline-2 focus-visible:!-outline-offset-2 focus-visible:outline-ring')}
       {...(overflows ? { role: 'region', tabIndex: 0, ...regionName } : {})}
     >
       <TableContext.Provider value={{ density, sticky: stickyHeader }}>

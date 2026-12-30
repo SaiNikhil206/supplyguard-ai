@@ -126,3 +126,25 @@ The two WCAG 2.5.3 findings above are fixed: the user menu button is named "name
 
 On the final code, with `origin/collaboration` merged in: full Vitest 73 files / 782 tests passed; typecheck, lint and build pass.
 
+## Approval check before the demo (`--approval-check`, 30 Dec 2026)
+
+Headless Edge. "Real backend" here means Django on SQLite, canned agent output (`AGENT_BACKEND=mock`, no AI model) and the repo's Boomi stand-in (`tests/e2e/boomi_stand_in.py`) to create the cases. Execution dispatch is stubbed, so no real ERP write was seen. "Mock" means the MSW build.
+
+| Step | Result |
+|---|---|
+| Manager: reject one option, others remain (real) | pass: case stays Pending approval, the next approvable option is selected, comment required |
+| Manager: approve (real) | pass up to Executing: data gaps shown on the option and in the confirm dialog |
+| Manager: approve (mock) | pass: Recovered, execution Succeeded, synced, verification pending |
+| Manager: request changes (real) | pass: case goes back to Analyzing, comment shown |
+| Option without an estimate (real) | pass: Approve blocked with reason; Reject (REC-000010) and Request changes (REC-000014) accepted |
+| REC-000105 (mock only) | pass: same, Reject and Request changes go through |
+| Viewer (real and mock) | pass: no approval items in My work; decision buttons disabled with "Only procurement managers can approve" (R-05 asks for hidden or disabled), none on the case page |
+| Supplier 360 cards, SUP-1001, 1006, 1008 at 1366 to 2560 and 375 | fixed: no card with more than 24 px of empty space. Card bottoms in a row are now uneven; chosen over the v4 equal-height rule |
+| Long lines on wide screens | capped at 68ch: Supplier 360 notes, AI summary on the risk case and in Approvals. Other wide rows are list rows, not prose |
+| Focus outline of scrolling tables | fixed: drawn inside the region (Suppliers checked; the sticky header covers part of the outline at the top). Users table does not scroll at 600 px wide, so it takes no focus |
+| My work titles | fixed: showed `FACTORY_OUTAGE affects 2 open PO(s)` on real data, now plain words |
+
+Seen, not a frontend defect: on SQLite two analyses crashed with "database is locked" when several events arrived at once, and those cases stayed in Analyzing.
+
+Visual baseline (`frontend/visual`) NOT re-recorded: `@playwright/test` is not installed here. Supplier 360 pictures are stale; My work, Approvals and Risk pictures may be too.
+
