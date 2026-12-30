@@ -164,7 +164,7 @@ export function AnalysisPanel({ analysis, status }: AnalysisPanelProps) {
               {a.confidence.charAt(0) + a.confidence.slice(1).toLowerCase()} confidence
             </Badge>
           </div>
-          <p className="text-sm">{plainText(a.summary)}</p>
+          <p className="max-w-[68ch] text-sm">{plainText(a.summary)}</p>
         </div>
       </div>
 

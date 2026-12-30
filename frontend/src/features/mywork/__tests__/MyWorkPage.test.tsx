@@ -40,6 +40,26 @@ describe('My work (R-24)', () => {
     expect(list.textContent).not.toMatch(/\d{4}-\d{2}-\d{2}|·/);
   });
 
+  it('says the case title the backend generated in plain words, not event codes', async () => {
+    await loginAs('manager');
+    const [first] = (await getWorkItems('', 1)).results;
+    server.use(
+      http.get('*/api/v1/me/work-items', () =>
+        HttpResponse.json({
+          count: 1,
+          next: null,
+          previous: null,
+          counts_by_kind: { ...zeroCounts, [first.kind]: 1 },
+          results: [{ ...first, title: 'Approval needed: Shakti: FACTORY_OUTAGE affects 2 open PO(s)' }],
+        }),
+      ),
+    );
+    renderWithProviders({ path: '/my-work' });
+    const list = await screen.findByRole('list', { name: 'Work items' });
+    expect(within(list).getByText('Approval needed: Shakti: factory outage affects 2 open POs')).toBeInTheDocument();
+    expect(within(list).getByRole('link').getAttribute('aria-label')).not.toMatch(/FACTORY_OUTAGE|\(s\)/);
+  });
+
   it('has a nav entry marked current', async () => {
     await loginAs('manager');
     renderWithProviders({ path: '/my-work' });

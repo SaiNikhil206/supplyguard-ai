@@ -245,7 +245,7 @@ export function RiskScorePanel({ supplierId, level }: { supplierId: string; leve
           </p>
         )}
         <Factors r={r} />
-        <p className="mt-auto text-13 text-muted">
+        <p className="mt-auto max-w-[68ch] text-13 text-muted">
           Deterministic score from five weighted factors. Factors without data are left out and the remaining weights are rescaled.
         </p>
       </>

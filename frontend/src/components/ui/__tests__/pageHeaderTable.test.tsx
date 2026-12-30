@@ -74,6 +74,13 @@ describe('Table', () => {
     expect(container.firstElementChild).toHaveClass('overflow-y-auto', 'scroll-pt-10');
   });
 
+  it('draws the focus outline of a scrolling table inside it, where a card cannot clip it', () => {
+    const width = vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(900);
+    sample();
+    expect(screen.getByRole('region', { name: 'Demo (scrollable)' })).toHaveClass('focus-visible:[outline-style:solid]', 'focus-visible:outline-2', 'focus-visible:!-outline-offset-2');
+    width.mockRestore();
+  });
+
   it('can turn the sticky header off', () => {
     sample({ stickyHeader: false });
     expect(screen.getByRole('columnheader', { name: 'Name' })).not.toHaveClass('sticky');
